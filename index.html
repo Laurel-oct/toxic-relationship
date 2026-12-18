@@ -113,17 +113,19 @@ dialog:not([open]){display:none}
 @media(orientation:landscape) and (max-height:450px){.cover button{font-size:14px;letter-spacing:1px}.cover{bottom:44px}#foot button{padding-block:5px}}
 </style><link rel="preload" href="title.woff" as="font" type="font/woff" crossorigin><script>
 const faceData=["face0.jpg", "face1.jpg", "face2.jpg", "face3.jpg", "face4.jpg", "face5.jpg", "face6.jpg", "face7.jpg", "face8.jpg", "face9.jpg"]
+const femaleCount=21
 let faceID=0
 function pic(n,style=''){
+if(n===20)return '<span class="fpic" style="background-image:url(F21.webp);background-size:cover;background-position:center 36%;'+style+'"></span>'
 let k=n<5?n:5+Math.floor((n-5)/3)
 return '<span class="fpic" style="background-image:url('+faceData[k]+');'+(n>=5?'background-size:306% auto;background-position:'+((n-5)%3*50)+'% center;':'')+style+'"></span>'
 }
 function faces(edit=false){
-return '<div class="faces">'+Array.from({length:20},(_,i)=>'<button aria-label="形象 '+(i+1)+'" aria-pressed="'+(i===(edit?g.faceID:faceID))+'" onclick="setFace('+i+','+edit+')">'+pic(i)+'No. '+String(i+1).padStart(2,'0')+'</button>').join('')+'</div>'
+return '<div class="faces">'+Array.from({length:femaleCount},(_,i)=>'<button aria-label="形象 '+(i+1)+'" aria-pressed="'+(i===(edit?g.faceID:faceID))+'" onclick="setFace('+i+','+edit+')">'+pic(i)+'No. '+String(i+1).padStart(2,'0')+'</button>').join('')+'</div>'
 }
 function setFace(i,edit){
 if(edit){g.faceID=i;render();peopleView();return}
 faceID=i;document.querySelectorAll('#faceChoice button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
 }
 function bigFace(p){return pic(p.faceID??0,'width:min(100%,280px);margin:16px auto;border-radius:16px')}
-</script><div id="back"></div><div id="veil"></div><div id="rain"></div><header><div class="logo" onclick="home()"><svg viewBox="0 0 48 44"><path d="M24 38C-12 16 14 -2 24 13C36 -3 59 17 24 38Z"/><ellipse cx="24" cy="23" rx="24" ry="6" transform="rotate(-29 24 23)"/></svg>TR</div><div class="row" id="controls"></div></header><main id="app"><div style="text-align:center;padding-top:38vh">正在加载游戏…<br>若长时间无响应，请复制网址到 Safari 或 Chrome 打开。</div></main><footer id="foot"></footer><dialog id="modal"></dialog><script src="share.js"></script><script src="data.js"></script><script src="game.js"></script><script src="roll.js"></script><script src="people.js"></script></html>
+</script><div id="back"></div><div id="veil"></div><div id="rain"></div><header><div class="logo" onclick="home()"><svg viewBox="0 0 48 44"><path d="M24 38C-12 16 14 -2 24 13C36 -3 59 17 24 38Z"/><ellipse cx="24" cy="23" rx="24" ry="6" transform="rotate(-29 24 23)"/></svg>TR</div><div class="row" id="controls"></div></header><main id="app"><div style="text-align:center;padding-top:38vh">正在加载游戏…<br>若长时间无响应，请复制网址到 Safari 或 Chrome 打开。</div></main><footer id="foot"></footer><dialog id="modal"></dialog><script src="share.js"></script><script src="data.js"></script><script src="game.js"></script><script src="roll.js"></script><script src="people.js?v=f21"></script></html>
