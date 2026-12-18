@@ -1,0 +1,101 @@
+const limit100=x=>Math.max(0,Math.min(100,x))
+function preparePeople(p){
+ if(!p.people)p.people=p.npc.map(a=>[a[5]==='喜欢你'?55:25,a[5]==='喜欢他'?55:25,0])
+ if(p.n&&(!Number.isInteger(p.nid)||!p.npc[p.nid]))p.nid=p.npc.findIndex(a=>JSON.stringify(a)===JSON.stringify(p.n))
+}
+function values(p){return [...p.v,p.h,p.a,...p.people.flat()]}
+function nameAt(p,i){return [p.me,p.him,...p.npc.map(n=>n[0])][i]}
+const npcLabels=['对你的好感','对他的好感','介入程度']
+function dataNames(p){
+ return [p.me+' · 执着',p.me+' · 不安','共同伤害','真实暴露','嫉妒浓度',p.him+' · 心动',p.him+' · 不安',...p.npc.flatMap(a=>npcLabels.map(n=>a[0]+' · '+n))]
+}
+function difference(a,b){return b.map((x,i)=>x-a[i])}
+function badges(ds,p=g){
+ const names=dataNames(p)
+ return '<div class="changes">'+ds.map((x,i)=>x&&names[i]?'<span class="'+(x>0?'plus':'minus')+'">'+esc(names[i])+' '+(x>0?'+':'')+esc(x)+'</span>':'').join('')+'</div>'
+}
+function meter(n,v,max=100){
+ return '<div class="meter"><div class="row">'+esc(n)+'<strong>'+esc(v)+' / '+max+'</strong></div><div class="bar"><div style="width:'+Math.min(100,Math.max(0,Number(v)*100/max))+'%"></div></div></div>'
+}
+function popFaces(){pop("更换女主形象",faces(true))}
+function peopleView(i=0){
+ const p=g;preparePeople(p)
+ let a=p.npc[i-2],tags=['我','意中人',...p.npc.map((_,j)=>'嫉妒对象 '+ 'ABC'[j])]
+ const tabs=tags.map((tag,j)=>'<button aria-pressed="'+(i===j)+'" onclick="peopleView('+j+')"><small>'+tag+'</small>'+esc(nameAt(p,j))+'</button>').join('')
+ let rows=i===0?[['年龄',p.age+' 岁'],['身份',p.job],['外貌',p.look],['表面性格',p.face],['真实状态',p.inner],['依恋模式',p.att],['童年阴影',p.past],['他叫你',p.nick],['心动原因',p.why.join('。')]]:i===1?[['年龄',p.hage+' 岁'],['身份',p.role],['表面性格',p.nature],['依恋模式',p.ha],['你叫他',p.call],['主要模式',types[p.m[0]]],['次要模式',p.m.slice(1).map(x=>types[x]).join('、')]]:[['性别',rival(p,i-2)?.sex||'待选择'],['身份',a[1]],['气质',a[2]],['与你的关系',a[3]],['与他的关系',a[4]],['真实感情',a[5]],['本回合',p.n&&p.nid===i-2?'已介入':'未介入']]
+ let metrics=i===0?meter('执着值',p.v[0])+meter('不安触发',p.v[1])+meter('剩余行动点',p.ap,5):i===1?meter('对你的心动',p.h)+meter('不安触发',p.a):npcLabels.map((n,j)=>meter(n,p.people[i-2][j])).join('')
+ pop('人物档案','<div class="peopleTabs">'+tabs+'</div>'+(i===0?bigFace(p)+'<button onclick="popFaces()">更换形象</button>':i===1?malePic(p.maleID??0,'width:min(100%,280px);margin:16px auto;border-radius:16px')+'<button onclick="editMale()">更换形象</button>':rivalCard(p,i-2))+'<h3>'+esc(nameAt(p,i))+'　<small>第 '+p.t+' 回合</small></h3>'+metrics+'<dl>'+rows.filter(r=>r[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+(i<2?'<h3 class="line">你们的关系</h3><p>'+esc([p.world,p.bond?'已确认关系':p.rel,p.meet,p.pref].join(' · '))+'</p>'+[2,3,4].map(j=>meter(labels[j],p.v[j])).join('')+(i===1?'<details><summary>意中人档案摘要</summary>'+profile().split('意中人档案 · 摘要</h3>').pop()+'</details>':''):'<small>好感和介入程度随当事人出场及你的回应变化。</small>'))
+}
+function activity(p,i){
+ const before=values(p)
+ if(!p.startValues)p.startValues=before
+ if(!p.moves)p.moves={}
+ if((i===0||i===1)&&!p.spent.includes(1-i))p.v[1]++
+ if(i===2)p.v[1]-=2
+ if(i===3){p.v[0]++;p.v[3]++;p.h=limit100(p.h+1)}
+ if(i===4){p.v[2]++;p.v[1]++}
+ p.v=p.v.map(limit100)
+ p.moves[i]=difference(before,values(p))
+}
+function npcUpdate(p,k){
+ p.people=p.people.map((v,j)=>{
+ if(!p.n||p.nid!==j)return [v[0],v[1],limit100(v[2]-1)]
+ let a=p.npc[j],d=p.t<=20?2:p.t<=50?4:5
+ return [limit100(v[0]+[a[5]==='喜欢你'?-1:0,-1,p.t>10?d:1,1][k]),limit100(v[1]+[1,0,-1,a[5]==='喜欢他'?-1:0][k]),limit100(v[2]+(k===2?d:1))]
+ })
+}
+function activityCard(p,i){
+ let ds=p.moves?.[i]
+ return '<div class="note"><b>'+acts[i]+'</b><div class="changes"><span class="minus">行动点 −'+cost[i]+'</span></div>'+(ds?badges(ds,p)+(ds.some(Boolean)?'':'<small>人物数值无变化</small>'):'<small>旧存档活动随本回合结算</small>')+'<div>'+esc(clue(i))+'</div></div>'
+}
+function logChanges(l){
+ return (l.actions||[]).map(i=>'<div class="note">'+acts[i]+' · 行动点 −'+cost[i]+badges(l.moves?.[i]||[])+'</div>').join('')+'<div class="note">'+esc(l.txt)+badges(l.effect||l.delta)+'</div>'
+}
+
+let maleID=0
+function malePic(i,style=''){
+ return '<span class="fpic" style="background-image:url(M'+String(i+1).padStart(2,'0')+'.png);background-size:cover;background-position:center 35%;'+style+'"></span>'
+}
+function maleFaces(edit=false){
+ return '<div class="faces">'+Array.from({length:20},(_,i)=>'<button type="button" aria-pressed="'+(i===(edit?g.maleID??0:maleID))+'" onclick="chooseMale('+i+','+edit+')">'+malePic(i)+'M'+String(i+1).padStart(2,'0')+'</button>').join('')+'</div>'
+}
+function chooseMale(i,edit){
+ if(edit){g.maleID=i;render();peopleView(1);return}
+ maleID=i
+ document.querySelectorAll('#maleChoice button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+}
+function editMale(){pop('更换意中人形象',maleFaces(true))}
+
+let drafts=[]
+function rival(p,j){
+ const x=p.rivals?.[j]
+ return x&&['男','女'].includes(x.sex)&&Number.isInteger(x.id)&&x.id>=0&&x.id<20?x:null
+}
+function rivalPic(x,size=72){
+ return x?(x.sex==='男'?malePic:pic)(x.id,'width:'+size+'px;max-width:100%;border-radius:12px;flex:none;margin:6px auto;'):''
+}
+function rivalCode(x){return x.sex+' · '+(x.sex==='男'?'M':'F')+String(x.id+1).padStart(2,'0')}
+function draftView(j){
+ const x=drafts[j],selected=Number.isInteger(x?.id)
+ $('rival'+j).innerHTML='<div class="row"><strong>性别</strong><div class="countbar">'+['男','女'].map((s,k)=>'<button type="button" aria-pressed="'+(x?.sex===s)+'" onclick="setSex('+j+','+k+')">'+s+'</button>').join('')+'</div></div>'+(x?'<button class="outline" type="button" style="width:100%;margin:10px 0" onclick="rivalPicker('+j+',false)">'+(selected?rivalPic(x,96)+rivalCode(x)+'　更换形象':'选择形象 · 必选')+'</button>':'<small>点击性别，亲自挑选形象</small>')
+}
+function setSex(j,k){
+ const sex=['男','女'][k]
+ if(drafts[j]?.sex!==sex)drafts[j]={sex}
+ draftView(j);$('err').textContent='';rivalPicker(j,false,k)
+}
+function rivalPicker(j,edit,k){
+ const x=edit?rival(g,j):drafts[j]
+ const sex=['男','女'][k]||x?.sex
+ const tabs=['男','女'].map((s,i)=>'<button aria-pressed="'+(sex===s)+'" onclick="rivalPicker('+j+','+edit+','+i+')">'+s+'</button>').join('')
+ pop('嫉妒对象 '+ 'ABC'[j]+' · 选择形象','<div class="countbar">'+tabs+'</div>'+(sex?'<div class="faces">'+Array.from({length:20},(_,id)=>'<button aria-pressed="'+(x?.sex===sex&&x.id===id)+'" onclick="applyRival('+j+','+edit+','+Number(sex==='女')+','+id+')">'+(sex==='男'?malePic:pic)(id)+rivalCode({sex,id})+'</button>').join('')+'</div>':'<p>请先选择性别</p>'))
+}
+function applyRival(j,edit,k,id){
+ const x={sex:['男','女'][k],id}
+ if(edit){(g.rivals??=[])[j]=x;render();peopleView(j+2)}
+ else{$('err').textContent='';drafts[j]=x;draftView(j);$('modal').close()}
+}
+function rivalCard(p,j){
+ const x=rival(p,j)
+ return rivalPic(x,220)+'<button onclick="rivalPicker('+j+',true)">设置性别与形象</button>'
+}

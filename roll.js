@@ -1,0 +1,185 @@
+const dieIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(12 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="2.7" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></g></svg>'
+const specials=[
+'独立乐团巡演|主唱 吉他手 鼓手 贝斯手 调音师|试音结束，空场里只剩一支开着的麦克风。',
+'职业电竞联赛|战队分析师 首发选手 解说 教练 领队|复盘视频停在最后一秒，耳机里还能听见他的呼吸。',
+'海岛潜水基地|潜水教练 水下摄影师 民宿主理人 救生员 船员|潮水退到礁石背后，两套湿衣并排挂在栏杆上。',
+'雪山滑雪营地|单板教练 滑雪爱好者 跟拍摄影师 巡逻员 雪具师|缆车在半山停下，白雾把山下的灯都遮住了。',
+'古镇非遗工坊|陶艺师 漆艺师 修复师 策展人 学徒|窑门前还留着余温，架子上两只杯子挨得很近。',
+'国际邮轮航线|驻唱歌手 大副 甜点师 翻译 舞者|汽笛响起，甲板上的风把最后一句话吹散。',
+'赛车围场|车手 机械师 赛事记者 车队经理 数据工程师|维修区的电子钟在跳，隔音门刚好落下。',
+'野生动物救助站|兽医 志愿者 饲养员 观察员 摄影师|值班簿被翻到新的一页，保温灯下的小兽刚睡着。',
+'深夜电台|主播 导播 音乐编辑 嘉宾 制作人|直播灯灭了，耳机里却传来一句没有播出去的话。',
+'极地科考站|气象员 地质学家 队医 通信员 工程师|窗外风声很大，今天的联络时间只剩五分钟。',
+'现代舞团|领舞 编舞 舞者 灯光师 排练助理|镜墙前的胶带又翘了起来，音响还在重复最后八拍。',
+'城市攀岩馆|定线员 攀岩教练 攀岩爱好者 保护员 店长|白色镁粉沾在他袖口，最后一条线还没人试过。',
+'山间天文台|观测员 研究助理 科普讲师 天文摄影师 设备工程师|穹顶慢慢打开，红光下只看得清他半张脸。',
+'海边独立书店|店主 作家 插画师 译者 常客|海风翻动书页，你在扉页认出了他的字。',
+'花滑训练中心|花滑选手 冰舞教练 编舞师 体能师 随队翻译|清冰车刚刚离开，空旷的冰场把脚步声放得很大。',
+'旅行纪录片摄制组|导演 摄像 向导 收音师 制片助理|收音杆放下了，镜头却仍对着你们。'
+].map(x=>x.split('|'))
+function wScene(p){return p.w===4?(specials.find(x=>x[0]===p.world)?.[2]||setting(p)):setting(p)}
+const stages=['大一','大二','大三','大四','研一','研二','研三','博一','博二','博三','博四','博五']
+const ranges=[[18,19],[19,20],[20,21],[21,22],[22,24],[23,25],[24,26],[25,28],[26,29],[27,30],[28,31],[29,32]]
+function limits(job){
+ if(w!==0)return [18,50]
+ const s=job.replace(/博士研究生/g,'博').replace(/硕士研究生/g,'研').replace(/年级/g,'').replace(/大学|本科|硕士研究生|硕士|研究生|博士研究生|博士/g,x=>x.includes('博')?'博':/硕|研/.test(x)?'研':'大').replace(/[12345]/g,n=>'一二三四五'[n-1])
+ const i=stages.findIndex(x=>s.includes(x))
+ if(i>=0)return ranges[i]
+ if(/博士|博士生|博研/.test(job))return [25,32]
+ if(/硕士|研究生/.test(job))return [22,26]
+ if(/本科|大学生|同学|学生/.test(job)&&!/高中|小学|初中/.test(job))return [18,22]
+ if(/高中|初中|小学/.test(job))return [0,0]
+ return [18,50]
+}
+const ints=([lo,hi])=>Array.from({length:hi-lo+1},(_,i)=>String(lo+i))
+const diffPick=(a,v)=>pick(a.filter(x=>String(x)!==String(v)))??a[0]
+const words=s=>s.split(' ')
+const pools={
+ face:'冷静独立 明朗外向 礼貌克制 温柔随和 爱开玩笑 不爱寒暄 慢热细心 直来直去 八面玲珑 安静可靠 清醒果断 松弛洒脱',
+ nature:'疏离寡言 笑里藏锋 坦率热情 自信张扬 温和有耐心 周到却有距离感 看似漫不经心 说话很轻 不轻易表态 喜欢逗人 认真守时 寡言却善于倾听',
+ inner:'总在等别人先开口 害怕被忽略 很难相信承诺 怕自己太依赖别人 不擅长接受好意 在意每一次消息停顿 越心动越想退缩 渴望被坚定选择 不敢说出委屈 怕期待落空',
+ other:'他记得我随口提过的小事 他从来不催我把话说完 我最狼狈的时候他没有追问 他每次都能认出我的脚步声 他让我觉得沉默也可以很舒服 他替我保守了一个秘密',
+ meet2:'在朋友的生日聚会上分到了同一块蛋糕 一场暴雨让我们在屋檐下聊到天亮 一次临时换座让我们坐到了彼此身边 在末班车上捡到了对方的耳机 一次迷路让我们多走了三站路 因为认错了背影闹了一场笑话 从同一本书里的留言开始认识',
+ vibe:'清冷 明艳 直率 亲切 随性 温柔 敏锐 内敛 干练 慵懒 健谈 沉静',
+ ties:'旧识 共同好友 邻居 朋友的朋友 偶尔联系的熟人 从小认识的朋友 兴趣相投的朋友 刚认识的伙伴 点头之交 曾经的搭档'
+}
+const jobs=['','摄影师 插画师 咖啡师 花艺师 独立设计师 调香师 建筑师 图书编辑 烘焙师 律师 宠物医生 旅行作者','演员 歌手 编剧 化妆师 经纪人 导演 造型师 制片人 音乐制作人 舞者 主持人','产品经理 品牌策划 项目专员 设计师 数据分析师 行政助理 财务专员 研发工程师 市场专员 运营专员','搭档 新成员 老成员 合作伙伴 朋友 组织者']
+function jobPool(k){
+ if(w===0){
+ let a=+(val(k==='job'?'age':'hage'))
+ let list=stages.filter((x,i)=>a>=ranges[i][0]&&a<=ranges[i][1])
+ if(!list.length)return words('图书管理员 校友会成员 校园活动策划 校报编辑')
+ return list.flatMap(x=>words('建筑系 中文系 计算机系 心理系 音乐系 新闻系 经济系 外语系').map(y=>x+' · '+y))
+ }
+ return words(w===4?specials.find(a=>a[0]===val('custom'))?.[1]||jobs[4]:jobs[w])
+}
+function fullName(k){
+ let used=['me','him','n00','n10','n20'].map(val)
+ if(/^n[012]0$/.test(k)&&drafts[k[1]])k=drafts[k[1]].sex==='男'?'him':'me';const given=words(k==='him'?'以珩 叙 闻舟 时安 清越 景和 予白 砚辞 承远 聿 南屿 京澈 知衡 修言 淮川 亦辰 行简 序言 明野 旭 白 榆深':k==='me'?'知意 温宁 初晴 晚棠 栀夏 时宜 语桐 明舒 映雪 予安 青禾 书妍 以南 月白 若溪 思澄 望舒 南乔 宁 绮 轻舟':'知夏 星野 林溪 乐言 晏 如一 南星 昀 云舒 嘉禾 怀瑾 安然 昭宁 沐言 昕 绪 以澄 听澜 清和')
+ return pick(Array.from('沈江许顾林陆陈周徐苏温夏叶乔季程尹宋黎萧秦齐段贺白杨方唐池韩余舒').flatMap(x=>given.map(y=>x+y)).filter(x=>!used.includes(x)))
+}
+function pool(k){
+ const el=$(k)
+ if(el.tagName==='SELECT')return Array.from(el.options,x=>x.value).filter(x=>x!=='随机')
+ if(k==='custom')return specials.map(x=>x[0])
+ if(k==='age'||k==='hage')return ints(limits(val(k==='age'?'job':'role')))
+ if(k==='job'||k==='role')return jobPool(k)
+ if(k==='me'||k==='him'||/^n\d0$/.test(k))return [fullName(k)]
+ if(k==='look')return words('黑色长发 齐肩短发 栗色卷发 高马尾 自然微卷 利落短发 低丸子头').flatMap(x=>words('身形修长 肩背挺拔 身材匀称 骨架纤细 身形健美').map(y=>x+'，'+y))
+ if(k==='nick'||k==='call'){let n=val(k==='nick'?'me':'him');return n?[n,n.slice(-2),'阿'+n.slice(-1),'小'+n[0],n.slice(-1).repeat(2)]:['小朋友','同桌','小太阳','月亮']}
+ if(/^n\d1$/.test(k))return w===0?words('同系同学 社团成员 隔壁班同学 学生会成员 课题组成员 校友'):jobPool(k)
+ return words(pools[k]||pools[k.endsWith('2')?'vibe':'ties'])
+}
+let countNPC=1
+function setupRoll(){
+ $('roller').innerHTML='<div class="row"><div class="countbar"><span>嫉妒对象</span>'+[1,2,3].map(n=>'<button onclick="setCount('+n+')" aria-pressed="'+(n===countNPC)+'">'+n+'人</button>').join('')+'</div><button class="primary" onclick="rollAll()">'+dieIcon+'随机生成档案</button></div><small>随机生成文字档案和场景，嫉妒对象的性别与形象由你选择。</small><div id="rollNote" role="status"></div>'
+}
+function setCount(n){
+ countNPC=n;setupRoll()
+ if($('n00'))showNPC()
+}
+function showNPC(){
+ for(let j=0;j<3;j++){const box=$('n'+j+'0').closest('details');box.hidden=j>=countNPC;box.open=!box.hidden}
+}
+function buttonRoll(title,fn){
+ let b=document.createElement('button');b.className='die';b.type='button';b.title='随机生成'+title;b.setAttribute('aria-label',b.title);b.innerHTML=dieIcon
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();fn()};return b
+}
+function updateAges(){
+ for(const [age,job] of [['age','job'],['hage','role']]){
+ const el=$(age),[lo,hi]=limits(val(job));el.min=Math.max(18,lo);el.max=hi
+ $('hint'+age).textContent=hi?' · '+lo+'–'+hi+' 岁':' · 仅限成年大学阶段'
+ }
+}
+function validateSchool(){
+ for(let j=0;j<countNPC;j++)if(!Number.isInteger(drafts[j]?.id)){
+ const b=$('rival'+j);b.closest('details').open=true;b.querySelector('button').focus();$('err').textContent='请选择嫉妒对象 '+'ABC'[j]+' 的性别和形象';rivalPicker(j,false);return false
+ }
+ updateAges()
+ for(const k of ['age','hage']){
+ let x=$(k)
+ if(!x.value||!x.checkValidity()){
+ $('err').textContent=(k==='age'?'你的年龄':'意中人的年龄')+(+x.max?'应为 '+x.min+'–'+x.max+' 岁，请核对身份与年龄。':'仅支持成年大学阶段，请修改学段。')
+ x.focus();x.reportValidity();return false
+ }}
+ if(!Array.from({length:countNPC},(_,j)=>val('n'+j+'0')).every(Boolean)){$('err').textContent='请填写所选嫉妒对象的姓名，或调整人数。';return false}
+ return true
+}
+function multiLabel(k){
+ let ids=checked(k);$('desc'+k).textContent=ids.length?(k==='types'?ids.map(i=>types[i]).join('、'):'已选 '+ids.length+' 项'):'未选择'
+}
+function rollGroup(k){
+ const items=[...document.querySelectorAll('[name='+k+']')],before=checked(k).join()
+ const eligible=k==='why'?items.filter(x=>{let r=rels.indexOf(val('rel'));return +x.value===10?r===0:+x.value===7?r<2:r===0?[1,6,9,11,12,13].includes(+x.value):true}):items
+ let candidate
+ do{candidate=Array.from({length:pick([1,2,3])},()=>pick(eligible));if(candidate.some(x=>x.value==='10')&&k==='why')candidate=candidate.filter(x=>x.value==='10')}while(items.filter(x=>candidate.includes(x)).map(x=>x.value).join()===before)
+ items.forEach(x=>x.checked=candidate.includes(x));multiLabel(k)
+}
+function rollAge(options,old){
+ const choices=options.filter(x=>x!==String(old))
+ const young=choices.filter(x=>+x>=18&&+x<=35)
+ const older=choices.filter(x=>+x>35&&+x<=50)
+ if(young.length&&older.length)return pick(Math.random()<0.9?young:older)
+ return pick(young.length?young:older)??options[0]
+}
+function rollOne(k){
+ let x=$(k);x.value=(k==='age'||k==='hage'?rollAge:diffPick)(pool(k),x.value);if(['job','role'].includes(k))updateAges()
+ $('err').textContent=''
+}
+function world(i,fresh=false){
+ const prev=w,stored={},groups={}
+ if(!fresh&&$('me')){
+ for(const el of $('form').querySelectorAll('input[id],select'))stored[el.id]=el.value
+ for(let k of ['why','types'])groups[k]=checked(k)
+ }
+ baseWorld(i)
+ $('form').insertAdjacentHTML('afterbegin','<div class="row" style="margin:16px 0"><small>保留当前场景</small><button class="outline" onclick="rollAll(true)">随机其余档案</button></div>')
+ const fields=[...$('form').querySelectorAll('input[id],select')]
+ for(let el of fields){
+ let label=el.closest('label'),k=el.id,wrap=document.createElement('div'),title=label.firstChild.textContent
+ wrap.className='fieldwrap';label.replaceWith(wrap);wrap.append(label,buttonRoll(title,()=>rollOne(k)))
+ if(k in stored)el.value=stored[k]
+ if(k==='age'||k==='hage'){let hint=document.createElement('small');hint.id='hint'+k;el.before(hint)}
+ }
+ for(const k of ['why','types']){
+ let items=[...document.querySelectorAll('[name='+k+']')],summary=items[0].closest('details').querySelector('summary')
+ summary.innerHTML='<span>'+summary.textContent+'<small id="desc'+k+'"></small></span>'
+ summary.append(buttonRoll(k==='why'?'喜欢他的原因':'行为方向',()=>rollGroup(k)))
+ items.forEach(x=>{x.checked=!!groups[k]?.includes(+x.value);x.onchange=()=>multiLabel(k)})
+ multiLabel(k)
+ }
+ for(let k of ['job','role'])$(k).oninput=updateAges
+ if(prev!==i&&stored.me!==undefined){
+ for(let k of ['job','role','n01','n11','n21'])if(roles[prev].includes(stored[k])||stored[k]==='研二 · 社团负责人')$(k).value=pick(jobPool(k))
+ }
+ updateAges();showNPC();for(let j=0;j<3;j++)draftView(j)
+ $('rollNote').textContent=''
+}
+function rollScene(){
+ let scene=diffPick([...worlds.slice(0,4),...specials.map(x=>x[0])],w===4?val('custom'):worlds[w])
+ let i=worlds.indexOf(scene);world(i<0?4:i)
+ if(i<0)$('custom').value=scene
+ $('rollNote').textContent='场景 · '+scene
+}
+function randomMan(){
+ if(w===0)$('role').value=pick(stages)
+ for(let k of ['him','hage','role','nature','ha','call','nick'])rollOne(k)
+ rollGroup('types')
+}
+function rollAll(keep=false){
+ const saved=keep&&w===4?val('custom'):''
+ const i=keep?w:pick([0,1,2,3,4,4,4,4]);world(i,true)
+ if(i===4){if(saved)$('custom').value=saved;else rollOne('custom')}
+ if(i===0){$('job').value=pick(stages);$('role').value=pick(stages)}
+ for(let k of ['me','age','job','look','face','inner','att','past','other','him','hage','role','nature','ha','call','nick','meet','rel','pref'])rollOne(k)
+ for(let j=0;j<countNPC;j++)for(let z=0;z<6;z++)rollOne('n'+j+z)
+ rollGroup('types');rollGroup('why')
+ if(val('rel')===rels[0]){
+ $('other').value=pick(['只是远远听见他的声音，就想知道他在和谁说话','我在人群中总是先看到他'])
+ $('meet').selectedIndex=3
+ }
+ $('meet2').value=pick([['在同一场活动散场时拿错了包','常在同一个角落碰见，后来才互通姓名'],['在旅行途中为对方指路，一直聊到天亮'],['第一次合作就被安排在一起，交换了联系方式'],['他是第一个过来向你打招呼的人']][Array.from($('meet').options,x=>x.value).indexOf(val('meet'))])
+ if(val('rel')===rels[0])$('meet2').value='第一次到这里就注意到了他，之后一直没有正式说过话'
+ $('rollNote').textContent='文字档案已生成，请确认嫉妒对象的性别和形象。'
+ updateAges()
+}
