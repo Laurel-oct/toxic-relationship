@@ -52,12 +52,13 @@ function logChanges(l){
  return (l.actions||[]).map(i=>'<div class="note">'+acts[i]+' · 行动点 −'+cost[i]+badges(l.moves?.[i]||[])+'</div>').join('')+'<div class="note">'+esc(l.txt)+badges(l.effect||l.delta)+'</div>'
 }
 
+const maleCount=21
 let maleID=0
 function malePic(i,style=''){
- return '<span class="fpic" style="background-image:url(M'+String(i+1).padStart(2,'0')+'.png);background-size:cover;background-position:center 35%;'+style+'"></span>'
+ return '<span class="fpic" style="background-image:url(M'+String(i+1).padStart(2,'0')+(i===20?'.jpg':'.png')+');background-size:cover;background-position:center 35%;'+style+'"></span>'
 }
 function maleFaces(edit=false){
- return '<div class="faces">'+Array.from({length:20},(_,i)=>'<button type="button" aria-pressed="'+(i===(edit?g.maleID??0:maleID))+'" onclick="chooseMale('+i+','+edit+')">'+malePic(i)+'M'+String(i+1).padStart(2,'0')+'</button>').join('')+'</div>'
+ return '<div class="faces">'+Array.from({length:maleCount},(_,i)=>'<button type="button" aria-pressed="'+(i===(edit?g.maleID??0:maleID))+'" onclick="chooseMale('+i+','+edit+')">'+malePic(i)+'M'+String(i+1).padStart(2,'0')+'</button>').join('')+'</div>'
 }
 function chooseMale(i,edit){
  if(edit){g.maleID=i;render();peopleView(1);return}
@@ -69,7 +70,7 @@ function editMale(){pop('更换意中人形象',maleFaces(true))}
 let drafts=[]
 function rival(p,j){
  const x=p.rivals?.[j]
- return x&&['男','女'].includes(x.sex)&&Number.isInteger(x.id)&&x.id>=0&&x.id<(x.sex==='女'?femaleCount:20)?x:null
+ return x&&['男','女'].includes(x.sex)&&Number.isInteger(x.id)&&x.id>=0&&x.id<(x.sex==='女'?femaleCount:maleCount)?x:null
 }
 function rivalPic(x,size=72){
  return x?(x.sex==='男'?malePic:pic)(x.id,'width:'+size+'px;max-width:100%;border-radius:12px;flex:none;margin:6px auto;'):''
@@ -88,7 +89,7 @@ function rivalPicker(j,edit,k){
  const x=edit?rival(g,j):drafts[j]
  const sex=['男','女'][k]||x?.sex
  const tabs=['男','女'].map((s,i)=>'<button aria-pressed="'+(sex===s)+'" onclick="rivalPicker('+j+','+edit+','+i+')">'+s+'</button>').join('')
- pop('嫉妒对象 '+ 'ABC'[j]+' · 选择形象','<div class="countbar">'+tabs+'</div>'+(sex?'<div class="faces">'+Array.from({length:sex==='女'?femaleCount:20},(_,id)=>'<button aria-pressed="'+(x?.sex===sex&&x.id===id)+'" onclick="applyRival('+j+','+edit+','+Number(sex==='女')+','+id+')">'+(sex==='男'?malePic:pic)(id)+rivalCode({sex,id})+'</button>').join('')+'</div>':'<p>请先选择性别</p>'))
+ pop('嫉妒对象 '+ 'ABC'[j]+' · 选择形象','<div class="countbar">'+tabs+'</div>'+(sex?'<div class="faces">'+Array.from({length:sex==='女'?femaleCount:maleCount},(_,id)=>'<button aria-pressed="'+(x?.sex===sex&&x.id===id)+'" onclick="applyRival('+j+','+edit+','+Number(sex==='女')+','+id+')">'+(sex==='男'?malePic:pic)(id)+rivalCode({sex,id})+'</button>').join('')+'</div>':'<p>请先选择性别</p>'))
 }
 function applyRival(j,edit,k,id){
  const x={sex:['男','女'][k],id}
@@ -99,3 +100,4 @@ function rivalCard(p,j){
  const x=rival(p,j)
  return rivalPic(x,220)+'<button onclick="rivalPicker('+j+',true)">设置性别与形象</button>'
 }
+
