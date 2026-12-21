@@ -15,9 +15,23 @@ const specials=[
 '山间天文台|观测员 研究助理 科普讲师 天文摄影师 设备工程师|穹顶慢慢打开，红光下只看得清他半张脸。',
 '海边独立书店|店主 作家 插画师 译者 常客|海风翻动书页，你在扉页认出了他的字。',
 '花滑训练中心|花滑选手 冰舞教练 编舞师 体能师 随队翻译|清冰车刚刚离开，空旷的冰场把脚步声放得很大。',
+'城市律所|律师 律师助理 法务专员|证物袋封口前，他抽出了那张写着你名字的便签。',
+'气味实验室|调香师 香氛顾问 配方师|他递来的试香纸上，写着你们初遇那条街的名字。',
+'清晨面包房|烘焙师 甜点师 店员|你推开第一炉面包的热气，发现他正把最漂亮的那只藏到身后。',
+'建筑事务所|建筑师 造价师 设计师|模型里多了一扇窗，正对你说过想看的日落。',
+'当代美术馆|策展人 讲解员 艺术家|开幕前最后五分钟，他把两张邀请函并排压在画册下。',
 '旅行纪录片摄制组|导演 摄像 向导 收音师 制片助理|收音杆放下了，镜头却仍对着你们。'
 ].map(x=>x.split('|'))
-function wScene(p){return p.w===4?(specials.find(x=>x[0]===p.world)?.[2]||setting(p)):setting(p)}
+specials.splice(15,0,specials.pop())
+function pickSetting(x){
+ if(x==='')return
+ let n=+x
+ world(Math.min(n,4))
+ if(n>=4){$('custom').value=specials[n-4][0];for(let k of ['job','role'])$(k).value=pick(jobPool(k));updateAges()}
+ syncScene()
+}
+function syncScene(){let n=w<4?w:specials.findIndex(x=>x[0]===val('custom'))+4;$('worldChoice').value=w===4&&n===3?'':String(n)}
+function wScene(p){return p.w===4&&p.t===1?(specials.find(x=>x[0]===p.world)?.[2]||setting(p)):setting(p)}
 const stages=['大一','大二','大三','大四','研一','研二','研三','博一','博二','博三','博四','博五']
 const ranges=[[18,19],[19,20],[20,21],[21,22],[22,24],[23,25],[24,26],[25,28],[26,29],[27,30],[28,31],[29,32]]
 function limits(job){
@@ -43,7 +57,7 @@ const pools={
  vibe:'清冷 明艳 直率 亲切 随性 温柔 敏锐 内敛 干练 慵懒 健谈 沉静',
  ties:'旧识 共同好友 邻居 朋友的朋友 偶尔联系的熟人 从小认识的朋友 兴趣相投的朋友 刚认识的伙伴 点头之交 曾经的搭档'
 }
-const jobs=['','摄影师 插画师 咖啡师 花艺师 独立设计师 调香师 建筑师 图书编辑 烘焙师 律师 宠物医生 旅行作者','演员 歌手 编剧 化妆师 经纪人 导演 造型师 制片人 音乐制作人 舞者 主持人','产品经理 品牌策划 项目专员 设计师 数据分析师 行政助理 财务专员 研发工程师 市场专员 运营专员','搭档 新成员 老成员 合作伙伴 朋友 组织者']
+const jobs=['','摄影师 插画师 咖啡师 花艺师 独立设计师 调香师 建筑师 图书编辑 烘焙师 律师 宠物医生 旅行作者 国家级运动员 舞蹈演员','演员 歌手 编剧 化妆师 经纪人 导演 造型师 制片人 音乐制作人 舞者 主持人 舞蹈演员 国际超模 知名导演','产品经理 品牌策划 项目专员 设计师 数据分析师 行政助理 财务专员 研发工程师 市场专员 运营专员 金融分析师 心理咨询师 工程造价师','搭档 新成员 老成员 合作伙伴 朋友 组织者']
 function jobPool(k){
  if(w===0){
  let a=+(val(k==='job'?'age':'hage'))
@@ -75,7 +89,7 @@ function setupRoll(){
  $('roller').innerHTML='<div class="row"><div class="countbar"><span>嫉妒对象</span>'+[1,2,3].map(n=>'<button onclick="setCount('+n+')" aria-pressed="'+(n===countNPC)+'">'+n+'人</button>').join('')+'</div><button class="primary" onclick="rollAll()">'+dieIcon+'随机生成档案</button></div><small>随机生成文字档案和场景，嫉妒对象的性别与形象由你选择。</small><div id="rollNote" role="status"></div>'
 }
 function setCount(n){
- countNPC=n;setupRoll()
+ countNPC=n;setupRoll();syncPortraits()
  if($('n00'))showNPC()
 }
 function showNPC(){
@@ -85,14 +99,14 @@ function buttonRoll(title,fn){
  let b=document.createElement('button');b.className='die';b.type='button';b.title='随机生成'+title;b.setAttribute('aria-label',b.title);b.innerHTML=dieIcon
  b.onclick=e=>{e.preventDefault();e.stopPropagation();fn()};return b
 }
-function updateAges(){
+function updateAges(){drawSheet()
  for(const [age,job] of [['age','job'],['hage','role']]){
  const el=$(age),[lo,hi]=limits(val(job));el.min=Math.max(18,lo);el.max=hi
  $('hint'+age).textContent=hi?' · '+lo+'–'+hi+' 岁':' · 仅限成年大学阶段'
  }
 }
 function validateSchool(){
- for(let j=0;j<countNPC;j++)if(!Number.isInteger(drafts[j]?.id)){
+ for(let j=0;j<countNPC;j++)if(!Number.isInteger(drafts[j]?.id)||occupied(drafts[j].sex,drafts[j].id,j,false)){
  const b=$('rival'+j);b.closest('details').open=true;b.querySelector('button').focus();$('err').textContent='请选择嫉妒对象 '+'ABC'[j]+' 的性别和形象';rivalPicker(j,false);return false
  }
  updateAges()
@@ -123,7 +137,7 @@ function rollAge(options,old){
  return pick(young.length?young:older)??options[0]
 }
 function rollOne(k){
- let x=$(k);x.value=(k==='age'||k==='hage'?rollAge:diffPick)(pool(k),x.value);if(['job','role'].includes(k))updateAges()
+ let x=$(k);x.value=(k==='age'||k==='hage'?rollAge:diffPick)(pool(k),x.value);if(['job','role'].includes(k))updateAges();if(k==='custom')syncScene()
  $('err').textContent=''
 }
 function world(i,fresh=false){
@@ -153,12 +167,13 @@ function world(i,fresh=false){
  for(let k of ['job','role','n01','n11','n21'])if(roles[prev].includes(stored[k])||stored[k]==='研二 · 社团负责人')$(k).value=pick(jobPool(k))
  }
  updateAges();showNPC();for(let j=0;j<3;j++)draftView(j)
- $('rollNote').textContent=''
+ $('rollNote').textContent='';syncScene()
 }
 function rollScene(){
  let scene=diffPick([...worlds.slice(0,4),...specials.map(x=>x[0])],w===4?val('custom'):worlds[w])
  let i=worlds.indexOf(scene);world(i<0?4:i)
- if(i<0)$('custom').value=scene
+ if(i<0){$('custom').value=scene;for(let k of ['job','role'])$(k).value=pick(jobPool(k));updateAges()}
+ syncScene()
  $('rollNote').textContent='场景 · '+scene
 }
 function randomMan(){
@@ -181,5 +196,5 @@ function rollAll(keep=false){
  $('meet2').value=pick([['在同一场活动散场时拿错了包','常在同一个角落碰见，后来才互通姓名'],['在旅行途中为对方指路，一直聊到天亮'],['第一次合作就被安排在一起，交换了联系方式'],['他是第一个过来向你打招呼的人']][Array.from($('meet').options,x=>x.value).indexOf(val('meet'))])
  if(val('rel')===rels[0])$('meet2').value='第一次到这里就注意到了他，之后一直没有正式说过话'
  $('rollNote').textContent='文字档案已生成，请确认嫉妒对象的性别和形象。'
- updateAges()
+ updateAges();syncScene()
 }

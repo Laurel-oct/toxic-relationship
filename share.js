@@ -1,4 +1,4 @@
-const publicGameURL=location.protocol==='https:'?location.origin+location.pathname:'https://toxic-gravity-zy127.curiouscoil17.chatgpt.site/'
+const publicGameURL='https://laurel-oct.github.io/toxic-relationship/'
 async function shareGame(){
  if(navigator.share)try{await navigator.share({title:'病态引力',url:publicGameURL});return}catch(e){if(e.name==='AbortError')return}
  let copied=false

@@ -22,9 +22,11 @@ function peopleView(i=0){
  const p=g;preparePeople(p)
  let a=p.npc[i-2],tags=['我','意中人',...p.npc.map((_,j)=>'嫉妒对象 '+ 'ABC'[j])]
  const tabs=tags.map((tag,j)=>'<button aria-pressed="'+(i===j)+'" onclick="peopleView('+j+')"><small>'+tag+'</small>'+esc(nameAt(p,j))+'</button>').join('')
- let rows=i===0?[['年龄',p.age+' 岁'],['身份',p.job],['外貌',p.look],['表面性格',p.face],['真实状态',p.inner],['依恋模式',p.att],['童年阴影',p.past],['他叫你',p.nick],['心动原因',p.why.join('。')]]:i===1?[['年龄',p.hage+' 岁'],['身份',p.role],['表面性格',p.nature],['依恋模式',p.ha],['你叫他',p.call],['主要模式',types[p.m[0]]],['次要模式',p.m.slice(1).map(x=>types[x]).join('、')]]:[['性别',rival(p,i-2)?.sex||'待选择'],['身份',a[1]],['气质',a[2]],['与你的关系',a[3]],['与他的关系',a[4]],['真实感情',a[5]],['本回合',p.n&&p.nid===i-2?'已介入':'未介入']]
- let metrics=i===0?meter('执着值',p.v[0])+meter('不安触发',p.v[1])+meter('剩余行动点',p.ap,5):i===1?meter('对你的心动',p.h)+meter('不安触发',p.a):npcLabels.map((n,j)=>meter(n,p.people[i-2][j])).join('')
- pop('人物档案','<div class="peopleTabs">'+tabs+'</div>'+(i===0?bigFace(p)+'<button onclick="popFaces()">更换形象</button>':i===1?malePic(p.maleID??0,'width:min(100%,280px);margin:16px auto;border-radius:16px')+'<button onclick="editMale()">更换形象</button>':rivalCard(p,i-2))+'<h3>'+esc(nameAt(p,i))+'　<small>第 '+p.t+' 回合</small></h3>'+metrics+'<dl>'+rows.filter(r=>r[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+(i<2?'<h3 class="line">你们的关系</h3><p>'+esc([p.world,p.bond?'已确认关系':p.rel,p.meet,p.pref].join(' · '))+'</p>'+[2,3,4].map(j=>meter(labels[j],p.v[j])).join('')+(i===1?'<details><summary>意中人档案摘要</summary>'+profile().split('意中人档案 · 摘要</h3>').pop()+'</details>':''):'<small>好感和介入程度随当事人出场及你的回应变化。</small>'))
+ let rows=i===0?[['穿搭',outfit().map(j=>goods[j][0]).join(' · ')],['收入',(life().student?'生活费':'月薪')+' ¥'+pay()],['年龄',p.age+' 岁'],['身份',p.job],['外貌',p.look],['表面性格',p.face],['真实状态',p.inner],['依恋模式',p.att],['童年阴影',p.past],['他叫你',p.nick],['心动原因',p.why.join('。')]]:i===1?[['年龄',p.hage+' 岁'],['身份',p.role],['表面性格',p.nature],['依恋模式',p.ha],['你叫他',p.call],['主要模式',types[p.m[0]]],['次要模式',p.m.slice(1).map(x=>types[x]).join('、')]]:[['性别',rival(p,i-2)?.sex||'待选择'],['身份',a[1]],['气质',a[2]],['与你的关系',a[3]],['与他的关系',a[4]],['真实感情',a[5]],['本回合',p.n&&p.nid===i-2?'已介入':'未介入']]
+ let metrics=i===0?meter('执着值',p.v[0])+meter('不安触发',p.v[1])+meter('剩余行动点',p.ap,5):i===1?meter('对你的心动',p.h)+meter('不安触发',p.a):npcLabels.slice(1).map((n,j)=>meter(n,p.people[i-2][j+1])).join('')
+ if(i>0)metrics+=linkPanel(i-1)
+ else metrics+=skills.map((s,k)=>meter(s,valueAt(k))).join('')
+ pop('人物档案','<div class="peopleTabs">'+tabs+'</div>'+(i===0?bigFace(p)+'<button onclick="popFaces()">更换形象</button>':i===1?malePic(p.maleID??0,'width:min(100%,280px);margin:16px auto;border-radius:16px')+'<button onclick="editMale()">更换形象</button>':rivalCard(p,i-2))+'<h3>'+esc(nameAt(p,i))+'　<small>第 '+p.t+' 回合</small></h3>'+(i?riverProfile(i-1):'')+metrics+'<dl>'+rows.filter(r=>r[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+(i<2?'<h3 class="line">你们的关系</h3><p>'+esc([p.world,p.bond?'已确认关系':p.rel,p.meet,p.pref].join(' · '))+'</p>'+[2,3,4].map(j=>meter(labels[j],p.v[j])).join('')+(i===1?'<details><summary>意中人档案摘要</summary>'+profile().split('意中人档案 · 摘要</h3>').pop()+'</details>':''):'<small>好感和介入程度随当事人出场及你的回应变化。</small>'))
 }
 function activity(p,i){
  const before=values(p)
@@ -46,10 +48,10 @@ function npcUpdate(p,k){
 }
 function activityCard(p,i){
  let ds=p.moves?.[i]
- return '<div class="note"><b>'+acts[i]+'</b><div class="changes"><span class="minus">行动点 −'+cost[i]+'</span></div>'+(ds?badges(ds,p)+(ds.some(Boolean)?'':'<small>人物数值无变化</small>'):'<small>旧存档活动随本回合结算</small>')+'<div>'+esc(clue(i))+'</div></div>'
+ return '<div class="note"><b>'+acts[i]+'</b><div class="changes"><span class="minus">'+(cost[i]?'行动点 −'+cost[i]:'免费')+'</span></div>'+(ds?badges(ds,p)+(ds.some(Boolean)?'':'<small>人物数值无变化</small>'):'<small>旧存档活动随本回合结算</small>')+'<div>'+esc(clue(i))+'</div></div>'
 }
 function logChanges(l){
- return (l.actions||[]).map(i=>'<div class="note">'+acts[i]+' · 行动点 −'+cost[i]+badges(l.moves?.[i]||[])+'</div>').join('')+'<div class="note">'+esc(l.txt)+badges(l.effect||l.delta)+'</div>'
+ return (l.actions||[]).map(i=>'<div class="note">'+acts[i]+ (cost[i]?' · 行动点 −'+cost[i]:' · 免费')+badges(l.moves?.[i]||[])+'</div>').join('')+'<div class="note">'+esc(l.txt)+badges(l.effect||l.delta)+'</div>'
 }
 
 const maleCount=21
@@ -58,9 +60,22 @@ function malePic(i,style=''){
  return '<span class="fpic" style="background-image:url(M'+String(i+1).padStart(2,'0')+(i===20?'.jpg':'.png')+');background-size:cover;background-position:center 35%;'+style+'"></span>'
 }
 function maleFaces(edit=false){
- return '<div class="faces">'+Array.from({length:maleCount},(_,i)=>'<button type="button" aria-pressed="'+(i===(edit?g.maleID??0:maleID))+'" onclick="chooseMale('+i+','+edit+')">'+malePic(i)+'M'+String(i+1).padStart(2,'0')+'</button>').join('')+'</div>'
+ return '<div class="faces">'+Array.from({length:maleCount},(_,i)=>'<button type="button" '+(occupied('男',i,-1,edit)?'disabled title="已被选用" ':'')+'aria-pressed="'+(i===(edit?g.maleID??0:maleID))+'" onclick="chooseMale('+i+','+edit+')">'+malePic(i)+'M'+String(i+1).padStart(2,'0')+'</button>').join('')+'</div>'
+}
+function occupied(sex,id,j,edit){
+ let group=edit?g.rivals||[]:drafts.slice(0,countNPC)
+ let lead=sex==='男'?(edit?g.maleID??0:maleID):(edit?g.faceID??0:faceID)
+ return (j>=0&&id===lead)||group.some((x,k)=>k!==j&&x?.sex===sex&&x.id===id)
+}
+function syncPortraits(){
+ for(let [node,sex] of [['faceChoice','女'],['maleChoice','男']]){
+ document.querySelectorAll('#'+node+' button').forEach((b,i)=>{
+ b.disabled=occupied(sex,i,-1,false);b.title=b.disabled?'已被选用':''
+ })
+ }
 }
 function chooseMale(i,edit){
+ if(occupied('男',i,-1,edit))return alert('该形象已由嫉妒对象使用，请先更换对方形象。')
  if(edit){g.maleID=i;render();peopleView(1);return}
  maleID=i
  document.querySelectorAll('#maleChoice button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
@@ -83,18 +98,19 @@ function draftView(j){
 function setSex(j,k){
  const sex=['男','女'][k]
  if(drafts[j]?.sex!==sex)drafts[j]={sex}
- draftView(j);$('err').textContent='';rivalPicker(j,false,k)
+ draftView(j);syncPortraits();$('err').textContent='';rivalPicker(j,false,k)
 }
 function rivalPicker(j,edit,k){
  const x=edit?rival(g,j):drafts[j]
  const sex=['男','女'][k]||x?.sex
  const tabs=['男','女'].map((s,i)=>'<button aria-pressed="'+(sex===s)+'" onclick="rivalPicker('+j+','+edit+','+i+')">'+s+'</button>').join('')
- pop('嫉妒对象 '+ 'ABC'[j]+' · 选择形象','<div class="countbar">'+tabs+'</div>'+(sex?'<div class="faces">'+Array.from({length:sex==='女'?femaleCount:maleCount},(_,id)=>'<button aria-pressed="'+(x?.sex===sex&&x.id===id)+'" onclick="applyRival('+j+','+edit+','+Number(sex==='女')+','+id+')">'+(sex==='男'?malePic:pic)(id)+rivalCode({sex,id})+'</button>').join('')+'</div>':'<p>请先选择性别</p>'))
+ pop('嫉妒对象 '+ 'ABC'[j]+' · 选择形象','<div class="countbar">'+tabs+'</div>'+(sex?'<div class="faces">'+Array.from({length:sex==='女'?femaleCount:maleCount},(_,id)=>'<button '+(occupied(sex,id,j,edit)?'disabled title="已被选用" ':'')+'aria-pressed="'+(x?.sex===sex&&x.id===id)+'" onclick="applyRival('+j+','+edit+','+Number(sex==='女')+','+id+')">'+(sex==='男'?malePic:pic)(id)+rivalCode({sex,id})+'</button>').join('')+'</div>':'<p>请先选择性别</p>'))
 }
 function applyRival(j,edit,k,id){
  const x={sex:['男','女'][k],id}
+ if(occupied(x.sex,id,j,edit))return
  if(edit){(g.rivals??=[])[j]=x;render();peopleView(j+2)}
- else{$('err').textContent='';drafts[j]=x;draftView(j);$('modal').close()}
+ else{$('err').textContent='';drafts[j]=x;draftView(j);syncPortraits();$('modal').close()}
 }
 function rivalCard(p,j){
  const x=rival(p,j)
