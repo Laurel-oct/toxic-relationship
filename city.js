@@ -13,10 +13,7 @@ const districts=[
 districts.forEach((r,d)=>r[4]=[60,120,90,160,180,280,80,50,150][d])
 const skills='外貌 魅力 智慧 心机 情商 才艺 体能 意志 幸运'.split(' ')
 const artAt=i=>['place0.webp','place1.webp','place2.webp','place3.webp','wide1.webp','1.jpg','2.jpg','wide2.webp','wide3.webp'][+districts[i][2]]
-function aptitude(){
- let r=Math.random(),[lo,n]=r<.25?[45,10]:r<.6?[55,10]:r<.85?[65,10]:r<.95?[75,10]:r<.99?[85,5]:[90,6]
- return lo+Math.floor(Math.random()*n)
-}
+function aptitude(){return 45+Math.floor(Math.random()*18)}
 function talent(j){
  return [[/国际超模/,[0,1,6]],[/国家级运动员/,[6,7,1]],[/知名导演/,[5,2,4]],[/舞蹈演员|模特|演员/,[0,1]],[/律师|金融|分析|审计/,[2,3]],[/运动|滑雪|潜水|车手|教练|体育/,[6,7]],[/歌|乐|艺术|摄影|设计|画|舞|编剧|导演|吉他|鼓手|琴/,[5,1]],[/咖啡|花艺|烘焙|甜点/,[4,5]],[/公关|经纪|主理|经理|助理|销售|翻译/,[4,3]],[/旅行|向导|探险/,[8,6]]].find(([re])=>re.test(j))?.[1]||[2,7]
 }
@@ -34,7 +31,7 @@ function drawSheet(){
  }
  let j=val('job')
  $('jobGain').textContent=talent(j).map(i=>skills[i]+' +'+bonus(j,i)).join('　')
- $('attrGrid').innerHTML='<div class="row"><b>初始属性</b><button type="button" onclick="rollSheet()">重掷基础值</button></div><small>点击锁定一项基础值 · 换身份只更新加成</small><div class="nine">'+skills.map((s,i)=>'<button type="button" aria-pressed="'+(kept===i)+'" onclick="kept=kept==='+i+'?-1:'+i+';drawSheet()">'+(kept===i?'已锁 · ':'')+s+' <b>'+(sheet[i]+bonus(j,i))+'</b><small>'+sheet[i]+(bonus(j,i)?' + '+bonus(j,i):'')+'</small></button>').join('')+'</div>'
+ $('attrGrid').innerHTML='<div class="row"><b>初始属性</b><button type="button" onclick="rollSheet()">重掷基础值</button></div><small>基础值 45–62 · 点击锁定一项 · 换身份只更新加成</small><div class="nine">'+skills.map((s,i)=>'<button type="button" aria-pressed="'+(kept===i)+'" onclick="kept=kept==='+i+'?-1:'+i+';drawSheet()">'+(kept===i?'已锁 · ':'')+s+' <b>'+(sheet[i]+bonus(j,i))+'</b><small>'+sheet[i]+(bonus(j,i)?' + '+bonus(j,i):'')+'</small></button>').join('')+'</div>'
 }
 function town(p=g){
  if(!p.city){
@@ -63,7 +60,7 @@ function hours(d){
  return d===8?h<2?'午后开放':'':d===6&&h>2?'已收班':d===1&&g.t%7<1?'周日休息':d===0&&h===5?'闭馆':''
 }
 function cityMap(i=-1,m=0){
- pop('雾川市',cityButton(assignment()+' · '+g.world,'career()')+cityButton('兼职公告','jobsBoard()')+cityButton('今日行程','agenda()')+'<p>'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':' 约会'))+'</p><div class="atlas">'+districts.map(([a,b,,,fee],d)=>'<button onclick="visit('+[d,i,m]+')" style="background-image:linear-gradient(#17132040,#140e1cf2),url('+artAt(d)+')"><small>'+a+'区　'+(hours(d)||(+fee?'¥'+fee:'免费'))+'</small><strong>'+(i>=0&&!m&&visited(d,i)&&!town().dates?.[d+'-'+i]?.keepsake?'续篇 · ':'')+b+'</strong><small>'+esc(present(d))+'</small></button>').join('')+'</div><small>浏览免费 · 独行 1 点 · 同行 2 点。标价为基础体验及同行费用，打工免费入场。</small>'+secretButton())
+ pop('雾川市',mapEntry(i,m)+'<p>'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':' 约会'))+'</p><div class="atlas">'+districts.map(([a,b,,,fee],d)=>'<button onclick="visit('+[d,i,m]+')" style="background-image:linear-gradient(#17132040,#140e1cf2),url('+artAt(d)+')"><small>'+zoneNames[d]+'　'+(hours(d)||(+fee?'¥'+fee:'免费'))+'</small><strong>'+(i>=0&&!m&&visited(d,i)&&!town().dates?.[d+'-'+i]?.keepsake?'续篇 · ':'')+b+'</strong><small>'+esc(present(d))+'</small></button>').join('')+'</div><small>浏览免费 · 独行 1 点 · 同行 2 点。标价为基础体验及同行费用，打工免费入场。</small>'+secretButton())
 }
 function blocked(d,i){
  return hours(d)||(g.done?'今日已结束':g.ap<(i<0?1:2)?'活动点不足':balance()<+districts[d][4]?'余额不足':town().book.some(x=>x.day===g.t&&x.d===d)?'今天已经来过这里':'')
@@ -135,6 +132,7 @@ function resolveCity(k){
  let z=town();if(!z.pending)return
  let {i,j,m,via}=z.pending
  z.pair=[i,j];let msg=via+'\n'+shiftLink(j,m?[-1,-6,-2][k]:0,0,m?[1,4,2][k]:[1,2,1][k])+'\n'+shiftLink(i,[-8,2,-1][k],[-4,1,0][k],[5,0,1][k])
+ if(!k&&z.mail)(z.queue??=[]).push(z.mail)
  if(!k)z.mail={i,day:g.t,line:'我把剩下的时间空出来了。你没回来。',options:['「我欠你一次道歉。」','「当时我确实先走了。」']}
  cityNote(msg);delete z.pending;commitCity();pop('余波','<p>'+esc(msg)+'</p>'+cityButton('打开手机','mobile()'))
 }
@@ -235,7 +233,7 @@ function datePage(d,i){
 }
 function keepsakes(){
  let entries=Object.entries(town().dates||{}).filter(([,r])=>r.keepsake)
- return '<details><summary>双人纪念册 · '+entries.length+' / '+9*town().links.length+'</summary><p>和同一个人再去一次相同地点，留下专属回忆。</p>'+entries.map(([key,r])=>{
+ return privateAlbum()+'<details><summary>双人纪念册 · '+entries.length+' / '+9*town().links.length+'</summary><p>和同一个人再去一次相同地点，留下专属回忆。</p>'+entries.map(([key,r])=>{
  let [d,i]=key.split('-').map(Number)
  return '<div class="note"><img loading="lazy" class="land" src="'+artAt(d)+'"><small>DAY '+r.day+' · '+esc(nameAt(g,i+1))+' · '+districts[d][1]+'</small><h3>'+afterDates[d][0]+'</h3><p>'+esc(r.keepsake)+'</p></div>'
  }).join('')+'</details>'

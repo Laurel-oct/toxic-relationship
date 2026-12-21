@@ -32,9 +32,9 @@ function lobby(){
  <picture><source media="(orientation:portrait)" srcset="tall${light}.webp"><img src="wide${light}.webp" alt=""></picture>
  <div class="dayline"><div><small>DAY ${String(g.t).padStart(2,'0')}　星期${'一二三四五六日'[(g.t-1)%7]}</small><div class="clock">${time}</div></div>
  <div class="ledger"><span>活动点 <strong>${g.ap} / 5</strong></span><span>资金 <strong>¥${balance().toLocaleString('en-US')}</strong></span><span>天气 <strong>${sky}</strong></span></div></div>
- <div class="chapter"><div><button class="shiftTag" onclick="career()">${assignment()} · ${life().attend?'已出勤':'休息日'}　${(g.t>1&&g.t%30===1)?'本月已结算':'学业与职业'}</button><button class="shiftTag" onclick="jobsBoard()">找兼职</button><br><small>${g.done?'今日回顾':'当前故事'}　/　${phase(g.t)}</small>
+ <div class="chapter"><div><button class="shiftTag" onclick="career()">${assignment()} · ${life().attend?'已出勤':'休息日'}　${(g.t>1&&g.t%30===1)?'本月已结算':life().rewarded===g.t?'奖金到账':'学业与职业'}</button><button class="shiftTag" onclick="jobsBoard()">找兼职</button><br><small>${g.done?'今日回顾':'当前故事'}　/　${phase(g.t)}</small>
  <h2>${esc(g.event)}</h2><p>${esc(g.done?g.log.at(-1).out:g.story.split('\n')[0])}</p>
- <button class="primary" onclick="render()">${g.done?'查看结果':'继续剧情'}</button>${g.done&&g.end==null?'<button onclick="next()">下一天</button>':''}<button onclick="slots()">存档</button></div></div>
+ <button class="primary" onclick="render()">${g.done?'查看结果':'继续剧情'}</button>${g.done&&g.end==null?'<button onclick="next()">下一天</button>':''}${calendarButton()}<button onclick="slots()">存档</button></div></div>
  <nav>${labels.map((l,i)=>`<button onclick="roseOpen(${i})"><svg viewBox="0 0 24 24"><path d="${rosePaths[i]}"/></svg>${l}</button>`).join('')}</nav></section>`,1)
  document.body.dataset.sky=sky
  if(town().pending)encounter()

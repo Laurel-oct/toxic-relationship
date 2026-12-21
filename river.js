@@ -47,7 +47,7 @@ function thread(i){
  let recent=town().chat?.filter(x=>x.i===i).slice(-12).reverse()||[]
  pop(esc(nameAt(g,i+1)),cityButton('所有联系人','mobile()')+itinerary(i)+routeInfo(i)+
  (inbox||'<p>没有待回复的消息。</p>')+
- cityButton('打电话 · 免费','ring('+i+')',!canRing(i))+cityButton('选地点约会 · 2 点','cityMap('+i+')',g.done||g.ap<2)+
+ cityButton('打电话 · 免费','ring('+i+')',!canRing(i))+cityButton('选地点约会 · 2 点','cityMap('+i+')',g.done||g.ap<2)+cityButton('私会 · 2 点','cityMap('+i+',1)',g.done||g.ap<2)+
  recent.map(x=>'<div class="letter"><small>第 '+x.day+' 天</small><p>'+esc(x.line)+'</p><p class="mine">'+esc(x.reply)+'</p><p>'+esc(x.after)+'</p></div>').join('')+'<details><summary>共同经历</summary>'+cityLog(i)+'</details>')
 }
 function recordChat(i,line,reply,after){

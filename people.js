@@ -22,7 +22,7 @@ function peopleView(i=0){
  const p=g;preparePeople(p)
  let a=p.npc[i-2],tags=['我','意中人',...p.npc.map((_,j)=>'嫉妒对象 '+ 'ABC'[j])]
  const tabs=tags.map((tag,j)=>'<button aria-pressed="'+(i===j)+'" onclick="peopleView('+j+')"><small>'+tag+'</small>'+esc(nameAt(p,j))+'</button>').join('')
- let rows=i===0?[['穿搭',outfit().map(j=>goods[j][0]).join(' · ')],['收入',(life().student?'生活费':'月薪')+' ¥'+pay()],['年龄',p.age+' 岁'],['身份',p.job],['外貌',p.look],['表面性格',p.face],['真实状态',p.inner],['依恋模式',p.att],['童年阴影',p.past],['他叫你',p.nick],['心动原因',p.why.join('。')]]:i===1?[['年龄',p.hage+' 岁'],['身份',p.role],['表面性格',p.nature],['依恋模式',p.ha],['你叫他',p.call],['主要模式',types[p.m[0]]],['次要模式',p.m.slice(1).map(x=>types[x]).join('、')]]:[['性别',rival(p,i-2)?.sex||'待选择'],['身份',a[1]],['气质',a[2]],['与你的关系',a[3]],['与他的关系',a[4]],['真实感情',a[5]],['本回合',p.n&&p.nid===i-2?'已介入':'未介入']]
+ let rows=i===0?[['穿搭',outfit().map(j=>goods[j][0]).join(' · ')],['收入',(life().student?'生活费':'月薪')+' ¥'+pay()],['年龄',p.age+' 岁'],['身份',p.job],['职级',jobTitle()],['居所',assetName('flat')],['车辆',assetName('car')],['外貌',p.look],['表面性格',p.face],['真实状态',p.inner],['依恋模式',p.att],['童年阴影',p.past],['他叫你',p.nick],['心动原因',p.why.join('。')]]:i===1?[['年龄',p.hage+' 岁'],['身份',p.role],['表面性格',p.nature],['依恋模式',p.ha],['你叫他',p.call],['主要模式',types[p.m[0]]],['次要模式',p.m.slice(1).map(x=>types[x]).join('、')]]:[['性别',rival(p,i-2)?.sex||'待选择'],['身份',a[1]],['气质',a[2]],['与你的关系',a[3]],['与他的关系',a[4]],['真实感情',a[5]],['本回合',p.n&&p.nid===i-2?'已介入':'未介入']]
  let metrics=i===0?meter('执着值',p.v[0])+meter('不安触发',p.v[1])+meter('剩余行动点',p.ap,5):i===1?meter('对你的心动',p.h)+meter('不安触发',p.a):npcLabels.slice(1).map((n,j)=>meter(n,p.people[i-2][j+1])).join('')
  if(i>0)metrics+=linkPanel(i-1)
  else metrics+=skills.map((s,k)=>meter(s,valueAt(k))).join('')
