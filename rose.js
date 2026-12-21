@@ -11,7 +11,7 @@ const rosePaths=[
 function roseState(){
  let r=g.rose||{}
  let owned=goods.map((_,i)=>i).filter(i=>!i||Array.isArray(r.owned)&&r.owned.includes(i))
- return g.rose={owned,wear:r.wear<8&&owned.includes(r.wear)?r.wear:0,wall:validNum(r.wall,3)?r.wall:3}
+ return g.rose={owned,wear:!isDress25(r.wear)&&owned.includes(r.wear)?r.wear:0,wall:validNum(r.wall,3)?r.wall:3}
 }
 function roseClock(){
  let i=g.done?5:5-g.ap
@@ -25,19 +25,22 @@ function storyArt(){
  document.body.dataset.sky=roseClock().sky
 }
 function lobby(){
- preparePeople(g);town();roseState();onDay();sceneMusic(2)
+ preparePeople(g);town();roseState();onDay();checkHeat25();sceneMusic(2)
+ let upgraded=life().showUpgrade&&!town().pending&&!daily().ill
+ if(upgraded)delete life().showUpgrade
  try{save(0,g)}catch{alert('自动保存失败，请导出存档。')}
  const {time,light,sky}=roseClock(),labels=['地图',town().mail?'手机 · '+messages().length:'手机','人物','邀约','养成','商城','衣柜','回忆']
  screen(`<section class="rose">
  <picture><source media="(orientation:portrait)" srcset="tall${light}.webp"><img src="wide${light}.webp" alt=""></picture>
- <div class="dayline"><div><small>DAY ${String(g.t).padStart(2,'0')}　星期${'一二三四五六日'[(g.t-1)%7]}</small><div class="clock">${time}</div></div>
+ <div class="dayline"><div><small>DAY ${String(today()).padStart(2,'0')}　星期${'一二三四五六日'[(today()-1)%7]}</small><div class="clock">${time}</div></div>
  <div class="ledger"><span>活动点 <strong>${g.ap} / 5</strong></span><span>资金 <strong>¥${balance().toLocaleString('en-US')}</strong></span><span>天气 <strong>${sky}</strong></span></div></div>
- <div class="chapter"><div><button class="shiftTag" onclick="career()">${assignment()} · ${life().attend?'已出勤':'休息日'}　${(g.t>1&&g.t%30===1)?'本月已结算':life().rewarded===g.t?'奖金到账':'学业与职业'}</button><button class="shiftTag" onclick="jobsBoard()">找兼职</button><br><small>${g.done?'今日回顾':'当前故事'}　/　${phase(g.t)}</small>
+ ${dayTools()}
+ <div class="chapter"><div><button class="shiftTag" onclick="career()">${assignment()} · ${shiftName()}　${(today()>1&&today()%30===1)?'本月已结算':life().rewarded===today()?'奖金到账':'学业与职业'}</button><button class="shiftTag" onclick="jobsBoard()">找兼职</button><br><small>${g.done?'今日回顾':'当前故事'}　/　${phase(g.t)}</small>
  <h2>${esc(g.event)}</h2><p>${esc(g.done?g.log.at(-1).out:g.story.split('\n')[0])}</p>
  <button class="primary" onclick="render()">${g.done?'查看结果':'继续剧情'}</button>${g.done&&g.end==null?'<button onclick="next()">下一天</button>':''}${calendarButton()}<button onclick="slots()">存档</button></div></div>
  <nav>${labels.map((l,i)=>`<button onclick="roseOpen(${i})"><svg viewBox="0 0 24 24"><path d="${rosePaths[i]}"/></svg>${l}</button>`).join('')}</nav></section>`,1)
  document.body.dataset.sky=sky
- if(town().pending)encounter()
+ if(town().pending)encounter();else if(daily().ill)hospital();else if(upgraded)showRelease25()
 }
 function activityButton(i){
  return g.spent.includes(i)?activityCard(g,i):`<button class="roseAct" onclick="roseDo(${i})" ${g.done||g.ap<cost[i]?'disabled':''}>${acts[i]}<span>${g.done?'今日已结束':g.ap<cost[i]?'活动点不足':cost[i]?'−'+cost[i]+' 点':'免费'}</span></button>`
@@ -45,9 +48,11 @@ function activityButton(i){
 let currentRose=0
 function roseDo(i){
  if(g.done||g.spent.includes(i)||g.ap<cost[i])return
+ if(!effort(cost[i]?6:2,0,!cost[i]))return
  activity(g,i);g.ap-=cost[i];g.spent.push(i);lobby();roseOpen(currentRose)
 }
 function roseOpen(i){
+ if(resting()&&![1,2,5,6,7].includes(i))return hospital()
  currentRose=i
  if(town().pending)return encounter()
  if(i===0)return cityMap()

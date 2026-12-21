@@ -36,35 +36,36 @@ function phoneList(){
 function mobile(){
  if(town().pending)return encounter()
  currentRose=1
- pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+phoneList()+'<div class="riverApps">'+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','g.rose.wall=(g.rose.wall+1)%4;lobby();mobile()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>')
+ pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>')
 }
 function agenda(){
  pop('今日行程','<small>雾川市 · '+roseClock().sky+'　选择当前时段可前往偶遇。主动邀约可另选地点。</small>'+town().links.map((_,i)=>'<h3>'+esc(nameAt(g,i+1))+'</h3>'+itinerary(i)).join('')+secretButton()+cityButton('返回手机','mobile()'))
 }
 function thread(i){
  if(town().pending)return encounter()
- let all=messages(),inbox=all.map((m,j)=>m.i!==i?'':'<div class="letter"><small>第 '+esc(m.day)+' 天 · 待回复</small><p>'+esc(m.line)+'</p>'+m.options.map((s,k)=>cityButton(s,'answerCity('+k+','+j+',true)',g.done)).join('')+'</div>').join('')
+ let all=messages(),inbox=all.map((m,j)=>m.i!==i?'':'<div class="letter"><small>第 '+esc(m.day)+' 天 · 待回复</small><p>'+esc(m.line)+'</p>'+m.options.map((s,k)=>cityButton(s,'answerCity('+k+','+j+',true)',g.done&&!daily().ward)).join('')+'</div>').join('')
  let recent=town().chat?.filter(x=>x.i===i).slice(-12).reverse()||[]
  pop(esc(nameAt(g,i+1)),cityButton('所有联系人','mobile()')+itinerary(i)+routeInfo(i)+
  (inbox||'<p>没有待回复的消息。</p>')+
- cityButton('打电话 · 免费','ring('+i+')',!canRing(i))+cityButton('选地点约会 · 2 点','cityMap('+i+')',g.done||g.ap<2)+cityButton('私会 · 2 点','cityMap('+i+',1)',g.done||g.ap<2)+
+ cityButton('打电话 · 0 点 · 体力 −2','ring('+i+')',!canRing(i))+cityButton('选地点约会 · 2 点','cityMap('+i+')',resting()||g.done||g.ap<2)+cityButton('私会 · 2 点','cityMap('+i+',1)',resting()||g.done||g.ap<2)+
  recent.map(x=>'<div class="letter"><small>第 '+x.day+' 天</small><p>'+esc(x.line)+'</p><p class="mine">'+esc(x.reply)+'</p><p>'+esc(x.after)+'</p></div>').join('')+'<details><summary>共同经历</summary>'+cityLog(i)+'</details>')
 }
 function recordChat(i,line,reply,after){
  let z=town();(z.chat??=[]).push({i,day:g.t,line,reply,after});z.chat=z.chat.slice(-160)
 }
-function canRing(i){return !g.done&&!town().pending&&town().calls?.[i]!==g.t}
+function canRing(i){return (!g.done||daily().ward)&&!town().pending&&town().calls?.[i]!==today()}
 function ring(i,k){
  if(!canRing(i))return
  let d=schedule(i,Math.min(slotNow(),4)),name=nameAt(g,i+1),noise=['书页翻动的轻响','电梯抵达的提示音','水壶碰到花架的声音','咖啡机的蒸汽声','检票员在提醒观众关机','有人在试麦','柜员在核对邮编','风把话音吹得断断续续','唱针落下的沙沙声'][d]
  let line='电话接通了。'+noise+'。\n「怎么了？」'
  let options=['「没事，就是想听听你的声音。」','「你旁边还有谁？」','「你先忙，我晚点再找你。」']
- if(k==null)return pop('通话 · '+esc(name),'<p>'+line+'</p>'+options.map((q,j)=>cityButton(q,'ring('+i+','+j+')')).join('')+'<small>免费通话，每人每天一次。</small>')
+ if(k==null)return pop('通话 · '+esc(name),'<p>'+line+'</p>'+options.map((q,j)=>cityButton(q,'ring('+i+','+j+')')).join('')+'<small>体力 −2，每人每天一次。</small>')
  let anxious=!i&&g.ha===attach[0],avoid=!i&&g.ha===attach[1]
  let after=[avoid?'「哦。」那边静了几秒。你正想挂断，又听见一句「等一下」。':anxious?'「我一直以为你不会打了。」':'「那我换个安静的地方，你别挂。」',
  '「连打个电话，也得先问这个吗？」那头的声音远了。',
  anxious?'「晚点是几点？」':'「好。」你们都没有先按下挂断。'][k]
- let z=town();(z.calls??={})[i]=g.t;
+ if(!effort(2,k===1?-3:1,true))return
+ let z=town();(z.calls??={})[i]=today();
  recordChat(i,line,options[k],after)
  let msg='通话 · 免费\n'+options[k]+'\n'+after+'\n'+shiftLink(i,[2,-1,1][k],0,k===1?1:0)
  cityNote(msg,i);lobby();pop('通话结束','<p>'+esc(msg)+'</p>'+cityButton('查看私信','thread('+i+')'))
@@ -84,7 +85,8 @@ function chance(d,i,k){
  if(blocked(d,-1)||town().pending||schedule(i)!==d)return
  let [line,a,b]=chanceScenes[d],name=nameAt(g,i+1),fee=+districts[d][4]
  if(k==null)return pop('偶遇 · '+esc(name),'<p>'+line+'</p><small>1 点 · ¥'+fee+'</small>'+[a,b].map((s,j)=>cityButton(s,'chance('+[d,i,j]+')')).join('')+cityButton('先离开','cityMap()'))
- let z=town();g.ap--;post(-fee,districts[d][1]+'偶遇')
+ let z=town();if(!effort(7,2))return
+ g.ap--;post(-fee,districts[d][1]+'偶遇')
  let outcome=k?'对方的笑意停了一下。「你真想知道，还是已经替我想好了？」':'对方低头笑了。「我还在想，今天会不会遇见你。」'
  if(!i&&d===0&&z.students[1]&&!z.known.includes(1)){z.known.push(1);outcome+='\n借阅机提示他取回学生证。你第一次知道他还在这里念书。'}
  let msg=districts[d][1]+' · 偶遇 −1 点 · −¥'+fee+'\n'+[a,b][k]+'\n'+outcome+'\n'+shiftLink(i,k?1:3,0,0)
@@ -104,6 +106,7 @@ function forecastText(k){
  if(g.done||town().pending||life().forecast===g.t)return
  let sky=roseClock().sky,a=weatherMail[sky][Math.floor(g.t/3)%2]
  if(k==null)return pop('来自 '+esc(g.him),'<p>'+a[0]+'</p>'+a.slice(1).map((s,j)=>cityButton(s,'forecastText('+j+')')).join(''))
+ if(!effort(2,0,true))return
  life().forecast=g.t
  let after=k?'聊天框里的「正在输入」消失了。过了几分钟，他回了一句「算我多心」。':'「好。」他又撤回，重新发来一句「我等你」。'
  recordChat(0,a[0],a[k+1],after)

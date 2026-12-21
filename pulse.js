@@ -1,0 +1,269 @@
+// 日历日与主线回合分开计时，住院不替玩家做剧情选择。
+function daily(){
+ const z=town()
+ return z.daily??={energy:100,mood:85,clean:90,knowledge:0,cook:0,offset:0,ward:0,ill:0,absent:0,out:false,box:[0,0,0,0,0,0],night:[],notice:''}
+}
+const roll25=(a,b)=>a+Math.floor(Math.random()*(b-a+1))
+function today(){return g.t+daily().offset}
+function resting(){return daily().ward||daily().ill}
+function lowCheck(){
+ const v=daily()
+ if(v.ward||v.ill||g.end!=null)return
+ let gap=Math.max(20-v.energy,30-v.mood)
+ if(gap>0){
+ v.ill=gap>11||v.energy<20&&v.mood<30?3:gap>5?2:1
+ v.excused=today()
+ cityNote('身体不适 · '+(v.energy<20?'体力不足':'心情低落')+'，需住院 '+v.ill+' 天。')
+ }
+}
+function adjust25(e=0,m=0,c=0){
+ let v=daily(),before=[v.energy,v.mood,v.clean]
+ v.energy=limit100(v.energy+e);v.mood=limit100(v.mood+m);v.clean=limit100(v.clean+c)
+ lowCheck()
+ return difference(before,[v.energy,v.mood,v.clean]).map((n,i)=>n?['体力','心情','清洁'][i]+(n>0?' +':' ')+n:'').filter(Boolean).join(' · ')
+}
+function effort(e=2,m=0,remote=false){
+ if(town().pending){encounter();return false}
+ if(daily().ill||daily().ward&&!remote){hospital();return false}
+ if(g.end!=null)return false
+ adjust25(-e,m)
+ return true
+}
+function vitals(){
+ let v=daily()
+ return '<div class="pulse25">'+['energy','mood','clean'].map((k,i)=>'<div class="'+(v[k]<[35,45,25][i]?'low25':'')+'"><span>'+['体力','心情','清洁'][i]+' <b>'+v[k]+'</b></span><progress aria-label="'+['体力','心情','清洁'][i]+'" max="100" value="'+v[k]+'"></progress></div>').join('')+'</div>'
+}
+function dayTools(){
+ let v=daily()
+ return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':(dueShift()?'<button class="check25" onclick="attendance()">'+(life().student?'去上课':'上班打卡')+' · 0 点</button>':'')+'<button onclick="myPlace()">回家</button><button onclick="hospital()">医院</button>')+'<button onclick="bag()">背包 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
+}
+function shiftName(){
+ return daily().out?'待业':life().attend?'已出勤':daily().hired===today()?'已入职':daily().excused===today()?'病假':isWeekday()?'待出勤':'休息日'
+}
+function isWeekday(){return (today()-1)%7<5}
+function dueShift(){return !g.done&&g.end==null&&isWeekday()&&!life().attend&&!daily().out&&!resting()&&daily().excused!==today()&&daily().closed!==today()}
+function attendance(auto=false){
+ if(!dueShift()||town().pending)return
+ let l=life(),v=daily(),s=l.student
+ if(!effort(s?6:8,s?-1:-3))return
+ l.attend=true;v.absent=0;v.notice='';l.performance=limit100(l.performance+1)
+ l.xp+=s?1:2
+ let [i,j]=promoStats()
+ if(!s){l.points[i]++;l.points[j]++}
+ let line=s?['补齐上周的课堂笔记','在研讨课上展示案例','复核实验结果','交了小组报告','完成随堂测验']:['确认本周交付日期','在晨会上说明进度','修订被退回的方案','陪新人核对交接细节','提交本周成果']
+ let msg=assignment()+' · '+line[(today()-1)%7]+'\n'+(s?'学业经验 +1 · 体力 −6 · 心情 −1':'职场经验 +2 · 体力 −8 · 心情 −3\n'+techniques[i]+'技能 +1 · '+techniques[j]+'技能 +1')+' · 不扣行动点'
+ cityNote(msg)
+ if(!auto){lobby();pop('已出勤','<p>'+esc(msg)+'</p>'+cityButton('查看进度','career()'))}
+}
+function finalizeShift(){
+ let v=daily(),l=life()
+ if(v.closed===today())return
+ if(dueShift()&&!l.student){
+ v.absent++;l.performance=limit100(l.performance-10)
+ if(v.absent>=5&&Math.random()<.5){
+ v.out=true;v.notice='人事通知 · 连续缺勤 '+v.absent+' 个工作日，劳动关系解除。请在手机「招聘」预约面试。'
+ l.rank=0
+ }else v.notice='连续缺勤 '+v.absent+' 个工作日。'+(v.absent>=5?'人事发出最后警告。':'满 5 天起每天有 50% 概率被辞退。')
+ cityNote(v.notice)
+ }
+ v.closed=today()
+}
+function shiftPrompt(k){
+ if(!dueShift()||life().student)return false
+ pop('今天还没有打卡','<p>结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton('先打卡 · 体力 −8 · 心情 −3','attendance()')+cityButton('确认缺勤并继续','choose('+k+',true)')+cityButton('返回','modal.close()'))
+ return true
+}
+function payday(){
+ let l=life(),d=today(),month=Math.floor((d-1)/30)
+ if(!daily().out)bonusPay(l)
+ if(month<=l.paid)return
+ l.paid=month
+ if(daily().out&&!l.primaryStudent){if(rent25())post(-rent25(),'月租');return}
+ let title=l.student||daily().out?'生活费':'工资'
+ post(pay(),title);cityNote(title+'到账 +'+money(pay()));if(rent25()){post(-rent25(),'月租');cityNote('支付房租 −'+money(rent25()))}
+}
+function onDay(){
+ let l=life(),v=daily()
+ if(l.last>=g.t)return
+ if(v.notice.startsWith('已出院')||v.hired===today()-1)v.notice=''
+ if(l.last&&v.discharge!==today()-1)adjust25(22,6,-6)
+ l.last=g.t;l.attend=false;payday()
+ if(v.apply&&v.apply.day<=today())v.notice='面试时间已到，请打开手机「招聘」参加面试。'
+}
+function careerStatus(){
+ const v=daily(),l=life()
+ return '<p>'+shiftName()+'　'+(l.student?'学业':'职场')+'经验 '+l.xp+'　兼职 '+l.work+' 次</p>'+(l.student?'':('<small>连续缺勤 '+v.absent+' 个工作日。满 5 天起，每天缺勤有 50% 概率被开除。周末与病假除外。</small>'))+
+ (dueShift()?cityButton(l.student?'去上课 · 体力 −6 · 0 点':'上班打卡 · 体力 −8 · 经验 +2 · 0 点','attendance()'):'')
+}
+const vacancies=[
+ ['雾川数据','数据分析师','拿到两份结论相反的报表，你会先做什么？',['先对照样本范围和统计日期','选一份结果好看的汇报'],0,'你圈出了月底那笔跨期记录。面试官把第二份表翻了过来，背面正写着同一个日期。'],
+ ['南艺工作室','摄影师','客人说拍得很漂亮，却不像自己。你怎么做？',['继续精修五官','请她选一张喜欢的生活照，重新找光'],1,'她把头发别到耳后，说刚才那一瞬间最自在。你把试拍照片递给了她。'],
+ ['星港百货','运营专员','联名款售罄，还有客人在门口排队。',['先告知库存，再征得同意登记到货提醒','等所有人进店再解释'],0,'经理看了眼你写的告示，把笔递给你。「第一天就由你负责现场吧。」'],
+ ['旧城烘焙','烘焙师','开店前发现第一炉面包没有发起来。',['按原价出售','隔离这批，排查醒发温度，调整出炉时间'],1,'你重新排了批次。第一位客人推门时，刚好赶上第一盘小餐包。']
+]
+function hiring(){
+ let v=daily(),a=v.apply
+ pop('雾川招聘',v.out||life().student?(a?'<h3>'+vacancies[a.id][0]+' · '+vacancies[a.id][1]+'</h3><p>第 '+a.day+' 天起可面试，病假期间保留名额。入职后职级和职场经验从新人开始，技能保留。</p>'+cityButton('参加面试 · 1 点 · 体力 −6','interview()',g.done||resting()||today()<a.day||!g.ap)+cityButton('取消预约','bookJob(-1)'):'<p>预约不扣行动点，体力 −2。次日起可参加面试。</p>'+vacancies.map(([firm,job],j)=>cityButton(firm+' · '+job+(life().primaryStudent?' · 实习 ¥5,000':' · 助理 ¥6,000')+' / 月　预约','bookJob('+j+')',g.done&&!daily().ward)).join('')):'<p>目前'+(life().student?'正在就读':'已有工作')+'。被辞退后可在此预约面试。</p>'+vacancies.map(a=>'<p>'+a[0]+' · '+a[1]+'</p>').join(''))
+}
+function bookJob(j){
+ let v=daily()
+ if(!v.out&&!life().student||g.done&&!v.ward||j>=0&&(v.apply||!vacancies[j])||!effort(2,0,true))return
+ if(j<0)delete v.apply
+ else v.apply={id:j,day:today()+1}
+ v.notice=j<0?'已取消面试。':'已预约第 '+v.apply.day+' 天的面试。'
+ cityNote(v.notice);lobby();hiring()
+}
+function interview(k){
+ let v=daily(),l=life(),a=v.apply
+ if(!v.out&&!l.student||!a||today()<a.day||!g.ap||g.done||resting()||town().pending)return
+ let [firm,job,q,opts,ok,story]=vacancies[a.id]
+ if(k==null)return pop(firm+' · 面试','<p>'+q+'</p>'+opts.map((s,i)=>cityButton(s,'interview('+i+')')).join(''))
+ if(!effort(6,k===ok?6:-5))return
+ g.ap--;delete v.apply
+ if(k===ok){
+ v.out=false;v.absent=0;v.hired=v.excused=today();g.job=job;l.student=false;l.dual=l.primaryStudent;l.rank=l.entry;l.xp=0;l.performance=100;l.team=coworkers25.map(()=>[15,10,0])
+ v.notice=firm+' · 录用为'+job+'，下个工作日开始打卡。'
+ }else v.notice='面试未通过。手机招聘中可以重新预约。'
+ cityNote(v.notice);lobby();pop('面试结果','<p>'+(k===ok?story:'面试官收起了笔记。「我们更看重你如何处理事情的后果。」')+'</p><p>'+v.notice+'</p>'+cityButton(k===ok?'查看职业':'重新预约',k===ok?'career()':'hiring()'))
+}
+const beauty25=[['清透护理',1000,1],['光感焕肤',2500,3],['轮廓精修',5000,5],['高级光影管理',18800,5,8],['臻享形象设计',39800,5,15],['私人焕颜计划',86800,5,30]]
+function hospital(){
+ if(town().pending)return encounter()
+ let v=daily(),help=v.ill
+ if(help)return pop('急诊 · 雾川市立医院','<p>耳边的声音越来越远。再睁眼时，你已经躺在急诊观察室。'+(v.energy<20?'体力低于 20。':'心情低于 30。')+'</p><p>'+['','轻度不适','明显虚弱','严重透支'][help]+' · 需留院 '+help+' 天。病假不计缺勤，急诊不扣行动点与资金。</p>'+cityButton('办理住院 · '+help+' 天','admit()'))
+ if(v.ward)return pop('住院部 · 剩余 '+v.ward+' 天','<p>第 '+today()+' 天。床头摆着一杯温水，窗外的梧桐树影落在被角。主线暂时停在原处。住院期间可用手机、购物和使用背包，暂停出勤、学习、打工和约会。</p>'+cityButton('手机','mobile()')+cityButton('商城','shop()')+cityButton('背包','bag()')+cityButton(v.ward===1?'休养一天并出院':'休养一天','wardDay()'))
+ pop('雾川市立医院','<p>可用资金 '+money(balance())+' · 活动点 '+g.ap+'</p><h3>日间住院</h3><small>主动住院当次完成，体力和心情净增 40，不占用下一天。</small>'+cityButton('办理日间住院 · ¥3,500 · 1 点','clinic(0)',g.done||!g.ap||balance()<3500)+'<h3>医美中心</h3><small>每日任选一项 · 1 点 · 体力 −4</small>'+beauty25.map(([s,f,n,b],j)=>cityButton(s+' · '+money(f)+' · 外貌 +'+n+' · 审美 +'+(b||n)+(b?' · 心情 +10':''),'clinic('+(j+1)+')',g.done||!g.ap||balance()<f||v.beauty===today())).join('')+cityButton('返回地图','cityMap()'))
+}
+function clinic(j){
+ let v=daily(),[name,fee,n]=j?beauty25[j-1]:['日间住院',3500,40]
+ if(!g.ap||g.done||resting()||balance()<fee||j&&v.beauty===today()||town().pending)return
+ g.ap--;post(-fee,name)
+ let msg
+ if(j){v.beauty=today();msg=grow(0,n,beauty25[j-1][3]||n)+' · '+adjust25(-4,j>3?10:0)}
+ else msg=adjust25(40,40)||'体力和心情已满'
+ cityNote(name+' · '+msg);lobby();pop(name,'<p>−1 点 · −'+money(fee)+'\n'+msg+'</p>'+cityButton('返回医院','hospital()'))
+}
+function admit(){
+ let v=daily()
+ if(!v.ill||town().pending)return
+ v.ward=v.ill;v.ill=0;v.excused=today()
+ cityNote('入院休养 '+v.ward+' 天');lobby();hospital()
+}
+function wardDay(){
+ let v=daily()
+ if(!v.ward||town().pending)return
+ v.offset++;v.excused=today();life().attend=false
+ payday()
+ adjust25(40,40,12)
+ v.ward--
+ if(!v.ward){
+ v.discharge=today();v.notice='已出院 · 今天记为病假，主线和出院前的剩余行动点已保留。'
+ cityNote(v.notice)
+ }
+ lobby()
+ if(v.ward)hospital()
+ else pop('出院','<p>'+v.notice+'</p>'+cityButton('返回大厅','modal.close()'))
+}
+const rooms25=[
+ ['卧室','床头的阅读灯下，手机屏幕还亮着。',[['休息睡觉','体力 +20 · 心情 +20'],['晚安问候','打开联系人 · 0 点 · 体力 −2']]],
+ ['卫生间','热水溅在瓷砖上，镜子蒙上一层薄雾。',[['洗澡','体力 +10 · 心情 +10 · 清洁 +30'],['洗漱','体力 +7 · 心情 +10 · 清洁 +15']]],
+ ['书房','书脊间露出一角旧相纸。桌上还有几封没寄出的信。',[['阅读','学识 +1–3 · 表达技能 +1–3'],['整理书桌','清洁 +5 · 心情 +5 · 意志 +1'],['冲洗旧照片','心情 +5 · 才艺 +1–2 · 可能触发回忆']]],
+ ['客厅','遥控器躲进了靠垫底下。窗外，整座城正在慢慢变色。',[['看电视','体力 +3 · 心情 +7 · 沟通技能 +1 · 情商 +1–2'],['眺望窗外','心情 +5 · 观察技能 +1–3']]],
+ ['厨房','冰箱上贴着一张小小的手写菜单。',[['试做新菜','心情 +5 · 烹饪技能 +1–3'],['制作便当','选菜 · ¥300 · 烹饪技能 +4']]]
+]
+function roomsMenu(){
+ return '<div class="rooms25">'+rooms25.map(([s,,opts],i)=>'<button onclick="room25('+i+')"><b>'+s+'</b><small>'+opts.map(a=>a[0]).join(' · ')+'</small></button>').join('')+'<button onclick="bag()"><b>背包</b><small>查看或赠送便当</small></button></div>'
+}
+function room25(i){
+ if(resting())return hospital()
+ let [name,desc,opts]=rooms25[i]
+ pop(name,'<p>'+desc+'</p>'+opts.map(([s,txt],j)=>cityButton(s+'　'+txt+(i===0&&j===1?'':' · 1 点'+(i===2||i===3&&j||i===4?' · 体力 −4':'')),'houseAct('+[i,j]+')',g.done||!g.ap&&!(i===0&&j===1))).join('')+cityButton('回到家中','myPlace()'))
+}
+function houseAct(i,j){
+ if(g.done||resting()||town().pending)return
+ let id=i*10+j,v=daily(),l=life(),name=rooms25[i][2][j][0],msg='',who=-1
+ if(id===1)return nightList()
+ if(!g.ap)return
+ if(id===41)return menu25()
+ g.ap--
+ if(id===0)msg='你把手机翻扣在床头。这一觉没有梦。\n'+adjust25(20,20)
+ if(id===10)msg='热水冲走了肩头的疲倦。\n'+adjust25(10,10,30)
+ if(id===11)msg='你擦干脸，把乱发拢到耳后。\n'+adjust25(7,10,15)
+ if(id===20){
+ let a=roll25(1,3),b=roll25(1,3);v.knowledge+=a;l.points[1]+=b
+ msg='你重新读了一遍最喜欢的段落，合上书，用自己的话讲了一次。\n学识 +'+a+' · 表达技能 +'+b+' · '+adjust25(-4)
+ }
+ if(id===21)msg='你终于把过期车票收进了抽屉。\n'+grow(7,1)+' · '+adjust25(-4,5,5)
+ if(id===22){
+ msg='相纸在红灯下渐渐有了颜色。\n'+grow(5,roll25(1,2))+' · '+adjust25(-4,5)
+ if(Math.random()<.45){
+ who=roll25(0,town().links.length-1)
+ msg+='\n'+nameAt(g,who+1)+pick(['在合照边缘替你挡着刺眼的阳光。你发去照片，对方回了一张同一天拍的你。','的围巾占了半张照片。你这才想起，那天突然降温，有个人把围巾分给了你一半。','正看向镜头外的你。你发去照片，对方隔了很久才回：「原来当时这么明显。」'])+'\n'+shiftLink(who,roll25(3,6),0,0)
+ }}
+ if(id===30)msg='访谈末尾，主持人终于问出了你也好奇的问题。\n'+grow(4,roll25(1,2),1)+' · '+adjust25(3,7)
+ if(id===31){let a=roll25(1,3);l.points[8]+=a;msg='街对面的花店换了橱窗。你第一次发现，店猫每天都趴在同一束花旁边。\n观察技能 +'+a+' · '+adjust25(-4,5)}
+ if(id===40){let a=roll25(1,3);v.cook+=a;msg='你试着在最后加了一点柠檬皮屑，香气一下子亮了起来。\n烹饪技能 +'+a+' · '+adjust25(-4,5)}
+ cityNote(name+' · '+msg,who);lobby();pop(name,'<p>'+esc(msg)+'</p>'+cityButton('继续 · '+rooms25[i][0],'room25('+i+')')+cityButton('回到家中','myPlace()'))
+}
+const dishes25=['照烧鸡腿饭','柠香三文鱼','番茄牛腩饭','香菇素什锦','玉子烧饭团','咖喱虾仁饭']
+function taste(i){
+ return Array.from(nameAt(g,i+1)).reduce((s,c)=>s+c.codePointAt(0),i*5)%dishes25.length
+}
+function tastes(){return '<p>'+town().links.map((_,i)=>esc(nameAt(g,i+1))+' 喜欢 '+dishes25[taste(i)]).join('<br>')+'</p>'}
+const lunchHelp='<small>自己吃 · 体力与心情各净增 5，随机技能 +1。赠送 · 对方好感 +3、暧昧 +3–5，命中喜好额外好感 +1。使用不扣行动点，送礼消耗 2 体力。</small>'
+function menu25(){
+ pop('制作便当','<p>1 点 · 体力 −4 · ¥300 · 烹饪技能 +4</p>'+lunchHelp+tastes()+dishes25.map((s,i)=>cityButton(s,'pack25('+i+')',g.done||!g.ap||balance()<300||resting())).join('')+cityButton('打开背包','bag()'))
+}
+function pack25(i){
+ if(!dishes25[i]||g.done||!g.ap||balance()<300||!effort(4))return
+ g.ap--;post(-300,dishes25[i]);daily().box[i]++;daily().cook+=4
+ let msg=dishes25[i]+'已装入背包 · 烹饪技能 +4 · ¥−300 · 1 点'
+ cityNote(msg);lobby();bag(msg)
+}
+function bag(msg=''){
+ let v=daily(),all=v.box.flatMap((n,i)=>n?[i]:[])
+ pop('随身背包',items25()+(msg?'<div class="note">'+esc(msg)+'</div>':'')+lunchHelp+'<p>烹饪技能 '+v.cook+'　学识 '+v.knowledge+'</p>'+(all.length?all.map(i=>cityButton(dishes25[i]+' × '+v.box[i],'lunch25('+i+')')).join('')+cityButton('随机挑一份','lunch25('+pick(all)+')'):'<p>背包里还没有便当。</p>')+(!resting()?cityButton('去厨房','room25(4)'):''))
+}
+function lunch25(i,j){
+ let v=daily()
+ if(!v.box[i]||town().pending||g.end!=null||g.done&&!v.ward)return
+ if(j==null)return pop(dishes25[i],lunchHelp+cityButton('自己吃','lunch25('+i+',-1)')+town().links.map((_,k)=>cityButton('送给 '+nameAt(g,k+1)+(taste(k)===i?' · 最爱':'') ,'lunch25('+[i,k]+')')).join('')+cityButton('返回','bag()'))
+ let msg=dishes25[i]+' · '
+ if(j===-1){
+ let r=roll25(0,9)
+ if(r===9)v.cook++;else life().points[r]++
+ msg+=adjust25(5,5)+' · '+(techniques[r]||'烹饪')+'技能 +1'
+ }else{
+ if(!town().links[j]||!effort(2,0,true))return
+ let fave=taste(j)===i
+ msg+=(fave?'「你怎么知道我最喜欢这个？」':'「收到啦。连筷子都替我备好了。」')+'\n'+shiftLink(j,fave?4:3,roll25(3,5),0)
+ recordChat(j,'收到一份便当',dishes25[i],fave?'我的最爱。下次轮到我给你做了。':'我会好好吃完的。')
+ }
+ v.box[i]--;cityNote(msg,j);lobby();bag(msg)
+}
+function nightList(){
+ pop('晚安问候','<p>每人每天一次 · 体力 −2 · 0 点<br>好感 +1–3 · 暧昧 +2–4</p>'+town().links.map((_,i)=>cityButton(nameAt(g,i+1)+(daily().night[i]===today()?' · 已道晚安':''),'goodnight('+i+')',daily().night[i]===today()||g.done&&!daily().ward)).join(''))
+}
+function goodnight(i){
+ let v=daily(),link=town().links[i]
+ if(!link||v.night[i]===today()||g.done&&!v.ward||!effort(2,0,true))return
+ v.night[i]=today()
+ let female=i&&rival(g,i-1)?.sex==='女'
+ let [a,b]=(female?[['今晚早点睡。','等我发完最后一张猫的照片。好啦，晚安。'],['明天还一起吃饭吗？','位置留着呢。做个好梦。'],['我关灯啦。','那我也关。今天谁先睡着谁赢。']]:link[0]>=70?[['晚安，明天见。','可我想听见你亲口说。电话接起来，好吗？'],['今晚的梦分你一半。','那我去哪里找你？上次见面的地方？'],['还醒着吗？','本来快睡着了。看到你的名字，又想多醒一会儿。']]:[['晚安。','对方也发来一句晚安。两条消息的时间一模一样。'],['窗外还有一盏灯亮着。','我刚关了。你那边呢？'],['早点睡。','等一下。今天那句没说完的话，明天留给我听。']])[(today()+i)%3]
+ recordChat(i,'夜间消息',a,b)
+ let msg='你　'+a+'\n'+nameAt(g,i+1)+'　'+b+'\n'+shiftLink(i,roll25(1,3),roll25(2,4),0)
+ cityNote(msg,i);lobby();pop('晚安','<p>'+esc(msg)+'</p>'+cityButton('返回联系人','nightList()'))
+}
+function changeWall25(){
+ if(!effort(1,0,true))return
+ g.rose.wall=(g.rose.wall+1)%4;lobby();mobile()
+}
+function validDaily25(p){
+ let v=p.city.daily,q=p.city.pending
+ if(q?.incoming&&(!validNum(q.variant,2)||!strings([q.place,q.msg])||typeof q.high!=='boolean'||q.i===q.j))return false
+ if(v===undefined)return true
+ if(!v||!['energy','mood','clean'].every(k=>validNum(v[k],100))||!validNum(v.ward,3)||!validNum(v.ill,3)||v.ward&&v.ill)return false
+ if(!['offset','knowledge','cook','absent'].every(k=>validNum(v[k],10000000))||typeof v.out!=='boolean'||typeof v.notice!=='string')return false
+ let d=p.t+v.offset
+ return seq(v.box,1000000)&&v.box.length===dishes25.length&&Array.isArray(v.night)&&v.night.every(n=>n==null||validNum(n,d))&&['excused','closed','beauty','discharge'].every(k=>v[k]==null||validNum(v[k],d))&&(!v.apply||validNum(v.apply.id,vacancies.length-1)&&validNum(v.apply.day,d+1))
+}

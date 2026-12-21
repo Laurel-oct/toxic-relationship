@@ -103,3 +103,37 @@ body[data-sky=大风] .rose picture img{filter:hue-rotate(-12deg) contrast(1.12)
 .window24 h3{margin:4px 0;color:white}
 .window24 small{color:#ffe7ef}
 @media(max-width:440px){.progress24,.listing24{padding:12px}.progress24>div{grid-template-columns:4.3em 1fr 5em}.shelf24 .way{font-size:14px;padding:9px 3px}}
+
+/* 雾川 · 起居与日程 */
+.pulse25,.quick25,.rooms25,.ring25{border:1px solid #f5c7d530;border-radius:16px;background:#221928db;backdrop-filter:blur(14px)}
+.pulse25{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:9px 16px;margin:12px 0;width:min(100%,475px);font-size:14px}
+.pulse25 span{display:flex;justify-content:space-between;align-items:center}
+.pulse25 progress{display:block;appearance:none;background:#ffdcf021;border:none;width:100%;height:5px;border-radius:5px;overflow:hidden;margin:5px 0}
+.pulse25 progress::-webkit-progress-bar{background:transparent}
+.pulse25 progress::-webkit-progress-value{background:var(--t,#ffc5ce);border-radius:4px}
+.pulse25 progress::-moz-progress-bar{background:var(--t,#ffc5ce)}
+.pulse25>div:nth-child(2){--t:#e1c6fa}
+.pulse25>div:nth-child(3){--t:#a4dfd8}
+.pulse25 .low25{--t:#ff835c!important;color:#ffb9a4}
+.low25 b{color:#ffb9a4}
+dialog .pulse25{width:100%;margin:0 0 14px;background:#ffffff05}
+.quick25{width:fit-content;padding:4px;display:flex;gap:4px;flex-wrap:wrap}
+.quick25 button{font-size:14px;min-height:40px;padding:7px 13px}
+.quick25 .check25{color:#371926;background:#ffd3dd}
+.quick25 .warn25{color:#fff7ec;background:#973844}
+.notice25{width:fit-content;max-width:480px;margin-top:6px;background:#191522e8;padding:6px 12px;border-radius:9px;color:#ffe5e7}
+.rooms25{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:none;border:none;margin:16px 0}
+.rooms25 button,.rooms25 .way{background:linear-gradient(125deg,#553549,#33293d);padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:5px;margin:0;border:1px solid #f1cad72e}
+.rooms25 button:hover{background:#764359}
+.rooms25 button b{font:600 18px Georgia,SimSun,serif;letter-spacing:2px;color:#ffdfeb}
+.rooms25 small{line-height:1.5;color:#d9cadf}
+.ring25{background:linear-gradient(120deg,#38314d,#402938);padding:18px}
+.ring25 .way{min-height:46px;background:#785168;width:100%;text-align:center}
+.ring25 .way:first-of-type{background:#395455}
+.rose:has(.pulse25) .chapter{padding-top:clamp(20px,6vh,80px)}
+@media(max-width:520px){.pulse25{padding:7px 10px;gap:13px}.quick25{width:100%;gap:3px}.quick25 button{flex:1 0 auto;padding:6px 9px}.rooms25 button{padding:12px}.rose:has(.pulse25) .chapter{padding-top:24px}.play .row:has(>.pulse25){flex-wrap:wrap}}
+.cover .release25{display:inline-block;min-width:0;width:auto;font:14px/1.4 system-ui;letter-spacing:1px;padding:5px 16px;margin:0 auto 10px;border-radius:22px;border:1px solid #ffe4e54d;color:#ffe6ee;background:#221520a6}
+.progress24>div{grid-template-columns:5em minmax(0,1fr) max-content}
+.progress24 strong{white-space:nowrap}
+@media(max-width:470px){.progress24>div{grid-template-columns:1fr auto;gap:4px}.progress24 progress{grid-row:2;grid-column:1/3}.progress24 strong{grid-column:2;grid-row:1}}
+@media(max-height:510px){.cover .release25{position:fixed;top:8px;left:50%;transform:translateX(-50%);font-size:12px;z-index:3}}

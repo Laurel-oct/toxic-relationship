@@ -52,6 +52,7 @@ function linkPanel(i){
  let [f,a,j]=town().links[i];return meter('好感',f)+meter('暧昧',a)+meter('醋意',j)
 }
 function invite(d=-1){
+ if(resting())return hospital()
  currentRose=3
  pop('选择同行的人','<small>约会增加好感 · 私会同时增加暧昧。每次 2 点，地点费用另计。</small>'+town().links.map(([f,a,j],i)=>'<div class="note"><b>'+esc(nameAt(g,i+1))+'</b>　<small>好感 '+f+' · 暧昧 '+a+' · 醋意 '+j+'</small><div>'+[0,1].map(m=>cityButton(m?'私会':'约会',d<0?'cityMap('+i+','+m+')':'visit('+d+','+i+','+m+')',g.done||g.ap<2)).join('')+'</div></div>').join('')+activityButton(4))
 }
@@ -60,15 +61,16 @@ function hours(d){
  return d===8?h<2?'午后开放':'':d===6&&h>2?'已收班':d===1&&g.t%7<1?'周日休息':d===0&&h===5?'闭馆':''
 }
 function cityMap(i=-1,m=0){
+ if(resting())return hospital()
  pop('雾川市',mapEntry(i,m)+'<p>'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':' 约会'))+'</p><div class="atlas">'+districts.map(([a,b,,,fee],d)=>'<button onclick="visit('+[d,i,m]+')" style="background-image:linear-gradient(#17132040,#140e1cf2),url('+artAt(d)+')"><small>'+zoneNames[d]+'　'+(hours(d)||(+fee?'¥'+fee:'免费'))+'</small><strong>'+(i>=0&&!m&&visited(d,i)&&!town().dates?.[d+'-'+i]?.keepsake?'续篇 · ':'')+b+'</strong><small>'+esc(present(d))+'</small></button>').join('')+'</div><small>浏览免费 · 独行 1 点 · 同行 2 点。标价为基础体验及同行费用，打工免费入场。</small>'+secretButton())
 }
 function blocked(d,i){
- return hours(d)||(g.done?'今日已结束':g.ap<(i<0?1:2)?'活动点不足':balance()<+districts[d][4]?'余额不足':town().book.some(x=>x.day===g.t&&x.d===d)?'今天已经来过这里':'')
+ return (resting()?'住院中':'')||hours(d)||(g.done?'今日已结束':g.ap<(i<0?1:2)?'活动点不足':balance()<+districts[d][4]?'余额不足':town().book.some(x=>x.day===g.t&&x.d===d)?'今天已经来过这里':'')
 }
 function visited(d,i){return town().seen?.includes(d+'-'+i)}
 function visit(d,i=-1,m=0){
  let [,b,,s,fee,line,a,c]=districts[d],why=blocked(d,i),page=meeting(d,i,m)
- let head='<img class="land" src="'+artAt(d)+'"><p>'+b+'　·　¥'+fee+'　·　'+(i<0?'独行 1 点':esc(nameAt(g,i+1))+' · '+(m?'私会':'约会')+' 2 点')+'</p>'
+ let head=find25(d)+'<img class="land" src="'+artAt(d)+'"><p>'+b+'　·　¥'+fee+'　·　'+(i<0?'独行 1 点':esc(nameAt(g,i+1))+' · '+(m?'私会':'约会')+' 2 点')+'</p>'
  if(i<0)return pop(b,head+projectMenu(d)+crowd(d).map(j=>cityButton('偶遇 · '+nameAt(g,j+1),'chance('+d+','+j+')',!!why)).join('')+cityButton('约人同行','invite('+d+')',g.done||g.ap<2)+cityButton('返回地图','cityMap()'))
  pop(b,head+(why?'<p>'+why+'</p>':'<p>'+esc(weatherBeat(d)+'\n'+(page?.line||line))+'</p>'+(page?.opts||[a,c]).map((q,k)=>cityButton(q,'settle('+[d,i,m,k]+')')).join(''))+cityButton('返回地图','cityMap('+[i,m]+')'))
 }
@@ -78,6 +80,7 @@ function settle(d,i,m,k){
  if(blocked(d,i))return
  let z=town(),[,b,,s,fee,,a,c,reply,via]=districts[d],page=meeting(d,i,m)
  if(i<0)return project(d,0)
+ if(!effort(10,4))return
  g.ap-=2;post(-fee,b+(m?'私会':'约会'))
  let msg=b+' · −2 点 · −¥'+fee+'\n'+weatherBeat(d)+garmentStory()
  let key=d+'-'+i,rec
@@ -96,6 +99,7 @@ function settle(d,i,m,k){
  if(!page&&!m)(z.seen??=[]).push(key)
  if(z.mail)(z.queue??=[]).push(z.mail)
  z.mail={i,day:g.t,line:page?page.reply[k]:reply,options:page?page.answers:replyOptions[d]}
+ if(m){msg+=share25(i);cityNote(msg,i);z.book.at(-1).d=d;incoming25(i,b,msg);commitCity();return}
  let witnesses=z.links.map((r,j)=>j).filter(j=>j!==i&&(m?j===0&&z.links[j][0]>80:j>0&&g.rivals?.[j-1]?.sex==='男'&&z.links[j][0]>=35))
  let j=pick(witnesses)
  if(j!=null&&Math.random()<(m ? .38 : .24)){
@@ -124,12 +128,16 @@ function shiftLink(i,f,a,j){
  return nameAt(g,i+1)+'　'+difference(before,l).map((v,k)=>v?['好感','暧昧','醋意'][k]+(v>0?' +':' ')+v:'').filter(Boolean).join('　')
 }
 function encounter(){
+ if(town().pending.obsession)return pop('失衡 · 反复确认','<p>'+esc(town().pending.via)+'</p>'+['「明天我会来。这次约个具体时间。」','「你是不是又在试探我？」','「我在意你，但我也需要一点空间。」'].map((s,k)=>cityButton(s,'obsession25('+k+')')).join(''))
+ if(town().pending.incoming)return callView25(town().pending)
  let {i,j,m,onsite,via,clash}=town().pending
  if(clash)return pop('修罗场 · 同一张桌子','<p>'+esc(via)+'</p>'+['把空椅子拉到身边。「都坐吧，今天说清楚。」','「我先陪你出去。」把桌上的东西交给另一个人。','「别让人家替我回答。那天是我主动约的。」'].map((s,k)=>cityButton(s,'finishClash('+k+')')).join(''))
- pop('被发现了','<small>'+esc(town().book.at(-1).msg)+'</small><p>'+esc(via)+'</p><p>“你们什么时候约好的？”</p>'+[onsite?'「等我一下。」丢下同行的人，追上去解释':'暂停眼前的约定，先去回电话','「晚点再说，我答应了陪人到最后。」','「是我约的。你想知道什么？」'].map((s,k)=>cityButton(s,'resolveCity('+k+')')).join(''))
+ pop(town().pending.caught?'撞见 · 无处可躲':'被发现了','<small>'+esc(town().book.at(-1).msg)+'</small><p>'+esc(via)+'</p><p>“你们什么时候约好的？”</p>'+[onsite?'「等我一下。」丢下同行的人，追上去解释':'暂停眼前的约定，先去回电话','「晚点再说，我答应了陪人到最后。」','「是我约的。你想知道什么？」'].map((s,k)=>cityButton(s,'resolveCity('+k+')')).join(''))
 }
 function resolveCity(k){
  let z=town();if(!z.pending)return
+ if(z.pending.incoming)return encounter()
+ adjust25(-2,-7)
  let {i,j,m,via}=z.pending
  z.pair=[i,j];let msg=via+'\n'+shiftLink(j,m?[-1,-6,-2][k]:0,0,m?[1,4,2][k]:[1,2,1][k])+'\n'+shiftLink(i,[-8,2,-1][k],[-4,1,0][k],[5,0,1][k])
  if(!k&&z.mail)(z.queue??=[]).push(z.mail)
@@ -138,7 +146,7 @@ function resolveCity(k){
 }
 function messages(){let z=town();return [z.mail,...(z.queue||[])].filter(Boolean)}
 function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
- let inbox=messages(),a=inbox[idx];if(!a||g.done)return
+ let inbox=messages(),a=inbox[idx];if(!a||g.done&&!daily().ward||!effort(2,0,true))return
  recordChat(a.i,a.line,a.options[k],k?'对方正在输入，过了一会儿又停了。':'对方发来一个很轻的笑脸。')
  cityNote(a.line+'\n你　'+a.options[k]+'\n'+shiftLink(a.i,k?1:2,0,0),a.i)
  inbox.splice(idx,1);z.mail=inbox.shift();z.queue=inbox;commitCity();chat?thread(a.i):mobile()
@@ -190,13 +198,6 @@ function cityEnd(p,k){
  z.links.slice(1).forEach((l,i)=>l[0]=p.people[i][0])
  let change=shiftLink(0,[2,-1,-1,1][k],0,0)
  let note=z.book.filter(a=>a.day===p.t).map(a=>a.msg)
- let j=z.pair?.find(x=>z.links[x][2]>=8)??-1
- if(p.t<71&&j>=0&&Math.random()<.28&&(!z.last||p.t-z.last>4)){
- z.last=p.t
- let i=z.pair.find(x=>x!==j)
- z.clash={i,j,clash:true,via:'朋友临时攒了个饭局。'+nameAt(p,j+1)+'把刚拉开的椅子推了回去，目光落在你和'+nameAt(p,i+1)+'之间。「上次你们出去，也是坐这么近？」\n桌上的人忽然都对菜单有了兴趣。'}
- note.push('朋友发来明天聚餐的地址。名单上有两个熟悉的名字。')
- }
  return {note,change}
 }
 function validTown(p){
@@ -207,6 +208,7 @@ function validTown(p){
  return validLife(p)&&nine(z.base)&&nine(z.gain)&&Number.isSafeInteger(z.cash)&&Array.isArray(z.links)&&z.links.length===p.npc.length+1&&z.links.every(l=>seq(l,100)&&l.length===3)&&Array.isArray(z.book)&&z.book.every(a=>typeof a?.msg==='string'&&Number.isInteger(a.i))&&['trained','known','students'].every(k=>Array.isArray(z[k]))&&(!z.seen||strings(z.seen))&&(!z.pair||seq(z.pair,p.npc.length)&&z.pair.length===2&&z.pair[0]!==z.pair[1])&&(!z.clash||validNum(z.clash.i,p.npc.length)&&validNum(z.clash.j,p.npc.length))&&(!z.mail||mail(z.mail))&&(!z.queue||Array.isArray(z.queue)&&z.queue.every(mail))&&(!z.pending||validNum(z.pending.i,p.npc.length)&&validNum(z.pending.j,p.npc.length))
 }
 function finishClash(k){
+ adjust25(-2,-6)
  let z=town(),{i,j}=z.pending
  let msg=['服务员来添水，三只杯子挨在一起。谁也没先动筷子。','走到门外，你才发现另一个人已经把外套从椅背上拿走了。','对面的人放下菜单。「好。那我就问你一个人。」'][k]+'\n'+shiftLink(j,[-1,2,-3][k],0,[-2,-4,1][k])+'\n'+shiftLink(i,[0,-5,2][k],0,[0,3,-1][k])
  cityNote(msg);delete z.pending;delete z.pair;commitCity();pop('散席之后','<p>'+esc(msg)+'</p>')

@@ -1,33 +1,25 @@
 // 雾川市 · 职业、居所和城市生活
-const levels=[
- [0,0,6000,0],[60,70,8000,0],[120,74,11000,0],[200,78,15000,0],
- [400,82,20000,1],[600,86,25000,2],[800,90,30000,3]
-]
 const realty=[
- ['云栖 · 合租房',0,'窗下的书桌刚好放得下一盏灯。房东在冰箱上给你留了一层。',0],
- ['青梧 · 晴窗一居',26800,'靠近大学城的小套间，朝南的阳台能看见图书馆顶楼的灯。',1],
- ['南艺 · 画廊公寓',56800,'老厂房改建的挑高公寓。整面白墙可以用来放电影。',2],
- ['临江 · 澜庭平层',109800,'落地窗外能看见两岸灯火，厨房和客厅之间隔着一座长岛台。',3],
- ['西郊 · 听松别墅',256000,'山路拐弯处的独栋住宅，雨落在玻璃花房上，像一阵掌声。',4]
+ ['云栖 · 一居室',0,'窗下的书桌刚好放得下一盏灯。房东在冰箱上给你留了一层。',0],
+ ['青梧 · 晴窗一居',69800,'靠近大学城的小套间，朝南的阳台能看见图书馆顶楼的灯。',1],
+ ['南艺 · 画廊公寓',188000,'老厂房改建的挑高公寓。整面白墙可以用来放电影。',2],
+ ['临江 · 澜庭平层',398000,'落地窗外能看见两岸灯火，厨房和客厅之间隔着一座长岛台。',3],
+ ['西郊 · 听松别墅',898000,'山路拐弯处的独栋住宅，雨落在玻璃花房上，像一阵掌声。',4],
+ ['云端 · 江心顶邸',1680000,'私人电梯直达顶层。环形露台可以看完一整场江上烟火。',5]
 ]
 const motors=[
  ['暂无车辆',0,'步行和公共交通可以抵达所有普通地点。',0],
- ['霁蓝 · 双门小车',12800,'好停也好开。副驾手套箱里藏着一张旧城地图。',1],
- ['霜银 · 旅行车',32800,'后排可以放平，宽大的天窗适合在山顶看星星。',2],
- ['曜夜 · 行政轿车',69800,'深色内饰，后排有独立阅读灯。车门合上，街声就远了。',3],
- ['白昼 · 限量跑车',168000,'象牙白车身，酒红色座椅。只给另一个人留了位置。',4]
+ ['霁蓝 · 双门小车',36800,'好停也好开。副驾手套箱里藏着一张旧城地图。',1],
+ ['霜银 · 旅行车',86800,'后排可以放平，宽大的天窗适合在山顶看星星。',2],
+ ['曜夜 · 行政轿车',198000,'深色内饰，后排有独立阅读灯。车门合上，街声就远了。',3],
+ ['白昼 · 限量跑车',488000,'象牙白车身，酒红色座椅。只给另一个人留了位置。',4],
+ ['星轨 · 典藏轿跑',988000,'深蓝车漆映着一排路灯，车钥匙上刻着你的名字。',5]
 ]
-function jobTitle(r=life().rank){
- if(life().student)return '在校生'
- let art=assignment().includes('工作室')
- return (art?['新人','资深成员','主创','项目负责人','创意总监','工作室副经理','工作室总经理']:['新人','骨干','主管','负责人','总监','副经理','总经理'])[r]
-}
 function money(v){return '¥'+v.toLocaleString('zh-CN')}
-function pay(){return life().student?6000:levels[life().rank][2]}
 function assetIndex(type){return life()[type]||0}
-function assetName(type){return (type==='flat'?realty:motors)[assetIndex(type)][0]}
+function assetName(type){if(type==='flat'&&!assetIndex(type))return leaseTitle();return (type==='flat'?realty:motors)[assetIndex(type)][0]}
 function bothTiers(){return Math.min(assetIndex('flat'),assetIndex('car'))}
-function grade(n){return ['普通','一星','二星','三星','四星'][n]}
+function grade(n){return ['普通','一星','二星','三星','四星','五星'][n]}
 function promoStats(){
  const custom=[
  [/国际超模|国家级运动员|知名导演|舞蹈演员|模特|演员|律师|分析师|教练|摄影师/,talent(g.job)],
@@ -43,26 +35,13 @@ function promoStats(){
  ]
  return (custom.find(([re])=>re.test(g.job))?.[1]||talent(g.job)).slice(0,2)
 }
-function promotion(){
- const l=life(),r=l.rank+1
- if(l.student||!levels[r])return null
- let [xp,target,salary,tier]=levels[r]
- let rows=[['职场经验',l.xp,xp],...promoStats().map(i=>[skills[i],permanent(i),target])]
- if(tier)rows.push(['房产星级',assetIndex('flat'),tier],['车辆星级',assetIndex('car'),tier])
- return {r,rows,ok:rows.every(([,v,n])=>v>=n),salary}
-}
 function promote(){
  const x=promotion()
  if(!x?.ok||g.done||g.end!=null||town().pending)return
+ if(!effort(2,4))return
  life().rank=x.r
- let msg='晋升为'+jobTitle()+'，下期月薪 '+money(pay())+'。'+(x.r===4?'高端场所和四星房车已解锁。':'')
+ let msg='晋升为'+jobTitle()+'，下期月薪 '+money(pay())+'。'+(x.r===4?'高端场所和四、五星房车已解锁。':'')
  cityNote(msg);lobby();pop('晋升通知','<p>'+msg+'</p>'+cityButton('返回职业','career()')+(x.r>=4?cityButton('查看高端场所','salon()'):''))
-}
-function promotionView(){
- const x=promotion()
- if(life().student)return '<p>生活费按月发放。在校期间可做兼职、购置房车。</p>'
- return (x?'<section class="progress24"><b>下一级 · '+jobTitle(x.r)+'</b><small>月薪 '+money(x.salary)+'</small>'+x.rows.map(([key,v,n])=>'<div><label>'+key+'</label><progress value="'+Math.min(v,n)+'" max="'+n+'"></progress><strong>'+(v>=n?'✓ ':'')+v+' / '+n+'</strong></div>').join('')+cityButton(x.ok?'申请晋升':'尚未达到条件','promote()',!x.ok||g.done)+'<small>按职业加成后的永久属性考核。服饰加成和临时增益不计入。</small></section>':'<p>已达到当前职业最高级别。</p>')+
- '<details><summary>职级与待遇</summary>'+levels.map(([xp,n,s,tier],r)=>'<p>'+jobTitle(r)+'　'+money(s)+(r?' · 经验 '+xp+' · 双属性 '+n+(tier?' · 房车各至少'+grade(tier):''):'')+'</p>').join('')+'<small>工作日自动出勤 +4 经验，今日实践 +6 经验，每天可另做一次专项训练 +4 经验。每月末奖金为月薪的 10%，第 360 天额外发一个月工资，此后每年相同。</small></details>'
 }
 function careerDrills(){
  if(life().student)return ''
@@ -71,73 +50,65 @@ function careerDrills(){
 function drill(j){
  let l=life(),i=promoStats()[j]
  if(l.student||g.done||!g.ap||l.drilled===g.t||town().pending||i==null)return
+ if(daily().out||!effort(6,-1))return
  l.drilled=g.t;l.xp+=4;g.ap--
  let msg='专项训练 · −1 点 · 职场经验 +4 · '+grow(i,1,1)
  cityNote(msg);lobby();career()
-}
-function bonusPay(l){
- if(l.student||g.t%30!==0||l.rewarded===g.t)return
- l.rewarded=g.t
- let month=pay()/10
- post(month,'月末奖金');cityNote('月末奖金 +'+money(month))
- if(g.t%360===0){post(pay(),'年终奖金');cityNote('年终奖金 +'+money(pay()))}
 }
 function calendarButton(){
  return g.t>=71&&!g.done&&g.end==null?'<button class="shiftTag" onclick="lifeCalendar()">继续生活</button>':''
 }
 function lifeCalendar(){
  if(town().pending)return encounter()
- pop('生活日历','<p>今天是第 '+g.t+' 天。结局选择会保留到你主动回应时。跳过的日子只计算出勤、薪资与奖金，不替你做感情选择。剩余活动点不结转。</p><small>下次发薪 · 第 '+(31+30*life().paid)+' 天　年末 · 第 '+(360*(1+Math.floor(g.t/360)))+' 天</small>'+[...new Set([1,7,30-g.t%30,31+30*life().paid-g.t])].map(n=>cityButton('度过 '+n+' 天 · 至第 '+(g.t+n)+' 天'+((g.t+n)%360===0?' · 年末':(g.t+n)%30===0?' · 月末':(g.t+n)%30===1?' · 发薪日':''),'advanceCity('+n+')')).join('')+cityButton('返回结局选择','render()'))
+ if(resting())return hospital()
+ let d=today()
+ pop('生活日历','<p>第 '+d+' 天。保留最后的感情选择。选择照常出勤会在工作日自动打卡。选择不打卡会累计缺勤，住院或被辞退时暂停。行动点不结转。</p><small>下次发薪 · 第 '+(31+30*life().paid)+' 天　年末 · 第 '+(360*(1+Math.floor(d/360)))+' 天</small>'+[...new Set([1,7,30-d%30,31+30*life().paid-d])].map(n=>cityButton('照常出勤 · '+n+' 天 · 至第 '+(d+n)+' 天','advanceCity('+n+')')).join('')+cityButton('度过今天 · 不补打卡','advanceCity(1,false)')+cityButton('返回结局选择','render()'))
 }
-function advanceCity(n){
+function advanceCity(n,work=true){
+ if(resting())return hospital()
  if(!Number.isInteger(n)||n<1||n>30||g.t<71||g.done||g.end!=null||town().pending||g.t+n>100000)return
- let amount=balance(),xp=life().xp
+ let amount=balance(),xp=life().xp,began=g.t,wasOut=daily().out
  for(let j=0;j<n;j++){
  let p=g
+ if(work)attendance(true)
+ if(resting())break
+ finalizeShift()
  p.log.push({t:p.t,event:'城市生活',k:null,rest:true,txt:'保留结局选择',story:'第 '+p.t+' 天 · '+(life().attend?'已出勤':'休息日'),out:'',echo:'',inner:'',notes:town().book.filter(b=>b.day===p.t).map(b=>b.msg),actions:p.spent.slice(),moves:p.moves,delta:[0,0,0,0,0]})
  p.t++;p.ap=5;p.spent=[];p.moves={};delete p.startValues
  onDay()
+ if(!wasOut&&daily().out||resting())break
  }
- lobby();pop('第 '+g.t+' 天','<p>度过 '+n+' 天<br>经验 +'+(life().xp-xp)+'　收入 +'+money(balance()-amount)+'</p>'+cityButton('查看钱包','walletCity()')+cityButton('继续生活','lifeCalendar()')+cityButton('回到大厅','modal.close()'))
+ lobby();if(resting())return hospital()
+ pop('第 '+today()+' 天','<p>度过 '+(g.t-began)+' 天<br>经验 +'+(life().xp-xp)+'　收入 +'+money(balance()-amount)+'</p>'+cityButton('查看钱包','walletCity()')+cityButton('继续生活','lifeCalendar()')+cityButton('回到大厅','modal.close()'))
 }
 function market(type='flat'){
  let list=type==='flat'?realty:motors,active=assetIndex(type),title=type==='flat'?'房产':'车辆'
  pop('雾川置业与车行','<div class="row"><button aria-pressed="'+(type==='flat')+'" onclick="market(\'flat\')">房产</button><button aria-pressed="'+(type==='car')+'" onclick="market(\'car\')">车辆</button><button onclick="shop()">百货</button></div><p>可用资金 '+money(balance())+'</p><small>每类持有一件，可按原价 80% 出售或换购。出售会关闭对应私会入口，已解锁的回忆保留。</small>'+list.map(([name,price,desc,tier],j)=>{
- let locked=j===4&&life().rank<4,own=j===active,net=price-list[active][1]*.8
+ let locked=j>=4&&life().rank<4,own=j===active,net=price-list[active][1]*.8
  if(!j)return ''
- return '<section class="listing24"><small>'+grade(tier)+' · '+title+(own?' · 已持有':'')+'</small><h3>'+name+'</h3><p>'+desc+'</p><b>'+money(price)+'</b>'+cityButton(own?'出售 · 收回 '+money(price*.8):locked?'总监级开放':net>balance()?'余额不足':active?'换购':'购买','quoteTrade('+Number(type==='car')+','+(own?0:j)+','+active+')',(!own&&(locked||net>balance()))||g.end!=null)+'</section>'
+ return '<section class="listing24"><small>'+grade(tier)+' · '+title+(own?' · 已持有':'')+'</small><h3>'+name+'</h3><p>'+desc+'</p><b>'+money(price)+'</b>'+cityButton(own?'出售 · 收回 '+money(price*.8):locked?'项目负责人级开放':net>balance()?'余额不足':active?'换购':'购买','quoteTrade('+Number(type==='car')+','+(own?0:j)+','+active+')',(!own&&(locked||net>balance()))||g.end!=null)+'</section>'
  }).join('')+cityButton('我的家与车库','myPlace()'))
 }
 function quoteTrade(car,j,old,confirmed=false){
  let type=car?'car':'flat',list=car?motors:realty,l=life()
- if(town().pending||g.end!=null||old!==assetIndex(type)||!list[j]||j===old||j===4&&l.rank<4)return
+ if(town().pending||g.end!=null||old!==assetIndex(type)||!list[j]||j===old||j>=4&&l.rank<4)return
  let back=list[old][1]*.8,price=list[j][1],net=price-back
  if(balance()<net)return
  let msg=(old?'出售 '+list[old][0]+'　+'+money(back)+'\n':'')+(j?'购买 '+list[j][0]+'　−'+money(price):'')
  if(!confirmed)return pop('确认交易','<p>'+msg+'</p><p>交易后余额 '+money(balance()-net)+'</p>'+cityButton('确认'+(j?old?'换购':'购买':'出售'),'quoteTrade('+[car,j,old,true]+')')+cityButton('取消','market(\''+type+'\')'))
+ if(!effort(3,0,true))return
  if(old)post(back,'出售 '+list[old][0])
  if(j)post(-price,'购买 '+list[j][0])
  l[type]=j;cityNote(msg);lobby()
  pop('交易完成','<p>'+msg+'</p><p>余额 '+money(balance())+'</p>'+cityButton('我的家与车库','myPlace()')+cityButton('继续选购','market(\''+type+'\')'))
 }
 function myPlace(){
- let flat=realty[assetIndex('flat')],car=motors[assetIndex('car')]
+ if(resting())return hospital()
+ let flat=assetIndex('flat')?realty[assetIndex('flat')]:[leaseTitle(),0,['窗台上摆满了舍友的多肉植物。学生宿舍免租。','月租 ¥1,000。窗下的书桌刚好放得下一盏灯。','月租 ¥3,000。九项属性各 +3，搬离后取消。'][life().rent]],car=motors[assetIndex('car')]
  pop('我的家','<div class="window24" style="background-image:linear-gradient(transparent,#17111ef0),url(wide'+roseClock().light+'.webp)"><small>雾川市 · '+roseClock().time+'</small><h3>'+flat[0]+'</h3></div><p>'+flat[2]+'</p><p>'+car[0]+' · '+car[2]+'</p>'+
- cityButton('房产交易','market()')+cityButton('车辆交易',"market('car')")+
+ roomsMenu()+(assetIndex('flat')?'':cityButton('更换租住方式','rentMenu()'))+cityButton('房产交易','market()')+cityButton('车辆交易',"market('car')")+
  [0,1].map(c=>cityButton((c?'车内私会':'邀请到家')+' · '+(quietReason(c,0)||'私会 2 点'),'guestList('+c+')',!!quietReason(c,0))).join('')+privateAlbum()+
- '<h3>一个人的时间</h3>'+homeProjects.map(([name,price,i],j)=>cityButton(name+' · '+(price?money(price):'免费')+' · '+skills[i]+' +'+(j===2?2:1)+' · 1 点','soloHome('+j+')',!g.ap||g.done||life().atHome===g.t||balance()<price)).join('')+cityButton('回到地图','cityMap()'))
-}
-const homeProjects=[
- ['整理书桌',0,7,'你把一沓没寄出去的明信片按日期排好，决定今晚不再给其中任何一张补写落款。'],
- ['试做新菜',85,4,'照着食谱做完才发现是两人份。你把另一份放进冰箱，给明天的自己留了张便签。'],
- ['冲洗旧照片',220,5,'最后一张底片慢慢显影。画面边缘有个按快门时没来得及躲开的人，正在看你。']
-]
-function soloHome(j){
- let [name,fee,i,line]=homeProjects[j],l=life()
- if(!g.ap||g.done||l.atHome===g.t||balance()<fee||town().pending)return
- g.ap--;l.atHome=g.t;if(fee)post(-fee,name)
- let msg=line+'\n'+grow(i,j===2?2:1)+' · −1 点'+(fee?' · −'+money(fee):'')
- cityNote(name+' · '+msg);lobby();pop(name,'<p>'+msg+'</p>'+cityButton('回家','myPlace()'))
+ cityButton('回到地图','cityMap()'))
 }
 const evenings=[
  [
@@ -153,43 +124,22 @@ function privateAlbum(){
  let entries=Object.entries(life().memories||{}).sort((a,b)=>b[1]-a[1])
  if(!entries.length)return ''
  return '<details><summary>私会纪念册 · '+entries.length+' 段回忆</summary>'+entries.map(([key,day])=>{
- let [c,i,id,k]=key.slice(1).split('').map(Number),[title,line,yes,a,no,b]=evenings[c][id]
- return '<div class="note"><small>第 '+day+' 天 · '+esc(nameAt(g,i+1))+' · '+(c?'车库':'家中')+'</small><h3>'+title+'</h3><p>'+line+'</p><b>'+(k?no:yes)+'</b><p>'+(k?b:a)+'</p></div>'
+ let [c,i,id,k]=key.slice(1).split('').map(x=>parseInt(x,16)),[title,line,yes,a,no,b]=evenings[c][id]
+ return '<div class="note"><small>第 '+day+' 天 · '+esc(nameAt(g,i+1))+' · '+(c?'车库':roomNames25[Math.floor(id/2)])+'</small><h3>'+title+'</h3><p>'+line+'</p><b>'+(k?no:yes)+'</b><p>'+(k?b:a)+'</p></div>'
  }).join('')+'</details>'
 }
 function guestOK(i){
  return g.age>=18&&!!town().links[i]&&(i===0?g.hage>=18:rival(g,i-1)?.sex==='男')
 }
 function quietReason(c,i){
- return !guestOK(i)?'仅限成年异性恋爱线':!assetIndex(c?'car':'flat')?(c?'需自有车辆':'需自有住宅'):g.done||g.end!=null?'今天已结束':life()[c?'driveDay':'visitDay']===g.t?'今天已赴约':g.ap<2?'活动点不足':''
+ return resting()?'住院中':!guestOK(i)?'仅限成年异性恋爱线':!assetIndex(c?'car':'flat')?(c?'需自有车辆':'需自有住宅'):g.done||g.end!=null?'今天已结束':life()[c?'driveDay':'visitDay']===g.t?'今天已赴约':g.ap<2?'活动点不足':''
 }
 function quietButton(c,i,showName=false){
  let why=quietReason(c,i)
- return cityButton((showName?nameAt(g,i+1):c?'私人车库':'我的卧室')+' · '+(why||'私会 2 点'),'privatePass('+[c,i]+')',!!why)
+ return cityButton((showName?nameAt(g,i+1):c?'私人车库':'邀请到家')+' · '+(why||'私会 2 点'),'privatePass('+[c,i]+')',!!why)
 }
 function guestList(c){
  pop(c?'私人车库':'邀请到家','<p>选定回应后扣 2 点，离开不消耗活动点。与其他人私会仍可能被意中人发现。</p>'+town().links.map((_,i)=>guestOK(i)?quietButton(c,i,true):'').join('')+cityButton('返回','myPlace()'))
-}
-function privatePass(c,i,k){
- if(town().pending||quietReason(c,i))return
- let z=town(),l=life(),key='e'+c+i,count=l.visits?.[key]||0
- let [title,line,yes,a,no,b,x,y]=evenings[c][count%evenings[c].length]
- if(k==null)return pop(title,'<small>'+esc(nameAt(g,i+1))+'　/　'+assetName(c?'car':'flat')+'　/　2 点</small><p>'+line+'</p>'+[yes,no].map((s,j)=>cityButton(s,'privatePass('+[c,i,j]+')')).join('')+cityButton('暂不赴约','myPlace()'))
- if(k!==0&&k!==1)return
- g.ap-=2;l[c?'driveDay':'visitDay']=g.t;(l.visits??={})[key]=count+1
- let memory=key+(count%evenings[c].length)+k
- ;(l.memories??={})[memory]??=g.t
- let msg='私会 · '+title+'　−2 点\n'+line+'\n'+(k?no:yes)+'\n'+(k?b:a)+garmentStory()+'\n'+shiftLink(i,k?4:3,k?1:5,0)
- if(z.mail)(z.queue??=[]).push(z.mail)
- z.mail={i,day:g.t,line:k?y:x,options:([
-  [[['「留着了，不许借给别人。」','「看你下次几点来。」'],['「听你的，暖黄。」','「那你负责来装灯。」']],
-   [['「明天，顺便把歌听完。」','「先借你戴两天。」'],['「好，你别笑我。」','「得先把拍子数对。」']]],
-  [[['「下次换我来。」','「别乱动，等我看看。」'],['「发给我，路上听。」','「留到我们下次见面。」']],
-   [['「哪一页？我想知道。」','「好好收着，别再弄丢了。」'],['「可以，老地方见。」','「先猜猜结局。」']]]
-  ])[c][count%2][k]}
- if(i>0&&z.links[0][0]>80&&Math.random()<.38)z.pending={i,j:0,m:1,onsite:false,via:(c?'有人看见你们一起开车回来':'邻居看见你们并肩进了电梯')+'，把这件事告诉了'+g.him+'。'}
- cityNote(msg,i);lobby()
- if(!z.pending)pop(title,'<p>'+esc(msg)+'</p>'+cityButton('查看消息','thread('+i+')')+cityButton('返回住处','myPlace()'))
 }
 const clubs=[
  ['中央 · 云顶酒店','在三十九层的落地窗前，整座城的灯像倒映在水里。',[
@@ -210,11 +160,12 @@ const clubs=[
 ]
 function salon(){
  let lock=life().rank<4
- pop('雾川 · 会员场所','<p>'+(lock?'达到总监级开放。可在职业面板查看要求。':'余额 '+money(balance())+' · 每处每天限一次，每次 1 点')+'</p>'+clubs.map(([name,desc,options],d)=>'<section class="listing24"><h3>'+name+'</h3><small>'+desc+'</small>'+options.map(([s,fee,i],k)=>cityButton(s+'　'+money(fee)+' · '+skills[i]+' / '+techniques[i]+'技能 +'+(k?2:1),'clubVisit('+[d,k]+')',lock||life()['club'+d]===g.t||!g.ap||g.done||balance()<fee)).join('')+'</section>').join('')+cityButton('学业与职业','career()')+cityButton('回到地图','cityMap()'))
+ pop('雾川 · 会员场所','<p>'+(lock?'达到项目负责人级开放。可在职业面板查看要求。':'余额 '+money(balance())+' · 每处每天限一次，每次 1 点')+'</p>'+clubs.map(([name,desc,options],d)=>'<section class="listing24"><h3>'+name+'</h3><small>'+desc+'</small>'+options.map(([s,fee,i],k)=>cityButton(s+'　'+money(fee)+' · '+skills[i]+' / '+techniques[i]+'技能 +'+(k?2:1),'clubVisit('+[d,k]+')',lock||life()['club'+d]===g.t||!g.ap||g.done||balance()<fee)).join('')+'</section>').join('')+cityButton('学业与职业','career()')+cityButton('回到地图','cityMap()'))
 }
 function clubVisit(d,k){
  let l=life(),[title,fee,i,story]=clubs[d][2][k],n=k?2:1
  if(l.rank<4||g.done||town().pending||l['club'+d]===g.t||!g.ap||balance()<fee)return
+ if(!effort(8,4))return
  l['club'+d]=g.t;g.ap--;post(-fee,title)
  let msg=story+'\n−1 点 · −'+money(fee)+' · '+grow(i,n,n)
  cityNote(title+' · '+msg);lobby();pop(title,'<p>'+msg+'</p>'+cityButton('继续参观','salon()'))
@@ -224,6 +175,6 @@ function assetButtons(){
 }
 function mapEntry(i,m){
  if(i>=0)return m&&guestOK(i)?'<div class="shelf24">'+quietButton(0,i)+quietButton(1,i)+'</div>':''
- return '<div class="shelf24">'+cityButton('我的家','myPlace()')+cityButton(assignment(),'career()')+cityButton('高端场所','salon()')+cityButton('兼职公告','jobsBoard()')+cityButton('今日行程','agenda()')+cityButton('雾川百货','shop()')+'</div>'
+ return '<div class="shelf24">'+['我的家',assignment(),'市立医院','雾川百货','高端场所','兼职公告','今日行程','背包'].map((name,j)=>cityButton(name,'mapGo25('+(j+9)+')')).join('')+'</div><small>每天首次到访开放地点，有机会收到私会礼物。</small>'
 }
 const zoneNames=['青梧大学城','中央商务区','临江 · 云栖','旧城区','星港商业区','南艺街区','西郊','临江新区','夜阑街区']

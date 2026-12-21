@@ -8,6 +8,8 @@ const goods=[
  ['灰调西装',2580,7,2],['芭蕾练功服',1620,5,2],['晨跑套装',1380,6,2],['云朵针织衫',1580,0,1],['长款风衣',3290,0,2,'风衣口袋里多了一颗糖。你剥开糖纸，背面写着今天见面的时间。'],
  ['学院短外套',2280,2,2],['夜色连身裤',2480,3,2],['流苏舞裙',3150,5,2]
 ]
+goods.push(['星屑钻石耳夹',26800,0,2,'钻石在暗处投出一小点光。有人轻声问你，今天是不是特别的日子。'],['浮光翡翠手镯',68800,4,2],['月相珠宝腕表',138000,1,2,'两只表上的时间差了三分钟。你们索性把约会延长了三分钟。'],['绸光高定长裙',39800,1,2],['雪松定制套装',88000,7,2],['银线刺绣礼服',168000,0,2,'金属丝绣成的花经过舞池时一朵朵亮起来。有人把第一支舞留给了你。'])
+function isDress25(j){return j>=8&&j<18||j>=21}
 const techniques=['审美','表达','研究','谈判','沟通','创作','运动','执行','观察']
 const courses=['个人色彩诊断','声音表现课','逻辑推理研修','博弈策略课','冲突调解工作坊','舞台即兴课','力量训练营','专注力训练','自然观察课']
 const elixirs=['凝露丸','含香丹','明心丹','玲珑丸','解语丹','灵音丹','元气丸','定神丹','流星丹']
@@ -21,66 +23,54 @@ function life(p=g){
  let l=z.life
  if(l.opening===3280)z.cash-=(p.rose?.owned||[]).reduce((s,i)=>s+([0,360,580,820][i]||0),0)
  }
+ migrate25(p,z.life)
  return z.life
 }
 function post(amount,label){
- let l=life();town().cash+=amount;l.ledger.unshift({day:g.t,amount,label});l.ledger=l.ledger.slice(0,150)
+ let l=life();town().cash+=amount;l.ledger.unshift({day:today(),amount,label});l.ledger=l.ledger.slice(0,150)
 }
 function assignment(){
+ if(daily().out)return "招聘中心"
  let l=life()
  return l.student?'青梧大学':/烘焙|面包|甜点/.test(g.job)?'烘焙工作室':/演员|歌手|设计|摄影|插画|模特|舞|编剧|艺术|导演|乐手|作家|创作|主播/.test(g.job)?'个人工作室':'公司'
-}
-function onDay(){
- let l=life()
- if(l.last>=g.t)return
- l.last=g.t
- bonusPay(l)
- let month=Math.floor((g.t-1)/30)
- if(month>l.paid){
- l.paid=month;let title=l.student?'生活费':'工资'
- post(pay(),title);cityNote(title+'到账 +¥'+pay())
- }
- l.attend=(g.t-1)%7<5
- if(l.attend){
- l.xp+=l.student?1:4
- let line=l.student?['上课并整理讲义','完成小组研讨','参加专业课实践','交了课堂报告','完成随堂测验']:['核对本周任务','完成进度沟通','跟进修改意见','处理临时变更','提交本周成果']
- cityNote(assignment()+(l.dual&&!l.student?'与课程':'')+' · '+line[(g.t-1)%7]+' · '+(l.student?'学业':'职场')+'经验 +'+(l.student?1:4)+'（免费）')
- }
 }
 function balance(){let l=life();return l.opening+town().cash}
 function walletCity(){
  let l=life()
- pop('钱包 · ¥'+balance(),'<p>开局 ¥'+l.opening+'　每 30 天发放一次'+(l.student?'生活费':'工资')+' ¥'+pay()+'<br>下次到账 · 第 '+(31+30*l.paid)+' 天</p><p>'+assetName('flat')+'　/　'+assetName('car')+'</p>'+(l.student?'':'<p>每月末奖金 '+money(pay()/10)+'，年末另发 '+money(pay())+'。</p>')+'<small>多重身份只结算一份。旧存档沿用原余额，流水自升级后开始。</small>'+cityButton('查看学业与职业','career()')+cityButton('返回手机','mobile()')+l.ledger.map(x=>'<div class="line">第 '+x.day+' 天　'+esc(x.label)+'　'+(x.amount>0?'+':'−')+'¥'+Math.abs(x.amount)+'</div>').join(''))
+ pop('钱包 · ¥'+balance(),wages25()+cityButton('查看学业与职业','career()')+cityButton('返回手机','mobile()')+l.ledger.map(x=>'<div class="line">第 '+x.day+' 天　'+esc(x.label)+'　'+(x.amount>0?'+':'−')+'¥'+Math.abs(x.amount)+'</div>').join(''))
 }
 function permanent(i){return Math.min(100,town().base[i]+bonus(g.job,i)+town().gain[i])}
 function outfit(){return [g.rose?.wear||0,life().costume].filter(x=>x>=0)}
-function valueAt(i){return Math.min(100,permanent(i)+outfit().reduce((v,x)=>v+(goods[x]?.[2]===i?goods[x][3]:0),0))}
+function valueAt(i){return Math.min(100,permanent(i)+homeBoost()+outfit().reduce((v,x)=>v+(goods[x]?.[2]===i?goods[x][3]:0),0))}
 function grow(i,n,skill=0){
  let l=life(),v=permanent(i),inc=Math.min(n,100-v)
  town().gain[i]+=inc;l.points[i]+=skill
  return skills[i]+(inc?' +'+inc:' 已满')+(skill?' · '+techniques[i]+'技能 +'+skill:'')
 }
 function career(){
+ if(resting())return hospital()
+ if(daily().out)return hiring()
  let l=life()
- pop(assignment(),'<p>'+esc(g.job)+' · '+jobTitle()+'　'+(l.student?'生活费':'月薪')+' '+money(pay())+'</p><small>周一至周五自动出勤，不扣活动点。额外实践消耗 1 点。</small><p>今天'+(l.attend?'已出勤':'休息')+'　'+(l.student?'学业':'职场')+'经验 '+l.xp+(l.dual&&!l.student?' · 兼修课程，仅发工资':'')+'　打工 '+l.work+' 次</p>'+
- promotionView()+careerDrills()+personalMenu()+'<h3>职业技能</h3><div class="nine">'+techniques.map((s,j)=>'<span>'+s+' '+l.points[j]+'</span>').join('')+'</div><p>'+assetName('flat')+'　/　'+assetName('car')+'</p>'+assetButtons()+calendarButton()+cityButton('查看钱包','walletCity()')+cityButton('查看兼职','jobsBoard()')+cityButton('返回地图','cityMap()'))
+ pop(assignment(),'<p>'+esc(g.job)+' · '+jobTitle()+'　'+(l.student?'生活费':'月薪')+' '+money(pay())+'</p><small>周一至周五在大厅或本页打卡，出勤不扣行动点。兼职不算出勤。</small>'+careerStatus()+
+  promotionView()+careerDrills()+personalMenu()+'<h3>职业技能</h3><div class="nine">'+techniques.map((s,j)=>'<span>'+s+' '+l.points[j]+'</span>').join('')+'</div><p>'+assetName('flat')+'　/　'+assetName('car')+'</p>'+assetButtons()+calendarButton()+cityButton('查看钱包','walletCity()')+cityButton('查看兼职','jobsBoard()')+cityButton('返回地图','cityMap()'))
 }
 function shop(tab=0){
  let l=life(),owned=g.rose.owned
- pop(tab===2?'我的衣柜':'雾川百货',(tab===2?'':assetButtons())+'<p>余额 ¥'+balance()+'　'+esc(outfit().map(j=>goods[j][0]).join(' · '))+'</p><div class="row">'+['饰品','服装','衣柜','成长商店'].map((s,j)=>'<button aria-pressed="'+(tab===j)+'" onclick="'+(j===3?'training(true)':'shop('+j+')')+'">'+s+'</button>').join('')+'</div><small>可同时穿戴一件饰品和一套服装。换下后加成随之移除。带故事的单品首次赴约时触发。</small><div class="catalog">'+goods.map(([name,price,i,n,story],j)=>{
+ pop(tab===2?'我的衣柜':'雾川百货',(tab===2?'':assetButtons()+cityButton('私会礼物','itemShop25()'))+'<p>余额 ¥'+balance()+'　'+esc(outfit().map(j=>goods[j][0]).join(' · '))+'</p><div class="row">'+['饰品','服装','衣柜','成长商店'].map((s,j)=>'<button aria-pressed="'+(tab===j)+'" onclick="'+(j===3?'training(true)':'shop('+j+')')+'">'+s+'</button>').join('')+'</div><small>可同时穿戴一件饰品和一套服装。换下后加成随之移除。带故事的单品首次赴约时触发。</small><div class="catalog">'+goods.map(([name,price,i,n,story],j)=>{
  let own=owned.includes(j),used=outfit().includes(j)
- if(tab===2?!own:tab!==Number(j>=8))return ''
+ if(tab===2?!own:tab!==Number(isDress25(j)))return ''
  return '<div class="note"><b>'+name+'</b><p>'+ (n?skills[i]+' +'+n:'初始款')+(story?' · 专属故事':'')+'</p>'+cityButton(used?(j?'换下':'已佩戴'):own?'穿戴':balance()<price?'余额不足 · ¥'+price:'购买并穿戴 ¥'+price,'dress('+j+','+tab+')',used&&!j||!own&&balance()<price||g.end!=null)+'</div>'
  }).join('')+'</div>')
 }
 function dress(j,tab){
  let l=life(),r=g.rose,[name,price]=goods[j]
  if(town().pending||g.end!=null)return
+ if(!r.owned.includes(j)&&balance()<price||!effort(2,0,true))return
  if(!r.owned.includes(j)){
  if(balance()<price)return
  post(-price,name);r.owned.push(j);cityNote('购入'+name+' −¥'+price)
  }
- if(j>=8)l.costume=l.costume===j?-1:j
+ if(isDress25(j))l.costume=l.costume===j?-1:j
  else r.wear=r.wear===j?0:j
  lobby();shop(tab)
 }
@@ -91,6 +81,7 @@ function garmentStory(){
  seen.push(j);return '\n'+goods[j][0]+' · '+goods[j][4]
 }
 function training(store=false,tab=0){
+ if(resting()&&(!store||!tab))return hospital()
  currentRose=4
  let list=tab?elixirs:courses
  pop(store?'成长商店':'个人养成','<p>¥'+balance()+'　活动点 '+g.ap+'</p>'+(store?'<div class="row"><button onclick="training(true)">课程</button><button onclick="training(true,1)">丹药</button><button onclick="shop()">百货</button></div>':'')+'<small>'+(store?'课程提升属性与技能各 1 点，丹药提升一项属性 2 点。两者共用每日限额。':'自主练习每次消耗 1 点。')+' 每项每天一次。括号内为基础值含职业加成。</small><div class="catalog">'+skills.map((s,i)=>{
@@ -102,6 +93,7 @@ function train(i,store=false,tab=0){
  let z=town(),a=i+9*Number(store),price=store?(tab?1280:680)+i*20:0
  if(g.done||z.pending||z.trained[a]===g.t||permanent(i)>=100||(store?balance()<price:!g.ap))return
  let name=store?(tab?elixirs:courses)[i]:techniques[i]+'练习'
+ if(!effort(store?2:6,0,store&&!!tab))return
  if(store)post(-price,name);else g.ap--
  z.trained[a]=g.t
  cityNote(name+(price?' −¥'+price:' −1 点')+' · '+grow(i,tab?2:1,store&&!tab?1:0))
@@ -160,7 +152,7 @@ function projectData(d,k){
 }
 function reason(d,k){
  let a=projectData(d,k)
- return (d<9?hours(d):'')||(g.done?'今日已结束':!g.ap?'活动点不足':balance()<a.fee?'余额不足':town().book.some(x=>x.day===g.t&&x.d===d)?'今日已到访':'')
+ return (resting()?'住院中':d===9&&daily().out?'待业中':'')||(d<9?hours(d):'')||(g.done?'今日已结束':!g.ap?'活动点不足':balance()<a.fee?'余额不足':town().book.some(x=>x.day===g.t&&x.d===d)?'今日已到访':'')
 }
 function projectMenu(d){
  return [0,1,2].map(k=>{
@@ -171,6 +163,7 @@ function projectMenu(d){
 function project(d,k){
  if(town().pending||reason(d,k))return
  let {i,name,story,fee,n}=projectData(d,k),l=life()
+ if(!effort(k===2?12:7,k===2?-5:2))return
  g.ap--;post(-fee,name)
  if(k===2)l.work++
  let msg=name+' · −1 点 · '+(fee<0?'+¥500':'−¥'+fee)+'\n'+story+'\n'+grow(i,n,n)
@@ -179,6 +172,7 @@ function project(d,k){
  cityNote(msg);town().book.at(-1).d=d;lobby();pop(name,'<p>'+esc(msg)+'</p>'+cityButton('回到地图','cityMap()'))
 }
 function jobsBoard(){
+ if(resting())return hospital()
  pop('兼职公告','<p>每次打工消耗 1 点，净收入 ¥500。无需购买门票。</p>'+[...districts.map(d=>d[1]),assignment()].map((s,d)=>{let a=projectData(d,2),why=reason(d,2);return cityButton(s+' · '+a.name+'　'+skills[a.i]+' +1 · '+techniques[a.i]+'技能 +1　'+(why||'接班'),'project('+d+',2)',!!why)}).join(''))
 }
 const forecasts={
@@ -223,6 +217,7 @@ function roof(i,k){
  let opts=[f?'「有些话，我只想和你说。」':'「我想见的是你。」','「你为什么总挑没人的时候来？」','一起拍张天台合照']
  if(k==null)return pop('江畔天台','<p>'+esc(weatherBeat(7))+'\n'+esc(nameAt(g,i+1))+'靠在门边。「你找我，是为了让谁看见吗？」</p>'+opts.map((x,j)=>cityButton(x+' · 1 点 · ¥'+[80,120,260][j]+' · '+['情商 +1','心机 +1','才艺 +2'][j],'roof('+i+','+j+')',balance()<[80,120,260][j])).join(''))
  let fee=[80,120,260][k];if(balance()<fee)return
+ if(!effort(7,2))return
  post(-fee,'江畔天台');g.ap--;life().roof=g.t
  let line=k===2?'快门响起时，你对着镜头笑。拿到照片才发现，身边的人根本没在看镜头。':k?'「因为人一多，你就不看我了。」':f?'她笑着拆开一包糖，像从前一样把第一颗留给你。':close?'他走近一步。「那下次见面，我可以当作你也喜欢我吗？」':'他看着你。「再给我点时间。我不想一直猜。」'
  let msg='天台 · −1 点 −¥'+fee+' · '+grow([4,3,5][k],k===2?2:1)+'\n'+opts[k]+'\n'+line+'\n'+shiftLink(i,k?1:3,k||f?0:2,0)
@@ -230,8 +225,10 @@ function roof(i,k){
 }
 function validLife(p){
  let z=p.city,l=z.life
+ if(!validDaily25(p)||!validTower25(l))return false
+ let maxDay=p.t+(z.daily?.offset||0)
  let keyed=(a,fn)=>!a||typeof a==='object'&&Object.entries(a).every(([k,v])=>fn(k,v))
- if(l&&(!['flat','car'].every(k=>l[k]===undefined||validNum(l[k],4))||!['atHome','rewarded','drilled','visitDay','driveDay','club0','club1','club2'].every(k=>l[k]===undefined||validNum(l[k],p.t))||!keyed(l.memories,(k,v)=>/^e[01][0-3][01][01]$/.test(k)&&+k[2]<=p.npc.length&&validNum(v,p.t))||!keyed(l.visits,(k,v)=>/^e[01][0-3]$/.test(k)&&validNum(v,p.t))))return false
- if(l&&(!seq(l.points,1000000)||l.points.length!==9||!validNum(l.rank,6)||!validNum(l.xp,2000000)||!validNum(l.work,500000)||![5000,3280].includes(l.opening)||!validNum(l.paid,100000)||!validNum(l.last,p.t)||!(l.costume===-1||validNum(l.costume,goods.length-1)&&l.costume>=8&&p.rose?.owned?.includes(l.costume))||!Array.isArray(l.ledger)||!l.ledger.every(x=>validNum(x?.day,p.t)&&Number.isSafeInteger(x.amount)&&typeof x.label==='string')||l.worn&&!seq(l.worn,goods.length-1)))return false
- return (!z.chat||Array.isArray(z.chat)&&z.chat.every(x=>x&&validNum(x.day,p.t)&&validNum(x.i,p.npc.length)&&strings([x.line,x.reply,x.after])))&&keyed(z.calls,(k,v)=>/^[0-3]$/.test(k)&&validNum(v,p.t))&&keyed(z.privateCount,(k,v)=>/^[0-8]-[0-3]$/.test(k)&&validNum(v,100000))
+ if(l&&(!['flat','car'].every(k=>l[k]===undefined||validNum(l[k],5))||!['atHome','rewarded','drilled','visitDay','driveDay','club0','club1','club2'].every(k=>l[k]===undefined||validNum(l[k],maxDay))||!keyed(l.memories,(k,v)=>/^e(?:0[0-3][0-9ab]|1[0-3][01])[01]$/.test(k)&&+k[2]<=p.npc.length&&validNum(v,maxDay))||!keyed(l.visits,(k,v)=>/^e[01][0-3][0-5]?$/.test(k)&&validNum(v,maxDay))))return false
+ if(l&&(!seq(l.points,1000000)||l.points.length!==9||!validNum(l.rank,l.edition===25?10:6)||!validNum(l.xp,2000000)||!validNum(l.work,500000)||![5000,3280].includes(l.opening)||!validNum(l.paid,100000)||!validNum(l.last,p.t)||!(l.costume===-1||validNum(l.costume,goods.length-1)&&isDress25(l.costume)&&p.rose?.owned?.includes(l.costume))||!Array.isArray(l.ledger)||!l.ledger.every(x=>validNum(x?.day,maxDay)&&Number.isSafeInteger(x.amount)&&typeof x.label==='string')||l.worn&&!seq(l.worn,goods.length-1)))return false
+ return (!z.chat||Array.isArray(z.chat)&&z.chat.every(x=>x&&validNum(x.day,maxDay)&&validNum(x.i,p.npc.length)&&strings([x.line,x.reply,x.after])))&&keyed(z.calls,(k,v)=>/^[0-3]$/.test(k)&&validNum(v,maxDay))&&keyed(z.privateCount,(k,v)=>/^[0-8]-[0-3]$/.test(k)&&validNum(v,100000))
 }
