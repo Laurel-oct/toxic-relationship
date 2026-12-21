@@ -67,7 +67,7 @@ function lifeCalendar(){
 function advanceCity(n,work=true){
  if(resting())return hospital()
  if(!Number.isInteger(n)||n<1||n>30||g.t<71||g.done||g.end!=null||town().pending||g.t+n>100000)return
- let amount=balance(),xp=life().xp,began=g.t,wasOut=daily().out
+ let amount=balance(),xp=life().student?life().studyXP:life().xp,began=g.t,wasOut=daily().out
  for(let j=0;j<n;j++){
  let p=g
  if(work)attendance(true)
@@ -79,7 +79,7 @@ function advanceCity(n,work=true){
  if(!wasOut&&daily().out||resting())break
  }
  lobby();if(resting())return hospital()
- pop('第 '+today()+' 天','<p>度过 '+(g.t-began)+' 天<br>经验 +'+(life().xp-xp)+'　收入 +'+money(balance()-amount)+'</p>'+cityButton('查看钱包','walletCity()')+cityButton('继续生活','lifeCalendar()')+cityButton('回到大厅','modal.close()'))
+ pop('第 '+today()+' 天','<p>度过 '+(g.t-began)+' 天<br>'+(life().student?'学业经验 +'+(life().studyXP-xp):'职场经验 +'+(life().xp-xp))+'　收入 +'+money(balance()-amount)+'</p>'+cityButton('查看钱包','walletCity()')+cityButton('继续生活','lifeCalendar()')+cityButton('回到大厅','modal.close()'))
 }
 function market(type='flat'){
  let list=type==='flat'?realty:motors,active=assetIndex(type),title=type==='flat'?'房产':'车辆'

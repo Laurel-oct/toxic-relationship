@@ -18,6 +18,17 @@ const coworkers25=[
  ['闻溪','品牌策划','她删掉的初稿被你从废纸篓里捡了回来。你指着其中一行，说这才是你记得的句子。','你把署名改回她一个人。她来确认两遍，第二遍手里多了一份下一季的提案。'],
  ['宋予安','人事专员','一场面试结束后，你们留下来争论了很久。她第一次坦白自己当年也曾被相同的问题难住。','你请她独立设计新人培训。散会以后，她发来一条只有你能看懂的消息。']
 ]
+const attendanceXP26=[5,5,7,9,12,15,18,21,24,27,30]
+const partTimeXP26=5
+function migrate26(p,l){
+ migrate25(p,l)
+ if(l.edition>=26)return
+ // V25 学生的 xp 只记录上课，转入独立学业栏。
+ l.studyXP=l.student?l.xp:0
+ if(l.student)l.xp=0
+ l.jobCredit=0
+ l.edition=26
+}
 function migrate25(p,l){
  if(l.edition>=25)return
  let prior=!!p.t&&l.last>0
@@ -33,7 +44,7 @@ function migrate25(p,l){
 }
 function validTower25(l){
  if(!l?.edition)return true
- return l.edition===25&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
+ return (l.edition===25||l.edition===26&&validNum(l.studyXP,1000000)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
 }
 function jobTitle(r=life().rank){
  if(daily().out)return '待业'
@@ -87,7 +98,7 @@ function careerTable25(){
  let l=life()
  return '<details><summary>全部职级 · 收入区间与晋升要求</summary><p>绩效 '+l.performance+' / 100。缺勤每次 −10，出勤 +1，汇报 +4。工资、年终奖按结算时的绩效在区间内计算。</p>'+jobs25.map((_,r)=>{
  let [xp,a,b]=step25(r),t=gates25[r]
- return '<div class="note"><b>'+jobTitle(r)+'</b><br>月薪 '+money(monthly25[r]-reductions25[r])+' – '+money(monthly25[r])+'　月奖 '+money(awards25[r])+'<br>年奖 '+money(yearly25[r]-lower25[r])+' – '+money(yearly25[r])+(r>l.entry?'<br>经验 '+xp+' · 双属性各 '+a+' · 技能合计 '+b:'')+(t?'<br>房 '+t[0]+' 星 · 车 '+t[1]+' 星 · 资金 '+money(t[2])+'<br>心腹 '+t[3]+' 人 · 每人忠诚 ≥ '+t[4]:'')+'</div>'
+ return '<div class="note"><b>'+jobTitle(r)+'</b>　出勤经验 +'+attendanceXP26[r]+'<br>月薪 '+money(monthly25[r]-reductions25[r])+' – '+money(monthly25[r])+'　月奖 '+money(awards25[r])+'<br>年奖 '+money(yearly25[r]-lower25[r])+' – '+money(yearly25[r])+(r>l.entry?'<br>经验 '+xp+' · 双属性各 '+a+' · 技能合计 '+b:'')+(t?'<br>房 '+t[0]+' 星 · 车 '+t[1]+' 星 · 资金 '+money(t[2])+'<br>心腹 '+t[3]+' 人 · 每人忠诚 ≥ '+t[4]:'')+'</div>'
  }).join('')+'</details>'
 }
 function promotionView(){
@@ -200,6 +211,6 @@ function obsession25(k){
  delete z.pending;cityNote(msg,q.i);lobby();pop('未读的回声','<p>'+esc(msg)+'</p>')
 }
 function showRelease25(){
- try{save('release',25)}catch{}
- pop('V25 · 雾川日常','<p>工作日记得打卡，随时留意体力和心情。回家可以制作便当，在手机预约面试，向直属上级汇报，在职场培养心腹。</p><p>助理月薪上限 ¥6,000。项目负责人起解锁高端场所，董事长需要 5,000 经验。每月注意预留房租。地图上的首次到访可能带来机缘。私会时留意来电，醋意超过 55 会出现新剧情。</p><small>旧档点「继续游戏」或从存档管理载入即可升级。两个站点的存档相互独立，跨站请先导出。</small>'+cityButton('知道了','modal.close()'))
+ try{save('release',26)}catch{}
+ pop('V26 · 职场经验与人物档案','<p>打开「人物 → 我」，可查看全部属性、技能和学业、职业记录。在职期间还能对照下一职级，查看各项差距。</p><p>每次打工获得 ¥500 和 5 点职场经验。通过兼职公告、地图和今日实践接班，奖励相同。打工不会替代出勤。</p><p>工作日打卡按职级结算，生活日历里的自动出勤也适用。</p><div class="nine">'+jobs25.map((s,i)=>'<span>'+s+' <b>+'+attendanceXP26[i]+'</b></span>').join('')+'</div><p>在校生的学业经验与职场经验分开计算。在校或待业期间新获得的兼职经验，入职时保留。</p><small>载入旧档即可生效，以前的出勤和打工记录不重新结算。</small>'+cityButton('知道了','modal.close()'))
 }

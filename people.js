@@ -18,6 +18,22 @@ function meter(n,v,max=100){
  return '<div class="meter"><div class="row">'+esc(n)+'<strong>'+esc(v)+' / '+max+'</strong></div><div class="bar"><div style="width:'+Math.min(100,Math.max(0,Number(v)*100/max))+'%"></div></div></div>'
 }
 function popFaces(){pop("更换女主形象",faces(true))}
+function playerSummary26(){
+ const l=life(),v=daily(),x=promotion(),pair=x?promoStats():[]
+ const rows=(names,values,kind)=>names.map((n,i)=>{
+  let base=kind==='attr'&&i<skills.length?permanent(i):null
+  let detail=base!==null&&base!==values[i]?'<small>永久 '+base+'</small>':''
+  return '<div'+(kind&&pair.includes(i)?' class="key26"':'')+'><span>'+esc(n)+'</span><b>'+esc(values[i])+detail+'</b></div>'
+ }).join('')
+ let body='<h3 class="line">属性与技能汇总</h3><div class="sheet26"><section><h4>个人属性</h4>'+rows([...skills,'学识'],[...skills.map((_,i)=>valueAt(i)),v.knowledge],'attr')+'</section><section><h4>技能点数</h4>'+rows([...techniques,'烹饪'],[...l.points,v.cook],'skill')+'</section></div>'
+ body+='<small>属性显示当前值，含穿搭与居所加成。晋升只看永久值。'+(x?'粉色标记为下一级考核项。':'')+'</small>'
+ body+='<h3 class="line">学业与职业 · '+esc(jobTitle())+'</h3><div class="record26">'+rows(['职场经验','学业经验','打工次数',...(!l.student&&!v.out?['绩效','心腹人数','连续缺勤']:[])],[l.xp,l.studyXP,l.work,l.performance,trusted25(),v.absent])+'</div>'
+ if(x){
+  let brief=x.rows.map(([n,a,b],i)=>'<div><span>'+esc(i===3?pair.map(k=>techniques[k]).join('＋'):n)+'</span><b>'+a+' / '+b+'</b><small>'+(a>=b?'已达标':'还差 '+(b-a))+'</small></div>').join('')
+  body+='<h3 class="line">晋升至'+esc(jobTitle(x.r))+'</h3><div class="checklist26">'+brief+'</div>'
+ }
+ return body
+}
 function peopleView(i=0){
  const p=g;preparePeople(p)
  let a=p.npc[i-2],tags=['我','意中人',...p.npc.map((_,j)=>'嫉妒对象 '+ 'ABC'[j])]
@@ -25,8 +41,8 @@ function peopleView(i=0){
  let rows=i===0?[['穿搭',outfit().map(j=>goods[j][0]).join(' · ')],['收入',(life().student||daily().out&&life().dual?'生活费':'月薪')+' ¥'+pay()],['年龄',p.age+' 岁'],['身份',p.job],['职级',jobTitle()],['居所',assetName('flat')],['车辆',assetName('car')],['外貌',p.look],['表面性格',p.face],['真实状态',p.inner],['依恋模式',p.att],['童年阴影',p.past],['他叫你',p.nick],['心动原因',p.why.join('。')]]:i===1?[['年龄',p.hage+' 岁'],['身份',p.role],['表面性格',p.nature],['依恋模式',p.ha],['你叫他',p.call],['主要模式',types[p.m[0]]],['次要模式',p.m.slice(1).map(x=>types[x]).join('、')]]:[['性别',rival(p,i-2)?.sex||'待选择'],['身份',a[1]],['气质',a[2]],['与你的关系',a[3]],['与他的关系',a[4]],['真实感情',a[5]],['本回合',p.n&&p.nid===i-2?'已介入':'未介入']]
  let metrics=i===0?meter('执着值',p.v[0])+meter('不安触发',p.v[1])+meter('剩余行动点',p.ap,5):i===1?meter('对你的心动',p.h)+meter('不安触发',p.a):npcLabels.slice(1).map((n,j)=>meter(n,p.people[i-2][j+1])).join('')
  if(i>0)metrics+=linkPanel(i-1)+'<p>喜欢的便当 · '+dishes25[taste(i-1)]+'</p>'
- else metrics+='<p>学识 '+daily().knowledge+'　烹饪技能 '+daily().cook+'</p>'+skills.map((s,k)=>meter(s,valueAt(k))).join('')
- pop('人物档案','<div class="peopleTabs">'+tabs+'</div>'+(i===0?bigFace(p)+'<button onclick="popFaces()">更换形象</button>':i===1?malePic(p.maleID??0,'width:min(100%,280px);margin:16px auto;border-radius:16px')+'<button onclick="editMale()">更换形象</button>':rivalCard(p,i-2))+'<h3>'+esc(nameAt(p,i))+'　<small>第 '+p.t+' 回合</small></h3>'+(i?riverProfile(i-1):'')+metrics+'<dl>'+rows.filter(r=>r[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+(i<2?'<h3 class="line">你们的关系</h3><p>'+esc([p.world,p.bond?'已确认关系':p.rel,p.meet,p.pref].join(' · '))+'</p>'+[2,3,4].map(j=>meter(labels[j],p.v[j])).join('')+(i===1?'<details><summary>意中人档案摘要</summary>'+profile().split('意中人档案 · 摘要</h3>').pop()+'</details>':''):'<small>好感和介入程度随当事人出场及你的回应变化。</small>'))
+ else metrics=playerSummary26()+'<h3 class="line">行动与情绪</h3>'+metrics
+ pop('人物档案','<div class="peopleTabs">'+tabs+'</div>'+(i===0?'<div class="portrait26">'+bigFace(p)+'<button onclick="popFaces()">更换形象</button></div>':i===1?malePic(p.maleID??0,'width:min(100%,280px);margin:16px auto;border-radius:16px')+'<button onclick="editMale()">更换形象</button>':rivalCard(p,i-2))+'<h3>'+esc(nameAt(p,i))+'　<small>第 '+p.t+' 回合</small></h3>'+(i?riverProfile(i-1):'')+metrics+'<dl>'+rows.filter(r=>r[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+(i<2?'<h3 class="line">你们的关系</h3><p>'+esc([p.world,p.bond?'已确认关系':p.rel,p.meet,p.pref].join(' · '))+'</p>'+[2,3,4].map(j=>meter(labels[j],p.v[j])).join('')+(i===1?'<details><summary>意中人档案摘要</summary>'+profile().split('意中人档案 · 摘要</h3>').pop()+'</details>':''):'<small>好感和介入程度随当事人出场及你的回应变化。</small>'))
 }
 function activity(p,i){
  const before=values(p)

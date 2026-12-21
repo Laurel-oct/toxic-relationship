@@ -23,7 +23,7 @@ function life(p=g){
  let l=z.life
  if(l.opening===3280)z.cash-=(p.rose?.owned||[]).reduce((s,i)=>s+([0,360,580,820][i]||0),0)
  }
- migrate25(p,z.life)
+ migrate26(p,z.life)
  return z.life
 }
 function post(amount,label){
@@ -130,7 +130,7 @@ const contexts=[
 function sceneNo(p=g){let n=specials.findIndex(x=>x[0]===p.world);return p.w<4?p.w:n<0?1:4+n}
 function personalMenu(){
  
- return '<h3>'+esc(g.world)+' · 今日实践</h3>'+(life().student?'':'<small>以下任选一项 · 职场经验 +6</small><br>')+projectMenu(9)
+ return '<h3>'+esc(g.world)+' · 今日实践</h3>'+'<small>每天任选一项，兼职不代替打卡。</small><br>'+projectMenu(9)
 }
 const excursions=[
  '参观珍本室|夹页里的铅笔字指向另一册绝版书。|古籍修复课|一层薄纸托起了快碎掉的书角。|整理馆藏|你在归还箱里发现一本被误报遗失的书。',
@@ -157,7 +157,7 @@ function reason(d,k){
 function projectMenu(d){
  return [0,1,2].map(k=>{
  let a=projectData(d,k),why=reason(d,k)
- return cityButton(a.name+'　'+(k===2?'打工 +¥500':'¥'+a.fee)+' · '+skills[a.i]+' +'+a.n+' · '+techniques[a.i]+'技能 +'+a.n+'　'+(why||'1 点'),'project('+d+','+k+')',!!why)
+ return cityButton(a.name+'　'+(k===2?'打工 +¥500 · 职场经验 +'+partTimeXP26:'¥'+a.fee+(d===9&&!life().student?' · 职场经验 +6':''))+' · '+skills[a.i]+' +'+a.n+' · '+techniques[a.i]+'技能 +'+a.n+'　'+(why||'1 点'),'project('+d+','+k+')',!!why)
  }).join('')
 }
 function project(d,k){
@@ -165,15 +165,18 @@ function project(d,k){
  let {i,name,story,fee,n}=projectData(d,k),l=life()
  if(!effort(k===2?12:7,k===2?-5:2))return
  g.ap--;post(-fee,name)
- if(k===2)l.work++
  let msg=name+' · −1 点 · '+(fee<0?'+¥500':'−¥'+fee)+'\n'+story+'\n'+grow(i,n,n)
- if(d===9&&!l.student){l.xp+=6;msg+=' · 职场经验 +6'}
+ if(k===2){
+ l.work++;l.xp+=partTimeXP26
+ if(l.student||daily().out)l.jobCredit+=partTimeXP26
+ msg+=' · 职场经验 +'+partTimeXP26+'（累计 '+l.xp+'）'
+ }else if(d===9&&!l.student){l.xp+=6;msg+=' · 职场经验 +6'}
  if(d===0)town().students.forEach((v,j)=>{if(v&&!town().known.includes(j)){town().known.push(j);msg+='\n'+(j?'他在借阅台收起学生证。原来他还在这里念书。':'你刷了学生证，读卡器亮起。你的另一重身份终于藏不住了。')}})
  cityNote(msg);town().book.at(-1).d=d;lobby();pop(name,'<p>'+esc(msg)+'</p>'+cityButton('回到地图','cityMap()'))
 }
 function jobsBoard(){
  if(resting())return hospital()
- pop('兼职公告','<p>每次打工消耗 1 点，净收入 ¥500。无需购买门票。</p>'+[...districts.map(d=>d[1]),assignment()].map((s,d)=>{let a=projectData(d,2),why=reason(d,2);return cityButton(s+' · '+a.name+'　'+skills[a.i]+' +1 · '+techniques[a.i]+'技能 +1　'+(why||'接班'),'project('+d+',2)',!!why)}).join(''))
+ pop('兼职公告','<p>每次打工消耗 1 点，净收入 ¥500，职场经验 +'+partTimeXP26+'。无需购买门票。打工不代替出勤。</p>'+[...districts.map(d=>d[1]),assignment()].map((s,d)=>{let a=projectData(d,2),why=reason(d,2);return cityButton(s+' · '+a.name+'　'+skills[a.i]+' +1 · '+techniques[a.i]+'技能 +1　'+(why||'接班'),'project('+d+',2)',!!why)}).join(''))
 }
 const forecasts={
  晴:['阳光落在玻璃上，你眯起眼。身边的人往前挪了一步，替你挡住那道光。','有人举起相机拍日落。快门响起时，你们的影子恰好叠在一起。','夕阳把窗边的座位晒得滚烫。你们挤在阴凉的另一头，谁都没说换地方。'],
@@ -229,6 +232,6 @@ function validLife(p){
  let maxDay=p.t+(z.daily?.offset||0)
  let keyed=(a,fn)=>!a||typeof a==='object'&&Object.entries(a).every(([k,v])=>fn(k,v))
  if(l&&(!['flat','car'].every(k=>l[k]===undefined||validNum(l[k],5))||!['atHome','rewarded','drilled','visitDay','driveDay','club0','club1','club2'].every(k=>l[k]===undefined||validNum(l[k],maxDay))||!keyed(l.memories,(k,v)=>/^e(?:0[0-3][0-9ab]|1[0-3][01])[01]$/.test(k)&&+k[2]<=p.npc.length&&validNum(v,maxDay))||!keyed(l.visits,(k,v)=>/^e[01][0-3][0-5]?$/.test(k)&&validNum(v,maxDay))))return false
- if(l&&(!seq(l.points,1000000)||l.points.length!==9||!validNum(l.rank,l.edition===25?10:6)||!validNum(l.xp,2000000)||!validNum(l.work,500000)||![5000,3280].includes(l.opening)||!validNum(l.paid,100000)||!validNum(l.last,p.t)||!(l.costume===-1||validNum(l.costume,goods.length-1)&&isDress25(l.costume)&&p.rose?.owned?.includes(l.costume))||!Array.isArray(l.ledger)||!l.ledger.every(x=>validNum(x?.day,maxDay)&&Number.isSafeInteger(x.amount)&&typeof x.label==='string')||l.worn&&!seq(l.worn,goods.length-1)))return false
+ if(l&&(!seq(l.points,1000000)||l.points.length!==9||!validNum(l.rank,l.edition>=25?10:6)||!validNum(l.xp,10000000)||!validNum(l.work,500000)||![5000,3280].includes(l.opening)||!validNum(l.paid,100000)||!validNum(l.last,p.t)||!(l.costume===-1||validNum(l.costume,goods.length-1)&&isDress25(l.costume)&&p.rose?.owned?.includes(l.costume))||!Array.isArray(l.ledger)||!l.ledger.every(x=>validNum(x?.day,maxDay)&&Number.isSafeInteger(x.amount)&&typeof x.label==='string')||l.worn&&!seq(l.worn,goods.length-1)))return false
  return (!z.chat||Array.isArray(z.chat)&&z.chat.every(x=>x&&validNum(x.day,maxDay)&&validNum(x.i,p.npc.length)&&strings([x.line,x.reply,x.after])))&&keyed(z.calls,(k,v)=>/^[0-3]$/.test(k)&&validNum(v,maxDay))&&keyed(z.privateCount,(k,v)=>/^[0-8]-[0-3]$/.test(k)&&validNum(v,100000))
 }

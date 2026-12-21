@@ -35,7 +35,7 @@ function vitals(){
 }
 function dayTools(){
  let v=daily()
- return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':(dueShift()?'<button class="check25" onclick="attendance()">'+(life().student?'去上课':'上班打卡')+' · 0 点</button>':'')+'<button onclick="myPlace()">回家</button><button onclick="hospital()">医院</button>')+'<button onclick="bag()">背包 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
+ return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':(dueShift()?'<button class="check25" onclick="attendance()">'+(life().student?'去上课':'上班打卡 · 经验 +'+attendanceXP26[life().rank])+' · 0 点</button>':'')+'<button onclick="myPlace()">回家</button><button onclick="hospital()">医院</button>')+'<button onclick="bag()">背包 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
 }
 function shiftName(){
  return daily().out?'待业':life().attend?'已出勤':daily().hired===today()?'已入职':daily().excused===today()?'病假':isWeekday()?'待出勤':'休息日'
@@ -47,11 +47,12 @@ function attendance(auto=false){
  let l=life(),v=daily(),s=l.student
  if(!effort(s?6:8,s?-1:-3))return
  l.attend=true;v.absent=0;v.notice='';l.performance=limit100(l.performance+1)
- l.xp+=s?1:2
+ if(s)l.studyXP++
+ else l.xp+=attendanceXP26[l.rank]
  let [i,j]=promoStats()
  if(!s){l.points[i]++;l.points[j]++}
  let line=s?['补齐上周的课堂笔记','在研讨课上展示案例','复核实验结果','交了小组报告','完成随堂测验']:['确认本周交付日期','在晨会上说明进度','修订被退回的方案','陪新人核对交接细节','提交本周成果']
- let msg=assignment()+' · '+line[(today()-1)%7]+'\n'+(s?'学业经验 +1 · 体力 −6 · 心情 −1':'职场经验 +2 · 体力 −8 · 心情 −3\n'+techniques[i]+'技能 +1 · '+techniques[j]+'技能 +1')+' · 不扣行动点'
+ let msg=assignment()+' · '+line[(today()-1)%7]+'\n'+(s?'学业经验 +1 · 体力 −6 · 心情 −1':'职场经验 +'+attendanceXP26[l.rank]+' · 体力 −8 · 心情 −3\n'+techniques[i]+'技能 +1 · '+techniques[j]+'技能 +1')+' · 不扣行动点'
  cityNote(msg)
  if(!auto){lobby();pop('已出勤','<p>'+esc(msg)+'</p>'+cityButton('查看进度','career()'))}
 }
@@ -92,8 +93,8 @@ function onDay(){
 }
 function careerStatus(){
  const v=daily(),l=life()
- return '<p>'+shiftName()+'　'+(l.student?'学业':'职场')+'经验 '+l.xp+'　兼职 '+l.work+' 次</p>'+(l.student?'':('<small>连续缺勤 '+v.absent+' 个工作日。满 5 天起，每天缺勤有 50% 概率被开除。周末与病假除外。</small>'))+
- (dueShift()?cityButton(l.student?'去上课 · 体力 −6 · 0 点':'上班打卡 · 体力 −8 · 经验 +2 · 0 点','attendance()'):'')
+ return '<p>'+shiftName()+'　'+(l.student?'学业经验 '+l.studyXP+'　':'')+'职场经验 '+l.xp+'　兼职 '+l.work+' 次</p>'+(l.student?'':('<small>连续缺勤 '+v.absent+' 个工作日。满 5 天起，每天缺勤有 50% 概率被开除。周末与病假除外。</small>'))+
+ (dueShift()?cityButton(l.student?'去上课 · 体力 −6 · 0 点':'上班打卡 · 体力 −8 · 经验 +'+attendanceXP26[l.rank]+' · 0 点','attendance()'):'')
 }
 const vacancies=[
  ['雾川数据','数据分析师','拿到两份结论相反的报表，你会先做什么？',['先对照样本范围和统计日期','选一份结果好看的汇报'],0,'你圈出了月底那笔跨期记录。面试官把第二份表翻了过来，背面正写着同一个日期。'],
@@ -103,7 +104,7 @@ const vacancies=[
 ]
 function hiring(){
  let v=daily(),a=v.apply
- pop('雾川招聘',v.out||life().student?(a?'<h3>'+vacancies[a.id][0]+' · '+vacancies[a.id][1]+'</h3><p>第 '+a.day+' 天起可面试，病假期间保留名额。入职后职级和职场经验从新人开始，技能保留。</p>'+cityButton('参加面试 · 1 点 · 体力 −6','interview()',g.done||resting()||today()<a.day||!g.ap)+cityButton('取消预约','bookJob(-1)'):'<p>预约不扣行动点，体力 −2。次日起可参加面试。</p>'+vacancies.map(([firm,job],j)=>cityButton(firm+' · '+job+(life().primaryStudent?' · 实习 ¥5,000':' · 助理 ¥6,000')+' / 月　预约','bookJob('+j+')',g.done&&!daily().ward)).join('')):'<p>目前'+(life().student?'正在就读':'已有工作')+'。被辞退后可在此预约面试。</p>'+vacancies.map(a=>'<p>'+a[0]+' · '+a[1]+'</p>').join(''))
+ pop('雾川招聘',v.out||life().student?(a?'<h3>'+vacancies[a.id][0]+' · '+vacancies[a.id][1]+'</h3><p>第 '+a.day+' 天起可面试，病假期间保留名额。以新人职级入职，保留技能和本阶段兼职积累的 '+life().jobCredit+' 点职场经验。</p>'+cityButton('参加面试 · 1 点 · 体力 −6','interview()',g.done||resting()||today()<a.day||!g.ap)+cityButton('取消预约','bookJob(-1)'):'<p>预约不扣行动点，体力 −2。次日起可参加面试。</p>'+vacancies.map(([firm,job],j)=>cityButton(firm+' · '+job+(life().primaryStudent?' · 实习 ¥5,000':' · 助理 ¥6,000')+' / 月　预约','bookJob('+j+')',g.done&&!daily().ward)).join('')):'<p>目前'+(life().student?'正在就读':'已有工作')+'。被辞退后可在此预约面试。</p>'+vacancies.map(a=>'<p>'+a[0]+' · '+a[1]+'</p>').join(''))
 }
 function bookJob(j){
  let v=daily()
@@ -121,7 +122,7 @@ function interview(k){
  if(!effort(6,k===ok?6:-5))return
  g.ap--;delete v.apply
  if(k===ok){
- v.out=false;v.absent=0;v.hired=v.excused=today();g.job=job;l.student=false;l.dual=l.primaryStudent;l.rank=l.entry;l.xp=0;l.performance=100;l.team=coworkers25.map(()=>[15,10,0])
+ v.out=false;v.absent=0;v.hired=v.excused=today();g.job=job;l.student=false;l.dual=l.primaryStudent;l.rank=l.entry;l.xp=l.jobCredit;l.jobCredit=0;l.performance=100;l.team=coworkers25.map(()=>[15,10,0])
  v.notice=firm+' · 录用为'+job+'，下个工作日开始打卡。'
  }else v.notice='面试未通过。手机招聘中可以重新预约。'
  cityNote(v.notice);lobby();pop('面试结果','<p>'+(k===ok?story:'面试官收起了笔记。「我们更看重你如何处理事情的后果。」')+'</p><p>'+v.notice+'</p>'+cityButton(k===ok?'查看职业':'重新预约',k===ok?'career()':'hiring()'))
