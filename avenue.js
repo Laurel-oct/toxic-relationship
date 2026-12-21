@@ -43,6 +43,7 @@ function promote(){
  l.rank=x.r
  migrate27(g,l)
  let msg='晋升为'+jobTitle()+'，下期月薪 '+money(pay())+'。'+(x.r===4?'高端场所和四、五星房车已解锁。':'')
+ if(x.r===1&&l.primaryStudent)msg+=' 自下期起停发生活费和实习工资。'
  if(leaving&&l.rent===1)msg+=' 你交还了学生公寓的钥匙，搬进云栖一居室。下次发薪日起每月扣租 ¥1,000。'
  cityNote(msg);lobby();pop('晋升通知','<p>'+msg+'</p>'+cityButton('返回职业','career()')+(x.r>=4?cityButton('查看高端场所','salon()'):''))
 }

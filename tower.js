@@ -1,7 +1,8 @@
 // 雾川 · 职业阶梯。金额为元，区间两端均可达到。
 const jobs25=['实习生','助理','专员','骨干专员','项目负责人','部门主管','部门经理','部门总监','副总裁','总裁','董事长']
-const monthly25=[5000,6000,8000,10000,15000,20000,30000,50000,60000,80000,90000]
-const reductions25=[300,500,800,1000,2000,3000,4000,6000,7000,9000,10000]
+const allowance30=6000,internPay30=3000,internXP30=5
+const monthly25=[internPay30,6000,8000,10000,15000,20000,30000,50000,60000,80000,90000]
+const reductions25=[0,500,800,1000,2000,3000,4000,6000,7000,9000,10000]
 const yearly25=[10000,30000,50000,70000,200000,300000,400000,450000,500000,700000,1000000]
 const lower25=[3000,8000,15000,25000,60000,100000,140000,175000,200000,300000,500000]
 const awards25=[0,0,0,0,5000,8000,12000,16000,20000,25000,30000]
@@ -29,6 +30,10 @@ function degree29(job,choice){
  if(/博士|博研|博[一二三四五1-5]|Ph\.?D/i.test(job))return 2
  if(/硕士|研究生|研[一二三四1-4]|MBA/i.test(job))return 1
  return 0
+}
+function migrate30(p,l){
+ migrate29(p,l)
+ if(l.edition===29)l.edition=30
 }
 function migrate29(p,l){
  migrate27(p,l)
@@ -80,7 +85,7 @@ function migrate25(p,l){
 }
 function validTower25(l){
  if(!l?.edition)return true
- return (l.edition===25||(l.edition===26||(l.edition===27||l.edition===28||l.edition===29)&&typeof l.dormClosed==="boolean")&&validNum(l.studyXP,1000060)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
+ return (l.edition===25||(l.edition===26||(l.edition===27||l.edition===28||l.edition===29||l.edition===30)&&typeof l.dormClosed==="boolean")&&validNum(l.studyXP,1000060)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
 }
 function jobTitle(r=life().rank){
  if(daily().out)return '待业'
@@ -94,7 +99,26 @@ function compensation25(r,annual=false){
  let l=life(),max=(annual?yearly25:monthly25)[r],delta=(annual?lower25:reductions25)[r]
  return max-Math.round(delta*(100-l.performance)/100)
 }
-function pay(){let l=life();return daily().out?(l.primaryStudent?6000:0):l.student?6000:compensation25(l.rank)}
+function studentIntern30(){
+ const l=life()
+ return l.primaryStudent&&!l.student&&!daily().out&&l.rank===0
+}
+function stipend30(){return [['生活费',allowance30],['实习工资',internPay30]]}
+function income30(){
+ const l=life()
+ if(studentIntern30())return stipend30()
+ if(l.student||daily().out&&l.primaryStudent)return [['生活费',allowance30]]
+ return daily().out?[]:[['工资',compensation25(l.rank)]]
+}
+function pay(){return income30().reduce((sum,entry)=>sum+entry[1],0)}
+function incomeLine30(rows=income30()){
+ if(!rows.length)return '待业期间暂停发薪'
+ const parts=rows.map(([s,n])=>(s==='工资'?'月薪':s)+' '+money(n)).join(' ＋ ')
+ return parts+(rows.length>1?' · 每月合计 '+money(rows.reduce((a,r)=>a+r[1],0)):'')
+}
+function internTerms30(){
+ return '实习录用时职场经验 +'+internXP30+'，工位出勤每次 +'+shiftGain29+'。'+incomeLine30(stipend30())+'。晋升助理后改领岗位工资，停止发放生活费和实习工资。'
+}
 function bonusPay(l){
  let d=today(),r=l.rank
  if(l.student||daily().out||d%30||l.rewarded===d)return
@@ -132,18 +156,18 @@ function promotion(){
 }
 function careerTable25(){
  let l=life()
- return '<details><summary>全部职级 · 收入区间与晋升要求</summary><p>绩效 '+l.performance+' / 100。缺勤每次 −10，出勤 +1，汇报 +4。工资、年终奖按结算时的绩效在区间内计算。</p>'+jobs25.map((_,r)=>{
+ return '<details><summary>全部职级 · 收入区间与晋升要求</summary><p>绩效 '+l.performance+' / 100。缺勤每次 −10，出勤 +1，汇报 +4。实习工资固定。正式岗位工资及各级年终奖按结算时的绩效计算。</p>'+jobs25.map((_,r)=>{
  let [xp,a,b]=step25(r),t=gates25[r]
- return '<div class="note"><b>'+jobTitle(r)+'</b>　出勤 1 点 · 职场经验 +'+shiftGain29+'<br>月薪 '+money(monthly25[r]-reductions25[r])+' – '+money(monthly25[r])+'　月奖 '+money(awards25[r])+'<br>年奖 '+money(yearly25[r]-lower25[r])+' – '+money(yearly25[r])+(r>l.entry?'<br>经验 '+xp+' · 双属性各 '+a+' · 技能合计 '+b:'')+(t?'<br>房 '+t[0]+' 星 · 车 '+t[1]+' 星 · 资金 '+money(t[2])+'<br>心腹 '+t[3]+' 人 · 每人忠诚 ≥ '+t[4]:'')+'</div>'
+ return '<div class="note"><b>'+jobTitle(r)+'</b>　出勤 1 点 · 职场经验 +'+shiftGain29+'<br>'+(r===0?incomeLine30(stipend30()):'月薪 '+money(monthly25[r]-reductions25[r])+' – '+money(monthly25[r]))+'　月奖 '+money(awards25[r])+'<br>年奖 '+money(yearly25[r]-lower25[r])+' – '+money(yearly25[r])+(r>l.entry?'<br>经验 '+xp+' · 双属性各 '+a+' · 技能合计 '+b:'')+(t?'<br>房 '+t[0]+' 星 · 车 '+t[1]+' 星 · 资金 '+money(t[2])+'<br>心腹 '+t[3]+' 人 · 每人忠诚 ≥ '+t[4]:'')+'</div>'
  }).join('')+'</details>'
 }
 function promotionView(){
  let l=life(),x=promotion()
- if(l.student)return '<p>生活费每月 ¥6,000。可在招聘中申请实习，入职后按实习工资单独结算。</p>'+cityButton('申请实习','hiring()')
+ if(l.student)return '<p>可在手机招聘中申请实习。'+internTerms30()+'</p>'+cityButton('申请实习','hiring()')
  let body='<small>直属汇报对象 · '+(l.rank===10?'董事会':jobTitle(l.rank+1))+'　绩效 '+l.performance+' / 100</small><div class="shelf24">'+cityButton('工作汇报','report25()',g.done||!l.attend||l.report===today()||!g.ap)+cityButton('职场心腹 '+trusted25(),'team25()')+cityButton('薪资流水','walletCity()')+'</div><small>打卡后可向上级汇报 · 1 点 · 经验 +12 · 绩效 +4</small>'
  if(!x)return body+'<h3>已任董事长</h3>'+careerTable25()
  let t=gates25[x.r]
- return body+'<section class="progress24"><b>下一级 · '+jobTitle(x.r)+'</b><small>预计月薪 '+money(x.salary)+'</small>'+x.rows.map(([s,v,n])=>'<div><label>'+s+'</label><progress max="'+n+'" value="'+Math.max(0,Math.min(n,v))+'"></progress><strong>'+v+' / '+n+'</strong></div>').join('')+cityButton(x.ok?'申请晋升':'尚未达到条件','promote()',!x.ok||g.done)+'<small>考核永久属性。技能为 '+promoStats().map(i=>techniques[i]).join(' + ')+'。'+(t?'心腹好感 ≥ 60 且每人忠诚 ≥ '+t[4]+'。资金只考核余额。':'')+'</small></section>'+careerTable25()
+ return body+(studentIntern30()?'<p>升到助理后，实习工资和生活费停止发放，改领助理月薪。无自有住房须按月付租。</p>':'')+'<section class="progress24"><b>下一级 · '+jobTitle(x.r)+'</b><small>预计月薪 '+money(x.salary)+'</small>'+x.rows.map(([s,v,n])=>'<div><label>'+s+'</label><progress max="'+n+'" value="'+Math.max(0,Math.min(n,v))+'"></progress><strong>'+v+' / '+n+'</strong></div>').join('')+cityButton(x.ok?'申请晋升':'尚未达到条件','promote()',!x.ok||g.done)+'<small>考核永久属性。技能为 '+promoStats().map(i=>techniques[i]).join(' + ')+'。'+(t?'心腹好感 ≥ 60 且每人忠诚 ≥ '+t[4]+'。资金只考核余额。':'')+'</small></section>'+careerTable25()
 }
 function report25(){
  let l=life()
@@ -170,7 +194,7 @@ function bond25(i,k){
 }
 function wages25(){
  let l=life()
- return '<p>'+((daily().out&&!l.primaryStudent)?'待业期间暂停发薪。':(l.student||daily().out?'生活费':'月薪')+' '+money(pay())+'　下期第 '+(31+30*l.paid)+' 天')+'<br>'+assetName('flat')+' · 月租 '+money(rent25())+'<br>'+assetName('car')+'</p>'+(l.student||daily().out?'':'<p>月末奖金 '+money(awards25[l.rank])+' · 预计年终奖 '+money(compensation25(l.rank,true))+'</p>')
+ return '<p>'+((daily().out&&!l.primaryStudent)?'待业期间暂停发薪。':incomeLine30()+'　下期第 '+(31+30*l.paid)+' 天')+'<br>'+assetName('flat')+' · 月租 '+money(rent25())+'<br>'+assetName('car')+'</p>'+(l.student||daily().out?'':'<p>月末奖金 '+money(awards25[l.rank])+' · 预计年终奖 '+money(compensation25(l.rank,true))+'</p>')
 }
 const gifts25=[
  ['留声卡片',1800,'好感 +3','你按下卡片的开关，一小段没唱准的旋律漏了出来。对方居然能接上后半段。',3,0,0],
@@ -247,6 +271,6 @@ function obsession25(k){
  delete z.pending;cityNote(msg,q.i);lobby();pop('未读的回声','<p>'+esc(msg)+'</p>')
 }
 function showRelease25(){
- try{save('release',29)}catch{}
- pop('V29 · 上课与工位出勤','<p>上课消耗 1 行动点，学业经验 +5。工位出勤消耗 1 行动点，职场经验 +5，各职级相同。双重身份可分别完成，每个工作日各一次。</p><h3>初始学业经验</h3><div class="record26">'+degrees29.map((s,i)=>'<div><span>'+s+'</span><b>'+degreeXP29[i]+'</b></div>').join('')+'</div><p>建档时可选择学历，或按身份识别。在读按当前学段计算，信息不足时默认本科。各人的数值可在人物档案中查看。</p><p>旧档只补一次初始学业经验。保留已得经验、当日打卡状态和剩余行动点，不追扣。</p><details><summary>此前更新</summary><p>每日 5 行动点，手机互动、购物免行动点。升到助理须退宿，无自有住房时按月付租。每次打工收入 ¥500、职场经验 +5。</p></details>'+cityButton('知道了','modal.close()'))
+ try{save('release',30)}catch{}
+ pop('V30 · 学生实习','<p>'+internTerms30()+'</p><p>每月发薪日分两笔到账，可在手机钱包查看。仅预约或面试未通过不加经验。已在实习的旧档从下一次发薪日起适用，不补发过去的工资或录用奖励。</p><details><summary>V29 · 上课与工位出勤</summary><p>上课消耗 1 行动点，学业经验 +5。工位出勤消耗 1 行动点，职场经验 +5，各职级相同。双重身份可分别完成，每个工作日各一次。</p><h3>初始学业经验</h3><div class="record26">'+degrees29.map((s,i)=>'<div><span>'+s+'</span><b>'+degreeXP29[i]+'</b></div>').join('')+'</div><p>建档时可选择学历，或按身份识别。在读按当前学段计算，信息不足时默认本科。各人的数值可在人物档案中查看。</p><p>旧档只补一次初始学业经验。保留已得经验、当日打卡状态和剩余行动点，不追扣。</p></details><details><summary>此前更新</summary><p>每日 5 行动点，手机互动、购物免行动点。升到助理须退宿，无自有住房时按月付租。每次打工收入 ¥500、职场经验 +5。</p></details>'+cityButton('知道了','modal.close()'))
 }
