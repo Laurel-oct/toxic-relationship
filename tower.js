@@ -18,7 +18,30 @@ const coworkers25=[
  ['闻溪','品牌策划','她删掉的初稿被你从废纸篓里捡了回来。你指着其中一行，说这才是你记得的句子。','你把署名改回她一个人。她来确认两遍，第二遍手里多了一份下一季的提案。'],
  ['宋予安','人事专员','一场面试结束后，你们留下来争论了很久。她第一次坦白自己当年也曾被相同的问题难住。','你请她独立设计新人培训。散会以后，她发来一条只有你能看懂的消息。']
 ]
-const attendanceXP26=[5,5,7,9,12,15,18,21,24,27,30]
+const shiftGain29=5
+const degrees29=['本科','硕士','博士']
+const degreeXP29=[50,55,60]
+const degreeOptions29=['按身份识别',...degrees29.map((s,i)=>s+' · '+degreeXP29[i]+' 点')]
+function educationField29(i){return field('edu'+i,'学历 / 在读学段','',degreeOptions29)}
+function degree29(job,choice){
+ const selected=degreeOptions29.indexOf(choice)-1
+ if(selected>=0)return selected
+ if(/博士|博研|博[一二三四五1-5]|Ph\.?D/i.test(job))return 2
+ if(/硕士|研究生|研[一二三四1-4]|MBA/i.test(job))return 1
+ return 0
+}
+function migrate29(p,l){
+ migrate27(p,l)
+ if(l.edition>=29)return
+ l.edu=[p.job,p.role,...p.npc.map(n=>n[1])].map((job,i)=>degree29(job,p.schoolChoices?.[i]))
+ l.studyXP+=degreeXP29[l.edu[0]]
+ l.classDay=l.student&&l.attend&&l.last===p.t?p.t+(p.city.daily?.offset||0):0
+ l.edition=29
+}
+function educationPreview29(){
+ return '<h3 class="line">初始学业经验</h3><div class="record26">'+life().edu.map((d,i)=>'<div><span>'+esc(nameAt(g,i))+'</span><b>'+degrees29[d]+' · '+degreeXP29[d]+'</b></div>').join('')+'</div><small>在读按当前学段计算。未识别到学历时默认本科，可返回修改。</small>'
+}
+const teamDegree29=[0,1,0,1,0,0]
 const partTimeXP26=5
 function dormEligible27(l){
  return !!l.primaryStudent&&!l.dormClosed&&(l.student||l.rank===0)
@@ -57,7 +80,7 @@ function migrate25(p,l){
 }
 function validTower25(l){
  if(!l?.edition)return true
- return (l.edition===25||(l.edition===26||(l.edition===27||l.edition===28)&&typeof l.dormClosed==="boolean")&&validNum(l.studyXP,1000000)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
+ return (l.edition===25||(l.edition===26||(l.edition===27||l.edition===28||l.edition===29)&&typeof l.dormClosed==="boolean")&&validNum(l.studyXP,1000060)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
 }
 function jobTitle(r=life().rank){
  if(daily().out)return '待业'
@@ -111,7 +134,7 @@ function careerTable25(){
  let l=life()
  return '<details><summary>全部职级 · 收入区间与晋升要求</summary><p>绩效 '+l.performance+' / 100。缺勤每次 −10，出勤 +1，汇报 +4。工资、年终奖按结算时的绩效在区间内计算。</p>'+jobs25.map((_,r)=>{
  let [xp,a,b]=step25(r),t=gates25[r]
- return '<div class="note"><b>'+jobTitle(r)+'</b>　出勤经验 +'+attendanceXP26[r]+'<br>月薪 '+money(monthly25[r]-reductions25[r])+' – '+money(monthly25[r])+'　月奖 '+money(awards25[r])+'<br>年奖 '+money(yearly25[r]-lower25[r])+' – '+money(yearly25[r])+(r>l.entry?'<br>经验 '+xp+' · 双属性各 '+a+' · 技能合计 '+b:'')+(t?'<br>房 '+t[0]+' 星 · 车 '+t[1]+' 星 · 资金 '+money(t[2])+'<br>心腹 '+t[3]+' 人 · 每人忠诚 ≥ '+t[4]:'')+'</div>'
+ return '<div class="note"><b>'+jobTitle(r)+'</b>　出勤 1 点 · 职场经验 +'+shiftGain29+'<br>月薪 '+money(monthly25[r]-reductions25[r])+' – '+money(monthly25[r])+'　月奖 '+money(awards25[r])+'<br>年奖 '+money(yearly25[r]-lower25[r])+' – '+money(yearly25[r])+(r>l.entry?'<br>经验 '+xp+' · 双属性各 '+a+' · 技能合计 '+b:'')+(t?'<br>房 '+t[0]+' 星 · 车 '+t[1]+' 星 · 资金 '+money(t[2])+'<br>心腹 '+t[3]+' 人 · 每人忠诚 ≥ '+t[4]:'')+'</div>'
  }).join('')+'</details>'
 }
 function promotionView(){
@@ -135,7 +158,7 @@ function team25(){
  if(l.student||daily().out||resting())return
  pop('职场关系 · 心腹 '+trusted25()+' 人','<p>好感达到 60 成为心腹。每人每天可互动一次，每次 1 点、体力 −5。晋升时逐人考核忠诚。</p>'+l.team.map(([f,t,last],i)=>{
  let [name,job]=coworkers25[i],lock=g.done||!g.ap||last===today()
- return '<section class="listing24"><b>'+name+'　'+job+(f>=60?' · 心腹':'')+'</b>'+meter('好感',f)+meter('忠诚',t)+cityButton('协助复盘 · 好感 +12 / 忠诚 +5','bond25('+i+',0)',lock)+cityButton('委以重任 · 好感 +5 / 忠诚 +14','bond25('+i+',1)',lock||f<40)+'</section>'
+ return '<section class="listing24"><b>'+name+'　'+job+(f>=60?' · 心腹':'')+'</b><br><small>'+degrees29[teamDegree29[i]]+' · 学业经验 '+degreeXP29[teamDegree29[i]]+'</small>'+meter('好感',f)+meter('忠诚',t)+cityButton('协助复盘 · 好感 +12 / 忠诚 +5','bond25('+i+',0)',lock)+cityButton('委以重任 · 好感 +5 / 忠诚 +14','bond25('+i+',1)',lock||f<40)+'</section>'
  }).join('')+cityButton('返回职业','career()'))
 }
 function bond25(i,k){
@@ -224,6 +247,6 @@ function obsession25(k){
  delete z.pending;cityNote(msg,q.i);lobby();pop('未读的回声','<p>'+esc(msg)+'</p>')
 }
 function showRelease25(){
- try{save('release',28)}catch{}
- pop('V28 · 行动点调整','<p>每天仍有 5 点。需要行动点的活动统一每次 1 点，包括独处、试探、约会和私会。选择地点或退出不扣点。</p><p>手机互动、购物、上课和上班打卡等原有免费活动继续免行动点。体力消耗和金钱费用不变。</p><p>旧档保留剩余点数，已完成的活动不重新结算。</p><details><summary>V27 · 助理退宿与租房</summary><p>达到助理职级后，学生公寓将不再开放。原住公寓的主控自动搬到云栖一居室，月租 ¥1,000。已租高端小区的主控保留原租约，月租 ¥3,000。</p><p>从下一次发薪日起扣租，名下有房不付租金。旧档自动调整，不补扣往期房租。</p></details><details><summary>V26 · 职场经验与人物档案</summary><p>打开「人物 → 我」，可查看全部属性、技能和学业、职业记录。在职期间还能对照下一职级，查看各项差距。</p><p>每次打工获得 ¥500 和 5 点职场经验。通过兼职公告、地图和今日实践接班，奖励相同。打工不会替代出勤。</p><p>工作日打卡按职级结算，生活日历里的自动出勤也适用。</p><div class="nine">'+jobs25.map((s,i)=>'<span>'+s+' <b>+'+attendanceXP26[i]+'</b></span>').join('')+'</div><p>在校生的学业经验与职场经验分开计算。在校或待业期间新获得的兼职经验，入职时保留。</p><small>载入旧档即可生效，以前的出勤和打工记录不重新结算。</small></details>'+cityButton('知道了','modal.close()'))
+ try{save('release',29)}catch{}
+ pop('V29 · 上课与工位出勤','<p>上课消耗 1 行动点，学业经验 +5。工位出勤消耗 1 行动点，职场经验 +5，各职级相同。双重身份可分别完成，每个工作日各一次。</p><h3>初始学业经验</h3><div class="record26">'+degrees29.map((s,i)=>'<div><span>'+s+'</span><b>'+degreeXP29[i]+'</b></div>').join('')+'</div><p>建档时可选择学历，或按身份识别。在读按当前学段计算，信息不足时默认本科。各人的数值可在人物档案中查看。</p><p>旧档只补一次初始学业经验。保留已得经验、当日打卡状态和剩余行动点，不追扣。</p><details><summary>此前更新</summary><p>每日 5 行动点，手机互动、购物免行动点。升到助理须退宿，无自有住房时按月付租。每次打工收入 ¥500、职场经验 +5。</p></details>'+cityButton('知道了','modal.close()'))
 }

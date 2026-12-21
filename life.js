@@ -16,14 +16,14 @@ const elixirs=['凝露丸','含香丹','明心丹','玲珑丸','解语丹','灵�
 function life(p=g){
  let z=town(p)
  if(!z.life){
- let job=p.job||'',study=/学生|在读|本科生|研究生|博士生|[大研博][一二三四五]/.test(job)
+ let job=p.job||'',study=/学生|在读|本科生|研究生|硕士生|博士生|[大研博][一二三四五1-5]/.test(job)
  let work=/职员|兼职|实习|上班|工程师|设计师|演员|专员|老师|教师|雇员|公司|助理|员工|经理/.test(job)
  let student=study&&!work
  z.life={student,dual:(study&&work)||!!z.students[0],rank:0,xp:0,work:0,points:skills.map(()=>0),ledger:[],last:0,paid:Math.floor((Math.max(1,p.t)-1)/30),costume:-1,opening:p.t>1||p.done||p.log.length||z.book.length?3280:5000}
  let l=z.life
  if(l.opening===3280)z.cash-=(p.rose?.owned||[]).reduce((s,i)=>s+([0,360,580,820][i]||0),0)
  }
- migrate27(p,z.life)
+ migrate29(p,z.life)
  return z.life
 }
 function post(amount,label){
@@ -51,7 +51,7 @@ function career(){
  if(resting())return hospital()
  if(daily().out)return hiring()
  let l=life()
- pop(assignment(),'<p>'+esc(g.job)+' · '+jobTitle()+'　'+(l.student?'生活费':'月薪')+' '+money(pay())+'</p><small>周一至周五在大厅或本页打卡，出勤不扣行动点。兼职不算出勤。</small>'+careerStatus()+
+ pop(assignment(),'<p>'+esc(g.job)+' · '+jobTitle()+'　'+(l.student?'生活费':'月薪')+' '+money(pay())+'</p><small>周一至周五在大厅或本页打卡，上课和工位出勤各需 1 行动点，对应经验 +5。兼职不算出勤。</small>'+careerStatus()+
   promotionView()+careerDrills()+personalMenu()+'<h3>职业技能</h3><div class="nine">'+techniques.map((s,j)=>'<span>'+s+' '+l.points[j]+'</span>').join('')+'</div><p>'+assetName('flat')+'　/　'+assetName('car')+'</p>'+assetButtons()+calendarButton()+cityButton('查看钱包','walletCity()')+cityButton('查看兼职','jobsBoard()')+cityButton('返回地图','cityMap()'))
 }
 function shop(tab=0){
@@ -229,6 +229,7 @@ function roof(i,k){
 function validLife(p){
  let z=p.city,l=z.life
  if(!validDaily25(p)||!validTower25(l))return false
+ if(l?.edition===29&&(!seq(l.edu,2)||l.edu.length!==2+p.npc.length||!validNum(l.classDay,p.t+(z.daily?.offset||0))))return false
  let maxDay=p.t+(z.daily?.offset||0)
  let keyed=(a,fn)=>!a||typeof a==='object'&&Object.entries(a).every(([k,v])=>fn(k,v))
  if(l&&(!['flat','car'].every(k=>l[k]===undefined||validNum(l[k],5))||!['atHome','rewarded','drilled','visitDay','driveDay','club0','club1','club2'].every(k=>l[k]===undefined||validNum(l[k],maxDay))||!keyed(l.memories,(k,v)=>/^e(?:0[0-3][0-9ab]|1[0-3][01])[01]$/.test(k)&&+k[2]<=p.npc.length&&validNum(v,maxDay))||!keyed(l.visits,(k,v)=>/^e[01][0-3][0-5]?$/.test(k)&&validNum(v,maxDay))))return false

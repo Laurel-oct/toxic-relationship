@@ -35,26 +35,48 @@ function vitals(){
 }
 function dayTools(){
  let v=daily()
- return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':(dueShift()?'<button class="check25" onclick="attendance()">'+(life().student?'去上课':'上班打卡 · 经验 +'+attendanceXP26[life().rank])+' · 0 点</button>':'')+'<button onclick="myPlace()">回家</button><button onclick="hospital()">医院</button>')+'<button onclick="bag()">背包 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
+ return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':shiftButtons29(true)+'<button onclick="myPlace()">回家</button><button onclick="hospital()">医院</button>')+'<button onclick="bag()">背包 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
 }
 function shiftName(){
  return daily().out?'待业':life().attend?'已出勤':daily().hired===today()?'已入职':daily().excused===today()?'病假':isWeekday()?'待出勤':'休息日'
 }
 function isWeekday(){return (today()-1)%7<5}
-function dueShift(){return !g.done&&g.end==null&&isWeekday()&&!life().attend&&!daily().out&&!resting()&&daily().excused!==today()&&daily().closed!==today()}
-function attendance(auto=false){
- if(!dueShift()||town().pending)return
- let l=life(),v=daily(),s=l.student
+function weekdayOpen29(){
+ return !g.done&&g.end==null&&isWeekday()&&!resting()&&daily().excused!==today()&&daily().closed!==today()
+}
+function dueClass29(){
+ const l=life()
+ return weekdayOpen29()&&(l.student||l.dual||l.primaryStudent)&&l.classDay!==today()&&!(l.student&&l.attend)
+}
+function dueShift(){
+ return life().student?dueClass29():weekdayOpen29()&&!life().attend&&!daily().out
+}
+function shiftButtons29(compact=false){
+ return [false,true].map(s=>{
+ if(s?!dueClass29():life().student||!dueShift())return ''
+ const label=(s?'上课 · 学业':'工位出勤 · 职场')+' +'+shiftGain29+(compact?'':s?' · 体力 −6':' · 体力 −8')+(g.ap?' · 1 点':' · 行动点不足')
+ const fn='attendance(false,'+s+')'
+ return compact?'<button class="check25" '+(g.ap?'':'disabled')+' onclick="'+fn+'">'+label+'</button>':cityButton(label,fn,!g.ap)
+ }).join('')
+}
+function attendance(auto=false,s=life().student){
+ if(town().pending||g.ap<1||(s?!dueClass29():life().student||!dueShift()))return
+ let l=life(),v=daily()
  if(!effort(s?6:8,s?-1:-3))return
- l.attend=true;v.absent=0;v.notice='';l.performance=limit100(l.performance+1)
- if(s)l.studyXP++
- else l.xp+=attendanceXP26[l.rank]
+ g.ap--
+ if(s){
+  l.classDay=today();l.studyXP+=shiftGain29
+  if(l.student)l.attend=true
+ }else{
+  l.attend=true;v.absent=0;v.notice='';l.performance=limit100(l.performance+1)
+  l.xp+=shiftGain29
+ }
  let [i,j]=promoStats()
  if(!s){l.points[i]++;l.points[j]++}
  let line=s?['补齐上周的课堂笔记','在研讨课上展示案例','复核实验结果','交了小组报告','完成随堂测验']:['确认本周交付日期','在晨会上说明进度','修订被退回的方案','陪新人核对交接细节','提交本周成果']
- let msg=assignment()+' · '+line[(today()-1)%7]+'\n'+(s?'学业经验 +1 · 体力 −6 · 心情 −1':'职场经验 +'+attendanceXP26[l.rank]+' · 体力 −8 · 心情 −3\n'+techniques[i]+'技能 +1 · '+techniques[j]+'技能 +1')+' · 不扣行动点'
+ let msg=(s?'青梧大学':assignment())+' · '+line[(today()-1)%7]+'\n'+(s?'学业经验 +'+shiftGain29+' · 体力 −6 · 心情 −1':'职场经验 +'+shiftGain29+' · 体力 −8 · 心情 −3\n'+techniques[i]+'技能 +1 · '+techniques[j]+'技能 +1')+' · 行动点 −1'
  cityNote(msg)
- if(!auto){lobby();pop('已出勤','<p>'+esc(msg)+'</p>'+cityButton('查看进度','career()'))}
+ if(!auto){lobby();pop(s?'已上课':'已出勤','<p>'+esc(msg)+'</p>'+cityButton('查看进度','career()'))}
 }
 function finalizeShift(){
  let v=daily(),l=life()
@@ -71,7 +93,7 @@ function finalizeShift(){
 }
 function shiftPrompt(k){
  if(!dueShift()||life().student)return false
- pop('今天还没有打卡','<p>结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton('先打卡 · 体力 −8 · 心情 −3','attendance()')+cityButton('确认缺勤并继续','choose('+k+',true)')+cityButton('返回','modal.close()'))
+ pop('今天还没有打卡','<p>结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton(g.ap?'先打卡 · 1 点 · 体力 −8 · 心情 −3':'行动点不足，无法打卡','attendance()',!g.ap)+cityButton('确认缺勤并继续','choose('+k+',true)')+cityButton('返回','modal.close()'))
  return true
 }
 function payday(){
@@ -93,8 +115,8 @@ function onDay(){
 }
 function careerStatus(){
  const v=daily(),l=life()
- return '<p>'+shiftName()+'　'+(l.student?'学业经验 '+l.studyXP+'　':'')+'职场经验 '+l.xp+'　兼职 '+l.work+' 次</p>'+(l.student?'':('<small>连续缺勤 '+v.absent+' 个工作日。满 5 天起，每天缺勤有 50% 概率被开除。周末与病假除外。</small>'))+
- (dueShift()?cityButton(l.student?'去上课 · 体力 −6 · 0 点':'上班打卡 · 体力 −8 · 经验 +'+attendanceXP26[l.rank]+' · 0 点','attendance()'):'')
+ return '<p>'+shiftName()+'　'+((l.student||l.dual)?'学业经验 '+l.studyXP+(l.classDay===today()?' · 已上课　':'　'):'')+'职场经验 '+l.xp+'　兼职 '+l.work+' 次</p>'+(l.student?'':('<small>连续缺勤 '+v.absent+' 个工作日。满 5 天起，每天缺勤有 50% 概率被开除。周末与病假除外。</small>'))+
+ shiftButtons29()
 }
 const vacancies=[
  ['雾川数据','数据分析师','拿到两份结论相反的报表，你会先做什么？',['先对照样本范围和统计日期','选一份结果好看的汇报'],0,'你圈出了月底那笔跨期记录。面试官把第二份表翻了过来，背面正写着同一个日期。'],

@@ -65,24 +65,26 @@ function lifeCalendar(){
  if(town().pending)return encounter()
  if(resting())return hospital()
  let d=today()
- pop('生活日历','<p>第 '+d+' 天。保留最后的感情选择。选择照常出勤会在工作日自动打卡。选择不打卡会累计缺勤，住院或被辞退时暂停。行动点不结转。</p><small>下次发薪 · 第 '+(31+30*life().paid)+' 天　年末 · 第 '+(360*(1+Math.floor(d/360)))+' 天</small>'+[...new Set([1,7,30-d%30,31+30*life().paid-d])].map(n=>cityButton('照常出勤 · '+n+' 天 · 至第 '+(d+n)+' 天','advanceCity('+n+')')).join('')+cityButton('度过今天 · 不补打卡','advanceCity(1,false)')+cityButton('返回结局选择','render()'))
+ pop('生活日历','<p>第 '+d+' 天。保留最后的感情选择。照常出勤会在工作日自动打卡，每次 1 行动点、对应经验 +5。双重身份默认打卡上班，可另选同时上课。选择不打卡会累计缺勤，住院或被辞退时暂停。行动点不结转。</p><small>下次发薪 · 第 '+(31+30*life().paid)+' 天　年末 · 第 '+(360*(1+Math.floor(d/360)))+' 天</small>'+[...new Set([1,7,30-d%30,31+30*life().paid-d])].map(n=>cityButton('照常出勤 · '+n+' 天 · 至第 '+(d+n)+' 天','advanceCity('+n+')')).join('')+(life().dual&&!life().student&&!daily().out?[1,7].map(n=>cityButton('上班并上课 · '+n+' 天 · 每个工作日各 1 点','advanceCity('+n+',2)',g.ap<Number(dueClass29())+Number(dueShift()))).join(''):'')+cityButton('度过今天 · 不补打卡','advanceCity(1,false)')+cityButton('返回结局选择','render()'))
 }
 function advanceCity(n,work=true){
  if(resting())return hospital()
  if(!Number.isInteger(n)||n<1||n>30||g.t<71||g.done||g.end!=null||town().pending||g.t+n>100000)return
- let amount=balance(),xp=life().student?life().studyXP:life().xp,began=g.t,wasOut=daily().out
+ if(work&&g.ap<Number(dueShift())+Number(work===2&&!life().student&&dueClass29()))return pop('行动点不足','<p>今天剩余的行动点不足，无法完成所选打卡。可返回日历选择不补打卡。</p>'+cityButton('返回日历','lifeCalendar()'))
+ let amount=balance(),xp=life().xp,study=life().studyXP,began=g.t,wasOut=daily().out
  for(let j=0;j<n;j++){
  let p=g
  if(work)attendance(true)
+ if(work===2&&!life().student&&dueClass29())attendance(true,true)
  if(resting())break
  finalizeShift()
- p.log.push({t:p.t,event:'城市生活',k:null,rest:true,txt:'保留结局选择',story:'第 '+p.t+' 天 · '+(life().attend?'已出勤':'休息日'),out:'',echo:'',inner:'',notes:town().book.filter(b=>b.day===p.t).map(b=>b.msg),actions:p.spent.slice(),singleAP:true,moves:p.moves,delta:[0,0,0,0,0]})
+ p.log.push({t:p.t,event:'城市生活',k:null,rest:true,txt:'保留结局选择',story:'第 '+p.t+' 天 · '+([life().attend&&!life().student?'已出勤':'',life().classDay===today()?'已上课':''].filter(Boolean).join(' · ')||(isWeekday()?'未打卡':'休息日')),out:'',echo:'',inner:'',notes:town().book.filter(b=>b.day===p.t).map(b=>b.msg),actions:p.spent.slice(),singleAP:true,moves:p.moves,delta:[0,0,0,0,0]})
  p.t++;p.ap=5;p.spent=[];p.moves={};delete p.startValues
  onDay()
  if(!wasOut&&daily().out||resting())break
  }
  lobby();if(resting())return hospital()
- pop('第 '+today()+' 天','<p>度过 '+(g.t-began)+' 天<br>'+(life().student?'学业经验 +'+(life().studyXP-xp):'职场经验 +'+(life().xp-xp))+'　收入 +'+money(balance()-amount)+'</p>'+cityButton('查看钱包','walletCity()')+cityButton('继续生活','lifeCalendar()')+cityButton('回到大厅','modal.close()'))
+ pop('第 '+today()+' 天','<p>度过 '+(g.t-began)+' 天<br>'+('学业经验 +'+(life().studyXP-study)+'　职场经验 +'+(life().xp-xp))+'　收入 +'+money(balance()-amount)+'</p>'+cityButton('查看钱包','walletCity()')+cityButton('继续生活','lifeCalendar()')+cityButton('回到大厅','modal.close()'))
 }
 function market(type='flat'){
  let list=type==='flat'?realty:motors,active=assetIndex(type),title=type==='flat'?'房产':'车辆'
