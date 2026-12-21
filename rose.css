@@ -154,3 +154,7 @@ dialog .pulse25{width:100%;margin:0 0 14px;background:#ffffff05}
 .checklist26>div{display:grid;grid-template-columns:1fr 1fr 1fr}
 .checklist26 small{text-align:right;color:var(--pink)}
 @media(max-width:480px){.sheet26,.record26,.checklist26{font-size:14px}.sheet26{gap:5px}.sheet26 section>div,.record26>div,.checklist26>div{padding:5px 7px}.portrait26{display:block;text-align:center}.portrait26 .fpic{margin:auto!important}.portrait26+h3{min-height:94px}.sheet26 span{flex-shrink:0}}
+.stamp31{display:grid;place-items:center;width:52px;height:54px;border-radius:14px;font:24px Georgia,"Songti SC",serif;background:linear-gradient(140deg,#415461,#2a303d);color:#fbe8d7;border:1px solid #f3d1bb54}
+.thesis31>div:nth-child(2) progress{accent-color:#b6dfd5}
+.thesis31>div:nth-child(3) progress{accent-color:#d0c2ea}
+.note>.way{margin:9px 0 0;padding:9px 13px;background:#553547;color:#ffd6df}

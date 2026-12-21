@@ -1,6 +1,6 @@
 // 日历日与主线回合分开计时，住院不替玩家做剧情选择。
-function daily(){
- const z=town()
+function daily(p=g){
+ const z=town(p)
  return z.daily??={energy:100,mood:85,clean:90,knowledge:0,cook:0,offset:0,ward:0,ill:0,absent:0,out:false,box:[0,0,0,0,0,0],night:[],notice:''}
 }
 const roll25=(a,b)=>a+Math.floor(Math.random()*(b-a+1))
@@ -35,7 +35,7 @@ function vitals(){
 }
 function dayTools(){
  let v=daily()
- return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':shiftButtons29(true)+'<button onclick="myPlace()">回家</button><button onclick="hospital()">医院</button>')+'<button onclick="bag()">背包 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
+ return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':shiftButtons29(true)+(life().paper&&!life().graduated&&canReport31(life().paper)?'<button class="check25" onclick="campus31()">导师等你汇报</button>':'')+'<button onclick="myPlace()">回家</button><button onclick="hospital()">医院</button>')+'<button onclick="bag()">背包 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
 }
 function shiftName(){
  return daily().out?'待业':life().attend?'已出勤':daily().hired===today()?'已入职':daily().excused===today()?'病假':isWeekday()?'待出勤':'休息日'
@@ -46,7 +46,7 @@ function weekdayOpen29(){
 }
 function dueClass29(){
  const l=life()
- return weekdayOpen29()&&(l.student||l.dual||l.primaryStudent)&&l.classDay!==today()&&!(l.student&&l.attend)
+ return !l.graduated&&weekdayOpen29()&&(l.student||l.dual||l.primaryStudent)&&l.classDay!==today()&&!(l.student&&l.attend)
 }
 function dueShift(){
  return life().student?dueClass29():weekdayOpen29()&&!life().attend&&!daily().out
@@ -75,8 +75,11 @@ function attendance(auto=false,s=life().student){
  if(!s){l.points[i]++;l.points[j]++}
  let line=s?['补齐上周的课堂笔记','在研讨课上展示案例','复核实验结果','交了小组报告','完成随堂测验']:['确认本周交付日期','在晨会上说明进度','修订被退回的方案','陪新人核对交接细节','提交本周成果']
  let msg=(s?'青梧大学':assignment())+' · '+line[(today()-1)%7]+'\n'+(s?'学业经验 +'+shiftGain29+' · 体力 −6 · 心情 −1':'职场经验 +'+shiftGain29+' · 体力 −8 · 心情 −3\n'+techniques[i]+'技能 +1 · '+techniques[j]+'技能 +1')+' · 行动点 −1'
+ const finished=s&&graduate31(g,l)
+ if(finished)msg+='\n'+v.notice
+ if(s&&!finished&&l.studyXP>=100)msg+='\n学业经验已达标。'+hint31(l)
  cityNote(msg)
- if(!auto){lobby();pop(s?'已上课':'已出勤','<p>'+esc(msg)+'</p>'+cityButton('查看进度','career()'))}
+ if(!auto){lobby();pop(finished?'毕业通知':s?'已上课':'已出勤','<p>'+esc(msg)+'</p>'+(s?paperLink31():'')+cityButton('查看进度','career()'))}
 }
 function finalizeShift(){
  let v=daily(),l=life()
@@ -85,7 +88,7 @@ function finalizeShift(){
  v.absent++;l.performance=limit100(l.performance-10)
  if(v.absent>=5&&Math.random()<.5){
  v.out=true;v.notice='人事通知 · 连续缺勤 '+v.absent+' 个工作日，劳动关系解除。请在手机「招聘」预约面试。'
- l.rank=0
+ l.rank=0;l.fullTime=false
  }else v.notice='连续缺勤 '+v.absent+' 个工作日。'+(v.absent>=5?'人事发出最后警告。':'满 5 天起每天有 50% 概率被辞退。')
  cityNote(v.notice)
  }
@@ -128,7 +131,7 @@ const vacancies=[
 ]
 function hiring(){
  let v=daily(),a=v.apply
- pop('雾川招聘',v.out||life().student?(life().primaryStudent?'<p>'+internTerms30()+'</p>':'')+(a?'<h3>'+vacancies[a.id][0]+' · '+vacancies[a.id][1]+'</h3><p>第 '+a.day+' 天起可面试，病假期间保留名额。以新人职级入职，保留技能和本阶段兼职积累的 '+life().jobCredit+' 点职场经验。</p>'+cityButton('参加面试 · 1 点 · 体力 −6','interview()',g.done||resting()||today()<a.day||!g.ap)+cityButton('取消预约','bookJob(-1)'):'<p>预约不扣行动点，体力 −2。次日起可参加面试。</p>'+vacancies.map(([firm,job],j)=>cityButton(firm+' · '+job+(life().primaryStudent?' · 实习 '+money(internPay30):' · 助理 ¥6,000')+' / 月　预约','bookJob('+j+')',g.done&&!daily().ward)).join('')):'<p>目前'+(life().student?'正在就读':'已有工作')+'。被辞退后可在此预约面试。</p>'+vacancies.map(a=>'<p>'+a[0]+' · '+a[1]+'</p>').join(''))
+ pop('雾川招聘',schoolPanel31()+(v.out||life().student?(!life().graduated?'<p>'+internTerms30()+'</p>':'<p>面试通过后以全职助理入职，按月发薪。未购房者须按月付租。</p>')+(a?'<h3>'+vacancies[a.id][0]+' · '+vacancies[a.id][1]+'</h3><p>第 '+a.day+' 天起可面试，病假期间保留名额。以新人职级入职，保留技能和本阶段兼职积累的 '+life().jobCredit+' 点职场经验。</p>'+cityButton((life().graduated?'全职助理':'实习')+'面试 · 1 点 · 体力 −6','interview()',g.done||resting()||today()<a.day||!g.ap)+cityButton('取消预约','bookJob(-1)'):'<p>预约不扣行动点，体力 −2。次日起可参加面试。</p>'+vacancies.map(([firm,job],j)=>cityButton(firm+' · '+job+(!life().graduated?' · 实习 '+money(internPay30):' · 全职助理 ¥6,000')+' / 月　预约','bookJob('+j+')',g.done&&!daily().ward)).join('')):'<p>目前'+(life().student?'正在就读':'已有工作')+'。被辞退后可在此预约面试。</p>'+vacancies.map(a=>'<p>'+a[0]+' · '+a[1]+'</p>').join('')))
 }
 function bookJob(j){
  let v=daily()
@@ -146,9 +149,11 @@ function interview(k){
  if(!effort(6,k===ok?6:-5))return
  g.ap--;delete v.apply
  if(k===ok){
- v.out=false;v.absent=0;v.hired=v.excused=today();g.job=job;l.student=false;l.dual=l.primaryStudent;l.rank=l.entry;l.xp=l.jobCredit;l.jobCredit=0;l.performance=100;l.team=coworkers25.map(()=>[15,10,0])
+ v.out=false;v.absent=0;v.hired=v.excused=today();g.job=job;l.student=false;l.fullTime=l.graduated;l.dual=l.primaryStudent=!l.graduated;l.entry=l.rank=l.fullTime?1:0;l.xp=l.jobCredit;l.jobCredit=0;l.performance=100;l.team=coworkers25.map(()=>[15,10,0])
+ const moving=l.fullTime&&!l.flat&&!l.rent
+ migrate27(g,l)
  if(studentIntern30())l.xp+=internXP30
- v.notice=firm+' · 录用为'+job+(studentIntern30()?'实习生':'')+'，下个工作日开始打卡。'+(studentIntern30()?'职场经验 +'+internXP30+'（累计 '+l.xp+'）。'+incomeLine30()+'。':'')
+ v.notice=firm+' · 录用为'+job+(studentIntern30()?'实习生':'（全职助理）')+'，下个工作日开始打卡。'+(studentIntern30()?'职场经验 +'+internXP30+'（累计 '+l.xp+'）。'+incomeLine30()+'。':moving?'已退宿，入住云栖一居室，每月租金 ¥1,000。':'')
  }else v.notice='面试未通过。手机招聘中可以重新预约。'
  cityNote(v.notice);lobby();pop('面试结果','<p>'+(k===ok?story:'面试官收起了笔记。「我们更看重你如何处理事情的后果。」')+'</p><p>'+v.notice+'</p>'+cityButton(k===ok?'查看职业':'重新预约',k===ok?'career()':'hiring()'))
 }
@@ -203,7 +208,7 @@ function roomsMenu(){
 function room25(i){
  if(resting())return hospital()
  let [name,desc,opts]=rooms25[i]
- pop(name,'<p>'+desc+'</p>'+opts.map(([s,txt],j)=>cityButton(s+'　'+txt+(i===0&&j===1?'':' · 1 点'+(i===2||i===3&&j||i===4?' · 体力 −4':'')),'houseAct('+[i,j]+')',g.done||!g.ap&&!(i===0&&j===1))).join('')+cityButton('回到家中','myPlace()'))
+ pop(name,'<p>'+desc+'</p>'+(i===2&&life().paper&&!life().graduated?cityButton('毕业论文 · 选题与写作','campus31(true)'):'')+opts.map(([s,txt],j)=>cityButton(s+'　'+txt+(i===0&&j===1?'':' · 1 点'+(i===2||i===3&&j||i===4?' · 体力 −4':'')),'houseAct('+[i,j]+')',g.done||!g.ap&&!(i===0&&j===1))).join('')+cityButton('回到家中','myPlace()'))
 }
 function houseAct(i,j){
  if(g.done||resting()||town().pending)return

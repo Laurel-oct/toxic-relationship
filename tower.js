@@ -31,6 +31,41 @@ function degree29(job,choice){
  if(/硕士|研究生|研[一二三四1-4]|MBA/i.test(job))return 1
  return 0
 }
+const gradNeed31=[100,100,100]
+function requirements31(){return '本科、硕士、博士均为 100 点，另需完成毕业论文和两次到校汇报'}
+function schoolPanel31(){
+ const l=life(),left=Math.max(0,gradNeed31[l.edu[0]]-l.studyXP)
+ const state=l.fullTime?'全职':daily().out?'待业':l.student?'尚未入职':'实习'
+ const info=l.graduated?(l.fullTime?'已签订全职合同':daily().out?'可在手机招聘中申请全职助理。':'可继续实习，岗位考核达标后申请全职助理。'):(left?'学业经验还差 '+left+' 点，约 '+Math.ceil(left/shiftGain29)+' 次课。':'学业经验已达标。')+'论文 '+l.paper.pct+'% · 汇报 '+l.paper.reports.length+'/2。'
+ return '<section class="note"><b>'+degrees29[l.edu[0]]+' · '+(l.graduated?'已毕业':'在读')+'　'+state+'</b><br><small>'+info+'</small>'+paperLink31()+'</section>'
+}
+function graduate31(p,l){
+ if(l.graduated||l.studyXP<gradNeed31[l.edu[0]]||l.paper?.pct!==100||l.paper.reports.length!==2)return false
+ l.graduated=true;l.dual=false;p.city.students[0]=false
+ const v=daily(p)
+ if(l.student){
+  l.student=false;v.out=true;l.attend=false
+  p.job=degrees29[l.edu[0]]+'毕业生'
+ }
+ v.notice=degrees29[l.edu[0]]+'毕业 · 学业经验 '+l.studyXP+'，论文通过，两次导师汇报已完成。'+(v.out?'可在手机招聘中申请全职助理。':'仍为实习生。可在学业与职业中查看全职考核。')
+ return true
+}
+function migrate31(p,l){
+ migrate30(p,l)
+ if(l.edition>=31)return
+ const out=!!p.city.daily?.out
+ if(l.student||out)l.rank=0
+ if(l.student){l.primaryStudent=true;l.entry=0;l.dormClosed=false}
+ l.fullTime=!out&&!l.student&&l.rank>=1
+ l.graduated=l.fullTime||!l.primaryStudent||!!l.dormClosed
+ if(l.graduated){
+  l.primaryStudent=false;l.dual=false;p.city.students[0]=false
+  if(out)l.entry=1
+ }
+ if(!l.graduated)l.paper=newPaper31()
+ else delete l.paper
+ l.edition=31
+}
 function migrate30(p,l){
  migrate29(p,l)
  if(l.edition===29)l.edition=30
@@ -85,7 +120,7 @@ function migrate25(p,l){
 }
 function validTower25(l){
  if(!l?.edition)return true
- return (l.edition===25||(l.edition===26||(l.edition===27||l.edition===28||l.edition===29||l.edition===30)&&typeof l.dormClosed==="boolean")&&validNum(l.studyXP,1000060)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
+ return (l.edition===25||(l.edition===26||(l.edition===27||l.edition===28||l.edition===29||l.edition===30||l.edition===31)&&typeof l.dormClosed==="boolean")&&validNum(l.studyXP,1000060)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
 }
 function jobTitle(r=life().rank){
  if(daily().out)return '待业'
@@ -117,7 +152,7 @@ function incomeLine30(rows=income30()){
  return parts+(rows.length>1?' · 每月合计 '+money(rows.reduce((a,r)=>a+r[1],0)):'')
 }
 function internTerms30(){
- return '实习录用时职场经验 +'+internXP30+'，工位出勤每次 +'+shiftGain29+'。'+incomeLine30(stipend30())+'。晋升助理后改领岗位工资，停止发放生活费和实习工资。'
+ return '实习录用时职场经验 +'+internXP30+'，工位出勤每次 +'+shiftGain29+'。'+incomeLine30(stipend30())+'。未毕业只能实习，毕业并转全职后才能成为助理。晋升助理后改领岗位工资，停止发放生活费和实习工资。'
 }
 function bonusPay(l){
  let d=today(),r=l.rank
@@ -152,7 +187,8 @@ function promotion(){
  let [flat,car,cash,n,min]=gates25[r]
  rows.push(['房产星级',assetIndex('flat'),flat],['车辆星级',assetIndex('car'),car],['可用资金',balance(),cash],['达标心腹',trusted25(min),n])
  }
- return {rows,r,ok:rows.every(x=>x[1]>=x[2]),salary:compensation25(r)}
+ const ready=rows.every(x=>x[1]>=x[2])
+ return {rows,r,ready,ok:ready&&l.graduated&&(r===1||l.fullTime),salary:compensation25(r)}
 }
 function careerTable25(){
  let l=life()
@@ -167,7 +203,7 @@ function promotionView(){
  let body='<small>直属汇报对象 · '+(l.rank===10?'董事会':jobTitle(l.rank+1))+'　绩效 '+l.performance+' / 100</small><div class="shelf24">'+cityButton('工作汇报','report25()',g.done||!l.attend||l.report===today()||!g.ap)+cityButton('职场心腹 '+trusted25(),'team25()')+cityButton('薪资流水','walletCity()')+'</div><small>打卡后可向上级汇报 · 1 点 · 经验 +12 · 绩效 +4</small>'
  if(!x)return body+'<h3>已任董事长</h3>'+careerTable25()
  let t=gates25[x.r]
- return body+(studentIntern30()?'<p>升到助理后，实习工资和生活费停止发放，改领助理月薪。无自有住房须按月付租。</p>':'')+'<section class="progress24"><b>下一级 · '+jobTitle(x.r)+'</b><small>预计月薪 '+money(x.salary)+'</small>'+x.rows.map(([s,v,n])=>'<div><label>'+s+'</label><progress max="'+n+'" value="'+Math.max(0,Math.min(n,v))+'"></progress><strong>'+v+' / '+n+'</strong></div>').join('')+cityButton(x.ok?'申请晋升':'尚未达到条件','promote()',!x.ok||g.done)+'<small>考核永久属性。技能为 '+promoStats().map(i=>techniques[i]).join(' + ')+'。'+(t?'心腹好感 ≥ 60 且每人忠诚 ≥ '+t[4]+'。资金只考核余额。':'')+'</small></section>'+careerTable25()
+ return body+(studentIntern30()?'<p>升到助理后，实习工资和生活费停止发放，改领助理月薪。无自有住房须按月付租。</p>':'')+'<section class="progress24"><b>下一级 · '+jobTitle(x.r)+'</b><small>预计月薪 '+money(x.salary)+'</small>'+x.rows.map(([s,v,n])=>'<div><label>'+s+'</label><progress max="'+n+'" value="'+Math.max(0,Math.min(n,v))+'"></progress><strong>'+v+' / '+n+'</strong></div>').join('')+cityButton(!l.graduated?'未毕业 · 暂不能转全职':!x.ok?'尚未达到条件':x.r===1?'申请全职助理':'申请晋升','promote()',!x.ok||g.done)+'<small>考核永久属性。技能为 '+promoStats().map(i=>techniques[i]).join(' + ')+'。'+(t?'心腹好感 ≥ 60 且每人忠诚 ≥ '+t[4]+'。资金只考核余额。':'')+'</small></section>'+careerTable25()
 }
 function report25(){
  let l=life()
@@ -271,6 +307,6 @@ function obsession25(k){
  delete z.pending;cityNote(msg,q.i);lobby();pop('未读的回声','<p>'+esc(msg)+'</p>')
 }
 function showRelease25(){
- try{save('release',30)}catch{}
- pop('V30 · 学生实习','<p>'+internTerms30()+'</p><p>每月发薪日分两笔到账，可在手机钱包查看。仅预约或面试未通过不加经验。已在实习的旧档从下一次发薪日起适用，不补发过去的工资或录用奖励。</p><details><summary>V29 · 上课与工位出勤</summary><p>上课消耗 1 行动点，学业经验 +5。工位出勤消耗 1 行动点，职场经验 +5，各职级相同。双重身份可分别完成，每个工作日各一次。</p><h3>初始学业经验</h3><div class="record26">'+degrees29.map((s,i)=>'<div><span>'+s+'</span><b>'+degreeXP29[i]+'</b></div>').join('')+'</div><p>建档时可选择学历，或按身份识别。在读按当前学段计算，信息不足时默认本科。各人的数值可在人物档案中查看。</p><p>旧档只补一次初始学业经验。保留已得经验、当日打卡状态和剩余行动点，不追扣。</p></details><details><summary>此前更新</summary><p>每日 5 行动点，手机互动、购物免行动点。升到助理须退宿，无自有住房时按月付租。每次打工收入 ¥500、职场经验 +5。</p></details>'+cityButton('知道了','modal.close()'))
+ try{save('release',31)}catch{}
+ pop('V31 · 论文、毕业与全职','<p>在读期间只能担任实习生。学业和论文全部达标后自动毕业。</p><p>'+requirements31()+'。已含初始学业经验，每次上课 +5。</p><p>在书房或青梧大学选题写作。完成度达到 20% 和 65% 时可到校找陈老师汇报，两次至少间隔 3 天。手机联系人里可以请教导师。</p><p>已在实习的毕业生，可在「学业与职业」查看考核条件，达标后申请全职并签约。未签约前继续实习，不会自动升职。没有工作的毕业生可在手机招聘中面试全职岗位。</p><p>旧档保留正式职位及已累计的经验。旧档中的在读角色会收到导师联系，学业经验达标后仍需完成论文和汇报。</p>'+cityButton('知道了','modal.close()'))
 }

@@ -28,6 +28,7 @@ function playerSummary26(){
  let body='<h3 class="line">属性与技能汇总</h3><div class="sheet26"><section><h4>个人属性</h4>'+rows([...skills,'学识'],[...skills.map((_,i)=>valueAt(i)),v.knowledge],'attr')+'</section><section><h4>技能点数</h4>'+rows([...techniques,'烹饪'],[...l.points,v.cook],'skill')+'</section></div>'
  body+='<small>属性显示当前值，含穿搭与居所加成。晋升只看永久值。'+(x?'粉色标记为下一级考核项。':'')+'</small>'
  body+='<h3 class="line">学业与职业 · '+esc(jobTitle())+'</h3><div class="record26">'+rows(['学历 / 学段','学业经验','职场经验','打工次数',...(!l.student&&!v.out?['绩效','心腹人数','连续缺勤']:[])],[degrees29[l.edu[0]],l.studyXP,l.xp,l.work,l.performance,trusted25(),v.absent])+'</div>'
+ body+=schoolPanel31()
  if(x){
   let brief=x.rows.map(([n,a,b],i)=>'<div><span>'+esc(i===3?pair.map(k=>techniques[k]).join('＋'):n)+'</span><b>'+a+' / '+b+'</b><small>'+(a>=b?'已达标':'还差 '+(b-a))+'</small></div>').join('')
   body+='<h3 class="line">晋升至'+esc(jobTitle(x.r))+'</h3><div class="checklist26">'+brief+'</div>'

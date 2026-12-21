@@ -71,7 +71,7 @@ function visited(d,i){return town().seen?.includes(d+'-'+i)}
 function visit(d,i=-1,m=0){
  let [,b,,s,fee,line,a,c]=districts[d],why=blocked(d,i),page=meeting(d,i,m)
  let head=find25(d)+'<img class="land" src="'+artAt(d)+'"><p>'+b+'　·　¥'+fee+'　·　'+(i<0?'独行 1 点':esc(nameAt(g,i+1))+' · '+(m?'私会':'约会')+' 1 点')+'</p>'
- if(i<0)return pop(b,head+projectMenu(d)+crowd(d).map(j=>cityButton('偶遇 · '+nameAt(g,j+1),'chance('+d+','+j+')',!!why)).join('')+cityButton('约人同行','invite('+d+')',g.done||g.ap<1)+cityButton('返回地图','cityMap()'))
+ if(i<0)return pop(b,head+(d===0?paperLink31():'')+projectMenu(d)+crowd(d).map(j=>cityButton('偶遇 · '+nameAt(g,j+1),'chance('+d+','+j+')',!!why)).join('')+cityButton('约人同行','invite('+d+')',g.done||g.ap<1)+cityButton('返回地图','cityMap()'))
  pop(b,head+(why?'<p>'+why+'</p>':'<p>'+esc(weatherBeat(d)+'\n'+(page?.line||line))+'</p>'+(page?.opts||[a,c]).map((q,k)=>cityButton(q,'settle('+[d,i,m,k]+')')).join(''))+cityButton('返回地图','cityMap('+[i,m]+')'))
 }
 const returns=['那张借阅卡上已经没有地方落子了。','这一回你们默契地站到了电梯队尾。','窗台上摆了一排新扦插的薄荷。','今天蛋糕上只有一颗草莓。','灯一亮，你们都没急着起身。','上次的问卷被做成了演出海报。','邮筒重新刷过漆，投信口还贴着胶带。','桥下换了个唱歌的人。','那副耳机换了新的，两边都有声音。']

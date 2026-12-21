@@ -28,7 +28,7 @@ function portraitAt(i){
  return i?rivalPic(rival(g,i-1),54):malePic(g.maleID??0,'width:54px;height:68px;border-radius:10px')
 }
 function phoneList(){
- return '<div class="contacts">'+town().links.map((_,i)=>{
+ return '<div class="contacts">'+mentorCard31()+town().links.map((_,i)=>{
  let unread=messages().filter(m=>m.i===i)
  return '<button onclick="thread('+i+')">'+portraitAt(i)+'<span><b>'+esc(nameAt(g,i+1))+'</b><small>'+esc(unread[0]?.line|| (slotNow()===5?'今天已结束':districts[schedule(i)][1]))+'</small></span>'+(unread.length?'<em>'+unread.length+'</em>':'')+'</button>'
  }).join('')+'</div>'
