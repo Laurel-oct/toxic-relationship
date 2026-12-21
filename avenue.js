@@ -76,7 +76,7 @@ function advanceCity(n,work=true){
  if(work)attendance(true)
  if(resting())break
  finalizeShift()
- p.log.push({t:p.t,event:'城市生活',k:null,rest:true,txt:'保留结局选择',story:'第 '+p.t+' 天 · '+(life().attend?'已出勤':'休息日'),out:'',echo:'',inner:'',notes:town().book.filter(b=>b.day===p.t).map(b=>b.msg),actions:p.spent.slice(),moves:p.moves,delta:[0,0,0,0,0]})
+ p.log.push({t:p.t,event:'城市生活',k:null,rest:true,txt:'保留结局选择',story:'第 '+p.t+' 天 · '+(life().attend?'已出勤':'休息日'),out:'',echo:'',inner:'',notes:town().book.filter(b=>b.day===p.t).map(b=>b.msg),actions:p.spent.slice(),singleAP:true,moves:p.moves,delta:[0,0,0,0,0]})
  p.t++;p.ap=5;p.spent=[];p.moves={};delete p.startValues
  onDay()
  if(!wasOut&&daily().out||resting())break
@@ -110,7 +110,7 @@ function myPlace(){
  let flat=assetIndex('flat')?realty[assetIndex('flat')]:[leaseTitle(),0,['窗台上摆满了舍友的多肉植物。学生公寓免租。升至助理时须搬出。','月租 ¥1,000。窗下的书桌刚好放得下一盏灯。','月租 ¥3,000。九项属性各 +3，搬离后取消。'][life().rent]],car=motors[assetIndex('car')]
  pop('我的家','<div class="window24" style="background-image:linear-gradient(transparent,#17111ef0),url(wide'+roseClock().light+'.webp)"><small>雾川市 · '+roseClock().time+'</small><h3>'+flat[0]+'</h3></div><p>'+flat[2]+'</p><p>'+car[0]+' · '+car[2]+'</p>'+
  roomsMenu()+(assetIndex('flat')?'':cityButton('更换租住方式','rentMenu()'))+cityButton('房产交易','market()')+cityButton('车辆交易',"market('car')")+
- [0,1].map(c=>cityButton((c?'车内私会':'邀请到家')+' · '+(quietReason(c,0)||'私会 2 点'),'guestList('+c+')',!!quietReason(c,0))).join('')+privateAlbum()+
+ [0,1].map(c=>cityButton((c?'车内私会':'邀请到家')+' · '+(quietReason(c,0)||'私会 1 点'),'guestList('+c+')',!!quietReason(c,0))).join('')+privateAlbum()+
  cityButton('回到地图','cityMap()'))
 }
 const evenings=[
@@ -135,14 +135,14 @@ function guestOK(i){
  return g.age>=18&&!!town().links[i]&&(i===0?g.hage>=18:rival(g,i-1)?.sex==='男')
 }
 function quietReason(c,i){
- return resting()?'住院中':!guestOK(i)?'仅限成年异性恋爱线':!assetIndex(c?'car':'flat')?(c?'需自有车辆':'需自有住宅'):g.done||g.end!=null?'今天已结束':life()[c?'driveDay':'visitDay']===g.t?'今天已赴约':g.ap<2?'活动点不足':''
+ return resting()?'住院中':!guestOK(i)?'仅限成年异性恋爱线':!assetIndex(c?'car':'flat')?(c?'需自有车辆':'需自有住宅'):g.done||g.end!=null?'今天已结束':life()[c?'driveDay':'visitDay']===g.t?'今天已赴约':g.ap<1?'活动点不足':''
 }
 function quietButton(c,i,showName=false){
  let why=quietReason(c,i)
- return cityButton((showName?nameAt(g,i+1):c?'私人车库':'邀请到家')+' · '+(why||'私会 2 点'),'privatePass('+[c,i]+')',!!why)
+ return cityButton((showName?nameAt(g,i+1):c?'私人车库':'邀请到家')+' · '+(why||'私会 1 点'),'privatePass('+[c,i]+')',!!why)
 }
 function guestList(c){
- pop(c?'私人车库':'邀请到家','<p>选定回应后扣 2 点，离开不消耗活动点。与其他人私会仍可能被意中人发现。</p>'+town().links.map((_,i)=>guestOK(i)?quietButton(c,i,true):'').join('')+cityButton('返回','myPlace()'))
+ pop(c?'私人车库':'邀请到家','<p>选定回应后扣 1 点，离开不消耗活动点。与其他人私会仍可能被意中人发现。</p>'+town().links.map((_,i)=>guestOK(i)?quietButton(c,i,true):'').join('')+cityButton('返回','myPlace()'))
 }
 const clubs=[
  ['中央 · 云顶酒店','在三十九层的落地窗前，整座城的灯像倒映在水里。',[

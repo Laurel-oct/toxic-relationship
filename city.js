@@ -54,7 +54,7 @@ function linkPanel(i){
 function invite(d=-1){
  if(resting())return hospital()
  currentRose=3
- pop('选择同行的人','<small>约会增加好感 · 私会同时增加暧昧。每次 2 点，地点费用另计。</small>'+town().links.map(([f,a,j],i)=>'<div class="note"><b>'+esc(nameAt(g,i+1))+'</b>　<small>好感 '+f+' · 暧昧 '+a+' · 醋意 '+j+'</small><div>'+[0,1].map(m=>cityButton(m?'私会':'约会',d<0?'cityMap('+i+','+m+')':'visit('+d+','+i+','+m+')',g.done||g.ap<2)).join('')+'</div></div>').join('')+activityButton(4))
+ pop('选择同行的人','<small>约会增加好感 · 私会同时增加暧昧。每次 1 点，地点费用另计。</small>'+town().links.map(([f,a,j],i)=>'<div class="note"><b>'+esc(nameAt(g,i+1))+'</b>　<small>好感 '+f+' · 暧昧 '+a+' · 醋意 '+j+'</small><div>'+[0,1].map(m=>cityButton(m?'私会':'约会',d<0?'cityMap('+i+','+m+')':'visit('+d+','+i+','+m+')',g.done||g.ap<1)).join('')+'</div></div>').join('')+activityButton(4))
 }
 function hours(d){
  let h=g.done?5:5-g.ap
@@ -62,16 +62,16 @@ function hours(d){
 }
 function cityMap(i=-1,m=0){
  if(resting())return hospital()
- pop('雾川市',mapEntry(i,m)+'<p>'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':' 约会'))+'</p><div class="atlas">'+districts.map(([a,b,,,fee],d)=>'<button onclick="visit('+[d,i,m]+')" style="background-image:linear-gradient(#17132040,#140e1cf2),url('+artAt(d)+')"><small>'+zoneNames[d]+'　'+(hours(d)||(+fee?'¥'+fee:'免费'))+'</small><strong>'+(i>=0&&!m&&visited(d,i)&&!town().dates?.[d+'-'+i]?.keepsake?'续篇 · ':'')+b+'</strong><small>'+esc(present(d))+'</small></button>').join('')+'</div><small>浏览免费 · 独行 1 点 · 同行 2 点。标价为基础体验及同行费用，打工免费入场。</small>'+secretButton())
+ pop('雾川市',mapEntry(i,m)+'<p>'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':' 约会'))+'</p><div class="atlas">'+districts.map(([a,b,,,fee],d)=>'<button onclick="visit('+[d,i,m]+')" style="background-image:linear-gradient(#17132040,#140e1cf2),url('+artAt(d)+')"><small>'+zoneNames[d]+'　'+(hours(d)||(+fee?'¥'+fee:'免费'))+'</small><strong>'+(i>=0&&!m&&visited(d,i)&&!town().dates?.[d+'-'+i]?.keepsake?'续篇 · ':'')+b+'</strong><small>'+esc(present(d))+'</small></button>').join('')+'</div><small>浏览免费 · 独行或同行均为 1 点。标价为基础体验及同行费用，打工免费入场。</small>'+secretButton())
 }
 function blocked(d,i){
- return (resting()?'住院中':'')||hours(d)||(g.done?'今日已结束':g.ap<(i<0?1:2)?'活动点不足':balance()<+districts[d][4]?'余额不足':town().book.some(x=>x.day===g.t&&x.d===d)?'今天已经来过这里':'')
+ return (resting()?'住院中':'')||hours(d)||(g.done?'今日已结束':g.ap<1?'活动点不足':balance()<+districts[d][4]?'余额不足':town().book.some(x=>x.day===g.t&&x.d===d)?'今天已经来过这里':'')
 }
 function visited(d,i){return town().seen?.includes(d+'-'+i)}
 function visit(d,i=-1,m=0){
  let [,b,,s,fee,line,a,c]=districts[d],why=blocked(d,i),page=meeting(d,i,m)
- let head=find25(d)+'<img class="land" src="'+artAt(d)+'"><p>'+b+'　·　¥'+fee+'　·　'+(i<0?'独行 1 点':esc(nameAt(g,i+1))+' · '+(m?'私会':'约会')+' 2 点')+'</p>'
- if(i<0)return pop(b,head+projectMenu(d)+crowd(d).map(j=>cityButton('偶遇 · '+nameAt(g,j+1),'chance('+d+','+j+')',!!why)).join('')+cityButton('约人同行','invite('+d+')',g.done||g.ap<2)+cityButton('返回地图','cityMap()'))
+ let head=find25(d)+'<img class="land" src="'+artAt(d)+'"><p>'+b+'　·　¥'+fee+'　·　'+(i<0?'独行 1 点':esc(nameAt(g,i+1))+' · '+(m?'私会':'约会')+' 1 点')+'</p>'
+ if(i<0)return pop(b,head+projectMenu(d)+crowd(d).map(j=>cityButton('偶遇 · '+nameAt(g,j+1),'chance('+d+','+j+')',!!why)).join('')+cityButton('约人同行','invite('+d+')',g.done||g.ap<1)+cityButton('返回地图','cityMap()'))
  pop(b,head+(why?'<p>'+why+'</p>':'<p>'+esc(weatherBeat(d)+'\n'+(page?.line||line))+'</p>'+(page?.opts||[a,c]).map((q,k)=>cityButton(q,'settle('+[d,i,m,k]+')')).join(''))+cityButton('返回地图','cityMap('+[i,m]+')'))
 }
 const returns=['那张借阅卡上已经没有地方落子了。','这一回你们默契地站到了电梯队尾。','窗台上摆了一排新扦插的薄荷。','今天蛋糕上只有一颗草莓。','灯一亮，你们都没急着起身。','上次的问卷被做成了演出海报。','邮筒重新刷过漆，投信口还贴着胶带。','桥下换了个唱歌的人。','那副耳机换了新的，两边都有声音。']
@@ -81,8 +81,8 @@ function settle(d,i,m,k){
  let z=town(),[,b,,s,fee,,a,c,reply,via]=districts[d],page=meeting(d,i,m)
  if(i<0)return project(d,0)
  if(!effort(10,4))return
- g.ap-=2;post(-fee,b+(m?'私会':'约会'))
- let msg=b+' · −2 点 · −¥'+fee+'\n'+weatherBeat(d)+garmentStory()
+ g.ap--;post(-fee,b+(m?'私会':'约会'))
+ let msg=b+' · −1 点 · −¥'+fee+'\n'+weatherBeat(d)+garmentStory()
  let key=d+'-'+i,rec
  if(m){z.privateCount??={};z.privateCount[key]=(z.privateCount[key]||0)+1}
  else {rec=((z.dates??={})[key]??={first:k,count:0});rec.count++}

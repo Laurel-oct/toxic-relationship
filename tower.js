@@ -27,8 +27,8 @@ function migrate27(p,l){
  migrate26(p,l)
  if(l.edition<27){
   l.dormClosed=false
-  l.edition=27
  }
+ if(l.edition<28)l.edition=28
  // 退宿后即使暂时失业、重新实习，也保留原租约。自有住房期间只记录售房后的住所。
  if(!l.student&&l.rank>=1)l.dormClosed=true
  if(l.rent===0&&!dormEligible27(l))l.rent=1
@@ -57,7 +57,7 @@ function migrate25(p,l){
 }
 function validTower25(l){
  if(!l?.edition)return true
- return (l.edition===25||(l.edition===26||l.edition===27&&typeof l.dormClosed==="boolean")&&validNum(l.studyXP,1000000)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
+ return (l.edition===25||(l.edition===26||(l.edition===27||l.edition===28)&&typeof l.dormClosed==="boolean")&&validNum(l.studyXP,1000000)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
 }
 function jobTitle(r=life().rank){
  if(daily().out)return '待业'
@@ -224,6 +224,6 @@ function obsession25(k){
  delete z.pending;cityNote(msg,q.i);lobby();pop('未读的回声','<p>'+esc(msg)+'</p>')
 }
 function showRelease25(){
- try{save('release',27)}catch{}
- pop('V27 · 助理退宿与租房','<p>达到助理职级后，学生公寓将不再开放。原住公寓的主控自动搬到云栖一居室，月租 ¥1,000。已租高端小区的主控保留原租约，月租 ¥3,000。</p><p>从下一次发薪日起扣租，名下有房不付租金。旧档自动调整，不补扣往期房租。</p><details><summary>V26 · 职场经验与人物档案</summary><p>打开「人物 → 我」，可查看全部属性、技能和学业、职业记录。在职期间还能对照下一职级，查看各项差距。</p><p>每次打工获得 ¥500 和 5 点职场经验。通过兼职公告、地图和今日实践接班，奖励相同。打工不会替代出勤。</p><p>工作日打卡按职级结算，生活日历里的自动出勤也适用。</p><div class="nine">'+jobs25.map((s,i)=>'<span>'+s+' <b>+'+attendanceXP26[i]+'</b></span>').join('')+'</div><p>在校生的学业经验与职场经验分开计算。在校或待业期间新获得的兼职经验，入职时保留。</p><small>载入旧档即可生效，以前的出勤和打工记录不重新结算。</small></details>'+cityButton('知道了','modal.close()'))
+ try{save('release',28)}catch{}
+ pop('V28 · 行动点调整','<p>每天仍有 5 点。需要行动点的活动统一每次 1 点，包括独处、试探、约会和私会。选择地点或退出不扣点。</p><p>手机互动、购物、上课和上班打卡等原有免费活动继续免行动点。体力消耗和金钱费用不变。</p><p>旧档保留剩余点数，已完成的活动不重新结算。</p><details><summary>V27 · 助理退宿与租房</summary><p>达到助理职级后，学生公寓将不再开放。原住公寓的主控自动搬到云栖一居室，月租 ¥1,000。已租高端小区的主控保留原租约，月租 ¥3,000。</p><p>从下一次发薪日起扣租，名下有房不付租金。旧档自动调整，不补扣往期房租。</p></details><details><summary>V26 · 职场经验与人物档案</summary><p>打开「人物 → 我」，可查看全部属性、技能和学业、职业记录。在职期间还能对照下一职级，查看各项差距。</p><p>每次打工获得 ¥500 和 5 点职场经验。通过兼职公告、地图和今日实践接班，奖励相同。打工不会替代出勤。</p><p>工作日打卡按职级结算，生活日历里的自动出勤也适用。</p><div class="nine">'+jobs25.map((s,i)=>'<span>'+s+' <b>+'+attendanceXP26[i]+'</b></span>').join('')+'</div><p>在校生的学业经验与职场经验分开计算。在校或待业期间新获得的兼职经验，入职时保留。</p><small>载入旧档即可生效，以前的出勤和打工记录不重新结算。</small></details>'+cityButton('知道了','modal.close()'))
 }

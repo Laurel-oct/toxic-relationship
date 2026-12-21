@@ -14,21 +14,21 @@ evenings[0].push(
 )
 function foyer25(i){
  let car=assetName('flat')
- pop('玄关 · '+esc(nameAt(g,i+1)),'<small>'+car+'　/　私会 2 点 · 体力 −10</small><p>门锁轻响。他把鞋尖并在你的拖鞋旁，外套还搭在臂弯里。「想让我待多久？」你没有回答，伸手接过他的外套。</p><div class="rooms25">'+roomNames25.map((r,j)=>cityButton(r,'privatePass(0,'+i+',null,'+j+')')).join('')+'</div><small>选定回应才结算。私会中可能收到来电，也可能被撞见。</small>'+cityButton('今天到这里','myPlace()'))
+ pop('玄关 · '+esc(nameAt(g,i+1)),'<small>'+car+'　/　私会 1 点 · 体力 −10</small><p>门锁轻响。他把鞋尖并在你的拖鞋旁，外套还搭在臂弯里。「想让我待多久？」你没有回答，伸手接过他的外套。</p><div class="rooms25">'+roomNames25.map((r,j)=>cityButton(r,'privatePass(0,'+i+',null,'+j+')')).join('')+'</div><small>选定回应才结算。私会中可能收到来电，也可能被撞见。</small>'+cityButton('今天到这里','myPlace()'))
 }
 function privatePass(c,i,k,room){
  if(town().pending||resting()||quietReason(c,i))return
  if(!c&&room==null)return foyer25(i)
  let z=town(),l=life(),key='e'+c+i+(c?'':room),count=l.visits?.[key]||0,id=(c?0:room*2)+count%2
  let [title,line,yes,a,no,b,x,y]=evenings[c][id]
- if(k==null)return pop(title,'<small>'+esc(nameAt(g,i+1))+'　/　'+(c?assetName('car'):roomNames25[room])+'　/　2 点 · 体力 −10</small><p>'+line+'</p>'+[yes,no].map((s,j)=>cityButton(s,'privatePass('+[c,i,j,room??0]+')')).join('')+cityButton(c?'暂不赴约':'返回玄关',c?'myPlace()':'foyer25('+i+')'))
+ if(k==null)return pop(title,'<small>'+esc(nameAt(g,i+1))+'　/　'+(c?assetName('car'):roomNames25[room])+'　/　1 点 · 体力 −10</small><p>'+line+'</p>'+[yes,no].map((s,j)=>cityButton(s,'privatePass('+[c,i,j,room??0]+')')).join('')+cityButton(c?'暂不赴约':'返回玄关',c?'myPlace()':'foyer25('+i+')'))
  if((k!==0&&k!==1)||!effort(10,5))return
- g.ap-=2;l[c?'driveDay':'visitDay']=g.t;(l.visits??={})[key]=count+1
+ g.ap--;l[c?'driveDay':'visitDay']=g.t;(l.visits??={})[key]=count+1
  let memory='e'+c+i+id.toString(16)+k
  ;(l.memories??={})[memory]??=g.t
  let passer=c&&!k&&Math.random()<.5
  let hush=passer?pick(['\n车库外忽然响起脚步声，一串钥匙落在卷帘门外。你们同时屏住呼吸。他把手覆在你的手背上，等那人走远，才小声问你还好吗。','\n车库外有人推着行李箱走过。轮子在门口卡了一下。你下意识握紧他的手，他也紧张得忘了松开。']):''
- let msg='私会 · '+title+'　−2 点\n'+line+'\n'+(k?no:yes)+'\n'+(k?b:a)+hush+garmentStory()+share25(i)+'\n'+shiftLink(i,k?4:3,k?1:5,0)
+ let msg='私会 · '+title+'　−1 点\n'+line+'\n'+(k?no:yes)+'\n'+(k?b:a)+hush+garmentStory()+share25(i)+'\n'+shiftLink(i,k?4:3,k?1:5,0)
  if(z.mail)(z.queue??=[]).push(z.mail)
  z.mail={i,day:g.t,line:k?y:x,options:k?['「下次再一起吧。」','「我倒是记住了另一件事。」']:['「我也一直在想刚才的事。」','「有些话，见面再告诉你。」']}
  cityNote(msg,i);incoming25(i,c?'车库':roomNames25[room],msg,passer)

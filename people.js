@@ -67,7 +67,8 @@ function activityCard(p,i){
  return '<div class="note"><b>'+acts[i]+'</b><div class="changes"><span class="minus">'+(cost[i]?'行动点 −'+cost[i]:'免费')+'</span></div>'+(ds?badges(ds,p)+(ds.some(Boolean)?'':'<small>人物数值无变化</small>'):'<small>旧存档活动随本回合结算</small>')+'<div>'+esc(clue(i))+'</div></div>'
 }
 function logChanges(l){
- return (l.actions||[]).map(i=>'<div class="note">'+acts[i]+ (cost[i]?' · 行动点 −'+cost[i]:' · 免费')+badges(l.moves?.[i]||[])+'</div>').join('')+'<div class="note">'+esc(l.txt)+badges(l.effect||l.delta)+'</div>'
+ const recordedCost=l.singleAP?cost:[1,0,2,2,2,0]
+ return (l.actions||[]).map(i=>'<div class="note">'+acts[i]+ (recordedCost[i]?' · 行动点 −'+recordedCost[i]:' · 免费')+badges(l.moves?.[i]||[])+'</div>').join('')+'<div class="note">'+esc(l.txt)+badges(l.effect||l.delta)+'</div>'
 }
 
 const maleCount=21
