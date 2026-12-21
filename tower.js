@@ -20,6 +20,19 @@ const coworkers25=[
 ]
 const attendanceXP26=[5,5,7,9,12,15,18,21,24,27,30]
 const partTimeXP26=5
+function dormEligible27(l){
+ return !!l.primaryStudent&&!l.dormClosed&&(l.student||l.rank===0)
+}
+function migrate27(p,l){
+ migrate26(p,l)
+ if(l.edition<27){
+  l.dormClosed=false
+  l.edition=27
+ }
+ // 退宿后即使暂时失业、重新实习，也保留原租约。自有住房期间只记录售房后的住所。
+ if(!l.student&&l.rank>=1)l.dormClosed=true
+ if(l.rent===0&&!dormEligible27(l))l.rent=1
+}
 function migrate26(p,l){
  migrate25(p,l)
  if(l.edition>=26)return
@@ -44,7 +57,7 @@ function migrate25(p,l){
 }
 function validTower25(l){
  if(!l?.edition)return true
- return (l.edition===25||l.edition===26&&validNum(l.studyXP,1000000)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
+ return (l.edition===25||(l.edition===26||l.edition===27&&typeof l.dormClosed==="boolean")&&validNum(l.studyXP,1000000)&&validNum(l.jobCredit,5000000))&&validNum(l.entry,1)&&validNum(l.rent,2)&&validNum(l.performance,100)&&Array.isArray(l.team)&&l.team.length===6&&l.team.every(a=>Array.isArray(a)&&a.length===3&&validNum(a[0],100)&&validNum(a[1],100)&&validNum(a[2],10000000))&&seq(l.items,10000000)&&l.items.length===6&&(l.ready==null||validNum(l.ready,5))&&(l.found==null||Array.isArray(l.found)&&l.found.every(k=>k==null||validNum(k,10000000)))
 }
 function jobTitle(r=life().rank){
  if(daily().out)return '待业'
@@ -67,16 +80,16 @@ function bonusPay(l){
  if(!(d%360)){let y=compensation25(r,true);post(y,'年终奖金');cityNote('年终奖金 +'+money(y))}
 }
 function rent25(){return life().flat?0:[0,1000,3000][life().rent]}
-function leaseTitle(){return ['青梧 · 学生宿舍','云栖 · 一居室','临江 · 高端小区'][life().rent]}
+function leaseTitle(){return ['青梧 · 学生公寓','云栖 · 一居室','临江 · 高端小区'][life().rent]}
 function homeBoost(){return rent25()===3000?3:0}
 function rentMenu(){
  let l=life()
  if(l.flat)return myPlace()
- pop('雾川租住','<p>当前居所　'+leaseTitle()+' · 月租 '+money(rent25())+'</p><small>每月发薪日结算上月租金。换房即时生效，按结算时的居所收取。购房后停租。高端小区居住期间九项属性各 +3，上限 100，不计入永久晋升条件。</small>'+['学生宿舍 · 免租','一居室 · ¥1,000 / 月','高端小区 · ¥3,000 / 月'].map((s,j)=>!j&&!l.primaryStudent?'':cityButton(s,'move25('+j+')',l.rent===j||g.done)).join('')+cityButton('返回住处','myPlace()'))
+ pop('雾川租住','<p>当前居所　'+leaseTitle()+' · 月租 '+money(rent25())+'</p><small>达到助理后须退宿。无自有住房时，从下一个发薪日起按月收租。换房即时生效，按结算时的居所收取。购房后停租。高端小区居住期间九项属性各 +3，上限 100，不计入永久晋升条件。</small>'+['学生公寓 · 免租','一居室 · ¥1,000 / 月','高端小区 · ¥3,000 / 月'].map((s,j)=>!j&&!dormEligible27(l)?'':cityButton(s,'move25('+j+')',l.rent===j||g.done)).join('')+cityButton('返回住处','myPlace()'))
 }
 function move25(j){
  let l=life()
- if(l.flat||g.done||!validNum(j,2)||!j&&!l.primaryStudent||j===l.rent||!effort(3))return
+ if(l.flat||g.done||!validNum(j,2)||!j&&!dormEligible27(l)||j===l.rent||!effort(3))return
  l.rent=j;cityNote('搬到'+leaseTitle()+' · 月租 '+money(rent25()));lobby();myPlace()
 }
 function step25(r){
@@ -211,6 +224,6 @@ function obsession25(k){
  delete z.pending;cityNote(msg,q.i);lobby();pop('未读的回声','<p>'+esc(msg)+'</p>')
 }
 function showRelease25(){
- try{save('release',26)}catch{}
- pop('V26 · 职场经验与人物档案','<p>打开「人物 → 我」，可查看全部属性、技能和学业、职业记录。在职期间还能对照下一职级，查看各项差距。</p><p>每次打工获得 ¥500 和 5 点职场经验。通过兼职公告、地图和今日实践接班，奖励相同。打工不会替代出勤。</p><p>工作日打卡按职级结算，生活日历里的自动出勤也适用。</p><div class="nine">'+jobs25.map((s,i)=>'<span>'+s+' <b>+'+attendanceXP26[i]+'</b></span>').join('')+'</div><p>在校生的学业经验与职场经验分开计算。在校或待业期间新获得的兼职经验，入职时保留。</p><small>载入旧档即可生效，以前的出勤和打工记录不重新结算。</small>'+cityButton('知道了','modal.close()'))
+ try{save('release',27)}catch{}
+ pop('V27 · 助理退宿与租房','<p>达到助理职级后，学生公寓将不再开放。原住公寓的主控自动搬到云栖一居室，月租 ¥1,000。已租高端小区的主控保留原租约，月租 ¥3,000。</p><p>从下一次发薪日起扣租，名下有房不付租金。旧档自动调整，不补扣往期房租。</p><details><summary>V26 · 职场经验与人物档案</summary><p>打开「人物 → 我」，可查看全部属性、技能和学业、职业记录。在职期间还能对照下一职级，查看各项差距。</p><p>每次打工获得 ¥500 和 5 点职场经验。通过兼职公告、地图和今日实践接班，奖励相同。打工不会替代出勤。</p><p>工作日打卡按职级结算，生活日历里的自动出勤也适用。</p><div class="nine">'+jobs25.map((s,i)=>'<span>'+s+' <b>+'+attendanceXP26[i]+'</b></span>').join('')+'</div><p>在校生的学业经验与职场经验分开计算。在校或待业期间新获得的兼职经验，入职时保留。</p><small>载入旧档即可生效，以前的出勤和打工记录不重新结算。</small></details>'+cityButton('知道了','modal.close()'))
 }

@@ -23,7 +23,7 @@ function life(p=g){
  let l=z.life
  if(l.opening===3280)z.cash-=(p.rose?.owned||[]).reduce((s,i)=>s+([0,360,580,820][i]||0),0)
  }
- migrate26(p,z.life)
+ migrate27(p,z.life)
  return z.life
 }
 function post(amount,label){

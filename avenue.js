@@ -39,8 +39,11 @@ function promote(){
  const x=promotion()
  if(!x?.ok||g.done||g.end!=null||town().pending)return
  if(!effort(2,4))return
- life().rank=x.r
+ let l=life(),leaving=l.rent===0&&!l.flat
+ l.rank=x.r
+ migrate27(g,l)
  let msg='晋升为'+jobTitle()+'，下期月薪 '+money(pay())+'。'+(x.r===4?'高端场所和四、五星房车已解锁。':'')
+ if(leaving&&l.rent===1)msg+=' 你交还了学生公寓的钥匙，搬进云栖一居室。下次发薪日起每月扣租 ¥1,000。'
  cityNote(msg);lobby();pop('晋升通知','<p>'+msg+'</p>'+cityButton('返回职业','career()')+(x.r>=4?cityButton('查看高端场所','salon()'):''))
 }
 function careerDrills(){
@@ -104,7 +107,7 @@ function quoteTrade(car,j,old,confirmed=false){
 }
 function myPlace(){
  if(resting())return hospital()
- let flat=assetIndex('flat')?realty[assetIndex('flat')]:[leaseTitle(),0,['窗台上摆满了舍友的多肉植物。学生宿舍免租。','月租 ¥1,000。窗下的书桌刚好放得下一盏灯。','月租 ¥3,000。九项属性各 +3，搬离后取消。'][life().rent]],car=motors[assetIndex('car')]
+ let flat=assetIndex('flat')?realty[assetIndex('flat')]:[leaseTitle(),0,['窗台上摆满了舍友的多肉植物。学生公寓免租。升至助理时须搬出。','月租 ¥1,000。窗下的书桌刚好放得下一盏灯。','月租 ¥3,000。九项属性各 +3，搬离后取消。'][life().rent]],car=motors[assetIndex('car')]
  pop('我的家','<div class="window24" style="background-image:linear-gradient(transparent,#17111ef0),url(wide'+roseClock().light+'.webp)"><small>雾川市 · '+roseClock().time+'</small><h3>'+flat[0]+'</h3></div><p>'+flat[2]+'</p><p>'+car[0]+' · '+car[2]+'</p>'+
  roomsMenu()+(assetIndex('flat')?'':cityButton('更换租住方式','rentMenu()'))+cityButton('房产交易','market()')+cityButton('车辆交易',"market('car')")+
  [0,1].map(c=>cityButton((c?'车内私会':'邀请到家')+' · '+(quietReason(c,0)||'私会 2 点'),'guestList('+c+')',!!quietReason(c,0))).join('')+privateAlbum()+
