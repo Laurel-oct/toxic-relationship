@@ -46,29 +46,16 @@ let maleID=0
 function malePic(i,style=''){
  return '<span class="fpic" style="background-image:url(M'+String(i+1).padStart(2,'0')+(i===20?'.jpg':'.png')+');background-size:cover;background-position:center 35%;'+style+'"></span>'
 }
-function maleFaces(edit=false){
- return '<div class="faces">'+Array.from({length:maleCount},(_,i)=>'<button type="button" '+(occupied('男',i,-1,edit)?'disabled title="已被选用" ':'')+'aria-pressed="'+(i===(edit?g.maleID??0:maleID))+'" onclick="chooseMale('+i+','+edit+')">'+malePic(i)+'M'+String(i+1).padStart(2,'0')+'</button>').join('')+'</div>'
-}
 function occupied(sex,id,j,edit){
  let group=edit?g.rivals||[]:drafts.slice(0,countNPC).concat(extras32.slice(0,leadCount32-1))
  let lead=sex==='男'?(edit?g.maleID??0:maleID):(edit?g.faceID??0:faceID)
  return (j>=0&&id===lead)||group.some((x,k)=>k!==j&&x?.sex===sex&&x.id===id)
 }
 function syncPortraits(){
- for(let [node,sex] of [['faceChoice','女'],['maleChoice','男']]){
- document.querySelectorAll('#'+node+' button').forEach((b,i)=>{
- b.disabled=occupied(sex,i,-1,false);b.title=b.disabled?'已被选用':''
+ document.querySelectorAll('#faceChoice button').forEach((b,i)=>{
+ b.disabled=occupied('女',i,-1,false);b.title=b.disabled?'已被选用':''
  })
- }
 }
-function chooseMale(i,edit){
- if(occupied('男',i,-1,edit))return alert('该形象已由其他角色使用，请先更换对方形象。')
- if(edit){g.maleID=i;render();peopleView(1);return}
- maleID=i
- document.querySelectorAll('#maleChoice button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
-}
-function editMale(){pop('更换意中人形象',maleFaces(true))}
-
 let drafts=[]
 function rival(p,j){
  const x=p.rivals?.[j]

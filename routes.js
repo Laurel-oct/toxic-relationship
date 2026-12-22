@@ -185,7 +185,8 @@ function peopleView(i=0){
  let identity=j?[person[1],person[2],person[3]]:[g.role,g.nature,g.meet]
  let info='<h3>'+esc(who32(j))+'</h3><p>'+esc([r.age+' 岁',...identity,r.style,male?types[r.type]:''].filter(Boolean).join(' · '))+'</p><small>开局　'+esc(r.tie)+(isRival32(j)?'<br>牵涉 '+esc(who32(r.origin))+' · '+esc(person[4]):'')+'</small>'
  let stats=meter('对你的好感',l[0])+meter('信任',r.trust)+(male?meter('暧昧',l[1])+meter('醋意',l[2])+meter('依赖',r.need):'')
- pop('人物档案',top+'<div class="self32">'+portraitAt(j)+'<div>'+info+'</div>'+(j?'<button onclick="rivalPicker('+(j-1)+',true)">换形象</button>':'<button onclick="editMale()">换形象</button>')+'</div>'+stats+'<p>'+esc(current32(j))+(r.wounds?' · 旧伤 '+r.wounds+' 次':'')+' · '+degrees29[life().edu[i]]+' · 喜欢'+esc(dishes25[taste(j)])+'</p>'+cityButton(male?'关系选择 · '+current32(j):'查看竞争与合作','relation32('+j+')')+riverProfile(j)+memories32(j))
+ const portrait=isRival32(j)?portraitAt(j)+'<div>'+info+'</div><button onclick="rivalPicker('+(j-1)+',true)">换形象</button>':leadPortrait33(j,false,true)+'<div>'+info+'</div>'
+ pop('人物档案',top+'<div class="self32">'+portrait+'</div>'+stats+'<p>'+esc(current32(j))+(r.wounds?' · 旧伤 '+r.wounds+' 次':'')+' · '+degrees29[life().edu[i]]+' · 喜欢'+esc(dishes25[taste(j)])+'</p>'+cityButton(male?'关系选择 · '+current32(j):'查看竞争与合作','relation32('+j+')')+riverProfile(j)+memories32(j))
 }
 function memories32(i){
  return g.arc.history.filter(x=>x.i===i).reverse().slice(0,12).map(x=>'<details><summary>第 '+x.day+' 天 · '+esc(x.title)+'</summary><p>'+esc(x.say+'\n'+x.out)+'</p>'+amounts32(x.delta)+'</details>').join('')

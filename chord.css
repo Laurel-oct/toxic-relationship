@@ -69,3 +69,51 @@ dialog button.way{white-space:pre-line;line-height:1.65}
  .play32 .story{line-height:1.85}
  .choice b{margin-right:8px}
 }
+
+/* 每位意中人的头像和个人资料保持相邻 */
+#form .leadCard33{padding:15px 18px 19px;border:1px solid #f6c6d62e;border-radius:18px;background:linear-gradient(120deg,#efa8bc0a,transparent 72%)}
+#form .leadCard33>summary{justify-content:start;gap:6px;letter-spacing:.1em;font-size:18px;font-weight:600}
+#form .leadCard33>summary button{margin-left:auto;font-size:14px;font-weight:400;letter-spacing:.04em;border:1px solid #f1b7cc48;padding:6px 13px;border-radius:30px}
+#form .leadCard33 details{padding-bottom:0}
+.leadFields33{display:grid;grid-template-columns:136px repeat(2,minmax(0,1fr));gap:12px 18px;align-items:center;margin-top:14px}
+.leadFields33>label,.leadFields33 .fieldwrap label{padding:0;min-width:0}
+.leadFields33>.leadPic33{grid-row:1/5;grid-column:1;align-self:start}
+.leadPic33{position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;border:1px solid #f3c2d078;overflow:hidden;border-radius:14px;background:#221926;color:#fff;text-align:center;isolation:isolate}
+.leadPic33 .fpic,.castRecap .leadPic33 .fpic{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:0!important;float:none;margin:0!important}
+.leadPic33 .code33{position:absolute;top:7px;left:7px;background:#130d1acf;font:12px/1.2 system-ui;padding:4px 7px;letter-spacing:.08em;border-radius:6px}
+.leadPic33 .edit33{position:absolute;bottom:0;left:0;right:0;padding:20px 0 9px;font-size:14px;background:linear-gradient(transparent,#100917de 72%);text-shadow:0 1px 3px #130f1e;letter-spacing:.12em}
+.leadPic33:hover,.leadPic33:focus-visible{outline:2px solid #ffc1d0;outline-offset:2px}
+.castRecap .leadPic33{width:84px;float:left;margin:0 12px 1px 0;border-radius:10px}
+.self32:has(>.leadPic33){display:grid;grid-template-columns:clamp(74px,22vw,104px) minmax(0,1fr);align-items:start}
+.self32:has(>.leadPic33)>div{min-width:0}
+.self32 .leadPic33{padding:0;max-width:104px}
+.self32 .leadPic33 .edit33,.castRecap .leadPic33 .edit33{font-size:12px;letter-spacing:0;padding-bottom:5px}
+.self32 .leadPic33 .code33,.castRecap .leadPic33 .code33{top:4px;left:4px;padding:2px 4px;font-size:11px}
+#lookbook33{padding:0;overscroll-behavior:contain;background:#1d1825}
+#lookbook33>.row{position:sticky;top:0;z-index:2;padding:14px 18px;background:#1d1825f7;border-bottom:1px solid var(--line)}
+#lookbook33 h2{font-size:20px;line-height:1.45;margin:0}
+#lookbook33 .faces{padding:6px 18px 18px;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#lookbook33 .faces button{background:#f4d3dd0a}
+#lookbook33 .faces button[aria-pressed=true]{background:#753751}
+#lookbook33 .faces button[aria-pressed=true]::before{content:none}
+#lookbook33 .faces button:disabled{filter:grayscale(1);opacity:.52}
+#lookbook33 .faces button>span:last-child{display:block;padding:5px 0}
+#lookbook33 .faces button:enabled:hover{background:#783e56}
+@media(max-width:790px){
+ .leadFields33{grid-template-columns:110px repeat(2,minmax(0,1fr));gap:12px}
+}
+@media(max-width:680px){
+ #form .leadCard33{padding:12px}
+ .leadFields33{grid-template-columns:clamp(80px,26vw,120px) minmax(0,1fr);gap:9px 12px}
+ .leadFields33>.leadPic33{grid-row:1/3;align-self:center}
+ .leadFields33>:nth-child(n+4){grid-column:1/-1}
+ #lookbook33 .faces{grid-template-columns:repeat(3,minmax(0,1fr));padding:4px 12px 12px;gap:9px}
+ .leadPic33 .edit33{font-size:13px;letter-spacing:.06em}
+}
+@media(max-width:410px){
+ .leadFields33 .fieldwrap{gap:4px}
+ .leadFields33 .fieldwrap .die{width:32px;height:36px;flex-shrink:0}
+ #form .leadFields33 input{padding-inline:7px}
+ .leadFields33 label{font-size:13px}
+ #lookbook33 .faces button{font-size:12px}
+}

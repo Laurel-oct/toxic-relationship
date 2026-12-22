@@ -89,8 +89,8 @@ function setupRoll(){
  $('roller').innerHTML=castControls32()+'<div class="row"><div class="countbar"><span>嫉妒对象</span>'+[1,2,3].map(n=>'<button onclick="setCount('+n+')" aria-pressed="'+(n===countNPC)+'">'+n+'人</button>').join('')+'</div><button class="primary" onclick="rollAll()">'+dieIcon+'随机生成档案</button></div><small>随机档案可直接开局，也能逐人修改。男角可攻略，女角可结盟或竞争。</small><div id="rollNote" role="status"></div>'
 }
 function setCount(n){
- countNPC=n;setupRoll();syncPortraits()
- if($('n00')){ensureRivals32();showNPC();syncPortraits()}
+ rememberExtras32();countNPC=n;setupRoll();syncPortraits()
+ if($('n00')){ensureRivals32();showNPC();drawExtras32();syncPortraits()}
 }
 function showNPC(){
  for(let j=0;j<3;j++){const box=$('n'+j+'0').closest('details');box.hidden=j>=countNPC;box.open=!box.hidden}

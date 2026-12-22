@@ -42,16 +42,11 @@ function drawExtras32(){
  let x=extras32[k]??=newExtra32(k)
  if(occupied('男',x.id,countNPC+k,false))x.id=Array.from({length:maleCount},(_,i)=>i).find(i=>!occupied('男',i,countNPC+k,false))
  const f=(a,s,opt)=>field('extra'+a+k,s,x[a],opt)
- html+='<details open><summary>意中人'+('二三'[k])+'</summary><div class="row"><button type="button" class="faceEdit" onclick="extraFace32('+k+')">'+rivalPic(x,84)+'M'+String(x.id+1).padStart(2,'0')+'　更换形象</button><button class="outline" onclick="shuffleExtra32('+k+')">随机此人</button></div><div class="grid">'+f('Name','姓名')+f('Age','年龄 · 18–50')+f('Job','身份')+f('Degree','学历 / 在读学段',degreeOptions29)+f('Tone','表面性格')+f('Style','依恋模式',attach.slice(0,3))+f('Tie','与你的关系',leadTies32)+f('Type','行为方向',types)+'</div></details>'
+ html+=leadHead33(k+1)+f('Name','姓名')+f('Age','年龄 · 18–50')+f('Job','身份')+f('Degree','学历 / 在读学段',degreeOptions29)+f('Tone','表面性格')+f('Style','依恋模式',attach.slice(0,3))+f('Tie','与你的关系',leadTies32)+f('Type','行为方向',types)+'</div></details>'
  }
  $('extra32').innerHTML=html
 }
 function shuffleExtra32(k){rememberExtras32();let x=newExtra32(k);x.id=extras32[k].id;extras32[k]=x;drawExtras32()}
-function extraFace32(k,id){
- rememberExtras32()
- if(id!=null){if(occupied('男',id,countNPC+k,false))return;extras32[k].id=id;drawExtras32();syncPortraits();$('modal').close();return}
- pop('意中人'+'二三'[k]+' · 选择形象','<div class="faces">'+Array.from({length:maleCount},(_,i)=>'<button '+(occupied('男',i,countNPC+k,false)?'disabled':'')+' aria-pressed="'+(extras32[k].id===i)+'" onclick="extraFace32('+k+','+i+')">'+malePic(i)+'M'+String(i+1).padStart(2,'0')+'</button>').join('')+'</div>')
-}
 function ensureRivals32(stored={}){
  for(let j=0;j<3;j++){
  let sex=drafts[j]?.sex||(j===1?'女':'男'),id=Array.from({length:21},(_,i)=>i).find(i=>!occupied(sex,i,j,false))
@@ -140,5 +135,61 @@ function upgrade32(p){
  if(!p.done){world32();build32()}
 }
 function castRecap32(){
- return '<h3>'+esc(g.world)+' · '+span32+' 回合</h3><div class="castRecap"><div>'+pic(g.faceID,'width:64px;height:80px;border-radius:9px')+'<b>'+esc(g.me)+'</b><small>'+esc(g.age+' 岁 · '+g.job+' · '+g.att)+'</small></div>'+g.arc.roles.map((r,i)=>'<div>'+portraitAt(i)+'<b>'+esc(nameAt(g,i+1))+'</b><small>'+r.kind+' · '+r.age+' 岁 · '+esc(r.style)+'<br>'+esc(r.tie)+(isRival32(i)?' · 牵涉 '+esc(nameAt(g,r.origin+1)):'')+'</small></div>').join('')+'</div><details><summary>查看人物与背景</summary>'+profile()+'</details>'
+ return '<h3>'+esc(g.world)+' · '+span32+' 回合</h3><div class="castRecap"><div>'+pic(g.faceID,'width:64px;height:80px;border-radius:9px')+'<b>'+esc(g.me)+'</b><small>'+esc(g.age+' 岁 · '+g.job+' · '+g.att)+'</small></div>'+g.arc.roles.map((r,i)=>'<div>'+(isRival32(i)?portraitAt(i):leadPortrait33(i===0?0:i-countNPC,true))+'<b>'+esc(nameAt(g,i+1))+'</b><small>'+r.kind+' · '+r.age+' 岁 · '+esc(r.style)+'<br>'+esc(r.tie)+(isRival32(i)?' · 牵涉 '+esc(nameAt(g,r.origin+1)):'')+'</small></div>').join('')+'</div><details><summary>查看人物与背景</summary>'+profile()+'</details>'
+}
+
+// 建档和确认页都使用意中人的序号。额外意中人在存档里排在嫉妒对象之后。
+const leadTitle33=n=>'意中人'+'一二三'[n]
+const leadIndex33=n=>n===0?-1:countNPC+n-1
+const leadFace33=n=>n===0?maleID:extras32[n-1].id
+const faceCode33=i=>'M'+String(i+1).padStart(2,'0')
+// 游戏中 n 是存档中的人物序号，建档与确认阶段则为意中人的排列序号。
+function leadPortrait33(n,review=false,live=false){
+ const i=live?(n?g.rivals[n-1].id:g.maleID??0):leadFace33(n)
+ const title=live?esc(g.arc.roles[n].kind):leadTitle33(n),code=faceCode33(i)
+ return '<button type="button" class="leadPic33" id="'+(live?'livePic':review?'reviewPic':'formPic')+n+'" aria-label="'+title+' · 更换形象 · '+code+'" aria-haspopup="dialog" onclick="look33('+[n,review,live]+')">'+malePic(i)+'<span class="code33">'+code+'</span><span class="edit33">更换形象</span></button>'
+}
+function leadHead33(n){
+ const title=leadTitle33(n),fn=n?'shuffleExtra32('+(n-1)+')':'randomMan()'
+ return '<details class="leadCard33" open><summary><span>'+title+'</span><button type="button" aria-label="随机生成'+title+'档案" onclick="event.preventDefault();event.stopPropagation();'+fn+'">随机此人</button></summary><div class="leadFields33">'+leadPortrait33(n)
+}
+function look33(n,review,live){
+ const dialog=$('lookbook33'),index=live?n-1:leadIndex33(n)
+ const current=live?(n?g.rivals[n-1].id:g.maleID??0):leadFace33(n)
+ const name=live?who32(n):val(n?'extraName'+(n-1):'him')
+ const title=(live?esc(g.arc.roles[n].kind):leadTitle33(n))+(name?' · '+esc(name):'')
+ const tiles=Array.from({length:maleCount},(_,i)=>{
+ const used=occupied('男',i,index,live),active=i===current
+ return '<button type="button" aria-pressed="'+active+'" '+(used?'disabled ':'')+'onclick="applyLook33('+[n,i,review,live]+')">'+malePic(i)+'<span>'+faceCode33(i)+(used?' · 已占用':active?' · 已选':'')+'</span></button>'
+ }).join('')
+ dialog.innerHTML='<div class="row"><h2 id="lookTitle33">'+title+'</h2><button class="close" aria-label="取消更换" onclick="closeLook33()">×</button></div><div class="faces">'+tiles+'</div>'
+ if(dialog.showModal)dialog.showModal()
+ else dialog.setAttribute('open','')
+ dialog.scrollTop=0
+}
+function closeLook33(){
+ const dialog=$('lookbook33')
+ if(dialog.close)dialog.close()
+ else dialog.removeAttribute('open')
+}
+function applyLook33(n,i,review,live){
+ const j=live?n-1:leadIndex33(n)
+ if((live?isRival32(n):n>=leadCount32)||occupied('男',i,j,live))return
+ if(live){
+  if(n)g.rivals[j].id=i
+  else g.maleID=i
+  closeLook33();render();peopleView(n+1)
+  return
+ }
+ if(n===0)maleID=i
+ else extras32[n-1].id=i
+ if(review){
+  if(n===0)g.maleID=i
+  else g.rivals[j].id=i
+ }
+ closeLook33()
+ // Only the portrait changes. Do not re-create form fields or re-roll the draft.
+ $('formPic'+n).outerHTML=leadPortrait33(n)
+ if(review)$('reviewPic'+n).outerHTML=leadPortrait33(n,true)
+ $((review?'reviewPic':'formPic')+n).focus({preventScroll:true})
 }
