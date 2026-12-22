@@ -54,18 +54,18 @@ function promote(confirmFullTime=false){
 }
 function careerDrills(){
  if(life().student)return ''
- return '<h3>专项训练</h3><small>每天二选一 · 每次 1 点，职场经验 +4</small>'+promoStats().map((i,j)=>cityButton(['镜头仪态','现场陈述','案例拆解','谈判推演','合作复盘','创作打磨','耐力训练','限时交付','细节追踪'][i]+' · '+skills[i]+' +1','drill('+j+')',g.done||!g.ap||life().drilled===g.t)).join('')
+ return '<h3>专项训练</h3><small>每天二选一 · 每次 1 点，职场经验 +4</small>'+promoStats().map((i,j)=>cityButton(['镜头仪态','现场陈述','案例拆解','谈判推演','合作复盘','创作打磨','耐力训练','限时交付','细节追踪'][i]+' · '+skills[i]+' +'+Math.min(4,100-permanent(i))+' · '+techniques[i]+' +2','drill('+j+')',g.done||!g.ap||life().drilled===g.t)).join('')
 }
 function drill(j){
  let l=life(),i=promoStats()[j]
  if(l.student||g.done||!g.ap||l.drilled===g.t||town().pending||i==null)return
  if(daily().out||!effort(6,-1))return
  l.drilled=g.t;l.xp+=4;g.ap--
- let msg='专项训练 · −1 点 · 职场经验 +4 · '+grow(i,1,1)
+ let msg='专项训练 · −1 点 · 职场经验 +4 · '+grow(i,4,2)
  cityNote(msg);lobby();career()
 }
 function calendarButton(){
- return g.t>=71&&!g.done&&g.end==null?'<button class="shiftTag" onclick="lifeCalendar()">继续生活</button>':''
+ return isFinal32()&&!g.done&&g.end==null?'<button class="shiftTag" onclick="lifeCalendar()">继续生活</button>':''
 }
 function lifeCalendar(){
  if(town().pending)return encounter()
@@ -75,7 +75,7 @@ function lifeCalendar(){
 }
 function advanceCity(n,work=true){
  if(resting())return hospital()
- if(!Number.isInteger(n)||n<1||n>30||g.t<71||g.done||g.end!=null||town().pending||g.t+n>100000)return
+ if(!Number.isInteger(n)||n<1||n>30||!isFinal32()||g.done||g.end!=null||town().pending||g.t+n>100000)return
  if(work&&g.ap<Number(dueShift())+Number(work===2&&!life().student&&dueClass29()))return pop('行动点不足','<p>今天剩余的行动点不足，无法完成所选打卡。可返回日历选择不补打卡。</p>'+cityButton('返回日历','lifeCalendar()'))
  let amount=balance(),xp=life().xp,study=life().studyXP,began=g.t,wasOut=daily().out,wasGrad=life().graduated
  for(let j=0;j<n;j++){

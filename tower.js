@@ -218,7 +218,7 @@ function team25(){
  if(l.student||daily().out||resting())return
  pop('职场关系 · 心腹 '+trusted25()+' 人','<p>好感达到 60 成为心腹。每人每天可互动一次，每次 1 点、体力 −5。晋升时逐人考核忠诚。</p>'+l.team.map(([f,t,last],i)=>{
  let [name,job]=coworkers25[i],lock=g.done||!g.ap||last===today()
- return '<section class="listing24"><b>'+name+'　'+job+(f>=60?' · 心腹':'')+'</b><br><small>'+degrees29[teamDegree29[i]]+' · 学业经验 '+degreeXP29[teamDegree29[i]]+'</small>'+meter('好感',f)+meter('忠诚',t)+cityButton('协助复盘 · 好感 +12 / 忠诚 +5','bond25('+i+',0)',lock)+cityButton('委以重任 · 好感 +5 / 忠诚 +14','bond25('+i+',1)',lock||f<40)+'</section>'
+ return '<section class="listing24"><b>'+name+'　'+job+(f>=60?' · 心腹':'')+'</b><br><small>'+degrees29[teamDegree29[i]]+' · 学业经验 '+degreeXP29[teamDegree29[i]]+'</small>'+meter('好感',f)+meter('忠诚',t)+cityButton('协助复盘 · 好感 +'+Math.min(12,100-f)+' / 忠诚 +'+Math.min(5,100-t),'bond25('+i+',0)',lock)+cityButton('委以重任 · 好感 +'+Math.min(5,100-f)+' / 忠诚 +'+Math.min(14,100-t),'bond25('+i+',1)',lock||f<40)+'</section>'
  }).join('')+cityButton('返回职业','career()'))
 }
 function bond25(i,k){
@@ -284,29 +284,4 @@ function mapGo25(d){
  let note=find25(d)
  ;[myPlace,career,hospital,shop,salon,jobsBoard,agenda,bag][d-9]()
  if(note)$('modal').insertAdjacentHTML('afterbegin',note)
-}
-function checkHeat25(){
- let z=town()
- if(z.pending||resting()||g.end!=null)return
- let hot=z.links.map((r,i)=>i).filter(i=>z.links[i][2]>55).sort((a,b)=>z.links[b][2]-z.links[a][2])
- let key=hot.slice().sort().join('-')
- if(!key||key===z.heat){z.heat=key;return}
- z.heat=key
- let [i,j]=hot,w=nameAt(g,i+1)
- if(hot.length>1){
- z.pending={i,j,clash:true,via:hot.map(k=>nameAt(g,k+1)).join('、')+'先后拉开椅子。'+w+'把手机反扣在桌上。「你说今晚只有我。」'+nameAt(g,j+1)+'慢慢笑了。「真巧，这句话我也听过。」'}
- }else{
- z.pending={i,j:i?0:1,obsession:true,via:w+pick(['撤回了十一条语音，最后一条只有两秒。「你还在吗？」你刚发出一个字，电话就打了过来。','把你说过的「下次」一个个圈在日历上。「我数过，已经有七个下次了。你给别人的也是这个答案吗？」','问你能不能把聊天置顶。还没等你回答，又说算了。过了一会儿，屏幕亮起。「我试过不在乎。今晚没成功。」'])}
- }
-}
-function obsession25(k){
- let z=town(),q=z.pending
- if(!q?.obsession)return
- adjust25(-2,k===1?-5:-1)
- let msg=q.via+'\n'+['你认真约好明天见面。那边安静下来。「这次我会记得。」','「你在等我，还是在等一个能怪我的理由？」电话挂断，消息却很快又来了。','「我在意你，但我不会交出我的每一分钟。」很久以后，你收到一句「让我想想」。'][k]+'\n'+shiftLink(q.i,[2,-3,0][k],0,[-8,5,-5][k])
- delete z.pending;cityNote(msg,q.i);lobby();pop('未读的回声','<p>'+esc(msg)+'</p>')
-}
-function showRelease25(){
- try{save('release',31)}catch{}
- pop('V31 · 论文、毕业与全职','<p>在读期间只能担任实习生。学业和论文全部达标后自动毕业。</p><p>'+requirements31()+'。已含初始学业经验，每次上课 +5。</p><p>在书房或青梧大学选题写作。完成度达到 20% 和 65% 时可到校找陈老师汇报，两次至少间隔 3 天。手机联系人里可以请教导师。</p><p>已在实习的毕业生，可在「学业与职业」查看考核条件，达标后申请全职并签约。未签约前继续实习，不会自动升职。没有工作的毕业生可在手机招聘中面试全职岗位。</p><p>旧档保留正式职位及已累计的经验。旧档中的在读角色会收到导师联系，学业经验达标后仍需完成论文和汇报。</p>'+cityButton('知道了','modal.close()'))
 }

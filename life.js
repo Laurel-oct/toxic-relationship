@@ -84,19 +84,19 @@ function training(store=false,tab=0){
  if(resting()&&(!store||!tab))return hospital()
  currentRose=4
  let list=tab?elixirs:courses
- pop(store?'成长商店':'个人养成','<p>¥'+balance()+'　活动点 '+g.ap+'</p>'+(store?'<div class="row"><button onclick="training(true)">课程</button><button onclick="training(true,1)">丹药</button><button onclick="shop()">百货</button></div>':'')+'<small>'+(store?'课程提升属性与技能各 1 点，丹药提升一项属性 2 点。两者共用每日限额。':'自主练习每次消耗 1 点。')+' 每项每天一次。括号内为基础值含职业加成。</small><div class="catalog">'+skills.map((s,i)=>{
+ pop(store?'成长商店':'个人养成','<p>¥'+balance()+'　活动点 '+g.ap+'</p>'+(store?'<div class="row"><button onclick="training(true)">课程</button><button onclick="training(true,1)">丹药</button><button onclick="shop()">百货</button></div>':'')+'<small>'+(store?'课程加 4 点属性、2 点技能，丹药加 2 点属性。两者共用每日限额。':'自主练习加 3 点属性、2 点技能。满属性也能练技能。')+' 每项每天一次。括号内为基础值含职业加成。</small><div class="catalog">'+skills.map((s,i)=>{
  let price=store?(tab?1280:680)+i*20:0,used=town().trained[i+9*Number(store)]===g.t
- return '<div class="note"><b>'+(store?list[i]:techniques[i]+'练习')+'</b><p>'+s+' '+valueAt(i)+'（'+permanent(i)+'）</p>'+cityButton(used?'今日已完成':permanent(i)>=100?'已满':price?'¥'+price+' · '+(tab?'服用':'学习'):'练习 +1','train('+[i,store,tab]+')',g.done||used||permanent(i)>=100||(store?balance()<price:!g.ap))+'</div>'
- }).join('')+'</div>'+(store?'':cityButton('成长商店','training(true)')+cityButton('学业与职业','career()')+activityButton(2)+activityButton(0)))
+ return '<div class="note"><b>'+(store?list[i]:techniques[i]+'练习')+'</b><p>'+s+' '+valueAt(i)+'（'+permanent(i)+'）</p>'+cityButton(used?'今日已完成':(price?'¥'+price+' · 体力 −2':'练习 · 1 点 · 体力 −6')+' · '+s+' +'+Math.min(100-permanent(i),tab?2:store?4:3)+(tab?'':' · '+techniques[i]+' +2'),'train('+[i,store,tab]+')',g.done||used||tab&&permanent(i)>=100||(store?balance()<price:!g.ap))+'</div>'
+ }).join('')+'</div>'+(store?'':cityButton('书房阅读 · 学识 +'+Math.max(0,Math.min(4,100-daily().knowledge))+' · 表达 +2 · 1 点 · 体力 −4','houseAct(2,0)',g.done||!g.ap)+cityButton('成长商店','training(true)')+cityButton('学业与职业','career()')+activityButton(2)+activityButton(0)))
 }
 function train(i,store=false,tab=0){
  let z=town(),a=i+9*Number(store),price=store?(tab?1280:680)+i*20:0
- if(g.done||z.pending||z.trained[a]===g.t||permanent(i)>=100||(store?balance()<price:!g.ap))return
+ if(g.done||z.pending||z.trained[a]===g.t||tab&&permanent(i)>=100||(store?balance()<price:!g.ap))return
  let name=store?(tab?elixirs:courses)[i]:techniques[i]+'练习'
  if(!effort(store?2:6,0,store&&!!tab))return
  if(store)post(-price,name);else g.ap--
  z.trained[a]=g.t
- cityNote(name+(price?' −¥'+price:' −1 点')+' · '+grow(i,tab?2:1,store&&!tab?1:0))
+ cityNote(name+(price?' −¥'+price:' −1 点')+' · '+grow(i,tab?2:store?4:3,tab?0:2))
  lobby();training(store,tab)
 }
 // 25 种背景，每行对应三个可独立参与的项目。
@@ -129,7 +129,7 @@ const contexts=[
 ].map(x=>x.split('|'))
 function sceneNo(p=g){let n=specials.findIndex(x=>x[0]===p.world);return p.w<4?p.w:n<0?1:4+n}
 function personalMenu(){
- 
+
  return '<h3>'+esc(g.world)+' · 今日实践</h3>'+'<small>每天任选一项，兼职不代替打卡。</small><br>'+projectMenu(9)
 }
 const excursions=[
@@ -157,7 +157,7 @@ function reason(d,k){
 function projectMenu(d){
  return [0,1,2].map(k=>{
  let a=projectData(d,k),why=reason(d,k)
- return cityButton(a.name+'　'+(k===2?'打工 +¥500 · 职场经验 +'+partTimeXP26:'¥'+a.fee+(d===9&&!life().student?' · 职场经验 +6':''))+' · '+skills[a.i]+' +'+a.n+' · '+techniques[a.i]+'技能 +'+a.n+'　'+(why||'1 点'),'project('+d+','+k+')',!!why)
+ return cityButton(a.name+'　'+(k===2?'打工 +¥500 · 职场经验 +'+partTimeXP26:'¥'+a.fee+(d===9&&!life().student?' · 职场经验 +6':''))+' · '+skills[a.i]+' +'+Math.min(100-permanent(a.i),a.n)+' · '+techniques[a.i]+'技能 +'+a.n+(k===2?' · 体力 −12 · 心情 −5':' · 体力 −7 · 心情 +'+Math.min(2,100-daily().mood))+'　'+(why||'1 点'),'project('+d+','+k+')',!!why)
  }).join('')
 }
 function project(d,k){
@@ -197,14 +197,15 @@ const intimate=[
  ['隔音间里放着一首慢歌。他摘下你的耳机，问能不能把后半句唱给你听。','偏过头，把耳朵凑近','让他隔着耳机唱','尾音贴着耳畔落下，你下意识缩了缩肩。他低声笑了。','耳机里只传来很轻的一声「想你」，隔着玻璃他先移开了目光。']
 ]
 function meeting(d,i,m){
- if(!m)return datePage(d,i)
- let f=i&&rival(g,i-1)?.sex==='女',r=intimate[d],n=town().privateCount?.[d+'-'+i]||0
- let line=f?'她特意等人群散了才过来。「今天就我们两个吧。我有点想念以前，什么事都先跟你说的时候。」':r[0]
- let opts=f?['坐到她身边，聊起只有你们懂的旧事','「我也会在意你先告诉了别人。」']:r.slice(1,3)
- let out=f?['她从手机里翻出一张合照。你才知道，这么多年她一直没换过收藏夹封面。','她愣了愣，往你手里塞了一颗糖。「那我们扯平了。」']:r.slice(3)
- if(n%3===1){line='上次离开'+districts[d][1]+'时，'+nameAt(g,i+1)+'说过「别告诉别人」。今天见面，第一句话却是：「你真的谁也没说？」';opts=['「我以为这是我们之间的约定。」','「听起来，你倒有些失望。」'];out=['对方垂下眼。「我怕你连想起来的时候，都不敢高兴。」','「有一点。」这一次，你没听见惯常的否认。']}
- if(n%3===2){line='来之前你收到一句「算了」。可你刚到，'+nameAt(g,i+1)+'就把藏在身后的热饮递给你。「我还是来了。」';opts=['接过来，问那条消息算什么','「下次换你等我的消息。」'];out=['「怕你先说不来。」杯套上写着你的名字，墨水已经晕开。','对方把剩下那杯放在你手边。「那我先等着。」']}
- return {line,opts,out,reply:['回去的路上，我忍不住回了好几次头。','今天那句话，你还记得吗？'],answers:['「下次见面，再说给我听。」','「我想先把今晚留在这里。」']}
+ if(i<0)return null
+ const z=town(),key=d+'-'+i,rec=z.dates?.[key]
+ if(m){
+ if(Object.keys(z.privateCount||{}).some(x=>x.startsWith(d+'-')))return encore32(d,i,m)
+ const r=intimate[d]
+ return {line:r[0],opts:r.slice(1,3),out:r.slice(3),reply:['回去的路上，我忍不住回了好几次头。','今天那句话，你还记得吗？'],answers:['「下次见面，再说给我听。」','「我想先把今晚留在这里。」']}
+ }
+ if(rec?.keepsake||rec?.alternate||(!visited(d,i)&&z.seen?.some(x=>x.startsWith(d+'-'))))return encore32(d,i,m)
+ return datePage(d,i)
 }
 function routeInfo(i){
  let n=Object.entries(town().dates||{}).filter(([k,v])=>k.endsWith('-'+i)&&v.keepsake).length
@@ -234,7 +235,32 @@ function validLife(p){
  let maxDay=p.t+(z.daily?.offset||0)
  if(l?.edition===31&&!validPaper31(l,maxDay))return false
  let keyed=(a,fn)=>!a||typeof a==='object'&&Object.entries(a).every(([k,v])=>fn(k,v))
- if(l&&(!['flat','car'].every(k=>l[k]===undefined||validNum(l[k],5))||!['atHome','rewarded','drilled','visitDay','driveDay','club0','club1','club2'].every(k=>l[k]===undefined||validNum(l[k],maxDay))||!keyed(l.memories,(k,v)=>/^e(?:0[0-3][0-9ab]|1[0-3][01])[01]$/.test(k)&&+k[2]<=p.npc.length&&validNum(v,maxDay))||!keyed(l.visits,(k,v)=>/^e[01][0-3][0-5]?$/.test(k)&&validNum(v,maxDay))))return false
+ if(l&&(!['flat','car'].every(k=>l[k]===undefined||validNum(l[k],5))||!['atHome','rewarded','drilled','visitDay','driveDay','club0','club1','club2'].every(k=>l[k]===undefined||validNum(l[k],maxDay))||!keyed(l.memories,(k,v)=>/^e(?:0[0-5][0-9ab]|1[0-5][01])[01]$/.test(k)&&+k[2]<=p.npc.length&&validNum(v,maxDay))||!keyed(l.visits,(k,v)=>/^e[01][0-5][0-5]?$/.test(k)&&validNum(v,maxDay))))return false
  if(l&&(!seq(l.points,1000000)||l.points.length!==9||!validNum(l.rank,l.edition>=25?10:6)||!validNum(l.xp,10000000)||!validNum(l.work,500000)||![5000,3280].includes(l.opening)||!validNum(l.paid,100000)||!validNum(l.last,p.t)||!(l.costume===-1||validNum(l.costume,goods.length-1)&&isDress25(l.costume)&&p.rose?.owned?.includes(l.costume))||!Array.isArray(l.ledger)||!l.ledger.every(x=>validNum(x?.day,maxDay)&&Number.isSafeInteger(x.amount)&&typeof x.label==='string')||l.worn&&!seq(l.worn,goods.length-1)))return false
- return (!z.chat||Array.isArray(z.chat)&&z.chat.every(x=>x&&validNum(x.day,maxDay)&&validNum(x.i,p.npc.length)&&strings([x.line,x.reply,x.after])))&&keyed(z.calls,(k,v)=>/^[0-3]$/.test(k)&&validNum(v,maxDay))&&keyed(z.privateCount,(k,v)=>/^[0-8]-[0-3]$/.test(k)&&validNum(v,100000))
+ return (!z.chat||Array.isArray(z.chat)&&z.chat.every(x=>x&&validNum(x.day,maxDay)&&validNum(x.i,p.npc.length)&&strings([x.line,x.reply,x.after])))&&keyed(z.calls,(k,v)=>/^[0-5]$/.test(k)&&validNum(v,maxDay))&&keyed(z.privateCount,(k,v)=>/^[0-8]-[0-5]$/.test(k)&&validNum(v,100000))
+}
+
+// 每次赴约才推进共同索引。查看地点、退出和读档都不会刷新剧情。
+const encores32=[
+ '他把你的聊天框往左划了一下，手却故意停在半空。「取消置顶以后，你的名字能在第一排待几天？」|当面发个句号，替自己占回第一排|他把句号也收藏了。「再发一个吧。」|你猜我把那个句号备注成了什么？|「先划掉。让我看看谁在第二排。」|他把手机扣住，隔了一会儿自己翻回来。第二排是他的文件助手。|现在还想查第二排吗？|下一回换我给你看。|下次见面再聊你的聊天框。',
+ '他等你接完电话，才问那声「好啊」到底是答应了谁。你说是外卖要放门口。他笑到一半，脸忽然红了。|「连送饭的醋都吃？」|他承认得很轻。「你对他比对我客气。」|我也可以给你送饭。|把备注改成「记得好好说话」，拿给他看|他念了两遍，嘴角总算松下来。「这个先别改回去。」|那个备注能让我再看一遍吗？|下次记得提醒我。|那你先说句好听的。',
+ '你说今天得早走。他点点头，手指把一张纸巾慢慢折成小船，又拆开，从第一步重新折起。|把纸船推回去。「再陪你折一只。」|他立刻抽了张新纸。「这个很难学，你得慢慢来。」|小船到家了。|在船底写下你下次有空的时间|他只展开看了一次，船就再没折回去。|那天我整天都有空。|我还没学会。|留一张纸给下次吧。',
+ '他刚开口叫你，背后有人同时回了头。你们三个都笑了。他偏要你再想个只有他能叫的名字。|凑过去，告诉他你小时候的乳名|他低声试着叫了一次。你应了，他愣了几秒，又叫一次。|我能再叫一次吗？|「先拿你的来换。」|他把脸藏进围巾，闷声报出两个字。你一笑，他也跟着笑了。|答应我，别拿它做来电铃声。|只许私下叫。|以后这就是我们的秘密。',
+ '他的手背有一排浅浅的圆珠笔印。借着灯光，你认出那是他写了又擦的三个字，最后一个像「我」。|握住他的手，把缺的两字写成「抱抱」|他没等墨干就把你抱住了。「你怎么知道？」|字洗不掉了，怎么办？|「写的是不是，别管我？」|「差一个字。别忘我。」他把手摊开给你看。|你说差一个字能差多远？|明天我检查。|下次写在纸上给我。',
+ '人群里有人喊他，他下意识往你这边走了一步。等对方走远了才发现，你们的袖扣扣在了一起。|让他慢点解|他认真地解了很久。最后你才发现，他已经把另一颗也扣上了。|到家才发现掉了颗扣子。|「故意的吧？」|「第一颗真是意外。」他说完，等着你发现第二颗。|第一颗你得信我。|下次我来扣。|第二颗的账还没算。',
+ '你们各自拿了瓶水，他悄悄把两只瓶盖对调。你望过去，他只好承认，想弄混了让你带走他的。|在两只盖子上都画颗星|他把喝空的瓶子扔了，星星装进衣兜。|那颗星我留着了。|「你想给我什么，为什么不能直说？」|他在口袋里摸了半天，递出一只小得可怜的平安结。|平安结是我自己编的。|下回我也给你带个小东西。|今天的事只告诉你一个人。',
+ '你试着把两个人的影子拍进手机。回看时，他的影子离你很远。你回过头，他正看着你，脚还站在原地。|倒退两步，站进他的影子里|他低头看着地上，只说了一句。「原来你会回来找我。」|照片给我留一张。|「你站那么远，我怎么拍？」|他一步走过去。再抬手机，镜头里只剩贴在一起的两张脸。|最后一张能发给我吗？|只给你看。|你来选哪张好。',
+ '一枚硬币从他指间滚出来，停在你的鞋边。他说正面就送你回家，反面就再走一圈。硬币正好卡在砖缝里。|扶正硬币。「今天我送你。」|他报了个离家还有两条街的路口。被你发现，又报出真正的门牌号。|你转身的时候我其实还站在那儿。|把硬币收进口袋，绕远路走|他很快跟上来。「明天我再带一枚。」|还要再走一圈吗？|明天走另一条路。|那枚硬币先寄放在我这里。',
+ '他忽然说起一个没头没尾的梦。梦里你结了婚，他坐了整晚的末班车，没能赶到。|「新郎是谁？」|「我。」他眼角还带着笑，手却攥着车票不肯松。|梦里我还穿着一双拖鞋。|「那我在等你吗？」|「等。整个礼堂走空了你还在等。」他的声音越来越低。|我醒来第一件事是看时间。|以后我去车站接你。|这次你可别迟到。',
+ '你们为了最后一块薄荷糖推来推去。他拿出两颗一模一样的，说其实一直都有。「就是喜欢你刚才让我先挑。」|把三颗全放回他掌心|他挑了一颗，把剩下的留给你。「那现在轮到我了。」|口袋里还有一颗。|「那你说，还想让我先让什么？」|他看了你半天。「下次吵架，让我先道歉。」|那句话是认真的。|我记下了。|糖先欠着。',
+ '他问可不可以借你手机打个电话。两秒后，他自己的口袋响了。屏幕亮起，来电人只有一个字，家。|「别接，我想再看一会儿。」|铃声响到自动挂断。周围安静下来，你听见他说了一声「到了」。|我到家了。你呢？|「什么时候改的？」|「有天我从外地回来，手机上只有你问落地了没。」|下次落地还问我吗？|记得报平安。|把航班提前发给我。',
+ '他给你看一张截过的照片。画面里只有你低头系鞋带的背影。玻璃反光里，他正伸着手替你挡上面的桌角。|索要原图，连他一起留下|他很快发过来。刚才裁掉的那一半，原来他笑得这么傻。|原图别给别人看。|「下次就直接叫住我。」|他叫了一声你的全名。你刚抬头，他把手放在桌角上方。「看着点。」|叫你的时候你回头好快。|因为是你叫的。|照片拍得不错。',
+ '你问他为什么频繁看表。他把表解下来给你。倒计时还有四分钟。「我跟自己说，今天肯定能撑过一小时不问你想不想我。」|「想。」把倒计时按停|他看你一眼，把表收起来。「我输了。刚才我就在等你说。」|这五十六分钟可真长。|陪他静静坐完最后四分钟|提示音一响，他连一个字都不肯省。「你今天有没有想我？」|这次算我赢了吧？|明天换我计时。|现在轮到我问了。',
+ '他把一张折起来的纸放到你手里。「哪天你要是不想见我了，再打开。」纸薄得透光，你一眼看见背面那个求字。|当场打开，替他念出「求你再想一天」|他伸手来抢，听见最后一个字却松了手。「那就从明天算。」|纸条没扔吧？|把纸推回去。「我想听你自己说。」|他把纸一点点撕碎，声音很慢。「我能不能，明天也见你？」|明天还是这个时间？|我自己来找你。|先让我好好睡一觉。',
+ '临走时，他忽然叫你闭上眼睛数到十。你数到七，听见有人很急地往回跑。|睁眼看是谁先反悔|他跑得有点喘。「走了三步，还是想看你会不会追。」|你是数到几睁眼的？|一直数完，再问他去了哪里|「试试不回头能走多远。」他伸出三根手指。「不太行。」|走远一点，你看得见我吗？|三步已经够远。|下次别跑了。'
+].map(x=>x.split('|'))
+function encore32(d,i,m){
+ let z=town(),a=g.arc,x=encores32[(a.seed+(z.encoreCount||0))%encores32.length],r=a.roles[i]
+ let lead=r.ex?'分开后又见面，'+who32(i)+'还是留了你习惯坐的那一边。':m?'你和'+who32(i)+'避开人群，绕到安静的一侧。':who32(i)+'比你早到了十分钟。'
+ return {title:'后来那天',line:lead+x[0],opts:[x[1],x[4]],out:[x[2],x[5]],reply:[x[3],x[6]],answers:x.slice(7),collect:!m&&visited(d,i)&&!z.dates?.[d+'-'+i]?.keepsake,encore:true}
 }

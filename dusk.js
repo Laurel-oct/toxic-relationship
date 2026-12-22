@@ -28,38 +28,9 @@ function privatePass(c,i,k,room){
  ;(l.memories??={})[memory]??=g.t
  let passer=c&&!k&&Math.random()<.5
  let hush=passer?pick(['\n车库外忽然响起脚步声，一串钥匙落在卷帘门外。你们同时屏住呼吸。他把手覆在你的手背上，等那人走远，才小声问你还好吗。','\n车库外有人推着行李箱走过。轮子在门口卡了一下。你下意识握紧他的手，他也紧张得忘了松开。']):''
- let msg='私会 · '+title+'　−1 点\n'+line+'\n'+(k?no:yes)+'\n'+(k?b:a)+hush+garmentStory()+share25(i)+'\n'+shiftLink(i,k?4:3,k?1:5,0)
+ let msg='私会 · '+title+'　−1 点\n'+line+'\n'+(k?no:yes)+'\n'+(k?b:a)+hush+garmentStory()+share25(i)+'\n'+shiftLink(i,k?6:9,k?3:7,0)
  if(z.mail)(z.queue??=[]).push(z.mail)
  z.mail={i,day:g.t,line:k?y:x,options:k?['「下次再一起吧。」','「我倒是记住了另一件事。」']:['「我也一直在想刚才的事。」','「有些话，见面再告诉你。」']}
- cityNote(msg,i);incoming25(i,c?'车库':roomNames25[room],msg,passer)
- lobby()
-}
-function incoming25(i,place,msg,passer=false){
- let z=town(),others=z.links.map((_,j)=>j).filter(j=>i!==j)
- let close=others.filter(j=>z.links[j][0]>=70)
- let j=close.length?pick(close):i?0:pick(others)
- z.pending={i,j,m:1,incoming:true,place,msg,passer,high:z.links[j][0]>=70,variant:roll25(0,2)}
-}
-function callView25(p){
- let name=nameAt(g,p.i+1),caller=nameAt(g,p.j+1)
- let prompt=[name+'扫了一眼屏幕，把手机递给你。「要我回避吗？」','手机震了两下。'+name+'认出了来电的名字，笑意一点点淡了。','你刚要把手机翻过去，'+name+'看着你。「接吧。我也想听听，你会怎么介绍我。」'][p.variant]
- pop('私会 · '+esc(p.place),'<p>'+esc(p.msg)+'</p><div class="ring25"><small>来电　/　'+esc(caller)+'</small><p>'+esc(prompt)+'</p>'+cityButton('接听 · 让对方听见这里的声音','replyCall25(0)')+cityButton('挂断 · 把手机放到一旁','replyCall25(1)')+'</div>')
-}
-function replyCall25(k){
- let z=town(),p=z.pending
- if(!p?.incoming||![0,1].includes(k))return
- let {i,j,place,variant,high}=p,w=nameAt(g,i+1),caller=nameAt(g,j+1)
- let answer=['「你在哪里？」你还没开口，'+w+'低声叫了你的名字。那头沉默很久。「我听到了。」','你说在外面。'+w+'忽然问「还要我等多久？」电话里传来一声短促的笑。「原来是两个人。」','你把声音压得很低。'+caller+'却说：「你只有心虚的时候，才会这么温柔。」'][variant]
- let ignore=['屏幕暗了。'+w+'问：「下次屏幕上是我的名字，你也会这样吗？」','第二通来电没有响起。'+w+'终于放松了肩膀。「至少这一分钟，你选了我。」','你把手机翻过去。'+w+'握住你的手。消息提示接连亮起，最后一条只有三个字：「看见了。」'][variant]
- let line=k?ignore:answer
- adjust25(-2,k?-3:-5)
- let msg=line+'\n'+shiftLink(i,k?2:-3,0,k?-1:3)+'\n'+shiftLink(j,k?-4:1,0,k?4:2)
- recordChat(j,'私会时的来电',k?'挂断':'接听',line)
- z.pair=[i,j];delete z.pending
- if(high){
- let where=place==='车库'?'车库的门缓缓升起，'+caller+'正站在出口，看见你们一前一后下车。':roomNames25.includes(place)?'门铃响了。你拉开一条门缝，'+caller+'的视线落在玄关那双陌生的鞋上。身后，'+w+'恰好走了出来。':caller+'从不远处走过来，视线从你脸上移到你们还挨在一起的肩膀上。'
- z.pending={i,j,m:1,onsite:true,caught:true,via:where+'「原来你说的有事，就是这个？」'}
- }
- cityNote(msg,i);lobby()
- if(!z.pending)pop(k?'挂断之后':'电话那头','<p>'+esc(msg)+'</p>'+cityButton('查看消息','thread('+i+')'))
+ cityNote(msg,i);discover32(i,1,c?'车库':roomNames25[room],'',-1,msg)
+ lobby();if(!z.pending&&!resting())pop(title,'<p>'+esc(msg)+'</p>'+cityButton('查看私信','thread('+i+')'))
 }

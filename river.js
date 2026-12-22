@@ -36,7 +36,7 @@ function phoneList(){
 function mobile(){
  if(town().pending)return encounter()
  currentRose=1
- pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>')
+ pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+cityButton('失物招领 · 展场群聊','archive32()')+cityButton('感情关系','network32()')+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>')
 }
 function agenda(){
  pop('今日行程','<small>雾川市 · '+roseClock().sky+'　选择当前时段可前往偶遇。主动邀约可另选地点。</small>'+town().links.map((_,i)=>'<h3>'+esc(nameAt(g,i+1))+'</h3>'+itinerary(i)).join('')+secretButton()+cityButton('返回手机','mobile()'))
@@ -47,7 +47,7 @@ function thread(i){
  let recent=town().chat?.filter(x=>x.i===i).slice(-12).reverse()||[]
  pop(esc(nameAt(g,i+1)),cityButton('所有联系人','mobile()')+itinerary(i)+routeInfo(i)+
  (inbox||'<p>没有待回复的消息。</p>')+
- cityButton('打电话 · 0 点 · 体力 −2','ring('+i+')',!canRing(i))+cityButton('选地点约会 · 1 点','cityMap('+i+')',resting()||g.done||g.ap<1)+cityButton('私会 · 1 点','cityMap('+i+',1)',resting()||g.done||g.ap<1)+
+ cityButton('打电话 · 0 点 · 体力 −2','ring('+i+')',!canRing(i))+cityButton(g.arc.roles[i].male?'选地点约会 · 1 点':'朋友出行 · 1 点','cityMap('+i+')',resting()||g.done||g.ap<1)+(g.arc.roles[i].male?cityButton('私会 · 1 点','cityMap('+i+',1)',resting()||g.done||g.ap<1):'')+cityButton('关系选择','relation32('+i+')')+
  recent.map(x=>'<div class="letter"><small>第 '+x.day+' 天</small><p>'+esc(x.line)+'</p><p class="mine">'+esc(x.reply)+'</p><p>'+esc(x.after)+'</p></div>').join('')+'<details><summary>共同经历</summary>'+cityLog(i)+'</details>')
 }
 function recordChat(i,line,reply,after){
@@ -60,7 +60,7 @@ function ring(i,k){
  let line='电话接通了。'+noise+'。\n「怎么了？」'
  let options=['「没事，就是想听听你的声音。」','「你旁边还有谁？」','「你先忙，我晚点再找你。」']
  if(k==null)return pop('通话 · '+esc(name),'<p>'+line+'</p>'+options.map((q,j)=>cityButton(q,'ring('+i+','+j+')')).join('')+'<small>体力 −2，每人每天一次。</small>')
- let anxious=!i&&g.ha===attach[0],avoid=!i&&g.ha===attach[1]
+ let anxious=g.arc.roles[i].style===attach[0],avoid=g.arc.roles[i].style===attach[1]
  let after=[avoid?'「哦。」那边静了几秒。你正想挂断，又听见一句「等一下」。':anxious?'「我一直以为你不会打了。」':'「那我换个安静的地方，你别挂。」',
  '「连打个电话，也得先问这个吗？」那头的声音远了。',
  anxious?'「晚点是几点？」':'「好。」你们都没有先按下挂断。'][k]
@@ -83,13 +83,14 @@ const chanceScenes=[
 ]
 function chance(d,i,k){
  if(blocked(d,-1)||town().pending||schedule(i)!==d)return
+ if(!g.arc.roles[i].male)return friendship32(d,i,k)
  let [line,a,b]=chanceScenes[d],name=nameAt(g,i+1),fee=+districts[d][4]
  if(k==null)return pop('偶遇 · '+esc(name),'<p>'+line+'</p><small>1 点 · ¥'+fee+'</small>'+[a,b].map((s,j)=>cityButton(s,'chance('+[d,i,j]+')')).join('')+cityButton('先离开','cityMap()'))
  let z=town();if(!effort(7,2))return
  g.ap--;post(-fee,districts[d][1]+'偶遇')
  let outcome=k?'对方的笑意停了一下。「你真想知道，还是已经替我想好了？」':'对方低头笑了。「我还在想，今天会不会遇见你。」'
  if(!i&&d===0&&z.students[1]&&!z.known.includes(1)){z.known.push(1);outcome+='\n借阅机提示他取回学生证。你第一次知道他还在这里念书。'}
- let msg=districts[d][1]+' · 偶遇 −1 点 · −¥'+fee+'\n'+[a,b][k]+'\n'+outcome+'\n'+shiftLink(i,k?1:3,0,0)
+ let msg=districts[d][1]+' · 偶遇 −1 点 · −¥'+fee+'\n'+[a,b][k]+'\n'+outcome+'\n'+shiftLink(i,k?3:6,0,0)
  cityNote(msg,i);z.book.at(-1).d=d
  if(z.mail)(z.queue??=[]).push(z.mail)
  z.mail={i,day:g.t,line:k?'刚才我以为你在生气。是我会错意了吗？':'走出去才想起来，刚才忘了问你下次什么时候有空。',options:k?['「有一点。你没猜错。」','「我只是好奇。」']:['「下次你来定。」','「等我忙完找你。」']}

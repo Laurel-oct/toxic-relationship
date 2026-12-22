@@ -1,0 +1,71 @@
+/* 雾川放映夜 */
+body,button,small,.story{overflow-wrap:anywhere}
+#roller .castBar,.target32{margin-bottom:14px;gap:10px;flex-wrap:wrap}
+#roller>.row{flex-wrap:wrap}
+.castBar .countbar{flex-wrap:wrap}
+#form input,#form select,.fieldwrap,.fieldwrap label,.grid>*{min-width:0;max-width:100%}
+#form .born32{grid-template-columns:repeat(5,minmax(0,1fr))}
+.born32 button:last-child{outline:1px solid #d8a3b9}
+.castRecap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.castRecap>div{background:#ffffff08;border-radius:12px;padding:10px}
+.castRecap .fpic{float:left;margin:0 12px 5px 0!important}
+.castRecap small,.actors32 small,.route32 small,.index32 button>span small{display:block}
+.line32{background:#221724ce;border:1px solid #f3bcd284;border-radius:30px;margin:8px 2px;padding:11px 20px}
+.play32{width:min(980px,94vw);padding-top:1.5vh}
+.play32>.row{flex-wrap:wrap}
+.play32 .scene{margin-top:clamp(18px,5vh,70px);background:linear-gradient(140deg,#151223f2,#21151ef7);box-shadow:0 18px 62px #06051270;padding:clamp(16px,3vw,32px)}
+.play32 h2{font-size:clamp(24px,3.5vw,36px);font-weight:500;letter-spacing:.08em}
+.chapter32{color:#ffd2dc;letter-spacing:2px}
+.actors32,.final32{display:flex;flex-wrap:wrap;gap:10px;margin-block:12px 18px}
+.actors32 button,.route32,.self32,.index32 button{display:flex;align-items:center;gap:12px;border:1px solid #ecb4c525;border-radius:15px;background:#fff4fd08;text-align:left;padding:10px 12px}
+.actors32 button{padding:5px 14px 5px 5px;gap:10px}
+.actors32 .fpic{width:40px!important;height:47px!important}
+.actors32 .fpic,.self32 .fpic,.route32 .fpic,.index32 .fpic{margin:0!important;flex:none;border-radius:9px!important}
+.actors32 button:hover,.final32 button[aria-pressed=true],.index32 button:hover{background:#ffb4cf25;border-color:#ffc4dc}
+.actors32 small,.castRecap small,.route32 small,.index32 small,.chip{font-size:14px;color:#dcbfce}
+.play32 .story{line-height:1.95;font-family:"Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif;color:#fff5f3}
+.choices32{margin:20px 0 12px;border-top:1px solid #ffbfd22e;padding-top:15px}
+.choices32>.row{margin-bottom:9px}
+.choices32 .grid{gap:10px}
+.pick32{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:9px;min-height:74px;background:#f6d5e30b!important;border-color:#fbc8da40!important;padding:14px 16px!important;line-height:1.6}
+.pick32:not(:disabled):hover{background:#94526b45!important;border-color:#ffbfd2cc!important}
+.play32 .pick32{margin:0}
+.preview32{display:flex;flex-wrap:wrap;gap:4px 12px;color:#e4c6d1;font-size:14px;text-align:left;letter-spacing:0;line-height:1.55}
+.preview32 .up{color:#a7e7d5}
+.preview32 .down{color:#ffb4bd}
+.event32{color:#ffcf9f}
+.activity32 .preview32{margin-top:6px;font-size:13px}
+.activity32{flex:1 0 150px;border-radius:12px!important}
+.route32,.self32,.index32 button{width:100%;margin:9px 0}
+.self32 h3,.self32 p{margin:2px 0}
+.route32>div,.self32>div,.index32 button>span:not(.fpic){flex:1;min-width:0}
+.route32 button,.self32 button,.final32 button{border:1px solid #fec1d647;padding:8px 11px;font-size:14px;flex:none}
+.index32 strong{font:500 22px Georgia;color:#ffcbda}
+.index32 em{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#543446;font:19px SimSun,serif;color:#ffdaea}
+.index32 progress{display:block;width:100%;height:6px;margin-top:6px;accent-color:#feadc5}
+.index32 .fpic{width:46px!important;height:56px!important}
+.result32{margin:20px 0;padding:18px;border-left:2px solid #fac4d4;background:#f8d3de0a}
+.result32 p{font-size:18px}
+.peopleTabs{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))!important}
+.peopleTabs button{min-width:0}
+.peopleTabs:has(button:nth-child(6)){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:490px){.peopleTabs:has(button:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+dialog button.way{white-space:pre-line;line-height:1.65}
+.rose .chapter h2{margin-top:7px}
+@media(max-width:680px){
+ .castRecap{grid-template-columns:1fr}
+ #form .born32{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .play32 .scene{margin-top:12px}
+ .actors32{gap:6px}
+ .actors32 button{padding-right:8px;font-size:15px}
+ .actors32 small{font-size:13px}
+ .self32{flex-wrap:wrap}.self32>div{min-width:135px}
+ .route32,.self32,.index32 button{padding:8px;gap:8px}
+ .pick32{padding:12px!important}
+ .index32 strong small{display:none}
+ .chapter .line32{display:block;margin:12px 0}
+ .play32 .tools button{padding:7px 10px}
+ .tools{gap:5px}
+ .play32 .story{line-height:1.85}
+ .choice b{margin-right:8px}
+}

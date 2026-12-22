@@ -51,9 +51,13 @@ function validPaper31(l,day){
  if(t.reports.length===2&&t.reports[1]<t.reports[0]+3)return false
  return t.pct>=20&&t.pct<=80+10*t.reports.length&&(!l.graduated||t.pct===100&&t.reports.length===2&&l.studyXP>=100)
 }
+function mentorFavor32(){
+ const t=life().paper
+ return 40+t.writes*5+t.reports.length*15
+}
 function advisor31(){
  const names=['陈知微','陈书宁','陈予秋','陈望舒','陈怀远','陈清和']
- return names.find(n=>![g.me,g.him,...g.npc.map(r=>r[0])].includes(n))
+ return names.find(n=>![g.me,g.him,...g.npc.map(r=>r[0])].includes(n))||'陈老师'
 }
 function canReport31(t){
  return t.reports.length<2&&t.pct>=(t.reports.length?65:20)&&(!t.reports.length||today()>=t.reports[0]+3)
@@ -70,7 +74,7 @@ function hint31(l=life()){
 }
 function paperGain31(){
  const l=life(),d=daily()
- const attr=Math.floor((valueAt(2)+valueAt(7))/40)+Math.min(3,Math.floor(d.knowledge/3))
+ const attr=Math.floor((valueAt(2)+valueAt(7))/40)+Math.min(5,Math.floor(d.knowledge/20))
  const skill=Math.min(5,Math.floor((l.points[2]+l.points[1])/4))
  return {attr,skill,total:20+attr+skill}
 }
@@ -93,7 +97,7 @@ function mentor31(reply=''){
  if(town().pending)return encounter()
  const q=topics31[t.topic]
  let history=t.reports.map((day,k)=>'<div class="letter"><small>第 '+day+' 天 · 青梧大学 · 第 '+(k+1)+' 次汇报</small><p class="mine">'+q.review[k][0]+'</p><p>'+q.review[k][1]+'</p></div>').reverse().join('')
- pop(advisor31()+' · 论文导师',cityButton('回到手机','mobile()')+thesisStats31(l)+'<div class="letter"><small>青梧大学 · 文澜楼 306</small><p>'+ (l.graduated?'恭喜毕业。那份定稿我会留着，记得也给自己印一本。':q?'《'+q.title+'》'+(t.pct===100?'已经可以归档了，别忘了把剩下的课上完。':'进展得怎么样了？带着最近写的几页来找我，我们当面聊。'):'我是陈老师。先从你身边一件想弄明白的小事写起。题目不用大，能说清楚就很好。')+'</p>'+reply+'</div>'+(l.graduated?'':cityButton('请教写作思路 · 0 点 · 体力 −2','ask31()',g.done||g.end!=null||t.pct===100)+cityButton('前往青梧大学 · 导师办公室','campus31()',!!resting()))+history)
+ pop(advisor31()+' · 论文导师',cityButton('回到手机','mobile()')+meter('师生好感',mentorFavor32())+thesisStats31(l)+'<div class="letter"><small>青梧大学 · 文澜楼 306</small><p>'+ (l.graduated?'恭喜毕业。那份定稿我会留着，记得也给自己印一本。':q?'《'+q.title+'》'+(t.pct===100?'已经可以归档了，别忘了把剩下的课上完。':'进展得怎么样了？带着最近写的几页来找我，我们当面聊。'):'我是陈老师。先从你身边一件想弄明白的小事写起。题目不用大，能说清楚就很好。')+'</p>'+reply+'</div>'+(l.graduated?'':cityButton('请教写作思路 · 0 点 · 体力 −2','ask31()',g.done||g.end!=null||t.pct===100)+cityButton('前往青梧大学 · 导师办公室','campus31()',!!resting()))+history)
 }
 function ask31(){
  const l=life(),t=l.paper
@@ -111,8 +115,8 @@ function campus31(home=false){
  const inc=Math.min(gain.total,80+n*10-t.pct)
  const canWrite=!locked&&t.last!==today()&&inc>0
  const note='<small>每次基础 20%。智慧、意志、学识再加 '+gain.attr+'%，研究、表达技能再加 '+gain.skill+'%。每天写一次，留出两次汇报各 10%。</small>'
- let writing=q?'<h3>《'+q.title+'》</h3><p>'+q.lead+'</p>'+(inc>0?cityButton(t.last===today()?'今日已写作':'继续写作 · +'+inc+'% · 1 点 · 体力 −4','write31('+t.topic+','+home+')',!canWrite):''):'<h3>选题并动笔</h3><small>任选一题，点选即开始写作并确定选题。各题难度相同。</small>'+topics31.map((topic,i)=>'<div class="listing24"><b>'+topic.title+'</b><p>'+topic.lead+'</p>'+cityButton('选定并写作 · +'+inc+'% · 1 点 · 体力 −4','write31('+i+','+home+')',!canWrite)+'</div>').join('')
- let report=home?cityButton('去青梧大学汇报','campus31()'):'<h3>文澜楼 306 · '+advisor31()+'</h3><small>完成 20% 和 65% 时各汇报一次，至少相隔 3 天。周末也可见面，晚几天不扣分。</small>'+(n===2?'<p>两次汇报均已完成。</p>':cityButton(canReport31(t)?q.review[n][0]+' · 汇报 +10% · 1 点 · 体力 −3':'第 '+(n+1)+' 次汇报 · '+(n===1&&t.pct>=65?'第 '+(t.reports[0]+3)+' 天开放':'需完成 '+(n===1?65:20)+'%'),'reportThesis31()',locked||!canReport31(t)))
+ let writing=q?'<h3>《'+q.title+'》</h3><p>'+q.lead+'</p>'+(inc>0?cityButton(t.last===today()?'今日已写作':'继续写作 · +'+inc+'% · 1 点 · 体力 −4 · 心情 +'+Math.min(1,100-daily().mood)+' · 导师好感 +5','write31('+t.topic+','+home+')',!canWrite):''):'<h3>选题并动笔</h3><small>任选一题，点选即开始写作并确定选题。各题难度相同。</small>'+topics31.map((topic,i)=>'<div class="listing24"><b>'+topic.title+'</b><p>'+topic.lead+'</p>'+cityButton('选定并写作 · +'+inc+'% · 1 点 · 体力 −4 · 心情 +'+Math.min(1,100-daily().mood)+' · 导师好感 +5','write31('+i+','+home+')',!canWrite)+'</div>').join('')
+ let report=home?cityButton('去青梧大学汇报','campus31()'):'<h3>文澜楼 306 · '+advisor31()+'</h3><small>完成 20% 和 65% 时各汇报一次，至少相隔 3 天。周末也可见面，晚几天不扣分。</small>'+(n===2?'<p>两次汇报均已完成。</p>':cityButton(canReport31(t)?q.review[n][0]+' · 汇报 +10% · 1 点 · 体力 −3 · 心情 +'+Math.min(2,100-daily().mood)+' · 导师好感 +15':'第 '+(n+1)+' 次汇报 · '+(n===1&&t.pct>=65?'第 '+(t.reports[0]+3)+' 天开放':'需完成 '+(n===1?65:20)+'%'),'reportThesis31()',locked||!canReport31(t)))
  pop(home?'书房 · 毕业论文':'青梧大学 · 毕业论文',thesisStats31(l)+'<small>剩余行动点 '+g.ap+' / 5'+(!g.ap?' · 今天的行动点已用完':'')+'</small>'+(home?'':shiftButtons29())+report+writing+note+cityButton('联系导师','mentor31()')+cityButton(home?'返回书房':'返回地图',home?'room25(2)':'cityMap()'))
 }
 function paperReceipt31(title,body,home=false){
@@ -131,12 +135,12 @@ function write31(topic,home=false){
  if(inc<=0||!effort(4,1))return
  g.ap--;t.topic=topic;t.last=today();t.pct+=inc
  const q=topics31[topic],text=q.draft[t.writes++]
- paperReceipt31('《'+q.title+'》',text+'\n论文 +'+inc+'% · 行动点 −1 · 体力 −4 · 心情 +1',home)
+ paperReceipt31('《'+q.title+'》',text+'\n论文 +'+inc+'% · 行动点 −1 · 体力 −4 · 心情 +1 · 导师好感 +5',home)
 }
 function reportThesis31(){
  const l=life(),t=l.paper
  if(paperLocked31(l)||!canReport31(t)||!effort(3,2))return
  const n=t.reports.length,q=topics31[t.topic]
  g.ap--;t.reports.push(today());t.pct+=10
- paperReceipt31('青梧大学 · 第 '+(n+1)+' 次汇报',q.review[n][1]+'\n论文 +10% · 行动点 −1 · 体力 −3 · 心情 +2')
+ paperReceipt31('青梧大学 · 第 '+(n+1)+' 次汇报',q.review[n][1]+'\n论文 +10% · 行动点 −1 · 体力 −3 · 心情 +2 · 导师好感 +15')
 }

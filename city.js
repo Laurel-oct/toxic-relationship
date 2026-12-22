@@ -13,14 +13,14 @@ const districts=[
 districts.forEach((r,d)=>r[4]=[60,120,90,160,180,280,80,50,150][d])
 const skills='外貌 魅力 智慧 心机 情商 才艺 体能 意志 幸运'.split(' ')
 const artAt=i=>['place0.webp','place1.webp','place2.webp','place3.webp','wide1.webp','1.jpg','2.jpg','wide2.webp','wide3.webp'][+districts[i][2]]
-function aptitude(){return 45+Math.floor(Math.random()*18)}
+function aptitude(){return 45+Math.floor(Math.random()*51)}
 function talent(j){
  return [[/国际超模/,[0,1,6]],[/国家级运动员/,[6,7,1]],[/知名导演/,[5,2,4]],[/舞蹈演员|模特|演员/,[0,1]],[/律师|金融|分析|审计/,[2,3]],[/运动|滑雪|潜水|车手|教练|体育/,[6,7]],[/歌|乐|艺术|摄影|设计|画|舞|编剧|导演|吉他|鼓手|琴/,[5,1]],[/咖啡|花艺|烘焙|甜点/,[4,5]],[/公关|经纪|主理|经理|助理|销售|翻译/,[4,3]],[/旅行|向导|探险/,[8,6]]].find(([re])=>re.test(j))?.[1]||[2,7]
 }
 let sheet,kept=-1
 function rollSheet(reset=false){
  if(reset)kept=-1
- sheet=skills.map((_,i)=>i===kept?sheet[i]:aptitude());drawSheet()
+ sheet=[...skills,"学识"].map((_,i)=>i===kept?sheet[i]:aptitude());drawSheet()
 }
 function bonus(j,i){return [5,3,2][talent(j).indexOf(i)]||0}
 function drawSheet(){
@@ -31,7 +31,7 @@ function drawSheet(){
  }
  let j=val('job')
  $('jobGain').textContent=talent(j).map(i=>skills[i]+' +'+bonus(j,i)).join('　')
- $('attrGrid').innerHTML='<div class="row"><b>初始属性</b><button type="button" onclick="rollSheet()">重掷基础值</button></div><small>基础值 45–62 · 点击锁定一项 · 换身份只更新加成</small><div class="nine">'+skills.map((s,i)=>'<button type="button" aria-pressed="'+(kept===i)+'" onclick="kept=kept==='+i+'?-1:'+i+';drawSheet()">'+(kept===i?'已锁 · ':'')+s+' <b>'+(sheet[i]+bonus(j,i))+'</b><small>'+sheet[i]+(bonus(j,i)?' + '+bonus(j,i):'')+'</small></button>').join('')+'</div>'
+ $('attrGrid').innerHTML='<div class="row"><b>初始属性</b><button type="button" onclick="rollSheet()">重掷基础值</button></div><small>基础值 45–95 · 点击锁定一项 · 换身份只更新加成</small><div class="nine born32">'+[...skills,'学识'].map((s,i)=>'<button type="button" aria-pressed="'+(kept===i)+'" onclick="kept=kept==='+i+'?-1:'+i+';drawSheet()">'+(kept===i?'已锁 · ':'')+s+' <b>'+(sheet[i]+bonus(j,i))+'</b><small>'+sheet[i]+(bonus(j,i)?' + '+bonus(j,i):'')+'</small></button>').join('')+'</div>'
 }
 function town(p=g){
  if(!p.city){
@@ -47,14 +47,9 @@ function cityNote(msg,i=-1){
 function cityLog(i=-2){
  return town().book.filter(a=>i===-2||a.i===i).slice(-24).reverse().map(a=>'<div class="note"><small>DAY '+esc(a.day)+(a.i>=0?' · '+esc(nameAt(g,a.i+1)):'')+'</small><p>'+esc(a.msg)+'</p></div>').join('')||'<p>还没有消息。</p>'
 }
-function cityButton(label,fn,off=false){return '<button class="way" '+(off?'disabled':'')+' onclick="'+fn+'">'+esc(label)+'</button>'}
+function cityButton(label,fn,off=false){if(g?.arc)label+=suffix32(fn);return '<button class="way" '+(off?'disabled':'')+' onclick="'+fn+'">'+esc(label)+'</button>'}
 function linkPanel(i){
  let [f,a,j]=town().links[i];return meter('好感',f)+meter('暧昧',a)+meter('醋意',j)
-}
-function invite(d=-1){
- if(resting())return hospital()
- currentRose=3
- pop('选择同行的人','<small>约会增加好感 · 私会同时增加暧昧。每次 1 点，地点费用另计。</small>'+town().links.map(([f,a,j],i)=>'<div class="note"><b>'+esc(nameAt(g,i+1))+'</b>　<small>好感 '+f+' · 暧昧 '+a+' · 醋意 '+j+'</small><div>'+[0,1].map(m=>cityButton(m?'私会':'约会',d<0?'cityMap('+i+','+m+')':'visit('+d+','+i+','+m+')',g.done||g.ap<1)).join('')+'</div></div>').join('')+activityButton(4))
 }
 function hours(d){
  let h=g.done?5:5-g.ap
@@ -62,13 +57,14 @@ function hours(d){
 }
 function cityMap(i=-1,m=0){
  if(resting())return hospital()
- pop('雾川市',mapEntry(i,m)+'<p>'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':' 约会'))+'</p><div class="atlas">'+districts.map(([a,b,,,fee],d)=>'<button onclick="visit('+[d,i,m]+')" style="background-image:linear-gradient(#17132040,#140e1cf2),url('+artAt(d)+')"><small>'+zoneNames[d]+'　'+(hours(d)||(+fee?'¥'+fee:'免费'))+'</small><strong>'+(i>=0&&!m&&visited(d,i)&&!town().dates?.[d+'-'+i]?.keepsake?'续篇 · ':'')+b+'</strong><small>'+esc(present(d))+'</small></button>').join('')+'</div><small>浏览免费 · 独行或同行均为 1 点。标价为基础体验及同行费用，打工免费入场。</small>'+secretButton())
+ pop('雾川市',mapEntry(i,m)+'<p>'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':g.arc.roles[i].male?' 约会':' 朋友出行'))+'</p><div class="atlas">'+districts.map(([a,b,,,fee],d)=>'<button onclick="visit('+[d,i,m]+')" style="background-image:linear-gradient(#17132040,#140e1cf2),url('+artAt(d)+')"><small>'+zoneNames[d]+'　'+(hours(d)||(+fee?'¥'+fee:'免费'))+'</small><strong>'+(i>=0&&!m&&visited(d,i)&&!town().dates?.[d+'-'+i]?.keepsake?'续篇 · ':'')+b+'</strong><small>'+esc(present(d))+'</small></button>').join('')+'</div><small>浏览免费 · 独行或同行均为 1 点。标价为基础体验及同行费用，打工免费入场。</small>'+secretButton())
 }
 function blocked(d,i){
  return (resting()?'住院中':'')||hours(d)||(g.done?'今日已结束':g.ap<1?'活动点不足':balance()<+districts[d][4]?'余额不足':town().book.some(x=>x.day===g.t&&x.d===d)?'今天已经来过这里':'')
 }
 function visited(d,i){return town().seen?.includes(d+'-'+i)}
 function visit(d,i=-1,m=0){
+ if(i>=0&&!g.arc.roles[i].male)return friendship32(d,i)
  let [,b,,s,fee,line,a,c]=districts[d],why=blocked(d,i),page=meeting(d,i,m)
  let head=find25(d)+'<img class="land" src="'+artAt(d)+'"><p>'+b+'　·　¥'+fee+'　·　'+(i<0?'独行 1 点':esc(nameAt(g,i+1))+' · '+(m?'私会':'约会')+' 1 点')+'</p>'
  if(i<0)return pop(b,head+(d===0?paperLink31():'')+projectMenu(d)+crowd(d).map(j=>cityButton('偶遇 · '+nameAt(g,j+1),'chance('+d+','+j+')',!!why)).join('')+cityButton('约人同行','invite('+d+')',g.done||g.ap<1)+cityButton('返回地图','cityMap()'))
@@ -80,13 +76,14 @@ function settle(d,i,m,k){
  if(blocked(d,i))return
  let z=town(),[,b,,s,fee,,a,c,reply,via]=districts[d],page=meeting(d,i,m)
  if(i<0)return project(d,0)
+ if(!g.arc.roles[i].male)return
  if(!effort(10,4))return
  g.ap--;post(-fee,b+(m?'私会':'约会'))
  let msg=b+' · −1 点 · −¥'+fee+'\n'+weatherBeat(d)+garmentStory()
  let key=d+'-'+i,rec
  if(m){z.privateCount??={};z.privateCount[key]=(z.privateCount[key]||0)+1}
  else {rec=((z.dates??={})[key]??={first:k,count:0});rec.count++}
- let gain=page?(page.collect?3:1):k===0?4:3
+ let gain=gain32(m,k)
  msg+='\n'+(page?.line||districts[d][5])+'\n'+(m?'私会':'约会')+' · '+(page?.opts||[a,c])[k]
  if(page){
  msg+='\n'+page.out[k]
@@ -95,17 +92,16 @@ function settle(d,i,m,k){
  msg+='\n已收入双人纪念册 · '+page.title
  }
  }
- msg+='\n'+shiftLink(i,gain,m?(k?2:4):0,0)
- if(!page&&!m)(z.seen??=[]).push(key)
+ msg+='\n'+shiftLink(i,gain,m?(k?3:6):0,0)
+ if(page?.encore)z.encoreCount=(z.encoreCount||0)+1
+ if(!m&&!visited(d,i)){
+  if(page?.encore)rec.alternate=true
+  ;(z.seen??=[]).push(key)
+ }
  if(z.mail)(z.queue??=[]).push(z.mail)
  z.mail={i,day:g.t,line:page?page.reply[k]:reply,options:page?page.answers:replyOptions[d]}
- if(m){msg+=share25(i);cityNote(msg,i);z.book.at(-1).d=d;incoming25(i,b,msg);commitCity();return}
- let witnesses=z.links.map((r,j)=>j).filter(j=>j!==i&&(m?j===0&&z.links[j][0]>80:j>0&&g.rivals?.[j-1]?.sex==='男'&&z.links[j][0]>=35))
- let j=pick(witnesses)
- if(j!=null&&Math.random()<(m ? .38 : .24)){
- let onsite=Math.random()<.5
- z.pending={i,j,m,onsite,via:onsite?nameAt(g,j+1)+'在出口停下脚步，看了一眼你们。':via+'。消息转到了'+nameAt(g,j+1)+'那里。',d}
- }
+ if(m)msg+=share25(i)
+ discover32(i,m,b,via,d,msg)
  cityNote(msg,i);z.book.at(-1).d=d
  commitCity()
  if(z.pending)return
@@ -122,21 +118,23 @@ const replyOptions=[
 ['「我请。你选地方。」','「一人一半，谁也不欠谁。」'],
 ['「我想听完整版。」','「下次我给你和声。」']]
 function shiftLink(i,f,a,j){
+ if(g.arc&&!g.arc.roles[i].male)a=0
  let l=town().links[i],before=l.slice()
  l[0]=limit100(l[0]+Math.max(-8,f));l[1]=limit100(l[1]+a);l[2]=limit100(l[2]+Math.min(5,j))
- if(i)g.people[i-1][0]=l[0]
+ if(i)g.people[i-1][0]=l[0];else g.h=l[0]
  return nameAt(g,i+1)+'　'+difference(before,l).map((v,k)=>v?['好感','暧昧','醋意'][k]+(v>0?' +':' ')+v:'').filter(Boolean).join('　')
 }
 function encounter(){
+ if(town().pending.scene32)return trouble32()
  if(town().pending.obsession)return pop('失衡 · 反复确认','<p>'+esc(town().pending.via)+'</p>'+['「明天我会来。这次约个具体时间。」','「你是不是又在试探我？」','「我在意你，但我也需要一点空间。」'].map((s,k)=>cityButton(s,'obsession25('+k+')')).join(''))
- if(town().pending.incoming)return callView25(town().pending)
+ if(town().pending.incoming)return legacyCall32()
  let {i,j,m,onsite,via,clash}=town().pending
  if(clash)return pop('修罗场 · 同一张桌子','<p>'+esc(via)+'</p>'+['把空椅子拉到身边。「都坐吧，今天说清楚。」','「我先陪你出去。」把桌上的东西交给另一个人。','「别让人家替我回答。那天是我主动约的。」'].map((s,k)=>cityButton(s,'finishClash('+k+')')).join(''))
  pop(town().pending.caught?'撞见 · 无处可躲':'被发现了','<small>'+esc(town().book.at(-1).msg)+'</small><p>'+esc(via)+'</p><p>“你们什么时候约好的？”</p>'+[onsite?'「等我一下。」丢下同行的人，追上去解释':'暂停眼前的约定，先去回电话','「晚点再说，我答应了陪人到最后。」','「是我约的。你想知道什么？」'].map((s,k)=>cityButton(s,'resolveCity('+k+')')).join(''))
 }
 function resolveCity(k){
  let z=town();if(!z.pending)return
- if(z.pending.incoming)return encounter()
+ if(z.pending.incoming||z.pending.scene32)return encounter()
  adjust25(-2,-7)
  let {i,j,m,via}=z.pending
  z.pair=[i,j];let msg=via+'\n'+shiftLink(j,m?[-1,-6,-2][k]:0,0,m?[1,4,2][k]:[1,2,1][k])+'\n'+shiftLink(i,[-8,2,-1][k],[-4,1,0][k],[5,0,1][k])
@@ -151,59 +149,10 @@ function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
  cityNote(a.line+'\n你　'+a.options[k]+'\n'+shiftLink(a.i,k?1:2,0,0),a.i)
  inbox.splice(idx,1);z.mail=inbox.shift();z.queue=inbox;commitCity();chat?thread(a.i):mobile()
 }
-const retorts=[
-'「嗯是听见了，还是不想说？」|把那句没等到回答的话咽回去|「你倒是会省字。」|「我最怕你这样，连生没生气都要我猜。」',
-'「那你想见我的时候，能不能早一点告诉我？」|「行，那我自己安排。」|「下次换我说再看吧，你也别介意。」|「昨天我是真的高兴。你是不是后悔了？」',
-'「先别急着否认，我们把那天的事再说一遍。」|「算了，我不跟你争这句话。」|「那你替我说说，我到底听见了什么？」|「我刚才差点就跟你道歉了。」',
-'「你缓一缓，我等你。」|等他停下来，才说了句「改天吧」|「这句话你原本想冲谁喊？」|「你声音一大，我就忘了自己想说什么。」',
-'「我就问你，还想不想跟我待一会儿？」|「那我不占你的时间了。」|「你特意跟我说，是想看我什么反应？」|「你明知道我会介意。」',
-'「给我一个准日子，我就不催了。」|「行，回头再说。」这回没再追问|「下次是星期几？我日历上找不到。」|「有时我真分不清，你是在躲这件事还是躲我。」',
-'「你要真走，我就陪你走一段。」|「那就按你说的办。」|「我说不等了，你会怎么办？」|「我一直想听你说一句，你也舍不得。」',
-'「听着像在怪我。你说，我听着。」|顺着他的口气笑了笑，没再接话|「你这是夸我？那我可当真了。」|「你有话直说吧，我笑不出来了。」',
-'「我记着呢。陪你一会儿，好不好？」|「今天先到这儿吧。」|「那我也把为你推掉的事数一遍？」|「你这么一说，我连想你都像在还债。」',
-'「我还在想怎么说。你先别急。」|「我得想想。」让那阵沉默又长了一点|「你连这个都记得，还说不在意？」|「我也会把你的话翻来覆去看好多遍。」'
-]
-const answers=[
-'他终于抬头。你原本只想等一句话，等到了，却又想多留一会儿。',
-'话题断在这里。你数到五，没等来他叫你的名字。',
-'“你早就想这么说了吧。”他的尾音很轻。你知道自己说中了，却一点也高兴不起来。',
-'他张了张嘴。你第一次看清他想接话又不知道从哪儿说起的样子。']
-function cityStory(p){
- let z=town(p),t=p.t
- if(z.clash){z.pending=z.clash;delete z.clash}
-
- if(t===1&&!p.confirm)p.opts=['「等一下，我也往那边走。」','「今天不太方便。」','「你经常这么约人吗？」','「我刚才还在犹豫要不要叫你。」']
- if(t>1&&t<71&&!p.confirm){
- let q=p.story.includes('“'+p.quote+'”')
- p.opts=q?retorts[p.mode].split('|'):['「好，慢一点走吧。」','「我想一个人待会儿。」','「你今天怎么这么有空？」','「你再晚开口一秒，我就要先问了。」']
- if(p.n&&t>10)p.opts[2]='当着他的面问'+p.n[0]+'：「等会儿有空吗？」'
- if(q&&p.log.slice(-3).some(l=>l.txt&&p.opts.includes(l.txt))&&!p.n){
- p.opts=['「'+p.call+'，你别急着把话说完。让我也说一句。」','没接他的下半句。「先这样吧。」','把他的原话轻轻重复一遍，等他听出其中的意思。','「我刚才差一点就装作不在乎了。」']
- }
- }
- if(t>1&&t<71&&!p.confirm&&t%7===0&&Math.random()<.65&&z.students.some((x,j)=>x&&!z.known.includes(j))&&p.w!==4){
- let j=z.students.findIndex((x,j)=>x&&!z.known.includes(j))
- z.known.push(j);p.event='青梧大学 · 还书日'
- p.story=(j?'借阅台前，他递出学生证。你第一次知道，除了平日的身份，他还在这里念书。':'周末你回学校还书，在借阅台遇见了他。他低头看见你手上那张学生证，像是头一次认识你。')+'\n'+p.story.split('\n').slice(1).join('\n')
- }
- if(t>1&&t<71&&!p.confirm){
- let last=p.log.at(-1)
- if(last&&t%4===0&&last.txt.length<44)p.story=p.story.replace(/^(他把你上次|上次你没有|他还记着|你说了真话).*$/m,'昨天的那一刻忽然又回来了。你记得当时的每个字。'+last.txt)
- if(p.c===2&&p.inner&&t%2===0)p.story+='\n你最不想让他看出来的那一点，偏偏又冒了头。'+p.inner+'。'
- }
- if(t===1&&p.why.length)p.story+='\n你想起自己为什么会注意到他。'+p.why[0]
-}
-function cityEnd(p,k){
- let z=town(p)
- z.links.slice(1).forEach((l,i)=>l[0]=p.people[i][0])
- let change=shiftLink(0,[2,-1,-1,1][k],0,0)
- let note=z.book.filter(a=>a.day===p.t).map(a=>a.msg)
- return {note,change}
-}
 function validTown(p){
  let z=p.city;if(z==null)return true
  let nine=a=>seq(a,100)&&a.length===9
- if(z.dates!=null&&(typeof z.dates!=='object'||Array.isArray(z.dates)||!Object.entries(z.dates).every(([key,r])=>/^[0-8]-[0-3]$/.test(key)&&+key[2]<=p.npc.length&&validNum(r?.first,1)&&validNum(r.count,100000)&&(!r.keepsake||typeof r.keepsake==='string'&&validNum(r.day,p.t)))))return false
+ if(z.dates!=null&&(typeof z.dates!=='object'||Array.isArray(z.dates)||!Object.entries(z.dates).every(([key,r])=>/^[0-8]-[0-5]$/.test(key)&&+key[2]<=p.npc.length&&validNum(r?.first,1)&&validNum(r.count,100000)&&(!r.keepsake||typeof r.keepsake==='string'&&validNum(r.day,p.t)))))return false
  let mail=a=>a&&validNum(a.i,p.npc.length)&&validNum(a.day,p.t)&&typeof a.line==='string'&&strings(a.options)&&a.options.length===2
  return validLife(p)&&nine(z.base)&&nine(z.gain)&&Number.isSafeInteger(z.cash)&&Array.isArray(z.links)&&z.links.length===p.npc.length+1&&z.links.every(l=>seq(l,100)&&l.length===3)&&Array.isArray(z.book)&&z.book.every(a=>typeof a?.msg==='string'&&Number.isInteger(a.i))&&['trained','known','students'].every(k=>Array.isArray(z[k]))&&(!z.seen||strings(z.seen))&&(!z.pair||seq(z.pair,p.npc.length)&&z.pair.length===2&&z.pair[0]!==z.pair[1])&&(!z.clash||validNum(z.clash.i,p.npc.length)&&validNum(z.clash.j,p.npc.length))&&(!z.mail||mail(z.mail))&&(!z.queue||Array.isArray(z.queue)&&z.queue.every(mail))&&(!z.pending||validNum(z.pending.i,p.npc.length)&&validNum(z.pending.j,p.npc.length))
 }
@@ -230,13 +179,12 @@ function datePage(d,i){
  let key=d+'-'+i,rec=town().dates?.[key],r=afterDates[d]
  if(!visited(d,i))return null
  if(!rec?.keepsake)return {title:r[0],line:(rec?r[1+rec.first]:returns[d])+r[3],opts:r.slice(4,6),out:r.slice(6,8),reply:r.slice(8,10),answers:r.slice(10),collect:true}
- let n=rec.count%3,who=nameAt(g,i+1)
- return {title:r[0],line:['你们翻到了那天的记录。'+rec.keepsake+'「你那天想说的，真是那句话吗？」',who+'早到了半小时。见你过来，赶紧把手机按灭。屏幕上是你们第一次来这里的日期。', '临走前，'+who+'突然问：「要是哪天我不再约你，你还会自己来这里吗？」'][n],opts:[['「有一句没敢说。你靠近点。」','「你先说，你记得多少？」'],['「今天在等我，还是在等那一天？」','坐下来，给两个人重新拍一张照片'],['「我会去找你。」','「会啊，我也喜欢这里。」']][n],out:[['距离一下子缩短了。你忽然忘了准备好的说辞。','连你说话时停顿的地方都没记错。'],['「等你。」回答得太快，倒像是练习过。','快门响了两次。第二张里只有你笑得很开心。'],['那人没说话，走到路口又陪你折回来。','「那就好。」身边的脚步慢了一拍。']][n],reply:[['刚才那句，还算数吗？','我记得的比你以为的多。'],['今天没白等。','两张都发我吧。'],['我等着你来找我。','下次来，记得告诉我一声。']][n],answers:['「下次见面再聊。」','「今天先到这里吧。」']}
+ return encore32(d,i,0)
 }
 function keepsakes(){
  let entries=Object.entries(town().dates||{}).filter(([,r])=>r.keepsake)
  return privateAlbum()+'<details><summary>双人纪念册 · '+entries.length+' / '+9*town().links.length+'</summary><p>和同一个人再去一次相同地点，留下专属回忆。</p>'+entries.map(([key,r])=>{
  let [d,i]=key.split('-').map(Number)
- return '<div class="note"><img loading="lazy" class="land" src="'+artAt(d)+'"><small>DAY '+r.day+' · '+esc(nameAt(g,i+1))+' · '+districts[d][1]+'</small><h3>'+afterDates[d][0]+'</h3><p>'+esc(r.keepsake)+'</p></div>'
+ return '<div class="note"><img loading="lazy" class="land" src="'+artAt(d)+'"><small>DAY '+r.day+' · '+esc(nameAt(g,i+1))+' · '+districts[d][1]+'</small><h3>'+(r.alternate?'后来那天':afterDates[d][0])+'</h3><p>'+esc(r.keepsake)+'</p></div>'
  }).join('')+'</details>'
 }

@@ -54,7 +54,7 @@ function dueShift(){
 function shiftButtons29(compact=false){
  return [false,true].map(s=>{
  if(s?!dueClass29():life().student||!dueShift())return ''
- const label=(s?'上课 · 学业':'工位出勤 · 职场')+' +'+shiftGain29+(compact?'':s?' · 体力 −6':' · 体力 −8')+(g.ap?' · 1 点':' · 行动点不足')
+ const label=(s?'上课 · 学业':'工位出勤 · 职场')+' +'+shiftGain29+(compact?'':s?' · 体力 −6 · 心情 −1':' · 体力 −8 · 心情 −3 · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '))+(g.ap?' · 1 点':' · 行动点不足')
  const fn='attendance(false,'+s+')'
  return compact?'<button class="check25" '+(g.ap?'':'disabled')+' onclick="'+fn+'">'+label+'</button>':cityButton(label,fn,!g.ap)
  }).join('')
@@ -72,9 +72,9 @@ function attendance(auto=false,s=life().student){
   l.xp+=shiftGain29
  }
  let [i,j]=promoStats()
- if(!s){l.points[i]++;l.points[j]++}
+ if(!s){l.points[i]+=2;l.points[j]+=2}
  let line=s?['补齐上周的课堂笔记','在研讨课上展示案例','复核实验结果','交了小组报告','完成随堂测验']:['确认本周交付日期','在晨会上说明进度','修订被退回的方案','陪新人核对交接细节','提交本周成果']
- let msg=(s?'青梧大学':assignment())+' · '+line[(today()-1)%7]+'\n'+(s?'学业经验 +'+shiftGain29+' · 体力 −6 · 心情 −1':'职场经验 +'+shiftGain29+' · 体力 −8 · 心情 −3\n'+techniques[i]+'技能 +1 · '+techniques[j]+'技能 +1')+' · 行动点 −1'
+ let msg=(s?'青梧大学':assignment())+' · '+line[(today()-1)%7]+'\n'+(s?'学业经验 +'+shiftGain29+' · 体力 −6 · 心情 −1':'职场经验 +'+shiftGain29+' · 体力 −8 · 心情 −3\n'+techniques[i]+'技能 +2 · '+techniques[j]+'技能 +2')+' · 行动点 −1'
  const finished=s&&graduate31(g,l)
  if(finished)msg+='\n'+v.notice
  if(s&&!finished&&l.studyXP>=100)msg+='\n学业经验已达标。'+hint31(l)
@@ -96,7 +96,7 @@ function finalizeShift(){
 }
 function shiftPrompt(k){
  if(!dueShift()||life().student)return false
- pop('今天还没有打卡','<p>结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton(g.ap?'先打卡 · 1 点 · 体力 −8 · 心情 −3':'行动点不足，无法打卡','attendance()',!g.ap)+cityButton('确认缺勤并继续','choose('+k+',true)')+cityButton('返回','modal.close()'))
+ pop('今天还没有打卡','<p>结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton(g.ap?'先打卡 · 1 点 · 体力 −8 · 心情 −3 · 经验 +'+shiftGain29+' · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '):'行动点不足，无法打卡','attendance()',!g.ap)+cityButton('确认缺勤并继续 · 绩效 −'+Math.min(10,life().performance)+' · 缺勤 +1','choose('+k+',true)')+cityButton('返回','modal.close()'))
  return true
 }
 function payday(){
@@ -198,8 +198,8 @@ function wardDay(){
 const rooms25=[
  ['卧室','床头的阅读灯下，手机屏幕还亮着。',[['休息睡觉','体力 +20 · 心情 +20'],['晚安问候','打开联系人 · 0 点 · 体力 −2']]],
  ['卫生间','热水溅在瓷砖上，镜子蒙上一层薄雾。',[['洗澡','体力 +10 · 心情 +10 · 清洁 +30'],['洗漱','体力 +7 · 心情 +10 · 清洁 +15']]],
- ['书房','书脊间露出一角旧相纸。桌上还有几封没寄出的信。',[['阅读','学识 +1–3 · 表达技能 +1–3'],['整理书桌','清洁 +5 · 心情 +5 · 意志 +1'],['冲洗旧照片','心情 +5 · 才艺 +1–2 · 可能触发回忆']]],
- ['客厅','遥控器躲进了靠垫底下。窗外，整座城正在慢慢变色。',[['看电视','体力 +3 · 心情 +7 · 沟通技能 +1 · 情商 +1–2'],['眺望窗外','心情 +5 · 观察技能 +1–3']]],
+ ['书房','书脊间露出一角旧相纸。桌上还有几封没寄出的信。',[['阅读','学识 +4（上限 100）· 表达技能 +2'],['整理书桌','清洁 +5 · 心情 +5 · 意志 +1'],['冲洗旧照片','心情 +5 · 才艺 +1–2 · 可能触发回忆']]],
+ ['客厅','遥控器躲进了靠垫底下。窗外，整座城正在慢慢变色。',[['看电视','体力 +3 · 心情 +7 · 沟通技能 +1 · 情商 +1–2'],['眺望窗外','心情 +5 · 观察技能 +1–2']]],
  ['厨房','冰箱上贴着一张小小的手写菜单。',[['试做新菜','心情 +5 · 烹饪技能 +1–3'],['制作便当','选菜 · ¥300 · 烹饪技能 +4']]]
 ]
 function roomsMenu(){
@@ -221,7 +221,7 @@ function houseAct(i,j){
  if(id===10)msg='热水冲走了肩头的疲倦。\n'+adjust25(10,10,30)
  if(id===11)msg='你擦干脸，把乱发拢到耳后。\n'+adjust25(7,10,15)
  if(id===20){
- let a=roll25(1,3),b=roll25(1,3);v.knowledge+=a;l.points[1]+=b
+ let a=Math.max(0,Math.min(4,100-v.knowledge)),b=2;v.knowledge+=a;l.points[1]+=b
  msg='你重新读了一遍最喜欢的段落，合上书，用自己的话讲了一次。\n学识 +'+a+' · 表达技能 +'+b+' · '+adjust25(-4)
  }
  if(id===21)msg='你终于把过期车票收进了抽屉。\n'+grow(7,1)+' · '+adjust25(-4,5,5)
@@ -232,7 +232,7 @@ function houseAct(i,j){
  msg+='\n'+nameAt(g,who+1)+pick(['在合照边缘替你挡着刺眼的阳光。你发去照片，对方回了一张同一天拍的你。','的围巾占了半张照片。你这才想起，那天突然降温，有个人把围巾分给了你一半。','正看向镜头外的你。你发去照片，对方隔了很久才回：「原来当时这么明显。」'])+'\n'+shiftLink(who,roll25(3,6),0,0)
  }}
  if(id===30)msg='访谈末尾，主持人终于问出了你也好奇的问题。\n'+grow(4,roll25(1,2),1)+' · '+adjust25(3,7)
- if(id===31){let a=roll25(1,3);l.points[8]+=a;msg='街对面的花店换了橱窗。你第一次发现，店猫每天都趴在同一束花旁边。\n观察技能 +'+a+' · '+adjust25(-4,5)}
+ if(id===31){let a=roll25(1,2);l.points[8]+=a;msg='街对面的花店换了橱窗。你第一次发现，店猫每天都趴在同一束花旁边。\n观察技能 +'+a+' · '+adjust25(-4,5)}
  if(id===40){let a=roll25(1,3);v.cook+=a;msg='你试着在最后加了一点柠檬皮屑，香气一下子亮了起来。\n烹饪技能 +'+a+' · '+adjust25(-4,5)}
  cityNote(name+' · '+msg,who);lobby();pop(name,'<p>'+esc(msg)+'</p>'+cityButton('继续 · '+rooms25[i][0],'room25('+i+')')+cityButton('回到家中','myPlace()'))
 }
@@ -241,7 +241,7 @@ function taste(i){
  return Array.from(nameAt(g,i+1)).reduce((s,c)=>s+c.codePointAt(0),i*5)%dishes25.length
 }
 function tastes(){return '<p>'+town().links.map((_,i)=>esc(nameAt(g,i+1))+' 喜欢 '+dishes25[taste(i)]).join('<br>')+'</p>'}
-const lunchHelp='<small>自己吃 · 体力与心情各净增 5，随机技能 +1。赠送 · 对方好感 +3、暧昧 +3–5，命中喜好额外好感 +1。使用不扣行动点，送礼消耗 2 体力。</small>'
+const lunchHelp='<small>自己吃 · 体力与心情各净增 5，随机技能 +1。赠送 · 对方好感 +3、男性暧昧 +4，命中喜好额外好感 +1。使用不扣行动点，送礼消耗 2 体力。</small>'
 function menu25(){
  pop('制作便当','<p>1 点 · 体力 −4 · ¥300 · 烹饪技能 +4</p>'+lunchHelp+tastes()+dishes25.map((s,i)=>cityButton(s,'pack25('+i+')',g.done||!g.ap||balance()<300||resting())).join('')+cityButton('打开背包','bag()'))
 }
@@ -267,13 +267,13 @@ function lunch25(i,j){
  }else{
  if(!town().links[j]||!effort(2,0,true))return
  let fave=taste(j)===i
- msg+=(fave?'「你怎么知道我最喜欢这个？」':'「收到啦。连筷子都替我备好了。」')+'\n'+shiftLink(j,fave?4:3,roll25(3,5),0)
+ msg+=(fave?'「你怎么知道我最喜欢这个？」':'「收到啦。连筷子都替我备好了。」')+'\n'+shiftLink(j,fave?4:3,4,0)
  recordChat(j,'收到一份便当',dishes25[i],fave?'我的最爱。下次轮到我给你做了。':'我会好好吃完的。')
  }
  v.box[i]--;cityNote(msg,j);lobby();bag(msg)
 }
 function nightList(){
- pop('晚安问候','<p>每人每天一次 · 体力 −2 · 0 点<br>好感 +1–3 · 暧昧 +2–4</p>'+town().links.map((_,i)=>cityButton(nameAt(g,i+1)+(daily().night[i]===today()?' · 已道晚安':''),'goodnight('+i+')',daily().night[i]===today()||g.done&&!daily().ward)).join(''))
+ pop('晚安问候','<p>每人每天一次 · 体力 −2 · 0 点<br>好感 +3 · 男性暧昧 +3</p>'+town().links.map((_,i)=>cityButton(nameAt(g,i+1)+(daily().night[i]===today()?' · 已道晚安':''),'goodnight('+i+')',daily().night[i]===today()||g.done&&!daily().ward)).join(''))
 }
 function goodnight(i){
  let v=daily(),link=town().links[i]
@@ -282,7 +282,7 @@ function goodnight(i){
  let female=i&&rival(g,i-1)?.sex==='女'
  let [a,b]=(female?[['今晚早点睡。','等我发完最后一张猫的照片。好啦，晚安。'],['明天还一起吃饭吗？','位置留着呢。做个好梦。'],['我关灯啦。','那我也关。今天谁先睡着谁赢。']]:link[0]>=70?[['晚安，明天见。','可我想听见你亲口说。电话接起来，好吗？'],['今晚的梦分你一半。','那我去哪里找你？上次见面的地方？'],['还醒着吗？','本来快睡着了。看到你的名字，又想多醒一会儿。']]:[['晚安。','对方也发来一句晚安。两条消息的时间一模一样。'],['窗外还有一盏灯亮着。','我刚关了。你那边呢？'],['早点睡。','等一下。今天那句没说完的话，明天留给我听。']])[(today()+i)%3]
  recordChat(i,'夜间消息',a,b)
- let msg='你　'+a+'\n'+nameAt(g,i+1)+'　'+b+'\n'+shiftLink(i,roll25(1,3),roll25(2,4),0)
+ let msg='你　'+a+'\n'+nameAt(g,i+1)+'　'+b+'\n'+shiftLink(i,3,3,0)
  cityNote(msg,i);lobby();pop('晚安','<p>'+esc(msg)+'</p>'+cityButton('返回联系人','nightList()'))
 }
 function changeWall25(){

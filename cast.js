@@ -1,0 +1,144 @@
+// 各人保留原有的城市联系人序号。0 为第一位意中人，随后是嫉妒对象、其他意中人。
+let leadCount32=2,span32=14,extras32=[]
+const motives32={
+ 男:['暗恋你，嫉妒你在意的他','正在追求你，和他公开较劲','你的前任，想和你复合','你对他有好感，他还在观望','你们彼此动心，谁也没挑明'],
+ 女:['暗恋他，嫉妒他偏爱你','正在追求他，公开与你竞争','他的前任，想和他复合','他对她动过心，她没有回应','同圈对手，介意你的优先权']
+}
+const castHints32={
+ 男:['会先用朋友的身份替你留位置。','会当着另一人的面正式邀你。','旧约还在，可以重新谈复合。','他会先问你是不是只想让别人吃醋。','他在等你先承认，那晚的默契算什么。'],
+ 女:['她知道一些你没听过的旧事。','她会自己去邀约，也可能与你交换线索。','她仍留着一份旧日约定。','他曾向她示好，她不愿被当成假想敌。','她争的是机会和署名，可以与你合作。']
+}
+const leadTies32=['旧识重逢','暧昧未明','主动追求你','分手后重逢','刚认识']
+function resetCast32(){leadCount32=2;span32=14;extras32=[];countNPC=1}
+function castControls32(){
+ let bar=(s,a,sel,fn,unit)=>'<div class="countbar"><span>'+s+'</span>'+a.map(n=>'<button type="button" aria-pressed="'+(n===sel)+'" onclick="'+fn+'('+n+')">'+n+unit+'</button>').join('')+'</div>'
+ return '<div class="row castBar">'+bar('意中人',[1,2,3],leadCount32,'setLeads32','人')+bar('篇幅',[14,28],span32,'setSpan32','回合')+'</div><div class="row">'
+}
+function setSpan32(n){span32=n;setupRoll()}
+function setLeads32(n){
+ rememberExtras32();leadCount32=n;setupRoll()
+ if($('extra32')){ensureRivals32();drawExtras32();syncPortraits()}
+}
+function rememberExtras32(){
+ for(let k=0;k<extras32.length;k++)if($('extraName'+k)){
+  for(const key of ['Name','Age','Job','Tone','Style','Tie','Type','Degree'])extras32[k][key]=val('extra'+key+k)
+ }
+}
+function newExtra32(k){
+ const x={sex:'男',Name:fullName('him'),Age:w===0?23+k:roll25(22,34),Job:w===0?(k?'研三 · 建筑系':'研一 · 新闻系'):pick(jobPool('role')),Tone:pick(words(pools.nature)),Style:attach[k?2:0],Tie:k?leadTies32[3]:leadTies32[1],Type:types[k?1:6],Degree:degreeOptions29[0]}
+ x.id=pick(Array.from({length:maleCount},(_,i)=>i).filter(i=>!occupied('男',i,countNPC+k,false)))
+ return x
+}
+function randomExtras32(){
+ for(let k=0;k<leadCount32-1;k++){
+ let id=extras32[k]?.id
+ extras32[k]=newExtra32(k);if(id!=null)extras32[k].id=id
+ }
+ drawExtras32();syncPortraits()
+}
+function drawExtras32(){
+ let html=''
+ for(let k=0;k<leadCount32-1;k++){
+ let x=extras32[k]??=newExtra32(k)
+ if(occupied('男',x.id,countNPC+k,false))x.id=Array.from({length:maleCount},(_,i)=>i).find(i=>!occupied('男',i,countNPC+k,false))
+ const f=(a,s,opt)=>field('extra'+a+k,s,x[a],opt)
+ html+='<details open><summary>意中人'+('二三'[k])+'</summary><div class="row"><button type="button" class="faceEdit" onclick="extraFace32('+k+')">'+rivalPic(x,84)+'M'+String(x.id+1).padStart(2,'0')+'　更换形象</button><button class="outline" onclick="shuffleExtra32('+k+')">随机此人</button></div><div class="grid">'+f('Name','姓名')+f('Age','年龄 · 18–50')+f('Job','身份')+f('Degree','学历 / 在读学段',degreeOptions29)+f('Tone','表面性格')+f('Style','依恋模式',attach.slice(0,3))+f('Tie','与你的关系',leadTies32)+f('Type','行为方向',types)+'</div></details>'
+ }
+ $('extra32').innerHTML=html
+}
+function shuffleExtra32(k){rememberExtras32();let x=newExtra32(k);x.id=extras32[k].id;extras32[k]=x;drawExtras32()}
+function extraFace32(k,id){
+ rememberExtras32()
+ if(id!=null){if(occupied('男',id,countNPC+k,false))return;extras32[k].id=id;drawExtras32();syncPortraits();$('modal').close();return}
+ pop('意中人'+'二三'[k]+' · 选择形象','<div class="faces">'+Array.from({length:maleCount},(_,i)=>'<button '+(occupied('男',i,countNPC+k,false)?'disabled':'')+' aria-pressed="'+(extras32[k].id===i)+'" onclick="extraFace32('+k+','+i+')">'+malePic(i)+'M'+String(i+1).padStart(2,'0')+'</button>').join('')+'</div>')
+}
+function ensureRivals32(stored={}){
+ for(let j=0;j<3;j++){
+ let sex=drafts[j]?.sex||(j===1?'女':'男'),id=Array.from({length:21},(_,i)=>i).find(i=>!occupied(sex,i,j,false))
+ if(drafts[j]?.id==null||occupied(sex,drafts[j].id,j,false))drafts[j]={sex,id}
+ if(!val('n'+j+'0')||val('n'+j+'0')==='许知夏'&&sex==='男')$('n'+j+'0').value=fullName('n'+j+'0')
+ if(!$('target32'+j))$('rival'+j).insertAdjacentHTML('afterend','<div class="grid target32"><label>牵涉哪位意中人<select id="target32'+j+'"></select></label><label>年龄 · 18–50<input type="number" min="18" max="50" id="rAge32'+j+'" value="'+esc(stored['rAge32'+j]||(w===0?21:24+j))+'"></label><label>依恋模式<select id="rStyle32'+j+'">'+attach.slice(0,3).map((t,n)=>'<option '+((stored['rStyle32'+j]||attach[(j+2)%3])===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label></div>')
+ if(w===0&&/同学|大学生/.test(val('n'+j+'1'))&&+val('rAge32'+j)>22)$('rAge32'+j).value=21
+ let a=$('target32'+j),old=Number(stored[a.id]||a.value||0)
+ a.innerHTML=Array.from({length:leadCount32},(_,i)=>'<option value="'+i+'" '+(i===old?'selected':'')+'>意中人'+'一二三'[i]+'</option>').join('')
+ draftView(j);syncMotive32(j,stored['n'+j+'5'])
+ }
+}
+function syncMotive32(j,old){
+ let el=$('n'+j+'5'),sex=drafts[j]?.sex||'男',wanted=old||el.value
+ el.innerHTML=['随机',...motives32[sex]].map(m=>'<option>'+m+'</option>').join('')
+ el.value=wanted==='随机'||motives32[sex].includes(wanted)?wanted:motives32[sex][0]
+ el.onchange=()=>hintCast32(j);hintCast32(j)
+}
+function hintCast32(j){
+ let sex=drafts[j]?.sex||'男'
+ $('relationHint'+j).textContent=(sex==='男'?'可攻略 · ':'友情与竞争 · ')+(castHints32[sex][motives32[sex].indexOf(val('n'+j+'5'))]||'按性别从以上关系中抽取。')
+}
+function validCast32(){
+ rememberExtras32()
+ const fail=s=>{$('err').textContent=s;return false}
+ let ns=[val('me'),val('him')],valid=(a,job)=>{let [lo,hi]=limits(job);return Number.isInteger(+a)&&+a>=Math.max(18,lo)&&+a<=Math.min(50,hi)}
+ for(let j=0;j<countNPC;j++){
+ ns.push(val('n'+j+'0'))
+ if(!valid(val('rAge32'+j),val('n'+j+'1')))return fail('请核对嫉妒对象 '+'ABC'[j]+' 的年龄与学段。')
+ }
+ for(const [k,x] of extras32.slice(0,leadCount32-1).entries()){
+ ns.push(x.Name)
+ if(!x.Job||!valid(x.Age,x.Job)||occupied('男',x.id,countNPC+k,false))return fail('请核对意中人'+'二三'[k]+'的身份、年龄与形象。')
+ }
+ if(ns.some(s=>!s)||new Set(ns).size!==ns.length)return fail('每个人都需要填写不同的姓名。')
+ return true
+}
+function cast32(p){
+ p.schoolChoices=Array.from({length:countNPC+2},(_,i)=>val('edu'+i))
+ let roles=[{kind:'意中人一',age:+p.hage,style:p.ha,type:p.m[0],tie:p.rel,origin:0}]
+ for(let j=0;j<countNPC;j++){
+ let origin=+val('target32'+j)
+ roles.push({kind:'嫉妒对象 '+'ABC'[j],age:+val('rAge32'+j),style:val('rStyle32'+j),type:[6,4,8,5,1][motives32[drafts[j].sex].indexOf(p.npc[j][5])]??6,tie:p.npc[j][5],origin:origin?countNPC+origin:0})
+ }
+ extras32.slice(0,leadCount32-1).forEach((x,k)=>{
+ p.npc.push([x.Name,x.Job,x.Tone,x.Tie,'同圈旧识',x.Tie])
+ p.rivals.push({sex:'男',id:x.id});p.schoolChoices.push(x.Degree)
+ roles.push({kind:'意中人'+'二三'[k],age:+x.Age,style:x.Style,type:types.indexOf(x.Type),tie:x.Tie,origin:0})
+ })
+ preparePeople(p);town(p)
+ beginArc32(p,roles,span32,1,false)
+}
+function beginArc32(p,roles,span,start,old){
+ const z=town(p),avoid=new Set([p.me,p.him,...p.npc.map(a=>a[0]),...coworkers25.map(a=>a[0])])
+ const crew=[['唐棠','合租过的好友','赶在放映前拿到第一笔独立策展费'],['陆谨','录音师','保住原始录音里每个人的署名'],['郁乔','夜班编辑','查出匿名投稿里被剪掉的那句话']].map(([name,role,goal],k)=>{
+ while(avoid.has(name))name+='宁'
+ avoid.add(name);return {name,role,goal,f: [65,34,36][k]}
+ })
+ p.arc={start,span,roles,crew,focus:0,partner:(p.bond||p.rel===rels[7])?0:-1,feed:[],events:{},evidence:[],used:[],scene:null,heat:[],run:0,author:roll25(0,2),history:[],seed:roll25(1,99999)}
+ roles.forEach((r,i)=>{
+ r.male=i===0||p.rivals[i-1].sex==='男'
+ r.ex=r.male&&/前任|分手/.test(r.tie)
+ r.wounds=r.ex?1:0;r.trust=p.arc.partner===i?64:r.ex?32:46;r.need=p.arc.partner===i?40:r.ex?26:12
+ r.moves=0;r.since=p.arc.partner===i?start:0;r.last=-1;r.chapters=0;r.flags={}
+ let l=z.links[i]
+ if(!old){
+ l[0]=!i?([18,21,28,35,28,38,39,65,44][rels.indexOf(p.rel)]??28):r.male?(r.ex?44:/追求你|暗恋你/.test(r.tie)?45:/刚认识|观望/.test(r.tie)?22:36):30
+ l[1]=r.male?(r.ex?21:/暧昧|彼此/.test(r.tie)?15:p.arc.partner===i?32:0):0
+ }
+ if(!r.male)l[1]=0
+ if(i){p.people[i-1][0]=l[0];p.people[i-1][1]=r.male?0: /暗恋他|追求他|前任/.test(r.tie)?60:20}
+ })
+ p.h=z.links[0][0]
+}
+function upgrade32(p){
+ p.rivals??=[]
+ const roles=[{kind:'意中人一',age:+p.hage,style:p.ha,type:p.m[0],tie:p.rel,origin:0}]
+ p.npc.forEach((a,j)=>{
+ if(!rival(p,j))p.rivals[j]={sex:'男',id:Array.from({length:maleCount},(_,i)=>i).find(i=>!occupied('男',i,j,true))}
+ const s=p.rivals[j].sex
+ if(!motives32[s].includes(a[5]))a[5]=motives32[s][s==='男'?(a[5]==='你喜欢他'?3:a[5]==='没有'?4:0):a[5]==='他暗恋她'?3:a[5]==='喜欢他'?0:4]
+ roles.push({kind:'嫉妒对象 '+'ABC'[j],age:Math.max(18,+p.age||22),style:attach[j%3],type:6,tie:a[5],origin:0})
+ })
+ beginArc32(p,roles,14,p.t+Number(p.done),true)
+ p.arc.legacy=true
+ if(!p.done){world32();build32()}
+}
+function castRecap32(){
+ return '<h3>'+esc(g.world)+' · '+span32+' 回合</h3><div class="castRecap"><div>'+pic(g.faceID,'width:64px;height:80px;border-radius:9px')+'<b>'+esc(g.me)+'</b><small>'+esc(g.age+' 岁 · '+g.job+' · '+g.att)+'</small></div>'+g.arc.roles.map((r,i)=>'<div>'+portraitAt(i)+'<b>'+esc(nameAt(g,i+1))+'</b><small>'+r.kind+' · '+r.age+' 岁 · '+esc(r.style)+'<br>'+esc(r.tie)+(isRival32(i)?' · 牵涉 '+esc(nameAt(g,r.origin+1)):'')+'</small></div>').join('')+'</div><details><summary>查看人物与背景</summary>'+profile()+'</details>'
+}

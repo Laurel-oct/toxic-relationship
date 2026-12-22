@@ -68,7 +68,7 @@ function jobPool(k){
  return words(w===4?specials.find(a=>a[0]===val('custom'))?.[1]||jobs[4]:jobs[w])
 }
 function fullName(k){
- let used=['me','him','n00','n10','n20'].map(val)
+ let used=['me','him','n00','n10','n20'].map(val).concat(extras32.map(x=>x?.Name),coworkers25.map(x=>x[0]))
  if(/^n[012]0$/.test(k)&&drafts[k[1]])k=drafts[k[1]].sex==='男'?'him':'me';const given=words(k==='him'?'以珩 叙 闻舟 时安 清越 景和 予白 砚辞 承远 聿 南屿 京澈 知衡 修言 淮川 亦辰 行简 序言 明野 旭 白 榆深':k==='me'?'知意 温宁 初晴 晚棠 栀夏 时宜 语桐 明舒 映雪 予安 青禾 书妍 以南 月白 若溪 思澄 望舒 南乔 宁 绮 轻舟':'知夏 星野 林溪 乐言 晏 如一 南星 昀 云舒 嘉禾 怀瑾 安然 昭宁 沐言 昕 绪 以澄 听澜 清和')
  return pick(Array.from('沈江许顾林陆陈周徐苏温夏叶乔季程尹宋黎萧秦齐段贺白杨方唐池韩余舒').flatMap(x=>given.map(y=>x+y)).filter(x=>!used.includes(x)))
 }
@@ -86,11 +86,11 @@ function pool(k){
 }
 let countNPC=1
 function setupRoll(){
- $('roller').innerHTML='<div class="row"><div class="countbar"><span>嫉妒对象</span>'+[1,2,3].map(n=>'<button onclick="setCount('+n+')" aria-pressed="'+(n===countNPC)+'">'+n+'人</button>').join('')+'</div><button class="primary" onclick="rollAll()">'+dieIcon+'随机生成档案</button></div><small>随机生成文字档案和场景，嫉妒对象的性别与形象由你选择。</small><div id="rollNote" role="status"></div>'
+ $('roller').innerHTML=castControls32()+'<div class="row"><div class="countbar"><span>嫉妒对象</span>'+[1,2,3].map(n=>'<button onclick="setCount('+n+')" aria-pressed="'+(n===countNPC)+'">'+n+'人</button>').join('')+'</div><button class="primary" onclick="rollAll()">'+dieIcon+'随机生成档案</button></div><small>随机档案可直接开局，也能逐人修改。男角可攻略，女角可结盟或竞争。</small><div id="rollNote" role="status"></div>'
 }
 function setCount(n){
  countNPC=n;setupRoll();syncPortraits()
- if($('n00'))showNPC()
+ if($('n00')){ensureRivals32();showNPC();syncPortraits()}
 }
 function showNPC(){
  for(let j=0;j<3;j++){const box=$('n'+j+'0').closest('details');box.hidden=j>=countNPC;box.open=!box.hidden}
@@ -138,7 +138,7 @@ function rollAge(options,old){
 }
 function rollOne(k){
  let x=$(k);x.value=(k==='age'||k==='hage'?rollAge:diffPick)(pool(k),x.value);if(['job','role'].includes(k))updateAges();if(k==='custom')syncScene()
- $('err').textContent=''
+ if(/^n\d5$/.test(k))hintCast32(+k[1]);$('err').textContent=''
 }
 function world(i,fresh=false){
  const prev=w,stored={},groups={}
@@ -146,7 +146,7 @@ function world(i,fresh=false){
  for(const el of $('form').querySelectorAll('input[id],select'))stored[el.id]=el.value
  for(let k of ['why','types'])groups[k]=checked(k)
  }
- baseWorld(i)
+ rememberExtras32();baseWorld(i)
  $('form').insertAdjacentHTML('afterbegin','<div class="row" style="margin:16px 0"><small>保留当前场景</small><button class="outline" onclick="rollAll(true)">随机其余档案</button></div>')
  const fields=[...$('form').querySelectorAll('input[id],select')]
  for(let el of fields){
@@ -166,7 +166,7 @@ function world(i,fresh=false){
  if(prev!==i&&stored.me!==undefined){
  for(let k of ['job','role','n01','n11','n21'])if(roles[prev].includes(stored[k])||stored[k]==='研二 · 社团负责人')$(k).value=pick(jobPool(k))
  }
- updateAges();showNPC();for(let j=0;j<3;j++)draftView(j)
+ ensureRivals32(stored);showNPC();drawExtras32();updateAges();syncPortraits()
  $('rollNote').textContent='';syncScene()
 }
 function rollScene(){
@@ -183,18 +183,18 @@ function randomMan(){
 }
 function rollAll(keep=false){
  const saved=keep&&w===4?val('custom'):''
- const i=keep?w:pick([0,1,2,3,4,4,4,4]);world(i,true)
+ if(!keep&&sheet)sheet=sheet.map((x,i)=>i===kept?x:aptitude());const i=keep?w:pick([0,1,2,3,4,4,4,4]);world(i,true)
  if(i===4){if(saved)$('custom').value=saved;else rollOne('custom')}
  if(i===0){$('job').value=pick(stages);$('role').value=pick(stages)}
  for(let k of ['me','age','job','look','face','inner','att','past','other','him','hage','role','nature','ha','call','nick','meet','rel','pref'])rollOne(k)
  for(let j=0;j<countNPC;j++)for(let z=0;z<6;z++)rollOne('n'+j+z)
- rollGroup('types');rollGroup('why')
+ for(let j=0;j<countNPC;j++)if(w===0)$('rAge32'+j).value=21;randomExtras32();rollGroup('types');rollGroup('why')
  if(val('rel')===rels[0]){
  $('other').value=pick(['只是远远听见他的声音，就想知道他在和谁说话','我在人群中总是先看到他'])
  $('meet').selectedIndex=3
  }
  $('meet2').value=pick([['在同一场活动散场时拿错了包','常在同一个角落碰见，后来才互通姓名'],['在旅行途中为对方指路，一直聊到天亮'],['第一次合作就被安排在一起，交换了联系方式'],['他是第一个过来向你打招呼的人']][Array.from($('meet').options,x=>x.value).indexOf(val('meet'))])
  if(val('rel')===rels[0])$('meet2').value='第一次到这里就注意到了他，之后一直没有正式说过话'
- $('rollNote').textContent='文字档案已生成，请确认嫉妒对象的性别和形象。'
+ $('rollNote').textContent='档案已生成。可直接拉到底部确认，或修改任一项。'
  updateAges();syncScene()
 }
