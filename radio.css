@@ -1,0 +1,54 @@
+.rose .fmTag35{border-color:#e5a4ae94;color:#ffe3d4;background:linear-gradient(115deg,#612e43ed,#251e2ee8);white-space:nowrap}
+.fmTag35 span[aria-hidden]{font:15px Georgia,serif;color:#ffb198;margin-right:3px}
+.fm35{--peach35:#ffccb6;overflow-wrap:anywhere}
+.fm35 p{line-height:1.85;margin:.85em 0}
+.fm35 h3{font-family:"Songti SC",SimSun,serif;font-size:1.34em;letter-spacing:.04em;margin:18px 0 12px}
+.fm35 h4{font-weight:550;margin:16px 0 4px}
+.fm35 small{display:block;letter-spacing:.02em;font-size:14px;color:#ddcad5;line-height:1.65}
+.tape35{border:1px solid #ffcdaf38;isolation:isolate;position:relative;overflow:hidden;border-radius:17px;padding:14px 20px;background:linear-gradient(120deg,#472e40,#30273d 65%,#655169);color:#ffdcc8;font-variant-numeric:tabular-nums}
+.tape35:before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-radial-gradient(circle at 95% 26%,#0d0c1900 0 6px,#d6ac9250 7px,#0d0c1900 8px 11px);mask-image:linear-gradient(90deg,transparent 38%,#1118)}
+.head35,.dial35,.tools35,.wave35,.dial35 span{display:flex;align-items:center;justify-content:space-between}
+.head35 b{font:42px/1.1 Georgia,serif;letter-spacing:-.02em}
+.head35 b span{margin:0 3px}
+.head35>span{text-align:right;letter-spacing:.13em;font-size:12px;line-height:1.7;color:#fff0e3}
+.wave35{position:relative;height:44px;gap:2px;background:linear-gradient(#efbf963d,#efbf963d) center/100% 1px no-repeat}
+.wave35 i{width:3px;background:#ecb0a5;border-radius:4px;min-width:1px}
+.wave35 i:nth-child(n+44){background:#dcc7ff85}
+.wave35:after{content:"";height:100%;width:2px;background:#ffe2b8;box-shadow:0 0 8px #ff9363;position:absolute;left:64%}
+.dial35{margin-top:9px;border-top:1px dashed #fff2;padding-top:9px;color:#f9e7e1;font-size:13px}
+.dial35 i{border-radius:50%;border:1px solid #ffc9af9c;width:9px;height:9px;margin-left:4px}
+.dial35 .lit35{background:#ffc9af;box-shadow:0 0 7px #ff936388}
+.fm35 .paper35{font-family:"Songti SC",SimSun,serif;letter-spacing:.03em;padding-left:1em;border-left:2px solid #fcb1be8f;color:#fff0ea}
+.fm35 summary{cursor:pointer;line-height:1.6;min-height:38px;padding:6px 0}
+.fm35 .hint35{margin:8px 0 14px;border:1px solid #e7c3c42b;border-radius:12px;font-size:15px;padding:3px 13px;color:var(--peach35);background:#442c3a52}
+.hint35 p{font-size:1em;color:#ffebde}
+.places35{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.places35 button{position:relative;isolation:isolate;overflow:hidden;background:#2d2330;border:1px solid #ffd0bc4f;border-radius:13px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;min-height:128px;gap:2px;padding:10px 12px;margin:0;letter-spacing:0;line-height:1.4}
+.places35 img,.places35 button:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.places35 button:before{content:"";z-index:-1;background:linear-gradient(#1d102311,#160f2399 42%,#150e20ed)}
+.places35 span{font:13px system-ui;letter-spacing:.12em;color:var(--peach35)}
+.places35 b{font-weight:500;font-size:16px;text-shadow:0 1px 6px #121021}
+.places35 button:hover,.fm35 button:focus-visible{border-color:#ffd4be;outline:2px solid #f3aabe;outline-offset:2px}
+.tools35{gap:10px;margin:15px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+.fm35 .way{display:block;width:100%;margin:8px 0;background:#543447;text-align:center;border-radius:12px}
+.fm35 .tools35 .way{margin:0;flex:1;padding:10px 3px;font-size:14px;letter-spacing:0}
+.fm35 .pick32{width:100%;margin:9px 0;min-height:auto;line-height:1.6;text-align:left}
+.fm35 .result35{font-size:15px;color:#ffdbb4;background:#ffbd8e12;padding:9px 14px;border-radius:9px}
+.cast35 button{background:#ffd1df0c;border:1px solid #ffdfdf36;font-size:14px;letter-spacing:0;margin:6px 6px 0 0;padding:9px 13px;border-radius:20px}
+.cast35 button[aria-pressed=true]{background:#edc4c7;color:#3e1b2b}
+.fm35 .entry35{border-block-end:1px solid #ffe1db29;padding:12px 0}
+.entry35 summary small{color:#ebbea7}
+.fm35 .mine35{color:var(--peach35);border-radius:15px;background:#ffffff09;padding:8px 14px}
+@media(max-width:480px){
+ .tape35{padding:12px 13px}
+ .head35 b{font-size:34px}
+ .head35>span{font-size:10px}
+ .wave35{height:36px;gap:1px}
+ .dial35{font-size:12px}
+ .places35{gap:6px}
+ .places35 button{padding:9px 6px;min-height:109px}
+ .places35 b{font-size:14px}
+ .places35 span{font-size:11px}
+}
+@media(max-width:359px){.places35{grid-template-columns:1fr}.places35 button{min-height:58px;padding:10px 12px;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}.places35 button:before{background:linear-gradient(90deg,#1a1224df,#150e2080)}.dial35 i{display:none}.fm35 .tools35 .way{font-size:13px}}
+
