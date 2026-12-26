@@ -83,21 +83,10 @@ $('rain').innerHTML=Array.from({length:55},()=>'<i style="left:'+Math.random()*1
 function screen(h,img='art',dark=0){delete document.body.dataset.sky;$('modal').close();$('foot').style.display='none';$('back').classList.toggle('titleArt',h.includes('class="cover"'));$('back').style.backgroundImage='url('+img+'.jpg)';$('back').style.filter='brightness('+(1-dark)+')';$('app').innerHTML=h;scrollTo(0,0);font()}
 function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>危险共生</h1><div class="en">Dangerous Symbiosis</div><div class="motto">我们互为解药，亦互为毒药。</div><div><button class="release25" onclick="showRelease25()">V36 · '+(read('release')===36?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36()">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
 function guide(){
-const section=(title,body)=>'<details style="padding:.65em 0;border-bottom:1px solid var(--line)"><summary style="cursor:pointer;color:var(--pink)">'+title+'</summary><p>'+body+'</p></details>';
-pop('游戏指南','<section class="brandIntro"><b>危险共生 · Dangerous Symbiosis</b><br>我们互为解药，亦互为毒药。<br><small>高自由度都市情感博弈模拟器 · Toxic Relationship</small></section>'+
-'<p>凌晨一点，你刚把他的备注改回全名，他的消息就到了。</p><p>「睡了吗？」</p><p>你盯着对话框。昨晚你也问过他这三个字。直到现在，他都没回。</p><p>你打下「有事吗」，又删了。你想听他亲口说想你，也想让他尝尝等到天亮的滋味。</p>'+
-'<p>在雾川，爱欲和执念常常藏在一句寻常的问候里。谁先低头，谁握着决定关系走向的权力？当嫉妒、依赖与背叛卷进来，你仍可以选择靠近谁，离开谁，或把今晚留给自己。</p>'+
-'<div class="from36"><button onclick="handbook36()">游戏攻略</button><button onclick="album()">结局图鉴</button></div>'+
-'<p><b>第一天怎么玩</b><br>为自己和其他成年角色建立档案，选好初遇场景。先完成主线选择，再去地图上课或上班。想见谁，就打开「感情关系」看看彼此的进展。</p>'+
-'<p>每回合有 5 点行动点，下一回合恢复到 5 点。标有行动点的活动每次用 1 点，约会和私会选好回应才扣点。主线和手机互动不扣行动点，仍会消耗体力。</p>'+
-section('感情关系｜他对我有多在意？','打开主控档案，查看每个人对你的好感。每次选择后都能看到数值变化。即使好感相同，每个人对你的信任、醋意和旧伤也可能不同。<br>在「感情关系」里切换主线，条件满足后可以告白、分手或复合。自填对白时，记得选好对应的行动。约会可以收集纪念，买下房屋或车辆后，私会时也能选择相应地点。')+
-section('午夜电台｜从一段留言找到他','在大厅或手机打开「午夜电台」，根据留言猜地点。你可以回信，也可以约他下一回合见面。累计猜中 3 次，就能指名点播。')+
-section('收入与资产｜第一笔工资什么时候到账？','开局有 ¥100,000。点击大厅的资金查看收支、存款或取款。每月 30 天，首笔工资或生活费在第 31 天到账。'+internTerms30()+'<br>上班可获 ¥1,200–2,800 随机奖金，上课可获同额区间的奖学金。周日按有效出勤天数结算，每天 ¥1,000，满 5 天另奖 ¥3,000。管理层有月末奖金，每 360 天结算年终奖。<br>在商城买卖房车，回家时点地图上的「我的家」。')+
-section('学业与职业｜怎样毕业或升职？','工作日上课或到工位出勤，每次消耗 1 点行动点，增加对应经验 5 点。兼职学生两项可各做一次。毕业所需学业经验为 '+requirements31()+'。打工每次净赚 ¥500，职场经验增加 5 点。<br>新档基础属性为 45–95。首次晋升需要 60 点职场经验、两项职业属性各达 70、两项相关技能合计达到 30。成为项目负责人后可进入高端场所，后续晋升还会考核资金、房车和心腹。具体条件见「学业与职业」。<br>从连续缺勤的第 5 个工作日起，每次缺勤都有 50% 的概率被辞退。重新求职可在手机「招聘」里预约面试。')+
-section('日常状态｜什么时候需要休息？','浏览手机不扣体力，互动或购物通常消耗 2 点。休息和进食会显示实际恢复量。过夜后体力增加 22 点，心情增加 6 点，清洁减少 6 点。<br>体力低于 20 或心情低于 30 时需要就医。急诊住院 1–3 天，主线保留。主动住院消耗 1 点行动点和 ¥3,500，体力与心情各恢复 40 点。')+
-section('结局与续玩｜走到结局还能继续吗？','可以。默认模式第 14 回合、长篇模式第 28 回合可选择结局。还没想好就点「继续生活」，把决定留到以后。<br>已经看完结局，点「继续当前游戏」即可从次日接着玩。关系、物品、资产和记录都会保留，之后还可以再选结局。')+
-section('存档与联写｜怎样带走这段故事？','换设备前，在「存档管理」导出 JSON 文件。把文件传到新设备，打开同一网址，选择「导入存档」。点击左上角 TR 可返回标题页。<br>使用长篇联写时，可自行复制原文规则和进度，交给选定的外部写作工具，再把正文粘贴回来。游戏不会自动发送资料。')+
-'<button class="outline" onclick="slots()">存档管理</button>')}
+ pop('游戏指南','<section class="brandIntro"><b>危险共生 · 雾川</b><br>我们互为解药，亦互为毒药。</section>'+
+ '<p>凌晨一点，你刚把他的备注改回全名，他的消息就到了。</p><p>「睡了吗？」</p><p>你盯着对话框。昨晚你也问过他这三个字。直到现在，他都没回。</p><p>你打下「有事吗」，又删了。你想听他亲口说想你，也想让他尝尝等到天亮的滋味。</p>'+
+ '<p>在雾川，爱欲和执念常常藏在一句寻常的问候里。谁先低头，谁握着决定关系走向的权力？当嫉妒、依赖与背叛卷进来，你仍可以选择靠近谁，离开谁，或把今晚留给自己。</p>')
+}
 ends.push(
  ['别人的第二顺位','@n把那张写着「临时」的纸翻了过去。背面是一张再普通不过的两人餐桌订单。等菜的时候他问你，能不能把最早那张票也给他。他还是介意，最开始你看的那个人不是他。'],
  ['替补席空了','@n走了两步，回头确认你有没有跟上。到了路口，他头一回没往你身后看。\n「以后我吃醋，就说我吃醋。」绿灯闪了两下，他又补了一句。「你也不许再拿我试他。」'],
