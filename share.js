@@ -1,6 +1,6 @@
 const publicGameURL='https://laurel-oct.github.io/toxic-relationship/'
 async function shareGame(){
- if(navigator.share)try{await navigator.share({title:'病态引力',url:publicGameURL});return}catch(e){if(e.name==='AbortError')return}
+ if(navigator.share)try{await navigator.share({title:'危险共生',url:publicGameURL});return}catch(e){if(e.name==='AbortError')return}
  let copied=false
  try{await navigator.clipboard.writeText(publicGameURL);copied=true}catch{}
  pop(copied?'游戏网址已复制':'分享游戏','<input readonly aria-label="公开网址" onclick="this.select()" value="'+publicGameURL+'"><p>将网址发给朋友，用 Safari 或 Chrome 打开。分享不会带上你的存档。</p>')
