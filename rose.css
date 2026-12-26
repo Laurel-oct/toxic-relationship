@@ -6,7 +6,7 @@ body:has(.rose) #back,body:has(.rose) #veil{display:none}
 .rose picture:after{content:"";background:linear-gradient(180deg,#14121ce0,transparent 37%,#14121c33 45%,#14121cf7 91%),linear-gradient(90deg,#14121c75,transparent 70%)}
 body:has(.rose) header{height:76px;padding:12px 5vw}
 body:has(.rose) .logo{font-size:0}
-body:has(.rose) .logo:after{content:'病态引力';font:26px GravityTitle,serif;letter-spacing:4px;vertical-align:middle}
+body:has(.rose) .logo:after{content:'危险共生';font:26px GravityTitle,serif;letter-spacing:4px;vertical-align:middle}
 .rose{width:min(90%,1460px);margin:auto;min-height:calc(100svh - 76px);display:flex;flex-direction:column;text-shadow:0 2px 10px #14121c}
 .dayline,.ledger,.roseAct{display:flex;align-items:center;justify-content:space-between}
 .dayline{padding-top:2vh;align-items:start}
