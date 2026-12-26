@@ -81,8 +81,8 @@ function settings(){pop('设置','<p>正文字号</p><input type="range" min="16
 function font(){document.querySelectorAll('.story').forEach(x=>x.style.fontSize=(read('size')||18)+'px')}
 $('rain').innerHTML=Array.from({length:55},()=>'<i style="left:'+Math.random()*110+'%;animation-delay:-'+Math.random()*4+'s;animation-duration:'+(1+Math.random()*2)+'s"></i>').join('');$('rain').hidden=read('dry')
 function screen(h,img='art',dark=0){delete document.body.dataset.sky;$('modal').close();$('foot').style.display='none';$('back').classList.toggle('titleArt',h.includes('class="cover"'));$('back').style.backgroundImage='url('+img+'.jpg)';$('back').style.filter='brightness('+(1-dark)+')';$('app').innerHTML=h;scrollTo(0,0);font()}
-function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>病态引力</h1><div class="en">Toxic Relationship</div><div><button class="release25" onclick="showRelease25()">V35 · '+(read('release')===35?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">'+icon(6)+'游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
-function guide(){pop('游戏指南','<p>'+rules.split('## 开场引导')[1].split('【开始游戏】')[0].split('】')[1]+'</p><p>仅限成年角色。创建档案后，每回合有 5 点行动点。需要行动点的活动每次消耗 1 点，约会与私会都只在选定回应后扣点。主线抉择免费，未使用点数次回合重置。点大厅或手机里的「午夜电台」，根据文字线索猜地点，回信或约他次回合见面。猜中 3 次可指名点播。<br>每项抉择先显示净变化，信任、醋意与旧伤分人保留。关系页可切换主线，满足条件可表白。默认第 14 回合、长篇第 28 回合可选择结局，也可点「继续生活」保留最后的选择，继续工作和探索。达成结局后可点「继续当前游戏」，保留关系、物品、资产及记录，从次日继续，也可再选结局。</p><p>新档资金 ¥100,000。出勤日随机奖 ¥1,200–2,800，学生上课享同档奖学金。每周日按有效出勤天数发放周奖，每天 ¥1,000，满五天另奖 ¥3,000。点击大厅资金可查看明细和存取款。</p><p>每月 30 天，首笔工资或生活费第 31 天入账。'+internTerms30()+'毕业需要的学业经验为 '+requirements31()+'。工作日上课、工位出勤各消耗 1 点，分别增加 5 点学业经验、5 点职场经验。学生兼职可各完成一次。连续缺勤 5 个工作日起，每次缺勤有 50% 概率被辞退，手机「招聘」可预约面试。主线和手机互动不扣行动点，仍消耗体力。每次打工净赚 500 元，职场经验 +5，升职要求见学业与职业。<br>雾川生活 · 新档基础属性 45–95。首次晋升要求 60 经验、两项职业属性各达 70、两项相关技能合计 30。项目负责人起开放高端场所，晋升还考核资金、房车和心腹。管理层有月末奖金，每年 360 天结算年终奖。<br>体力低于 20 或心情低于 30 需要就医。急诊住院 1–3 天，保留主线。主动住院 1 点、¥3,500，体力和心情各 +40。手机互动与购物通常消耗 2 体力，浏览不扣。休息和进食显示净恢复量。过夜体力 +22、心情 +6、清洁 −6。<br>地图点「我的家」回家，商城可买卖房屋和车辆。购入后可在私会中选择对应地点。约会可收集纪念。<br>主控档案可查看大家对你的好感。感情关系里可切换主线、告白、分手和复合。自填对白需指定对应行动。长篇联写可复制原文规则与进度，交给你选择的外部写作工具，再粘贴正文。不会自动发送任何资料。</p><p>换设备时，在存档管理中导出 JSON 文件，传给新设备后打开同一网址，点击导入存档。点击左上 TR 返回标题。</p><button class="outline" onclick="slots()">存档管理</button>')}
+function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>病态引力</h1><div class="en">Toxic Relationship</div><div><button class="release25" onclick="showRelease25()">V36 · '+(read('release')===36?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36()">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
+function guide(){pop('游戏指南','<div class="from36"><button onclick="handbook36()">游戏攻略</button><button onclick="album()">结局图鉴</button></div><p>'+rules.split('## 开场引导')[1].split('【开始游戏】')[0].split('】')[1]+'</p><p>仅限成年角色。创建档案后，每回合有 5 点行动点。需要行动点的活动每次消耗 1 点，约会与私会都只在选定回应后扣点。主线抉择免费，未使用点数次回合重置。点大厅或手机里的「午夜电台」，根据文字线索猜地点，回信或约他次回合见面。猜中 3 次可指名点播。<br>每项抉择先显示净变化，信任、醋意与旧伤分人保留。关系页可切换主线，满足条件可表白。默认第 14 回合、长篇第 28 回合可选择结局，也可点「继续生活」保留最后的选择，继续工作和探索。达成结局后可点「继续当前游戏」，保留关系、物品、资产及记录，从次日继续，也可再选结局。</p><p>新档资金 ¥100,000。出勤日随机奖 ¥1,200–2,800，学生上课享同档奖学金。每周日按有效出勤天数发放周奖，每天 ¥1,000，满五天另奖 ¥3,000。点击大厅资金可查看明细和存取款。</p><p>每月 30 天，首笔工资或生活费第 31 天入账。'+internTerms30()+'毕业需要的学业经验为 '+requirements31()+'。工作日上课、工位出勤各消耗 1 点，分别增加 5 点学业经验、5 点职场经验。学生兼职可各完成一次。连续缺勤 5 个工作日起，每次缺勤有 50% 概率被辞退，手机「招聘」可预约面试。主线和手机互动不扣行动点，仍消耗体力。每次打工净赚 500 元，职场经验 +5，升职要求见学业与职业。<br>雾川生活 · 新档基础属性 45–95。首次晋升要求 60 经验、两项职业属性各达 70、两项相关技能合计 30。项目负责人起开放高端场所，晋升还考核资金、房车和心腹。管理层有月末奖金，每年 360 天结算年终奖。<br>体力低于 20 或心情低于 30 需要就医。急诊住院 1–3 天，保留主线。主动住院 1 点、¥3,500，体力和心情各 +40。手机互动与购物通常消耗 2 体力，浏览不扣。休息和进食显示净恢复量。过夜体力 +22、心情 +6、清洁 −6。<br>地图点「我的家」回家，商城可买卖房屋和车辆。购入后可在私会中选择对应地点。约会可收集纪念。<br>主控档案可查看大家对你的好感。感情关系里可切换主线、告白、分手和复合。自填对白需指定对应行动。长篇联写可复制原文规则与进度，交给你选择的外部写作工具，再粘贴正文。不会自动发送任何资料。</p><p>换设备时，在存档管理中导出 JSON 文件，传给新设备后打开同一网址，点击导入存档。点击左上 TR 返回标题。</p><button class="outline" onclick="slots()">存档管理</button>')}
 ends.push(
  ['别人的第二顺位','@n把那张写着「临时」的纸翻了过去。背面是一张再普通不过的两人餐桌订单。等菜的时候他问你，能不能把最早那张票也给他。他还是介意，最开始你看的那个人不是他。'],
  ['替补席空了','@n走了两步，回头确认你有没有跟上。到了路口，他头一回没往你身后看。\n「以后我吃醋，就说我吃醋。」绿灯闪了两下，他又补了一句。「你也不许再拿我试他。」'],
@@ -90,18 +90,18 @@ ends.push(
  ['留一盏灯作证','@n每天夜里都会等到你那一层亮灯才肯离开。有一晚你忘了开灯。凌晨三点把窗推开，他还在。\n「明天还来吗？」\n「你不问，我也来。」']
 )
 const routes=[
- [12,'A · 明确选择','选择前任或复合过的人，并达成交往条件。优先于其他牵手结局。'],
+ [6,'A · 明确选择','未交往且尚未达标。初次告白需要好感 ≥ 50、信任 ≥ 25。前任需要好感 ≥ 45、信任 ≥ 30，且至少已分开一回合。'],
+ [12,'A','选择前任或复合过的人，并达成交往条件。优先于其他牵手结局。'],
  [11,'A','选择可攻略的男性嫉妒对象，成功交往，且不触发复合结局。'],
  [10,'A','选择第二或第三位意中人，成功交往，且不触发复合结局。'],
- [6,'A','未交往且尚未达标。初次告白需要好感 ≥ 50、信任 ≥ 25。前任需要好感 ≥ 45、信任 ≥ 30，且至少已分开一回合。'],
- [13,'A','其余成功交往路线，结算后信任 < 32、依赖 ≥ 45。'],
+ [13,'A','选择意中人一并成功交往，无复合经历，结算后信任 < 32、依赖 ≥ 45。'],
  [1,'A','未进入前述结局，执着 < 30 且不安 > 52。'],
  [3,'A','未进入前述结局，伤害 ≥ 24 且执着 ≥ 40。'],
  [0,'A','未进入前述结局，真实暴露 ≥ 24。'],
  [8,'A','未进入前述结局，真实暴露 < 24。'],
  [7,'B · 独自离开','选择谁都不选。'],
  [2,'C · 停在今晚','伤害 ≥ 32。'],[9,'C','伤害 < 32。'],
- [5,'D · 交换真话','真实暴露 ≥ 30 且该角色好感 > 35。'],[4,'D','未达到交换真话的双项门槛。']
+ [5,'D · 交换真话','真实暴露 ≥ 30 且该角色好感 > 35。'],[4,'D','真实暴露 < 30，或该角色好感 ≤ 35。']
 ]
 function collect(p){
  const i=p.end
@@ -111,21 +111,10 @@ function collect(p){
  if(!read('memory'+i))save('memory'+i,{me:p.me,him:p.finalName||p.him,l:p.log.at(-1),text:p.coda||ends[i][1]})
  }catch{alert('浏览器空间不足，结局或回忆未能完整保存。')}
 }
-function album(y=0){
- const ids=read('ends')||[]
- pop('结局图鉴　'+ids.length+' / '+ends.length,'<p>第 14 或 28 回合进入终场。可在关系页切换想赴约的人，最后由你决定如何回应。通关后选择「继续当前游戏」进入后日谈，随时可再选结局。</p><small>首次达成时自动保存在本浏览器。点击已点亮的结局即可回放，退出后继续当前游戏。</small>'+routes.map(([i,path,rule])=>{
- const lit=ids.includes(i)
- const full=routes.find(r=>r[1][0]===path[0])[1]
- const title=esc(ends[i][0])
- const body='<span style="display:block;color:#ffcad7;font-weight:600;font-size:18px">'+title+(lit?' 【已点亮】':'')+'</span><small>'+full+'</small><span style="display:block;margin-top:5px">'+rule+'</span>'
- return lit?'<button class="choice" style="margin:8px 0;padding:16px;border-color:#ffb3c080;background:#ffafc113" onclick="replay('+i+')">'+body+'<span style="display:block;color:#ffd0da;margin-top:10px">▷　重温'+(read('memory'+i)?.l?'首次达成片段':'结局正文')+'</span></button>':'<section class="box" style="padding:16px;margin:8px 0">'+body+'</section>'
- }).join(''))
- $('modal').scrollTop=y
-}
-function replay(i){
+function replay(i,filter=0){
  if(!(read('ends')||[]).includes(i))return
  const m=read('memory'+i),l=m?.l,y=$('modal').scrollTop
- pop(esc(ends[i][0])+' · 回忆','<div style="position:sticky;top:0;background:#20161e;padding:8px"><button onclick="album('+y+')">返回图鉴</button> <button class="outline" onclick="modal.close()">退出回忆</button></div>'+
+ pop(esc(ends[i][0])+' · 回忆','<div style="position:sticky;top:0;background:#20161e;padding:8px"><button onclick="album('+y+','+filter+')">返回图鉴</button> <button class="outline" onclick="modal.close()">退出回忆</button></div>'+
  (l?'<p>'+esc(m.me)+' × '+esc(m.him)+'　·　第 '+l.t+' 回合</p><h3>'+esc(l.event)+'</h3><p>'+esc([l.story,...(l.notes||[]),l.echo].filter(Boolean).join('\n'))+'</p><div class="note">你　'+esc(l.txt)+'<p>'+esc(l.out)+'</p></div>'+(l.inner?'<p>你　'+esc(l.inner)+'</p>':''):'<p>旧记录仅保留了结局正文。</p>')+
  '<div class="line"><h2>'+esc(ends[i][0])+'</h2><p>'+esc(m?.text??ends[i][1])+'</p></div>')
 }
@@ -140,7 +129,7 @@ const typeHints=['用沉默表达不满','忽冷忽热，让人放不下','否�
 const plotHints=['冷落彼此，等对方低头','争吵后又想靠近','借第三人试探感情','一方追问，一方躲闪','激烈索求爱的证明','多种模式交替出现','随机抽取一种偏向']
 function field(k,n,v='',opts){return '<label>'+n+(opts?'<select id="'+k+'">'+opts.map((x,i)=>'<option value="'+esc(x)+'" '+(v===x?'selected':'')+'>'+esc(x)+(k==='pref'?' · '+plotHints[i]:'')+'</option>').join('')+'</select>':'<input id="'+k+'" maxlength="80" value="'+esc(v)+'" '+(/^(?:age|hage|extraAge\d+)$/.test(k)?'type="number" min="18" max="50"':'')+'>')+'</label>'}
 function checks(k,a){return a.map((x,i)=>'<label><input type="checkbox" name="'+k+'" value="'+i+'"> '+x+(k==='types'?'<span style="color:#c9bacc;font-size:14px"> · '+typeHints[i]+'</span>':'')+'</label>').join('')}
-function create(){kept=-1;resetCast32();sheet=[...skills,"学识"].map(aptitude);sceneMusic(1);drafts=[];maleID=0;faceID=0;w=undefined;g=null;screen('<div class="panel"><small>TOXIC RELATIONSHIP　 /　角色创建</small><h2>选择女主形象</h2><div id="faceChoice">'+faces()+'</div><div id="roller"></div><h2>选择你们的世界</h2><label>从 25 种背景中挑选<select id="worldChoice" onchange="pickSetting(this.value)"><option value="">选择背景</option>'+[...worlds.slice(0,4),...specials.map(a=>a[0])].map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select></label><div class="worlds">'+worlds.map((w,i)=>'<button onclick="world('+i+')" style="background-image:url('+(i===4?'art':i)+'.jpg)">'+w+'</button>').join('')+'</div><div id="form"></div></div>','art',.54);setupRoll();attachDie34($('worldChoice'))}
+function create(){kept=-1;resetCast32();sheet=[...skills,"学识"].map(aptitude);sceneMusic(1);drafts=[];maleID=0;faceID=0;w=undefined;g=null;screen('<div class="panel"><div class="start36"><small>TOXIC RELATIONSHIP　 /　角色创建</small>'+bookButtons36()+'</div><h2>选择女主形象</h2><div id="faceChoice">'+faces()+'</div><div id="roller"></div><h2>选择你们的世界</h2><label>从 25 种背景中挑选<select id="worldChoice" onchange="pickSetting(this.value)"><option value="">选择背景</option>'+[...worlds.slice(0,4),...specials.map(a=>a[0])].map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select></label><div class="worlds">'+worlds.map((w,i)=>'<button onclick="world('+i+')" style="background-image:url('+(i===4?'art':i)+'.jpg)">'+w+'</button>').join('')+'</div><div id="form"></div></div>','art',.54);setupRoll();attachDie34($('worldChoice'))}
 let w
 function baseWorld(i){w=i;document.querySelectorAll('.worlds button').forEach((b,j)=>b.classList.toggle('sel',j===i));let r=roles[i];$('form').innerHTML=(i===4?field('custom','场域与地点'):'')+'<h3 class="line">你的角色</h3><div class="grid">'+field('me','姓名')+field('age','年龄',i===0?20:23)+field('job','身份与环境',r[0])+educationField29(0)+field('look','外貌与体格')+field('face','表面性格','冷静独立')+field('inner','真实状态','害怕被忽略')+field('att','依恋模式','',attach)+field('past','童年阴影','随机',['被忽视','被过度控制','曾被抛弃','不稳定的爱','随机'])+'</div><details><summary>喜欢他的原因 · 多选或自填</summary>'+checks('why',why)+field('other','其他')+'</details>'+leadHead33(0)+field('him','姓名')+field('hage','年龄',25)+field('role','身份与环境',i===0?'研二 · 社团负责人':r[1])+educationField29(1)+field('nature','表面性格','礼貌疏离')+field('ha','依恋模式','回避型',attach)+field('call','你对他的称呼 · 默认姓名')+field('nick','他对你的称呼 · 默认姓名')+'</div><details open><summary>行为方向 · 列表中首个选中项为主，留空随机</summary><div class="grid">'+checks('types',types)+'</div></details></details><div id="extra32"></div><h3>嫉妒对象</h3>'+[0,1,2].map(j=>'<details '+(!j?'open':'')+'><summary>'+['A','B','C'][j]+'</summary><div id="rival'+j+'"></div><div class="grid">'+['姓名','身份','气质','与你的关系','与所选意中人的关系','真实情感'].map((n,k)=>field('n'+j+k,n,[j?'':'许知夏',r[2],'直率','旧识','朋友','随机'][k],k===5?['随机']:null)).join('')+educationField29(j+2)+'<small style="grid-column:1/-1"><span id="relationHint'+j+'"></span></small>'+'</div></details>').join('')+'<h3>关系背景</h3><div class="grid">'+field('meet','你们如何相遇','',['日积月累相处','外地偶遇，一夜深谈','合作认识','第一天就注意到他','随机'])+field('meet2','自填相遇经历 · 优先')+field('rel','现阶段','暧昧期',rels)+field('pref','剧情偏向','混合型',prefs)+'</div><p id="err"></p><button class="primary" onclick="init()">生成初始档案</button>'}
 const val=k=>$(k).value.trim(),checked=k=>Array.from(document.querySelectorAll('[name='+k+']:checked'),x=>+x.value)

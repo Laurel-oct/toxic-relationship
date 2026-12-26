@@ -146,3 +146,67 @@ dialog button.way{white-space:pre-line;line-height:1.65}
 .bank34{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 12px}
 .bank34 button.way{margin:0;width:100%;padding:9px 5px;min-width:0}
 
+
+/* 游戏攻略与结局图鉴 */
+.start36,.shelf36,.pair36,.person36,.books36,.from36,.filter36{display:flex;align-items:center;gap:9px}
+.start36,.shelf36,.pair36{justify-content:space-between;flex-wrap:wrap}
+.start36{margin-bottom:14px}
+.books36{flex-wrap:wrap}
+.rose .books36{margin:10px 0 0}
+.books36 button,.play32 .books36 button,.shelf36 button,.from36 button,.filter36 button,.end36 button{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:8px 14px;
+ margin:0;background:#2d2231e8;border:1px solid #ffcbd763;border-radius:22px;color:#ffe6ed;font:500 14px/1.35 system-ui;letter-spacing:0
+}
+.books36 button svg{width:17px;height:17px;margin:0;color:#edbdc9}
+.books36 button small{font:13px/1.3 Georgia,serif;color:#ffd8c6;letter-spacing:0}
+.books36 button:hover,.reader36 button:hover,.from36 button:hover{background:#653e55}
+.reader36{overflow-wrap:anywhere;line-height:1.65}
+.reader36 small,.reader36 label{font:14px/1.65 system-ui;letter-spacing:0;color:#e4cdd7}
+.reader36 p{font-size:1em;margin:8px 0 3px;line-height:1.75}
+.reader36 h3{font:600 1.19em/1.5 "Songti SC",SimSun,serif;letter-spacing:.05em;margin:4px 0 0}
+.reader36 details{border-bottom:1px solid var(--line);padding:6px 0;margin:0}
+.reader36 summary{cursor:pointer;line-height:1.65;padding:10px 0;color:#ffe0e8}
+.reader36 .forecast36{border-top:1px solid var(--line);border-bottom:none;padding:2px 0 0;margin-top:13px}
+.reader36 .forecast36 summary{font-size:15px}
+.from36,.filter36{margin:0 0 12px}
+.from36 button,.filter36 button{flex:1;min-width:0;padding:9px 3px}
+.live36,.end36{border-radius:15px;padding:15px 18px;margin:12px 0;border:1px solid var(--line);background:#f2c7d607}
+.live36,.lit36{background:linear-gradient(125deg,#59314577,#30283d88);border-color:#f2a7c05e}
+.live36 select{width:100%;margin:6px 0 0}
+.person36{margin:14px 0;gap:14px}
+.person36>div{min-width:0}
+.person36 span{display:block;color:#eed9db;font-size:15px}
+.person36 img{object-fit:cover}
+.pair36{font-size:15px;margin-top:8px;gap:5px}
+.end36 .pair36{margin-top:0}
+.pair36 b,.lit36 .pair36 span,.lit36 h3,.live36>b{color:#ffced9}
+.end36 .pair36 span{font-size:13px;color:#d8bfce}
+.lit36 .pair36 span{color:#b1e9d4}
+.lit36 button{margin-top:10px}
+.shelf36{margin:2px 0 16px}
+.shelf36>div{flex:1}
+.shelf36 progress{display:block;accent-color:#efa9c0;width:100%;height:9px;max-width:100%;margin-top:5px}
+.filter36 button[aria-pressed=true]{background:#edc3ce;color:#321928}
+@media(max-width:600px){
+ #foot{gap:0;padding-inline:5px}
+ #foot button{font-size:clamp(12px,3.3vw,14px);white-space:nowrap;padding:10px 2px;letter-spacing:0}
+ #foot svg{display:none}
+ .rose .books36,.start36 .books36{width:100%}
+ .rose .books36 button,.start36 .books36 button{flex:1}
+ .books36,.filter36{gap:6px}
+ .books36 button,.play32 .tools .books36 button{padding:7px 9px;gap:5px;white-space:nowrap}
+ .filter36 button{font-size:13px}
+ .live36,.end36{padding:13px}
+ .reader36 p{font-size:16px}
+}
+@media(max-width:359px){.books36 button svg{display:none}.person36 span{font-size:13px}.reader36 .forecast36 summary{font-size:14px}}
+
+
+@media(max-width:375px){
+ body:has(.rose) .logo{white-space:nowrap}
+ body:has(.rose) .logo:after{font-size:17px;letter-spacing:0}
+ body:has(.rose) .logo svg{display:none}
+ #controls{flex-wrap:nowrap;gap:4px}
+ #controls #music{padding-inline:5px!important;white-space:nowrap}
+}
+

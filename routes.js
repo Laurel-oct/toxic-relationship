@@ -136,20 +136,29 @@ function stamp32(s,k,o,delta){
  if(s.key==='guest')a.ticket=({ticket:s.i,friend:-2,otherTicket:s.other})[o.action]??-1
  if(s.key==='author')a.screen=o.action
 }
+// 攻略和实际结算共用判定。告白门槛看选择之前，情绪等看选择之后。
+function endingId36(i,k,ready,v,need){
+ const r=g.arc.roles[i]
+ if(k===1)return 7
+ if(k===2)return v[2]>=32?2:9
+ if(k===3)return v[3]>=30&&town().links[i][0]>35?5:4
+ if(!ready)return 6
+ if(r.ex||r.reunions)return 12
+ if(isRival32(i))return 11
+ if(i!==0)return 10
+ if(r.trust<32&&need>=45)return 13
+ if(v[0]<30&&v[1]>52)return 1
+ if(v[2]>=24&&v[0]>=40)return 3
+ return v[3]>=24?0:8
+}
 function close32(s,k,ready){
- let a=g.arc,{i}=s,r=a.roles[i],[f,,j]=town().links[i],was=a.partner,back=r.ex||!!r.reunions
- let id
- if(k===1){if(was>=0)breakup32(was);id=7}
- if(k===2)id=g.v[2]>=32?2:9
- if(k===3)id=g.v[3]>=30&&f>35?5:4
- if(k===0){
- if(was>=0&&was!==i)breakup32(was)
- if(!ready)id=6
- else{
- if(!mate32(i))pair32(i)
- id=back?12:isRival32(i)?11:i!==0?10:r.trust<32&&r.need>=45?13:g.v[0]<30&&g.v[1]>52?1:g.v[2]>=24&&g.v[0]>=40?3:g.v[3]>=24?0:8
- if(id===1)breakup32(i)
- }}
+ const a=g.arc,{i}=s,r=a.roles[i],was=a.partner
+ const id=endingId36(i,k,ready,g.v,r.need)
+ if(was>=0&&(k===1||k===0&&was!==i))breakup32(was)
+ if(k===0&&ready){
+  if(!mate32(i))pair32(i)
+  if(id===1)breakup32(i)
+ }
  g.end=id;g.finalName=who32(i)
  let detail=a.after34?'上次的结局是「'+ends[a.after34.id][0]+'」。这一次，你在第 '+today()+' 天给出了新的答案。':outcome32('show',['散场前兑现的约定，被写在了票根上。','日历上多了一个明年的日期。','台上那排名字留在了最后一张照片里。','那张被戳破的节目单还夹在包里。'])
  g.coda=detail+'\n\n'+ends[id][1].replaceAll('@n',g.finalName)+(r.wounds&&[0,3,8,10,11,12,13].includes(id)?'\n\n你们都没再提那 '+r.wounds+' 次争执。手机换过，聊天记录却一次也没丢。':'')
@@ -300,7 +309,7 @@ function render(){
  let route=s.key==='final'?'<div class="final32"><b>这次见谁</b>'+men32().map(i=>'<button aria-pressed="'+(i===s.i)+'" onclick="target32('+i+');render()">'+esc(who32(i))+' · '+town().links[i][0]+'</button>').join('')+'</div>':''
  main=route+'<div class="choices32"><div class="row"><b>你的选择</b><small>不消耗行动点 · 选择后结束今天</small></div><div class="grid">'+s.opts.map((o,j)=>choice32(s,j,'choose('+j+')')).join('')+'</div></div><details><summary>自填对白</summary><label>选择与对白一致的行动<select id="intent32" onchange="custom32()">'+s.opts.map((o,k)=>'<option value="'+k+'">'+'ABCD'[k]+'　'+esc(o.say)+'</option>').join('')+'</select></label><input id="free" maxlength="250" oninput="custom32()" placeholder="写下你想说的话"><div id="manualPreview"></div><button class="outline" onclick="choose(4)">按所选行动回应</button></details><div class="tools">'+acts.map((q,i)=>activityButton(i)).join('')+'<button onclick="longform()">长篇联写</button></div>'+p.spent.map(i=>activityCard(p,i)).join('')
  }
- screen('<div class="play play32"><div class="row"><div class="tools"><button onclick="lobby()">返回大厅</button><button onclick="network32()">感情关系</button><button onclick="peopleView()">主控档案</button><button onclick="mobile()">手机</button><button onclick="historyView()">手记</button><button onclick="slots()">存档</button><button onclick="album()">结局图鉴</button>'+calendarButton()+'</div><small>行动点 '+p.ap+' / 5</small></div><div class="scene"><small class="chapter32">'+esc(p.world)+'　/　'+chapterLabel34()+'</small><h2>'+esc(p.event)+'</h2>'+flow32()+'<div class="story">'+esc(p.extra||p.story)+'</div>'+main+'<details><summary>情绪与信任</summary>'+stats()+vitals()+'</details></div></div>',1,.18)
+ screen('<div class="play play32"><div class="row"><div class="tools"><button onclick="lobby()">返回大厅</button><button onclick="network32()">感情关系</button><button onclick="peopleView()">主控档案</button><button onclick="mobile()">手机</button><button onclick="historyView()">手记</button><button onclick="slots()">存档</button>'+bookButtons36()+calendarButton()+'</div><small>行动点 '+p.ap+' / 5</small></div><div class="scene"><small class="chapter32">'+esc(p.world)+'　/　'+chapterLabel34()+'</small><h2>'+esc(p.event)+'</h2>'+flow32()+'<div class="story">'+esc(p.extra||p.story)+'</div>'+main+'<details><summary>情绪与信任</summary>'+stats()+vitals()+'</details></div></div>',1,.18)
  storyArt();if(p.done)document.querySelector('.result32')?.scrollIntoView({block:'center'})
 }
 function validArc32(p){
