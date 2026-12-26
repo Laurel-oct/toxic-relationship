@@ -56,7 +56,7 @@ function shiftButtons29(compact=false){
  if(s?!dueClass29():life().student||!dueShift())return ''
  const label=(s?'上课 · 学业':'工位出勤 · 职场')+' +'+shiftGain29+(compact?'':s?' · 体力 −6 · 心情 −1':' · 体力 −8 · 心情 −3 · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '))+(g.ap?' · 1 点':' · 行动点不足')
  const fn='attendance(false,'+s+')'
- return compact?'<button class="check25" '+(g.ap?'':'disabled')+' onclick="'+fn+'">'+label+'</button>':cityButton(label,fn,!g.ap)
+ return compact?'<button class="check25" '+(g.ap?'':'disabled')+' onclick="'+fn+'">'+label+'</button>':cityButton(label+(!s||life().student?' · 随机奖 ¥1,200–2,800':''),fn,!g.ap)
  }).join('')
 }
 function attendance(auto=false,s=life().student){
@@ -75,6 +75,7 @@ function attendance(auto=false,s=life().student){
  if(!s){l.points[i]+=2;l.points[j]+=2}
  let line=s?['补齐上周的课堂笔记','在研讨课上展示案例','复核实验结果','交了小组报告','完成随堂测验']:['确认本周交付日期','在晨会上说明进度','修订被退回的方案','陪新人核对交接细节','提交本周成果']
  let msg=(s?'青梧大学':assignment())+' · '+line[(today()-1)%7]+'\n'+(s?'学业经验 +'+shiftGain29+' · 体力 −6 · 心情 −1':'职场经验 +'+shiftGain29+' · 体力 −8 · 心情 −3\n'+techniques[i]+'技能 +2 · '+techniques[j]+'技能 +2')+' · 行动点 −1'
+ if(!s||l.student)msg+=awardShift34(l,s)
  const finished=s&&graduate31(g,l)
  if(finished)msg+='\n'+v.notice
  if(s&&!finished&&l.studyXP>=100)msg+='\n学业经验已达标。'+hint31(l)
@@ -96,11 +97,12 @@ function finalizeShift(){
 }
 function shiftPrompt(k){
  if(!dueShift()||life().student)return false
- pop('今天还没有打卡','<p>结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton(g.ap?'先打卡 · 1 点 · 体力 −8 · 心情 −3 · 经验 +'+shiftGain29+' · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '):'行动点不足，无法打卡','attendance()',!g.ap)+cityButton('确认缺勤并继续 · 绩效 −'+Math.min(10,life().performance)+' · 缺勤 +1','choose('+k+',true)')+cityButton('返回','modal.close()'))
+ pop('今天还没有打卡','<p>结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton(g.ap?'先打卡 · 随机奖 ¥1,200–2,800 · 1 点 · 体力 −8 · 心情 −3 · 经验 +'+shiftGain29+' · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '):'行动点不足，无法打卡','attendance()',!g.ap)+cityButton('确认缺勤并继续 · 绩效 −'+Math.min(10,life().performance)+' · 缺勤 +1','choose('+k+',true)')+cityButton('返回','modal.close()'))
  return true
 }
 function payday(){
  let l=life(),d=today(),month=Math.floor((d-1)/30)
+ settleWeek34(l,d)
  if(!daily().out)bonusPay(l)
  if(month<=l.paid)return
  l.paid=month
@@ -298,3 +300,34 @@ function validDaily25(p){
  let d=p.t+v.offset
  return seq(v.box,1000000)&&v.box.length===dishes25.length&&Array.isArray(v.night)&&v.night.every(n=>n==null||validNum(n,d))&&['excused','closed','beauty','discharge'].every(k=>v[k]==null||validNum(v[k],d))&&(!v.apply||validNum(v.apply.id,vacancies.length-1)&&validNum(v.apply.day,d+1))
 }
+
+// 以实际日历日计薪。上课和上班共享同一份日奖与周出勤计数。
+function payWeek34(l,d=today()){
+ const week=Math.ceil(d/7)
+ if(l.pay34?.week!==week)l.pay34={week,days:0,last:0,closed:0}
+ return l.pay34
+}
+const weeklyAmount34=days=>days*1000+(days===5?3000:0)
+function awardShift34(l,study){
+ const d=today(),w=payWeek34(l,d)
+ if(w.last===d||w.closed||!isWeekday()||w.days>=5)return ''
+ const title=study?'课堂奖学金':'上班随机奖金',amount=roll25(12,28)*100
+ w.last=d;w.days++
+ post(amount,title)
+ return '\n'+title+' +'+money(amount)+' · 本周出勤 '+w.days+'/5\n周日预计发放 '+money(weeklyAmount34(w.days))
+}
+function settleWeek34(l,d){
+ const w=payWeek34(l,d)
+ if(d%7||w.closed)return
+ w.closed=d
+ if(!w.days)return
+ const title='第 '+w.week+' 周奖金 · 出勤 '+w.days+' 天'+(w.days===5?'（含满勤奖）':''),amount=weeklyAmount34(w.days)
+ post(amount,title);cityNote(title+' +'+money(amount))
+}
+function bonusPanel34(){
+ const l=life(),w=payWeek34(l),sum=l.ledger.find(x=>x.day===today()&&['课堂奖学金','上班随机奖金'].includes(x.label))
+ return '<section class="weekly34"><div class="row"><b>第 '+w.week+' 周 · '+w.days+' / 5 天</b><span>'+(w.closed?'本周已结算':'周日预计')+' '+money(weeklyAmount34(w.days))+'</span></div><progress aria-label="本周出勤" value="'+w.days+'" max="5"></progress>'+
+ (sum?'<div>今天 · '+sum.label+' +'+money(sum.amount)+'</div>':'')+
+ '<small>上班或全日制学生上课，每天随机奖励 ¥1,200–2,800，双重身份按工位打卡只计一次。每出勤一天累计 ¥1,000，满 5 天另加 ¥3,000，每周日自动到账。兼职另算。</small></section>'
+}
+

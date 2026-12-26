@@ -65,13 +65,15 @@ function drill(j){
  cityNote(msg);lobby();career()
 }
 function calendarButton(){
- return isFinal32()&&!g.done&&g.end==null?'<button class="shiftTag" onclick="lifeCalendar()">继续生活</button>':''
+ if(!isFinal32()||g.done||g.end!=null)return ''
+ const post=g.arc.after34
+ return '<button class="shiftTag" onclick="lifeCalendar()">'+(post?'生活日历':'继续生活')+'</button>'+(post?'<button class="shiftTag" onclick="toggleFinal34()">'+(post.again?'返回后日谈':'再次选择结局')+'</button>':'')
 }
 function lifeCalendar(){
  if(town().pending)return encounter()
  if(resting())return hospital()
  let d=today()
- pop('生活日历','<p>第 '+d+' 天。保留最后的感情选择。照常出勤会在工作日自动打卡，每次 1 行动点、对应经验 +5。双重身份默认打卡上班，可另选同时上课。选择不打卡会累计缺勤，住院或被辞退时暂停。行动点不结转。</p><small>下次发薪 · 第 '+(31+30*life().paid)+' 天　年末 · 第 '+(360*(1+Math.floor(d/360)))+' 天</small>'+[...new Set([1,7,30-d%30,31+30*life().paid-d])].map(n=>cityButton('照常出勤 · '+n+' 天 · 至第 '+(d+n)+' 天','advanceCity('+n+')')).join('')+(!life().graduated&&life().dual&&!life().student&&!daily().out?[1,7].map(n=>cityButton('上班并上课 · '+n+' 天 · 每个工作日各 1 点','advanceCity('+n+',2)',g.ap<Number(dueClass29())+Number(dueShift()))).join(''):'')+cityButton('度过今天 · 不补打卡','advanceCity(1,false)')+cityButton('返回结局选择','render()'))
+ pop('生活日历','<p>第 '+d+' 天。'+(g.arc.after34&&!g.arc.after34.again?'跳过这些天的后日谈，关系和资产保留。':'保留最后的感情选择。')+'照常出勤会在工作日自动打卡，每次 1 行动点、对应经验 +5。双重身份默认打卡上班，可另选同时上课。选择不打卡会累计缺勤，住院或被辞退时暂停。行动点不结转。</p><small>下次发薪 · 第 '+(31+30*life().paid)+' 天　年末 · 第 '+(360*(1+Math.floor(d/360)))+' 天</small>'+[...new Set([1,7,30-d%30,31+30*life().paid-d])].map(n=>cityButton('照常出勤 · '+n+' 天 · 至第 '+(d+n)+' 天','advanceCity('+n+')')).join('')+(!life().graduated&&life().dual&&!life().student&&!daily().out?[1,7].map(n=>cityButton('上班并上课 · '+n+' 天 · 每个工作日各 1 点','advanceCity('+n+',2)',g.ap<Number(dueClass29())+Number(dueShift()))).join(''):'')+cityButton('度过今天 · 不补打卡','advanceCity(1,false)')+cityButton(g.arc.after34&&!g.arc.after34.again?'返回后日谈':'返回结局选择','render()'))
 }
 function advanceCity(n,work=true){
  if(resting())return hospital()
@@ -84,8 +86,8 @@ function advanceCity(n,work=true){
  if(work===2&&!life().student&&dueClass29())attendance(true,true)
  if(resting())break
  finalizeShift()
- p.log.push({t:p.t,event:'城市生活',k:null,rest:true,txt:'保留结局选择',story:'第 '+p.t+' 天 · '+([life().attend&&!life().student?'已出勤':'',life().classDay===today()?'已上课':''].filter(Boolean).join(' · ')||(isWeekday()?'未打卡':'休息日')),out:'',echo:'',inner:'',notes:town().book.filter(b=>b.day===p.t).map(b=>b.msg),actions:p.spent.slice(),singleAP:true,moves:p.moves,delta:[0,0,0,0,0]})
- p.t++;p.ap=5;p.spent=[];p.moves={};delete p.startValues
+ p.log.push({t:p.t,event:'城市生活',k:null,rest:true,txt:g.arc.after34&&!g.arc.after34.again?'继续生活':'保留结局选择',story:'第 '+p.t+' 天 · '+([life().attend&&!life().student?'已出勤':'',life().classDay===today()?'已上课':''].filter(Boolean).join(' · ')||(isWeekday()?'未打卡':'休息日')),out:'',echo:'',inner:'',notes:town().book.filter(b=>b.day===p.t).map(b=>b.msg),actions:p.spent.slice(),singleAP:true,moves:p.moves,delta:[0,0,0,0,0]})
+ p.t++;p.ap=5;p.spent=[];p.moves={};p.extra='';delete p.startValues;delete p.arc.activity
  onDay()
  if(!wasOut&&daily().out||resting()||!wasGrad&&life().graduated)break
  }

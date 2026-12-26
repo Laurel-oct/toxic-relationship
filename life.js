@@ -19,7 +19,7 @@ function life(p=g){
  let job=p.job||'',study=/学生|在读|本科生|研究生|硕士生|博士生|[大研博][一二三四五1-5]/.test(job)
  let work=/职员|兼职|实习|上班|工程师|设计师|演员|专员|老师|教师|雇员|公司|助理|员工|经理/.test(job)
  let student=study&&!work
- z.life={student,dual:(study&&work)||!!z.students[0],rank:0,xp:0,work:0,points:skills.map(()=>0),ledger:[],last:0,paid:Math.floor((Math.max(1,p.t)-1)/30),costume:-1,opening:p.t>1||p.done||p.log.length||z.book.length?3280:5000}
+ z.life={student,dual:(study&&work)||!!z.students[0],rank:0,xp:0,work:0,points:skills.map(()=>0),ledger:[],last:0,paid:Math.floor((Math.max(1,p.t)-1)/30),costume:-1,opening:p.t>1||p.done||p.log.length||z.book.length?3280:100000}
  let l=z.life
  if(l.opening===3280)z.cash-=(p.rose?.owned||[]).reduce((s,i)=>s+([0,360,580,820][i]||0),0)
  }
@@ -37,7 +37,7 @@ function assignment(){
 function balance(){let l=life();return l.opening+town().cash}
 function walletCity(){
  let l=life()
- pop('钱包 · ¥'+balance(),wages25()+cityButton('查看学业与职业','career()')+cityButton('返回手机','mobile()')+l.ledger.map(x=>'<div class="line">第 '+x.day+' 天　'+esc(x.label)+'　'+(x.amount>0?'+':'−')+'¥'+Math.abs(x.amount)+'</div>').join(''))
+ pop('钱包 · '+money(balance()),walletPanel34()+wages25()+cityButton('查看学业与职业','career()')+cityButton('返回手机','mobile()')+l.ledger.map(x=>'<div class="line">第 '+x.day+' 天　'+esc(x.label)+'　'+(x.amount>0?'+':'−')+'¥'+Math.abs(x.amount)+'</div>').join(''))
 }
 function permanent(i){return Math.min(100,town().base[i]+bonus(g.job,i)+town().gain[i])}
 function outfit(){return [g.rose?.wear||0,life().costume].filter(x=>x>=0)}
@@ -51,7 +51,7 @@ function career(){
  if(resting())return hospital()
  if(daily().out)return hiring()
  let l=life()
- pop(assignment(),schoolPanel31()+'<p>'+esc(g.job)+' · '+jobTitle()+'　'+incomeLine30()+'</p><small>周一至周五在大厅或本页打卡，上课和工位出勤各需 1 行动点，对应经验 +5。兼职不算出勤。</small>'+careerStatus()+
+ pop(assignment(),schoolPanel31()+'<p>'+esc(g.job)+' · '+jobTitle()+'　'+incomeLine30()+'</p><small>周一至周五在大厅或本页打卡，上课和工位出勤各需 1 行动点，对应经验 +5。兼职不算出勤。</small>'+bonusPanel34()+careerStatus()+
   promotionView()+careerDrills()+personalMenu()+'<h3>职业技能</h3><div class="nine">'+techniques.map((s,j)=>'<span>'+s+' '+l.points[j]+'</span>').join('')+'</div><p>'+assetName('flat')+'　/　'+assetName('car')+'</p>'+assetButtons()+calendarButton()+cityButton('查看钱包','walletCity()')+cityButton('查看兼职','jobsBoard()')+cityButton('返回地图','cityMap()'))
 }
 function shop(tab=0){
@@ -233,10 +233,13 @@ function validLife(p){
  if(l?.edition===31&&(typeof l.graduated!=='boolean'||typeof l.fullTime!=='boolean'||l.fullTime&&(!l.graduated||l.student||p.city.daily?.out||l.rank<1)||!l.fullTime&&l.rank>=1))return false
  if(l?.edition>=29&&(!seq(l.edu,2)||l.edu.length!==2+p.npc.length||!validNum(l.classDay,p.t+(z.daily?.offset||0))))return false
  let maxDay=p.t+(z.daily?.offset||0)
+ if(l?.deposit34!=null&&!validNum(l.deposit34,Number.MAX_SAFE_INTEGER))return false
+ const week=l?.pay34
+ if(week&&(!validNum(week.week,Math.ceil(maxDay/7))||!validNum(week.days,5)||!validNum(week.last,maxDay)||!validNum(week.closed,maxDay)))return false
  if(l?.edition===31&&!validPaper31(l,maxDay))return false
  let keyed=(a,fn)=>!a||typeof a==='object'&&Object.entries(a).every(([k,v])=>fn(k,v))
  if(l&&(!['flat','car'].every(k=>l[k]===undefined||validNum(l[k],5))||!['atHome','rewarded','drilled','visitDay','driveDay','club0','club1','club2'].every(k=>l[k]===undefined||validNum(l[k],maxDay))||!keyed(l.memories,(k,v)=>/^e(?:0[0-5][0-9ab]|1[0-5][01])[01]$/.test(k)&&+k[2]<=p.npc.length&&validNum(v,maxDay))||!keyed(l.visits,(k,v)=>/^e[01][0-5][0-5]?$/.test(k)&&validNum(v,maxDay))))return false
- if(l&&(!seq(l.points,1000000)||l.points.length!==9||!validNum(l.rank,l.edition>=25?10:6)||!validNum(l.xp,10000000)||!validNum(l.work,500000)||![5000,3280].includes(l.opening)||!validNum(l.paid,100000)||!validNum(l.last,p.t)||!(l.costume===-1||validNum(l.costume,goods.length-1)&&isDress25(l.costume)&&p.rose?.owned?.includes(l.costume))||!Array.isArray(l.ledger)||!l.ledger.every(x=>validNum(x?.day,maxDay)&&Number.isSafeInteger(x.amount)&&typeof x.label==='string')||l.worn&&!seq(l.worn,goods.length-1)))return false
+ if(l&&(!seq(l.points,1000000)||l.points.length!==9||!validNum(l.rank,l.edition>=25?10:6)||!validNum(l.xp,10000000)||!validNum(l.work,500000)||![100000,5000,3280].includes(l.opening)||!validNum(l.paid,100000)||!validNum(l.last,p.t)||!(l.costume===-1||validNum(l.costume,goods.length-1)&&isDress25(l.costume)&&p.rose?.owned?.includes(l.costume))||!Array.isArray(l.ledger)||!l.ledger.every(x=>validNum(x?.day,maxDay)&&Number.isSafeInteger(x.amount)&&typeof x.label==='string')||l.worn&&!seq(l.worn,goods.length-1)))return false
  return (!z.chat||Array.isArray(z.chat)&&z.chat.every(x=>x&&validNum(x.day,maxDay)&&validNum(x.i,p.npc.length)&&strings([x.line,x.reply,x.after])))&&keyed(z.calls,(k,v)=>/^[0-5]$/.test(k)&&validNum(v,maxDay))&&keyed(z.privateCount,(k,v)=>/^[0-8]-[0-5]$/.test(k)&&validNum(v,100000))
 }
 
@@ -264,3 +267,19 @@ function encore32(d,i,m){
  let lead=r.ex?'分开后又见面，'+who32(i)+'还是留了你习惯坐的那一边。':m?'你和'+who32(i)+'避开人群，绕到安静的一侧。':who32(i)+'比你早到了十分钟。'
  return {title:'后来那天',line:lead+x[0],opts:[x[1],x[4]],out:[x[2],x[5]],reply:[x[3],x[6]],answers:x.slice(7),collect:!m&&visited(d,i)&&!z.dates?.[d+'-'+i]?.keepsake,encore:true}
 }
+
+function walletPanel34(){
+ const l=life(),cash=balance(),reserve=l.deposit34||0,need=(l.flat?0:realty[1][1])+(l.car?0:motors[1][1]),gap=cash-need
+ const transfer=(n,txt)=>cityButton(txt+' '+money(Math.abs(n)),'deposit34('+n+')',g.end!=null||!n||(n>0?n>cash:-n>reserve))
+ return '<div class="row"><b>存款 '+money(reserve)+'</b><span>现金与存款合计 '+money(cash+reserve)+'</span></div><small>存取免费，不消耗行动点。购物仅使用钱包余额。</small><div class="bank34">'+transfer(5000,'存入')+transfer(10000,'存入')+transfer(-5000,'取出')+transfer(-reserve,'全部取出')+'</div>'+
+ (need?'<p>购齐入门房车还需 '+money(need)+'。'+(gap>=0?'买完钱包可剩 '+money(gap):'钱包还差 '+money(-gap))+'。</p>':'<p>已拥有住房和车辆。</p>')+
+ '<div class="bank34">'+cityButton('房产','market(\'flat\')')+cityButton('车辆','market(\'car\')')+'</div>'+bonusPanel34()
+}
+function deposit34(amount){
+ const l=life(),current=l.deposit34||0
+ if(g.end!=null||town().pending||!Number.isSafeInteger(amount)||!amount||(amount>0?balance()<amount:current< -amount))return
+ l.deposit34=current+amount
+ post(-amount,amount>0?'转入存款':'取回存款')
+ lobby();walletCity()
+}
+

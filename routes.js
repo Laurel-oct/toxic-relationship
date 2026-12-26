@@ -79,16 +79,37 @@ function world32(){
  else if(d===25)feed32(2,'明晚之前，所有稿子都压在我这里。再给那个人一天时间，自己来认。')
  if(d===a.span-1&&a.ticket>=0)recordChat(a.ticket,'公映夜','', '我带着那张票来了。')
 }
+function continue34(){
+ if(g.end==null||!g.done||!g.arc)return
+ if(town().pending)return encounter()
+ if(resting())return hospital()
+ const last=g.log.at(-1)
+ collect(g)
+ last.ending34=g.end
+ last.coda34=g.coda||ends[g.end][1]
+ last.notes.push('达成结局 · '+ends[g.end][0])
+ g.arc.after34={turn:g.t,id:g.end,again:false}
+ delete g.end;delete g.finalName;delete g.coda
+ next()
+}
+function toggleFinal34(){
+ const a=g.arc
+ if(!a.after34||g.done||g.end!=null)return
+ if(town().pending)return encounter()
+ if(resting())return hospital()
+ a.after34.again=!a.after34.again
+ g.extra='';build32();render()
+}
 function next(){
  if(town().pending)return encounter()
  if(g.t&&resting())return hospital()
  if(g.t&&!g.done||g.end!=null)return
  const p=g;p.t++;p.done=false;p.moves={};p.spent=[];p.ap=5;p.extra='';delete p.startValues;delete p.arc.activity
  p.cat=0;p.c=(p.t-1)%7;p.mode=p.m[0];p.trigger='';p.quote=''
- onDay();followCrew32();world32();build32();lobby()
+ onDay();if(!p.arc.after34){followCrew32();world32()}build32();lobby()
 }
 function refresh32(){
- if(!g.done&&g.arc.scene&&['opening','final','cost','crisis','guest','press','answer','author','show','duet'].includes(g.arc.scene.key))build32()
+ if(!g.done&&g.arc.scene&&(g.arc.after34||['opening','final','cost','crisis','guest','press','answer','author','show','duet'].includes(g.arc.scene.key)))build32()
 }
 function breakup32(i){
  let a=g.arc,r=a.roles[i]
@@ -130,7 +151,7 @@ function close32(s,k,ready){
  if(id===1)breakup32(i)
  }}
  g.end=id;g.finalName=who32(i)
- let detail=outcome32('show',['散场前兑现的约定，被写在了票根上。','日历上多了一个明年的日期。','台上那排名字留在了最后一张照片里。','那张被戳破的节目单还夹在包里。'])
+ let detail=a.after34?'上次的结局是「'+ends[a.after34.id][0]+'」。这一次，你在第 '+today()+' 天给出了新的答案。':outcome32('show',['散场前兑现的约定，被写在了票根上。','日历上多了一个明年的日期。','台上那排名字留在了最后一张照片里。','那张被戳破的节目单还夹在包里。'])
  g.coda=detail+'\n\n'+ends[id][1].replaceAll('@n',g.finalName)+(r.wounds&&[0,3,8,10,11,12,13].includes(id)?'\n\n你们都没再提那 '+r.wounds+' 次争执。手机换过，聊天记录却一次也没丢。':'')
  collect(g)
 }
@@ -175,7 +196,7 @@ function crew32(i){
 }
 function archive32(){
  let a=g.arc
- pop('展场群聊 · 失物招领','<small>距公映还有 '+Math.max(0,a.span-run32()-1)+' 回合</small>'+a.crew.map((r,i)=>cityButton(r.name+' · '+(r.favor?'已回复':run32()>=a.span-2?'查看档案':'有事找你'),'crew32('+i+')')).join('')+a.feed.slice().reverse().map(x=>'<div class="letter"><small>第 '+x.day+' 天 · '+esc(a.crew[x.id].name)+'</small><p>'+esc(x.line)+'</p></div>').join('')+cityButton('手机','mobile()'))
+ pop('展场群聊 · 失物招领','<small>'+(a.after34?'公映结束 · 展场留档':'距公映还有 '+Math.max(0,a.span-run32()-1)+' 回合')+'</small>'+a.crew.map((r,i)=>cityButton(r.name+' · '+(r.favor?'已回复':run32()>=a.span-2?'查看档案':'有事找你'),'crew32('+i+')')).join('')+a.feed.slice().reverse().map(x=>'<div class="letter"><small>第 '+x.day+' 天 · '+esc(a.crew[x.id].name)+'</small><p>'+esc(x.line)+'</p></div>').join('')+cityButton('手机','mobile()'))
 }
 function peopleView(i=0){
  let a=g.arc
@@ -198,7 +219,7 @@ function network32(){
 function target32(i){
  if(!g.arc.roles[i]?.male||g.end!=null||town().pending)return
  g.arc.focus=i
- if(!g.done&&run32()>2&&(!g.extra||isFinal32())){if(isFinal32())g.extra='';build32()}
+ if(!g.done&&(g.arc.after34||run32()>2)&&(!g.extra||isFinal32())){if(isFinal32())g.extra='';build32()}
  lobby();relation32(i)
 }
 function relation32(i){
@@ -273,18 +294,19 @@ function render(){
  let main=''
  if(p.done){
  main='<section class="result32"><small>你的回应</small><h3>'+esc(l.txt)+'</h3>'+amounts32(l.actual||[])+'<p>'+esc(l.out)+'</p></section>'
- if(ended)main+='<div class="line"><small>已点亮 · '+esc(p.finalName||p.him)+'</small><h2>'+esc(ends[p.end][0])+'</h2><p>'+esc(p.coda||ends[p.end][1])+'</p><button class="outline" onclick="album()">结局图鉴</button> <button class="primary" onclick="home()">返回标题</button></div>'
+ if(ended)main+='<div class="line"><small>已点亮 · '+esc(p.finalName||p.him)+'</small><h2>'+esc(ends[p.end][0])+'</h2><p>'+esc(p.coda||ends[p.end][1])+'</p><p><button class="primary" onclick="continue34()">继续当前游戏</button></p><small>保留关系、资产和已收集的结局，从明天开始后日谈。之后仍能选择其他结局。</small><p><button class="outline" onclick="album()">结局图鉴</button> <button class="outline" onclick="home()">返回标题</button></p></div>'
  else main+='<button class="primary" onclick="next()">下一天</button> <button class="outline" onclick="network32()">查看关系</button>'
  }else{
  let route=s.key==='final'?'<div class="final32"><b>这次见谁</b>'+men32().map(i=>'<button aria-pressed="'+(i===s.i)+'" onclick="target32('+i+');render()">'+esc(who32(i))+' · '+town().links[i][0]+'</button>').join('')+'</div>':''
  main=route+'<div class="choices32"><div class="row"><b>你的选择</b><small>不消耗行动点 · 选择后结束今天</small></div><div class="grid">'+s.opts.map((o,j)=>choice32(s,j,'choose('+j+')')).join('')+'</div></div><details><summary>自填对白</summary><label>选择与对白一致的行动<select id="intent32" onchange="custom32()">'+s.opts.map((o,k)=>'<option value="'+k+'">'+'ABCD'[k]+'　'+esc(o.say)+'</option>').join('')+'</select></label><input id="free" maxlength="250" oninput="custom32()" placeholder="写下你想说的话"><div id="manualPreview"></div><button class="outline" onclick="choose(4)">按所选行动回应</button></details><div class="tools">'+acts.map((q,i)=>activityButton(i)).join('')+'<button onclick="longform()">长篇联写</button></div>'+p.spent.map(i=>activityCard(p,i)).join('')
  }
- screen('<div class="play play32"><div class="row"><div class="tools"><button onclick="lobby()">返回大厅</button><button onclick="network32()">感情关系</button><button onclick="peopleView()">主控档案</button><button onclick="mobile()">手机</button><button onclick="historyView()">手记</button><button onclick="slots()">存档</button><button onclick="album()">结局图鉴</button>'+calendarButton()+'</div><small>行动点 '+p.ap+' / 5</small></div><div class="scene"><small class="chapter32">'+esc(p.world)+'　/　'+stage32()+'　'+Math.min(run32(),a.span)+' / '+a.span+'</small><h2>'+esc(p.event)+'</h2>'+flow32()+'<div class="story">'+esc(p.extra||p.story)+'</div>'+main+'<details><summary>情绪与信任</summary>'+stats()+vitals()+'</details></div></div>',1,.18)
+ screen('<div class="play play32"><div class="row"><div class="tools"><button onclick="lobby()">返回大厅</button><button onclick="network32()">感情关系</button><button onclick="peopleView()">主控档案</button><button onclick="mobile()">手机</button><button onclick="historyView()">手记</button><button onclick="slots()">存档</button><button onclick="album()">结局图鉴</button>'+calendarButton()+'</div><small>行动点 '+p.ap+' / 5</small></div><div class="scene"><small class="chapter32">'+esc(p.world)+'　/　'+chapterLabel34()+'</small><h2>'+esc(p.event)+'</h2>'+flow32()+'<div class="story">'+esc(p.extra||p.story)+'</div>'+main+'<details><summary>情绪与信任</summary>'+stats()+vitals()+'</details></div></div>',1,.18)
  storyArt();if(p.done)document.querySelector('.result32')?.scrollIntoView({block:'center'})
 }
 function validArc32(p){
  let a=p.arc
  if(!a)return true
+ if(a.after34!=null&&(!validNum(a.after34.id,ends.length-1)||!validNum(a.after34.turn,p.t-1)||!a.after34.turn||typeof a.after34.again!=='boolean'))return false
  let ok=i=>validNum(i,p.npc.length)
  return p.npc.length<=5&&Array.isArray(a.roles)&&a.roles.length===p.npc.length+1&&a.roles.every((r,i)=>r&&validNum(r.age,50)&&r.age>=18&&typeof r.kind==='string'&&typeof r.tie==='string'&&attach.slice(0,3).includes(r.style)&&validNum(r.type,9)&&ok(r.origin)&&typeof r.male==='boolean'&&r.male===(i===0||rival(p,i-1)?.sex==='男')&&[r.trust,r.need].every(x=>validNum(x,100)))&&ok(a.focus)&&a.roles[a.focus].male&&(a.partner===-1||ok(a.partner)&&a.roles[a.partner].male)&&[14,28].includes(a.span)&&validNum(a.start,p.t+1)&&a.start>0&&Array.isArray(a.crew)&&a.crew.length===3&&a.crew.every(x=>strings([x.name,x.role,x.goal])&&validNum(x.f,100))&&Array.isArray(a.history)&&Array.isArray(a.feed)&&Array.isArray(a.evidence)&&a.events&&typeof a.events==='object'&&(a.scene==null?p.done:ok(a.scene.i)&&a.roles[a.scene.i].male&&ok(a.scene.rival)&&(a.scene.other===-1||ok(a.scene.other))&&Array.isArray(a.scene.opts)&&a.scene.opts.length===4&&a.scene.opts.every(o=>strings([o.fx,o.say,o.out,o.action])))
 }

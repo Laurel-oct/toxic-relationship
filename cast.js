@@ -45,6 +45,8 @@ function drawExtras32(){
  html+=leadHead33(k+1)+f('Name','姓名')+f('Age','年龄 · 18–50')+f('Job','身份')+f('Degree','学历 / 在读学段',degreeOptions29)+f('Tone','表面性格')+f('Style','依恋模式',attach.slice(0,3))+f('Tie','与你的关系',leadTies32)+f('Type','行为方向',types)+'</div></details>'
  }
  $('extra32').innerHTML=html
+ $('extra32').querySelectorAll('input[id],select[id]').forEach(attachDie34)
+ updateExtraBounds34()
 }
 function shuffleExtra32(k){rememberExtras32();let x=newExtra32(k);x.id=extras32[k].id;extras32[k]=x;drawExtras32()}
 function ensureRivals32(stored={}){
@@ -56,6 +58,7 @@ function ensureRivals32(stored={}){
  if(w===0&&/同学|大学生/.test(val('n'+j+'1'))&&+val('rAge32'+j)>22)$('rAge32'+j).value=21
  let a=$('target32'+j),old=Number(stored[a.id]||a.value||0)
  a.innerHTML=Array.from({length:leadCount32},(_,i)=>'<option value="'+i+'" '+(i===old?'selected':'')+'>意中人'+'一二三'[i]+'</option>').join('')
+ for(const key of ['target32','rAge32','rStyle32'])attachDie34($(key+j))
  draftView(j);syncMotive32(j,stored['n'+j+'5'])
  }
 }

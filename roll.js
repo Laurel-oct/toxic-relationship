@@ -58,9 +58,11 @@ const pools={
  ties:'旧识 共同好友 邻居 朋友的朋友 偶尔联系的熟人 从小认识的朋友 兴趣相投的朋友 刚认识的伙伴 点头之交 曾经的搭档'
 }
 const jobs=['','摄影师 插画师 咖啡师 花艺师 独立设计师 调香师 建筑师 图书编辑 烘焙师 律师 宠物医生 旅行作者 国家级运动员 舞蹈演员','演员 歌手 编剧 化妆师 经纪人 导演 造型师 制片人 音乐制作人 舞者 主持人 舞蹈演员 国际超模 知名导演','产品经理 品牌策划 项目专员 设计师 数据分析师 行政助理 财务专员 研发工程师 市场专员 运营专员 金融分析师 心理咨询师 工程造价师','搭档 新成员 老成员 合作伙伴 朋友 组织者']
+const ageJob34={age:'job',hage:'role',extraAge0:'extraJob0',extraAge1:'extraJob1',rAge320:'n01',rAge321:'n11',rAge322:'n21'}
+const ageFor34=job=>Object.keys(ageJob34).find(a=>ageJob34[a]===job)
 function jobPool(k){
  if(w===0){
- let a=+(val(k==='job'?'age':'hage'))
+ let ageKey=ageFor34(k)||'hage',a=$(ageKey)?+val(ageKey):21
  let list=stages.filter((x,i)=>a>=ranges[i][0]&&a<=ranges[i][1])
  if(!list.length)return words('图书管理员 校友会成员 校园活动策划 校报编辑')
  return list.flatMap(x=>words('建筑系 中文系 计算机系 心理系 音乐系 新闻系 经济系 外语系').map(y=>x+' · '+y))
@@ -68,25 +70,34 @@ function jobPool(k){
  return words(w===4?specials.find(a=>a[0]===val('custom'))?.[1]||jobs[4]:jobs[w])
 }
 function fullName(k){
- let used=['me','him','n00','n10','n20'].map(val).concat(extras32.map(x=>x?.Name),coworkers25.map(x=>x[0]))
+ let used=['me','him','n00','n10','n20','extraName0','extraName1'].filter(k=>$(k)).map(val).concat(extras32.map(x=>x?.Name),coworkers25.map(x=>x[0]))
  if(/^n[012]0$/.test(k)&&drafts[k[1]])k=drafts[k[1]].sex==='男'?'him':'me';const given=words(k==='him'?'以珩 叙 闻舟 时安 清越 景和 予白 砚辞 承远 聿 南屿 京澈 知衡 修言 淮川 亦辰 行简 序言 明野 旭 白 榆深':k==='me'?'知意 温宁 初晴 晚棠 栀夏 时宜 语桐 明舒 映雪 予安 青禾 书妍 以南 月白 若溪 思澄 望舒 南乔 宁 绮 轻舟':'知夏 星野 林溪 乐言 晏 如一 南星 昀 云舒 嘉禾 怀瑾 安然 昭宁 沐言 昕 绪 以澄 听澜 清和')
  return pick(Array.from('沈江许顾林陆陈周徐苏温夏叶乔季程尹宋黎萧秦齐段贺白杨方唐池韩余舒').flatMap(x=>given.map(y=>x+y)).filter(x=>!used.includes(x)))
 }
 function pool(k){
  const el=$(k)
- if(el.tagName==='SELECT')return Array.from(el.options,x=>x.value).filter(x=>x!=='随机')
+ if(el.tagName==='SELECT')return Array.from(el.options).filter(o=>!o.disabled&&o.value!==''&&o.value!=='随机'&&o.value!=='按身份识别').map(o=>o.value)
  if(k==='custom')return specials.map(x=>x[0])
- if(k==='age'||k==='hage')return ints(limits(val(k==='age'?'job':'role')))
- if(k==='job'||k==='role')return jobPool(k)
+ if(ageJob34[k]){
+  const [lo,hi]=limits(val(ageJob34[k]))
+  return hi>=18?ints([Math.max(18,lo),Math.min(50,hi)]):[]
+ }
+ if(k==='job'||k==='role'||/^extraJob\d$/.test(k))return jobPool(k)
+ if(/^extraName\d$/.test(k))return [fullName('him')]
+ if(/^extraTone\d$/.test(k))return words(pools.nature)
  if(k==='me'||k==='him'||/^n\d0$/.test(k))return [fullName(k)]
  if(k==='look')return words('黑色长发 齐肩短发 栗色卷发 高马尾 自然微卷 利落短发 低丸子头').flatMap(x=>words('身形修长 肩背挺拔 身材匀称 骨架纤细 身形健美').map(y=>x+'，'+y))
  if(k==='nick'||k==='call'){let n=val(k==='nick'?'me':'him');return n?[n,n.slice(-2),'阿'+n.slice(-1),'小'+n[0],n.slice(-1).repeat(2)]:['小朋友','同桌','小太阳','月亮']}
- if(/^n\d1$/.test(k))return w===0?words('同系同学 社团成员 隔壁班同学 学生会成员 课题组成员 校友'):jobPool(k)
+ if(/^n\d1$/.test(k)){
+  if(w!==0)return jobPool(k)
+  const age=+val(ageFor34(k))
+  return (age>=18&&age<=22?words('同系同学 社团成员 隔壁班同学 学生会成员 课题组成员 校友'):words('社团指导员 课题组成员 校友 校报编辑 校园活动策划')).concat(jobPool(k))
+ }
  return words(pools[k]||pools[k.endsWith('2')?'vibe':'ties'])
 }
 let countNPC=1
 function setupRoll(){
- $('roller').innerHTML=castControls32()+'<div class="row"><div class="countbar"><span>嫉妒对象</span>'+[1,2,3].map(n=>'<button onclick="setCount('+n+')" aria-pressed="'+(n===countNPC)+'">'+n+'人</button>').join('')+'</div><button class="primary" onclick="rollAll()">'+dieIcon+'随机生成档案</button></div><small>随机档案可直接开局，也能逐人修改。男角可攻略，女角可结盟或竞争。</small><div id="rollNote" role="status"></div>'
+ $('roller').innerHTML=castControls32()+'<div class="row"><div class="countbar"><span>嫉妒对象</span>'+[1,2,3].map(n=>'<button onclick="setCount('+n+')" aria-pressed="'+(n===countNPC)+'">'+n+'人</button>').join('')+'</div><button class="primary" onclick="rollAll()">'+dieIcon+'随机生成档案</button></div><small>点字段旁的骰子可单独随机。男角可攻略，女角可结盟或竞争。</small><div id="rollNote" role="status"></div>'
 }
 function setCount(n){
  rememberExtras32();countNPC=n;setupRoll();syncPortraits()
@@ -99,7 +110,48 @@ function buttonRoll(title,fn){
  let b=document.createElement('button');b.className='die';b.type='button';b.title='随机生成'+title;b.setAttribute('aria-label',b.title);b.innerHTML=dieIcon
  b.onclick=e=>{e.preventDefault();e.stopPropagation();fn()};return b
 }
-function updateAges(){drawSheet()
+// 固定表单和后续插入的人物字段都从这里创建独立的骰子。
+function fieldOwner34(k){
+ if(k==='worldChoice'||k==='custom')return '场景'
+ if(/^extra/.test(k))return leadTitle33(1+Number(k.at(-1)))
+ if(/^n\d\d$/.test(k))return '嫉妒对象 '+'ABC'[k[1]]
+ if(/^(target32|rAge32|rStyle32)/.test(k))return '嫉妒对象 '+'ABC'[k.at(-1)]
+ if(/^edu[234]$/.test(k))return '嫉妒对象 '+'ABC'[Number(k.at(-1))-2]
+ if(['him','hage','role','nature','ha','call','nick','edu1'].includes(k))return leadTitle33(0)
+ if(['rel','pref','meet','meet2'].includes(k))return '关系背景'
+ return '主控'
+}
+function attachDie34(el){
+ const k=el.id,label=el.closest('label')
+ if(!label)return
+ let wrap=label.closest('.fieldwrap'),button
+ if(!wrap){
+  wrap=document.createElement('div');wrap.className='fieldwrap'
+  const title=label.firstChild.textContent.split(' · ')[0]
+  const action=k==='worldChoice'?'场景':fieldOwner34(k)+' · '+title
+  button=buttonRoll(action,k==='worldChoice'?rollScene:()=>rollOne(k))
+  button.setAttribute('aria-controls',k)
+  label.replaceWith(wrap);wrap.append(label,button)
+  if(k==='age'||k==='hage'){
+   const hint=document.createElement('small');hint.id='hint'+k;el.before(hint)
+  }
+  if(ageFor34(k)&&k!=='role'&&k!=='job')el.addEventListener('input',updateExtraBounds34)
+ }else button=wrap.querySelector('.die')
+ if(/^target32/.test(k)){
+  button.disabled=el.options.length<2
+  button.title=button.disabled?'只有一位意中人，已固定':button.getAttribute('aria-label')
+ }
+}
+function updateExtraBounds34(){
+ for(const [age,job] of Object.entries(ageJob34)){
+  if(age==='age'||age==='hage'||!$(age)||!$(job))continue
+  const el=$(age),[lo,hi]=limits(val(job))
+  el.min=Math.max(18,lo);el.max=hi
+  el.title=hi?'可选年龄 '+el.min+'–'+hi+' 岁':'仅支持成年大学阶段'
+ }
+}
+function updateAges(){
+ drawSheet();updateExtraBounds34()
  for(const [age,job] of [['age','job'],['hage','role']]){
  const el=$(age),[lo,hi]=limits(val(job));el.min=Math.max(18,lo);el.max=hi
  $('hint'+age).textContent=hi?' · '+lo+'–'+hi+' 岁':' · 仅限成年大学阶段'
@@ -137,10 +189,21 @@ function rollAge(options,old){
  return pick(young.length?young:older)??options[0]
 }
 function rollOne(k){
- let x=$(k);x.value=(k==='age'||k==='hage'?rollAge:diffPick)(pool(k),x.value);if(['job','role'].includes(k))updateAges();if(k==='custom')syncScene()
- if(/^n\d5$/.test(k))hintCast32(+k[1]);$('err').textContent=''
+ const el=$(k),options=pool(k)
+ if(!options.length){
+  $('err').textContent=fieldOwner34(k)+'的身份没有可选的成年年龄，请先调整身份。'
+  return
+ }
+ el.value=(ageJob34[k]?rollAge:diffPick)(options,el.value)
+ if(k==='job'||k==='role')updateAges()
+ else if(ageFor34(k))updateExtraBounds34()
+ if(k==='custom')syncScene()
+ if(/^n\d5$/.test(k))hintCast32(+k[1])
+ const extra=k.match(/^extra([A-Za-z]+)(\d)$/)
+ if(extra)extras32[+extra[2]][extra[1]]=el.value
+ $('err').textContent=''
 }
-function world(i,fresh=false){
+function world(i,fresh=false,sceneOnly=false){
  const prev=w,stored={},groups={}
  if(!fresh&&$('me')){
  for(const el of $('form').querySelectorAll('input[id],select'))stored[el.id]=el.value
@@ -150,10 +213,8 @@ function world(i,fresh=false){
  $('form').insertAdjacentHTML('afterbegin','<div class="row" style="margin:16px 0"><small>保留当前场景</small><button class="outline" onclick="rollAll(true)">随机其余档案</button></div>')
  const fields=[...$('form').querySelectorAll('input[id],select')]
  for(let el of fields){
- let label=el.closest('label'),k=el.id,wrap=document.createElement('div'),title=label.firstChild.textContent
- wrap.className='fieldwrap';label.replaceWith(wrap);wrap.append(label,buttonRoll(title,()=>rollOne(k)))
- if(k in stored)el.value=stored[k]
- if(k==='age'||k==='hage'){let hint=document.createElement('small');hint.id='hint'+k;el.before(hint)}
+ attachDie34(el)
+ if(el.id in stored)el.value=stored[el.id]
  }
  for(const k of ['why','types']){
  let items=[...document.querySelectorAll('[name='+k+']')],summary=items[0].closest('details').querySelector('summary')
@@ -163,16 +224,25 @@ function world(i,fresh=false){
  multiLabel(k)
  }
  for(let k of ['job','role'])$(k).oninput=updateAges
- if(prev!==i&&stored.me!==undefined){
+ if(!sceneOnly&&prev!==i&&stored.me!==undefined){
  for(let k of ['job','role','n01','n11','n21'])if(roles[prev].includes(stored[k])||stored[k]==='研二 · 社团负责人')$(k).value=pick(jobPool(k))
  }
- ensureRivals32(stored);showNPC();drawExtras32();updateAges();syncPortraits()
+ ensureRivals32(stored);showNPC();drawExtras32()
+ if(sceneOnly){
+  for(const [key,value] of Object.entries(stored))if(key!=='custom'&&$(key))$(key).value=value
+  for(let j=0;j<countNPC;j++)hintCast32(j)
+ }
+ updateAges();syncPortraits()
  $('rollNote').textContent='';syncScene()
 }
 function rollScene(){
  let scene=diffPick([...worlds.slice(0,4),...specials.map(x=>x[0])],w===4?val('custom'):worlds[w])
- let i=worlds.indexOf(scene);world(i<0?4:i)
- if(i<0){$('custom').value=scene;for(let k of ['job','role'])$(k).value=pick(jobPool(k));updateAges()}
+ const i=worlds.indexOf(scene),keep=!!$('me')
+ world(i<0?4:i,false,keep)
+ if(i<0){
+  $('custom').value=scene
+  if(!keep){for(let k of ['job','role'])$(k).value=pick(jobPool(k));updateAges()}
+ }
  syncScene()
  $('rollNote').textContent='场景 · '+scene
 }

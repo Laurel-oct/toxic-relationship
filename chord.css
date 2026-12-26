@@ -5,7 +5,25 @@ body,button,small,.story{overflow-wrap:anywhere}
 .castBar .countbar{flex-wrap:wrap}
 #form input,#form select,.fieldwrap,.fieldwrap label,.grid>*{min-width:0;max-width:100%}
 #form .born32{grid-template-columns:repeat(5,minmax(0,1fr))}
-.born32 button:last-child{outline:1px solid #d8a3b9}
+#form .stat34{display:flex;align-items:center;gap:2px;min-width:0;background:#fff5fa08;border:1px solid #ffc1d02b;border-radius:12px;padding:3px}
+#form .stat34:has([aria-pressed=true]){border-color:var(--pink);background:#78415d}
+#form .stat34 .pin34{flex:1;min-width:0;padding:6px 0;line-height:1.5;white-space:nowrap}
+#form .stat34 .pin34 small{font-size:12px;color:#dcc2d0}
+#form .stat34 .die{width:36px;height:40px;min-height:0;padding:0;display:grid;place-items:center}
+#form .stat34 .die svg{width:20px;height:20px}
+#form .fieldwrap .die,.panel>.fieldwrap .die{display:grid;place-items:center}
+#form .fieldwrap>label{padding-inline:0}
+#form .fieldwrap select{min-width:0;text-overflow:ellipsis}
+#form .target32 .fieldwrap:has(.die:disabled) .die{cursor:default}
+#form .fieldwrap .die:disabled:hover{transform:none}
+.panel>.fieldwrap{margin:8px 0 15px}
+@media(min-width:681px) and (max-width:789px){#form .born32{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){
+ #form #attrGrid{padding:10px}
+ #form .born32{gap:5px}
+ #form .stat34 .die{width:32px;height:36px}
+ #form .stat34 .pin34{font-size:13px}
+}
 .castRecap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .castRecap>div{background:#ffffff08;border-radius:12px;padding:10px}
 .castRecap .fpic{float:left;margin:0 12px 5px 0!important}
@@ -117,3 +135,14 @@ dialog button.way{white-space:pre-line;line-height:1.65}
  .leadFields33 label{font-size:13px}
  #lookbook33 .faces button{font-size:12px}
 }
+
+.ledger button.wallet34{font:inherit;padding:0;border-radius:6px;text-align:center}
+.ledger button.wallet34:focus-visible{outline:1px solid var(--pink)}
+.ledger button.wallet34 strong{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#fac6d378}
+.weekly34{padding:14px 15px;border:1px solid var(--line);border-radius:14px;margin:14px auto;background:#ffffff07}
+.weekly34 .row{flex-wrap:wrap}
+.weekly34 progress{width:100%;accent-color:var(--pink);height:10px}
+.weekly34 small{display:block;margin-top:6px}
+.bank34{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 12px}
+.bank34 button.way{margin:0;width:100%;padding:9px 5px;min-width:0}
+

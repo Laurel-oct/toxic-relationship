@@ -2,7 +2,7 @@
 const isRival32=i=>g.arc.roles[i].kind.startsWith('嫉妒')
 const who32=i=>nameAt(g,i+1)
 const run32=()=>Math.max(1,g.t-g.arc.start+1)
-const isFinal32=()=>g.arc?run32()>=g.arc.span:g.t>=71
+const isFinal32=()=>g.arc?!!g.arc.after34||run32()>=g.arc.span:g.t>=71
 const mate32=i=>g.arc.partner===i
 const maxJealous32=()=>Math.max(...town().links.map(l=>l[2]))
 function canLove32(i){
@@ -243,7 +243,8 @@ function build32(){
  const base=['opening','receipt','rival','guest','origin','duet','press','crisis','answer','cost','small','author','show','final']
  const full=['opening','receipt','rival','guest','origin','duet','press','crisis','answer','small','small','rival','small','small','small','small','rival','small','small','small','small','cost','small','small','small','author','show','final']
  let key=(a.span===14?base:full)[d-1]||'final',page
- if(isFinal32())page=finale32(c)
+ if(a.after34){key='after';page=a.after34.again?postFinal34(c):afterPage34(c)}
+ else if(isFinal32())page=finale32(c)
  else if(key==='rival'){
  const j=all.find(j=>!past32('rival'+j)&&!Object.values(a.events).some(e=>e.title===rivalry32(j).title))
  if(j!=null)page=rivalry32(j);else key='small'
@@ -264,6 +265,69 @@ function build32(){
  if(v.last===g.t-1&&v.lastEffect==='hurt'&&!page.body.startsWith('分开'))page.body=who32(page.i)+'先把手里的东西放下。「昨天你说的那句，我还没过去。」\n\n'+page.body
  }
  a.scene=page
- g.event=page.title;g.story=page.body;g.opts=page.opts.map(o=>o.say);g.echo=a.feed.at(-1)?.line||''
+ g.event=page.title;g.story=page.body;g.opts=page.opts.map(o=>o.say);g.echo=a.after34?'':a.feed.at(-1)?.line||''
  g.nid=page.i-1;g.n=g.nid>=0?g.npc[g.nid]:null;g.confirm=false
 }
+
+function chapterLabel34(){
+ const a=g.arc,post=a.after34
+ if(post)return post.again?'新的选择':'后日谈 · 第 '+(g.t-post.turn)+' 天'
+ return stage32()+' · '+Math.min(run32(),a.span)+' / '+a.span
+}
+function postFinal34(c){
+ const s=finale32(c),p=g.arc.partner
+ s.title='说完这句以后'
+ s.body=c.n+'把你约到老电影院。散场铃坏了，灯亮了两次，谁都没动。\n\n「上回我把你的回答记得太牢，后来你改了主意，我却一直装作没听见。」他把手机调成静音。「你今天想怎么说？」\n\n'+(p>=0&&p!==c.i?'你正在与'+who32(p)+'交往。选择他之前，你会先结束现在的感情。':'门外是末班车的灯。你还来得及回去。')
+ s.opts[0].out=canLove32(c.i)?'他坐到你身侧。这回他没有按录音，只握住了你的手。':'「明天呢？」问出这三个字，他摇了摇头。「算了，我现在还不敢信。」'
+ s.opts[1].out='你把座椅扶手放回原位。他目送你走进最后一节车厢。'
+ s.opts[2].out='他看着末班车开远。「那我们走回去，绕远一点。」'
+ return s
+}
+// 用手记确定阅读顺序，同一天切换人物或读档不会重抽故事。
+function afterPage34(c){
+ const post=g.arc.after34,l=life(),prior=g.log[post.turn-1]
+ if(g.t===post.turn+1){
+  const line=mate32(c.i)?'「我昨天几乎没睡。你答应得太快了，我总觉得早上一醒来，你会说你反悔了。」':c.r.ex?'「我练了一路怎么跟你打招呼。以前我连门都不用敲。」':g.arc.partner>=0?'「我知道你选了谁。昨天想了一夜，还是不想把你从置顶里撤下来。」':'「我删了三次你的号码，早上买咖啡的时候，还是顺手报了你的会员号。」'
+  return scene32(c,'morning34','醒来以后','昨晚，你说「'+(prior?.txt||ends[post.id][0])+'」。\n\n街角的早餐店刚开门，@n手里捏着一张取餐单，纸边被指腹捻得发黑。\n\n'+line,
+   '拉开身边的椅子，「这次换我等你吃完。」|他点的那份已经冷透了。他又排了一次队，回来的时候端着两碗热粥。|好感+7 信任+5 心情+4',
+   '「昨晚回去以后，最想听我说什么？」|他把纸条翻过来。背面全是同一句话，最下面那行写着「明天见」。|暧昧+6 依赖+5 真心+3',
+   '「你肯定我今天还会来？」先走到街对面|他在红灯那头拨通了电话。你听见倒计时的声音，也听见他小声说「回头」。|执着+4 依赖+7 信任-4',
+   '把取餐单压在杯子底下，「今天我想自己过。」|他点点头。这天再也没有新消息。睡前，你第一次没有去看他的在线时间。|依赖-5 不安-4 心情+6')
+ }
+ const chapters=[
+ ['地址簿第一行',l.flat?'搬进新家的第一周，门卫来核对紧急联系人。@n替你扶着门，手里还拿着那束来不及拆封的花。':'物业来更新住户档案。@n正帮你把一箱旧书搬下楼，听见「紧急联系人」几个字，突然停在楼梯拐角。',
+ '问他愿不愿意留一个能随时接通的号码|他报出一串陌生数字。「这张卡没给过别人。我怕有时候找不到你，也怕你找不到我。」|好感+6 信任+5',
+ '填上@f的名字，再请他进屋喝茶|他一边拆茶包一边问：「她知道你半夜醒来不敢开灯吗？」|好友+5 醋意+2',
+ '让他写，等墨迹干了再问「你算我什么人？」|他在关系一栏写了个家字，笔尖停在那里，纸背洇开一点蓝。|暧昧+7 依赖+5 执着+3',
+ '收回表格，「我会自己填。」|他等你把纸折好才抬起眼。「好，下次要用到我，你直说。」|信任+3 不安-3'],
+ ['三公里以外',l.car?'车送去保养，师傅从副驾底下捡出一张停车票。@n看了一眼，报出那晚你回家的时间。':'夜里打车回家，司机拐进一条你没走过的小路。@n的电话恰好打来，问你还要多久到家。',
+ '「你刚才在等我吗？」|他吸了一口气。「从九点起。每辆车停下来，我都要看一眼。」|好感+5 依赖+6',
+ '「下次想见我，直接约。」|他立刻发来一个日期。半分钟后又添了一句「这周也行」。|信任+6 暧昧+3',
+ '「你还记得我哪一天没回家？」|他说出一个日子。你翻了下日历，正是你们上次吵得最凶的那天。|不安+4 依赖+5 伤害+2',
+ '结束这场盘问，跟@f约明天的早饭|她发来一张刚出炉的面包照片。「现在来吧，明天就不脆了。」|好友+7 心情+5 依赖-3'],
+ ['只给你听的版本','@u找回一段废弃的试音。你离开录音棚后，@n对着话筒说了十二次「我没事」。第十三次只剩很轻的一声「别走」。',
+ '把耳机分他一边，从第一遍听起|到第十二遍，他先开了口。「我那时觉得，装得好一点你才会回来。」|信任+7 真心+5',
+ '请@u删掉备份，留他自己决定|删除进度走到一半，他悄悄把手心摊在了你面前。|录音师+5 信任+6',
+ '录一句「我听到了」，接在最后|他把那三秒设成了来电铃声。第二天，你给他打电话，他等铃声响完才接。|暧昧+7 依赖+6',
+ '「下次说没事，我就当真了。」|他张口想说什么，最后在手机上打了一行字。「今天有事。想见你。」|依赖-3 真心+4 好感+3'],
+ ['两张回程票',l.deposit34?'你把存款计划写在日历上。@n送来的两张车票，恰好压住了你标出的下一个日期。':'@n把两张车票压在你的咖啡下。去程是同一班车，回程却差了整整一天。',
+ '把回程改到同一天，「这趟我想和你一起。」|他盯着改签成功的小字看了很久。「我以为你会选晚一天的那张。」|好感+7 暧昧+5',
+ '「你替我多留的那一天，本来想留给谁？」|「给你。」他把发票翻过来给你看。原来他给自己也买了第二张票。|真心+4 信任-3 依赖+4',
+ '留下晚一天的票，独自去看海|第二天下午你收到一张他拍的空座椅。你也拍了一张，椅背上挂着你的外套。|心情+8 不安-4',
+ '退掉车票，约好攒够钱再一起出发|他在日历上画了一只歪歪扭扭的存钱罐。「这次你来选地方。」|信任+6 好感+3'],
+ ['署名的反面','@e寄来展览特刊。末页有人用铅笔在你的名字后画了一个小小的加号。@n看见你翻到那里，伸手去拿橡皮。',
+ '按住橡皮，「写完给我看。」|他写下自己的姓。你等着，他却不肯再落笔。「剩下两个字你来写。」|暧昧+7 依赖+4',
+ '把笔递给@e，请她补上所有人的签名|她挨个敲门。特刊再回到你手上时，封底挤满了字，只有那个加号周围空了一小块。|编辑+7 好友+3 醋意+1',
+ '让他擦掉，再翻到空白页给他|他画了两个坐在台阶上的人。右边那个明明有伞，却把肩膀淋湿了一半。|好感+6 信任+4',
+ '合上书，「别把我写成谁的附属。」|他把手收了回去。过了一会儿，低声问你能不能给他的那本签个名。|依赖-4 真心+4 心情+4']
+ ]
+ const order=[...chapters.map((_,i)=>'later'+i),...vignettes32.map((_,i)=>'short'+i)]
+ const last=new Map()
+ for(let j=g.log.length-1;j>=0&&last.size<order.length;j--){
+  const key=g.log[j].key32
+  if(order.includes(key)&&!last.has(key))last.set(key,j)
+ }
+ const key=order.reduce((x,y)=>(last.get(y)??-1)<(last.get(x)??-1)?y:x)
+ return key.startsWith('short')?small32(c,+key.slice(5)):scene32(c,key,...chapters[+key.slice(5)])
+}
+

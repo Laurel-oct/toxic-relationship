@@ -31,7 +31,17 @@ function drawSheet(){
  }
  let j=val('job')
  $('jobGain').textContent=talent(j).map(i=>skills[i]+' +'+bonus(j,i)).join('　')
- $('attrGrid').innerHTML='<div class="row"><b>初始属性</b><button type="button" onclick="rollSheet()">重掷基础值</button></div><small>基础值 45–95 · 点击锁定一项 · 换身份只更新加成</small><div class="nine born32">'+[...skills,'学识'].map((s,i)=>'<button type="button" aria-pressed="'+(kept===i)+'" onclick="kept=kept==='+i+'?-1:'+i+';drawSheet()">'+(kept===i?'已锁 · ':'')+s+' <b>'+(sheet[i]+bonus(j,i))+'</b><small>'+sheet[i]+(bonus(j,i)?' + '+bonus(j,i):'')+'</small></button>').join('')+'</div>'
+ $('attrGrid').innerHTML='<div class="row"><b>初始属性</b><button type="button" onclick="rollSheet()">重掷基础值</button></div><small>基础值 45–95 · 点骰子重掷单项，点数值锁定或解锁一项。换身份只更新加成。</small><div class="nine born32">'+[...skills,'学识'].map((s,i)=>{
+  const fixed=kept===i,add=bonus(j,i),label='随机生成主控 · '+s,help=fixed?'已锁定，点击左侧数值解锁':label
+  return '<div class="stat34"><button class="pin34" type="button" aria-pressed="'+fixed+'" aria-label="'+(fixed?'解锁':'锁定')+s+' '+(sheet[i]+add)+'" onclick="kept=kept==='+i+'?-1:'+i+';drawSheet()">'+s+' <b>'+(sheet[i]+add)+'</b><small>'+(fixed?'已锁定':add?sheet[i]+' + '+add:'基础值')+'</small></button><button class="die" type="button" aria-label="'+label+'" title="'+help+'" '+(fixed?'disabled ':'')+'onclick="rollStat34('+i+')">'+dieIcon+'</button></div>'
+ }).join('')+'</div>'
+}
+function rollStat34(i){
+ if(i===kept)return
+ const n=45+Math.floor(Math.random()*50)
+ sheet[i]=n>=sheet[i]?n+1:n
+ drawSheet()
+ $('attrGrid').querySelectorAll('.stat34 .die')[i]?.focus({preventScroll:true})
 }
 function town(p=g){
  if(!p.city){
