@@ -15,7 +15,8 @@ function badges(ds,p=g){
  return '<div class="changes">'+ds.map((x,i)=>x&&names[i]?'<span class="'+(x>0?'plus':'minus')+'">'+esc(names[i])+' '+(x>0?'+':'')+esc(x)+'</span>':'').join('')+'</div>'
 }
 function meter(n,v,max=100){
- return '<div class="meter"><div class="row">'+esc(n)+'<strong>'+esc(v)+' / '+max+'</strong></div><div class="bar"><div style="width:'+Math.min(100,Math.max(0,Number(v)*100/max))+'%"></div></div></div>'
+ const tone=/执着/.test(n)?'obsession':/不安/.test(n)?'anxiety':/伤害|危险/.test(n)?'danger':/嫉妒|醋意/.test(n)?'jealousy':/暧昧/.test(n)?'flirt':/好感|心动/.test(n)?'affection':/信任|忠诚/.test(n)?'trust':'neutral'
+ return '<div class="meter" data-tone="'+tone+'"><div class="row">'+esc(n)+'<strong>'+esc(v)+' / '+max+'</strong></div><div class="bar"><div style="width:'+Math.min(100,Math.max(0,Number(v)*100/max))+'%"></div></div></div>'
 }
 function popFaces(){pop("更换女主形象",faces(true))}
 function playerSummary26(){
