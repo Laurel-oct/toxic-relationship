@@ -7,7 +7,7 @@ footer{gap:0}footer button{white-space:nowrap}
 dialog:not([open]){display:none}
 
 @media(orientation:portrait){
- #back.titleArt{background-image:url(portrait.jpg?v=2)!important;background-position:50% 25%}
+
  .cover{bottom:max(9svh,58px)}
  .cover h1{font-size:min(14.5vw,8svh)}
  .cover .en{margin:3px 0 2.2svh;font-size:min(5vw,2.7svh)}
@@ -39,7 +39,7 @@ dialog:not([open]){display:none}
 dialog:not([open]){display:none}
 
 @media(orientation:portrait){
- #back.titleArt{background-image:url(portrait.jpg?v=2)!important;background-position:50% 25%}
+
  .cover{bottom:max(9svh,58px)}
  .cover h1{font-size:min(14.5vw,8svh)}
  .cover .en{margin:3px 0 2.2svh;font-size:min(5vw,2.7svh)}
@@ -69,7 +69,7 @@ dt{color:#d1b8ca}dd{margin:0;overflow-wrap:anywhere}
 dialog:not([open]){display:none}
 
 @media(orientation:portrait){
- #back.titleArt{background-image:url(portrait.jpg?v=2)!important;background-position:50% 25%}
+
  .cover{bottom:max(9svh,58px)}
  .cover h1{font-size:min(14.5vw,8svh)}
  .cover .en{margin:3px 0 2.2svh;font-size:min(5vw,2.7svh)}
@@ -97,7 +97,7 @@ dialog:not([open]){display:none}
 dialog:not([open]){display:none}
 
 @media(orientation:portrait){
- #back.titleArt{background-image:url(portrait.jpg?v=2)!important;background-position:50% 25%}
+
  .cover{bottom:max(9svh,58px)}
  .cover h1{font-size:min(14.5vw,8svh)}
  .cover .en{margin:3px 0 2.2svh;font-size:min(5vw,2.7svh)}
@@ -143,5 +143,45 @@ function bigFace(p){return pic(p.faceID??0,'width:min(100%,280px);margin:16px au
 #audioPanel input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:#f7dce4;border-radius:50%}
 #audioPanel input::-moz-range-thumb{width:15px;height:15px;background:#f7dce4;border-radius:50%;border:none}
 @media(max-width:520px){.scoreLine{gap:9px}#playing{padding-left:9px;font-size:13px}#musicSwitch{padding:5px 10px}.scoreLine b{font-size:14px}}
+/* Rain cover: retain the original scene art outside home. */
+#back.titleArt{background:#100b14 url(rain39.webp) no-repeat 54% 0 / max(100vw,145vh) auto!important;background-size:max(100vw,145svh) auto!important}
+#back.titleArt+#veil{background:linear-gradient(#09061166,transparent 16%,transparent 35%,#100b1440 49%,#100b14 81%,#0b0811)}
+#app .cover{left:0;bottom:max(9svh,calc(64px + env(safe-area-inset-bottom,0px)));display:grid;justify-content:center;align-items:center;grid-template-columns:min(74vw,400px);gap:clamp(6px,1.25svh,14px)}
+#app .cover h1{font-size:min(14vw,7.5svh,84px);white-space:nowrap}
+#app .cover .en{font-size:min(4.6vw,2.5svh);margin:0 0 .5svh}
+#app .cover button{margin:0;min-width:0;white-space:nowrap}
+#app .cover button:not(.release25){width:100%;padding:0 6px;height:clamp(42px,6svh,56px)}
+#app .cover .release25{position:static;transform:none;width:auto;font-size:clamp(12px,1.7svh,14px);padding:4px 12px}
+body:has(#back.titleArt) #foot{padding-block:8px;bottom:0}
+@media(orientation:landscape),(max-height:620px),(min-aspect-ratio:4/5){
+ #back.titleArt{background-size:max(100vw,177.8vh) auto!important;background-size:max(100vw,177.8svh) auto!important;background-position:54% 21%!important}
+ #back.titleArt+#veil{background:linear-gradient(#09061177,transparent 18%,transparent 40%,#10091560 56%,#0c0711cf 86%,#090611f7)}
+ #app .cover{grid-template-columns:repeat(2,min(42vw,222px));gap:clamp(4px,1svh,12px) min(3vw,20px);bottom:max(8svh,60px)}
+ #app .cover>*:not(button){grid-column:1/-1}
+ #app .cover h1{font-size:min(10vw,9svh,94px)}
+ #app .cover .en{font-size:clamp(13px,2.6svh,28px);margin:0}
+ #app .cover button:not(.release25){font-size:clamp(14px,2.2svh,17px);letter-spacing:2px;height:clamp(38px,6svh,54px)}
+}
+@media(max-height:540px){
+ #app .cover{bottom:42px;row-gap:3px}
+ #app .cover .release25{padding:1px 10px;font-size:12px}
+ body:has(#back.titleArt) #foot{padding-block:0}
+ body:has(#back.titleArt) #foot button{padding-block:4px}
+ #app .cover h1{font-size:min(9vw,8svh)}
+ #app .cover button:not(.release25){height:34px}
+}
+@media(max-height:355px){
+ #app .cover{bottom:34px;row-gap:2px}
+ #app .cover .en{font-size:11px}
+ #app .cover button:not(.release25){height:30px}
+}
+@media(min-aspect-ratio:2/1){
+ #back.titleArt{background-size:cover!important;background-position:50% 13%!important}
+ #back.titleArt+#veil{background:linear-gradient(90deg,#0d0715df,transparent 49%),linear-gradient(transparent 66%,#0d0815dc)}
+ #app .cover{width:42%;grid-template-columns:repeat(2,18vw);bottom:48%;transform:translateY(50%);column-gap:1vw}
+ #app .cover h1{font-size:min(7vw,11svh)}
+ #app .cover button:not(.release25){letter-spacing:0}
+ #app .cover button svg{display:none}
+}
 </style>
 </html>
