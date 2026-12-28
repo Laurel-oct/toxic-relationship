@@ -51,7 +51,7 @@ function drawExtras32(){
 function shuffleExtra32(k){rememberExtras32();let x=newExtra32(k);x.id=extras32[k].id;extras32[k]=x;drawExtras32()}
 function ensureRivals32(stored={}){
  for(let j=0;j<3;j++){
- let sex=drafts[j]?.sex||(j===1?'女':'男'),id=Array.from({length:21},(_,i)=>i).find(i=>!occupied(sex,i,j,false))
+ let sex=drafts[j]?.sex||(j===1?'女':'男'),id=Array.from({length:sex==='女'?femaleCount:maleCount},(_,i)=>i).find(i=>!occupied(sex,i,j,false))
  if(drafts[j]?.id==null||occupied(sex,drafts[j].id,j,false))drafts[j]={sex,id}
  if(!val('n'+j+'0')||val('n'+j+'0')==='许知夏'&&sex==='男')$('n'+j+'0').value=fullName('n'+j+'0')
  if(!$('target32'+j))$('rival'+j).insertAdjacentHTML('afterend','<div class="grid target32"><label>牵涉哪位意中人<select id="target32'+j+'"></select></label><label>年龄 · 18–50<input type="number" min="18" max="50" id="rAge32'+j+'" value="'+esc(stored['rAge32'+j]||(w===0?21:24+j))+'"></label><label>依恋模式<select id="rStyle32'+j+'">'+attach.slice(0,3).map((t,n)=>'<option '+((stored['rStyle32'+j]||attach[(j+2)%3])===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label></div>')
