@@ -93,7 +93,7 @@ function radioTape35(s,subtitle){
 function station35(s,body){
  pop('午夜电台','<section class="fm35">'+body+'<div class="tools35">'+
  cityButton('来信簿 · '+s.log.length,'archive35()')+cityButton('指名点播 · '+tickets35(s)+' 张','request35()')+'</div>'+
- '<details><summary>电台怎么玩</summary><p>随时可读 23:17 的文字回放，不改变游戏时间。每回合最多开一期，28 条读完后重新洗牌。先从三个地点里选一个，再看署名。猜错也可以回信。每猜中 3 次得 1 张点播券，能指定男角色接听专线。</p><p>发消息不扣行动点。约好见面后，从下一回合起可赴约，赴约用 1 点。约定会保留到你处理为止，期间暂停派发新留言。结局后选择「继续当前游戏」也能兑现。</p></details></section>')
+ '<details><summary>电台怎么玩</summary><p>随时可读 23:17 的文字回放，不改变游戏时间。每回合最多开一期，28 条读完后重新洗牌。先从三个地点里选一个，再看署名。猜错也可以回信。每猜中 3 次得 1 张点播券，能指定男角色接听专线。</p><p>发消息不扣行动点。约好见面后，从下一回合起可赴约，赴约用 1 点。约定会保留到你处理为止，期间暂停派发新留言。结局后选择「继续当前游戏」也能兑现。</p></details></section>',score37.cue('night'))
 }
 function person35(i){
  return '<div class="route32">'+portraitAt(i)+'<div><b>'+esc(who32(i))+'</b><small>'+esc(current32(i))+' · 好感 '+town().links[i][0]+'　信任 '+g.arc.roles[i].trust+'　醋意 '+town().links[i][2]+'</small></div></div>'
@@ -220,7 +220,7 @@ function request35(i,k){
  if(i==null)return pop('指名点播 · '+free+' 张','<p>猜中 3 次即可指定一位男角色接听专线。下一张还差 '+(3-s.hits%3)+' 次。对话随你们此刻的关系变化。</p>'+men32().map(j=>cityButton(who32(j)+' · '+current32(j)+' · '+calls35[reason35(j)][0],'request35('+j+')',!clean35()||!free)).join('')+cityButton('返回电台','radio35()'))
  if(!clean35()||!free||!men32().includes(i))return
  const page=scene32(part32(i),'call35',...calls35[reason35(i)])
- if(k==null)return pop('专线 · '+page.title,'<section class="fm35">'+person35(i)+'<p>'+esc(page.body)+'</p><small>回应消耗 1 张点播券，不消耗行动点，不会自动交往或复合。</small>'+page.opts.map((o,j)=>choice32(page,j,'request35('+i+','+j+')')).join('')+cityButton('换个人 · 不扣券','request35()')+'</section>')
+ if(k==null)return pop('专线 · '+page.title,'<section class="fm35">'+person35(i)+'<p>'+esc(page.body)+'</p><small>回应消耗 1 张点播券，不消耗行动点，不会自动交往或复合。</small>'+page.opts.map((o,j)=>choice32(page,j,'request35('+i+','+j+')')).join('')+cityButton('换个人 · 不扣券','request35()')+'</section>',score37.person(i))
  if(!validNum(k,1))return
  s.used++;finish35({i,ep:-1,guess:-1},page,k,'专线结束 · 点播券 −1',false)
 }

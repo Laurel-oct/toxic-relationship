@@ -1,87 +1,193 @@
 const $=id=>document.getElementById(id),pick=a=>a[Math.floor(Math.random()*a.length)],esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),read=k=>JSON.parse(gameStorage.getItem('tr'+k)||'null'),save=(k,v)=>gameStorage.setItem('tr'+k,JSON.stringify(v)),icon=i=>'<svg viewBox="0 0 24 24"><path d="'+['M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6','M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8m3-11q7 7 0 14','M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6','M3 6h18M3 12h18M3 18h18M8 4v4m8 2v4m-9 2v4','M6 4l13 8-13 8z','M4 7h6l2 2h9v11H3V7z M4 7V4h6l2 2h7','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14','M5 4h14v16H5zM8 4v16M11 9h5M11 13h4'][i]+'"/></svg>'
 let g
-/*SCORE*/
-const songs=[
- ['雨落窗前',68,[50,46,53,48],[0,3,7,10],[15,19,22,19,14,15,10,7],0],
- ['未寄的信',86,[53,48,50,46],[0,4,7,11],[19,16,14,12,16,19,23,26],1],
- ['霓虹余温',82,[45,41,48,43],[0,3,7,10],[19,22,24,27,22,19,15,14],2],
- ['潮汐',66,[48,44,51,46],[0,3,7,10],[12,19,15,22,24,19,14,15],0],
- ['玻璃月亮',94,[46,53,43,51],[0,4,7,11],[24,23,19,16,14,19,16,12],3],
- ['凌晨两点',74,[47,43,50,45],[0,3,7,10],[14,15,19,22,26,22,19,10],1]
-]
-let ctx,bus,clock,bar=0,due=0,scene=0,track=0,bgm=read('bgm')!==false,fx=read('fx')!==false
-function syncAudio(){
- const label=on=>on?'开':'关',m=$('music')
- m.innerHTML=icon(+bgm)+' 音乐 · '+label(bgm);m.setAttribute('aria-pressed',bgm)
- const el=$('audioPanel')
- if(!el)return
- if(!el.childElementCount)el.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px;margin:18px 0">'+['sound','toggleRain','toggleFX'].map((fn,i)=>'<button class="outline" id="opt'+i+'" onclick="'+fn+'()"></button>').join('')+'</div><div class="row"><small id="playing" aria-live="polite"></small><button id="skipSong" onclick="skipSong()">下一首 ›</button></div>'
- ;[bgm,!$('rain').hidden,fx].forEach((v,i)=>{const b=$('opt'+i);b.textContent=['音乐','雨丝','按键音'][i]+' · '+label(v);b.setAttribute('aria-pressed',v)})
- $('playing').textContent=bgm?'♫ '+songs[track][0]:'音乐已关闭'
- $('skipSong').hidden=scene!==2||!bgm
-}
-function toggleRain(){const r=$('rain');r.hidden=!r.hidden;save('dry',r.hidden);syncAudio()}
-function toggleFX(){fx=!fx;save('fx',fx);syncAudio()}
-function sound(){bgm=!bgm;save('bgm',bgm);restartScore()}
-function sceneMusic(n){if(scene===n)return;scene=n;track=n;restartScore()}
-function skipSong(){track=track===songs.length-1?2:track+1;restartScore()}
-function chime(dest,n,t,d,v,type='sine',attack=.018){
- const o=ctx.createOscillator(),amp=ctx.createGain(),a=amp.gain
- o.type=type;o.frequency.value=440*2**((n-69)/12)
- a.setValueAtTime(0,t);a.linearRampToValueAtTime(v,t+attack);a.exponentialRampToValueAtTime(.00001,t+d)
- o.connect(amp);amp.connect(dest);o.start(t);o.stop(t+d+.01)
-}
-function scheduleScore(){
- const now=ctx.currentTime
- if(now<due-.14)return
- if(scene===2&&bar>=24){skipSong();return}
- const [,bpm,roots,keys,melody,mode]=songs[track],beat=60/bpm,t=Math.max(now+.02,due),r=roots[bar%4]
- const minor=keys[1]===3?[true,false,false,false]:[false,false,true,false]
- const triad=[0,minor[bar%4]?3:4,7,12]
- chime(bus,r-12,t,beat*5,.065,'sine',.12)
- const pattern=[[0,2,1,2],[0,1,2,3,2,1],[0,2,3,1,2,3,1,2],[0,2,1,3,2]][mode]
- pattern.forEach((a,i)=>chime(bus,r+triad[a],t+4*beat*i/pattern.length,beat*3,.032,mode===2?'triangle':'sine'))
- const key=roots[0]
- ;[0,1.5,2.5].forEach((b,i)=>{
- if(i===2&&bar%2)return
- const motif=melody[(2*bar+i+Math.floor(bar/4))%8]; const n=(i===0?r+12+triad[(bar+mode)%3]:key+motif)+(bar%12>=8?-12:0)
- chime(bus,n,t+b*beat,beat*2.8,.049)
- chime(bus,n+12,t+b*beat,beat*.85,.009)
- chime(bus,n,t+(b+.75)*beat,beat*1.5,.009)
- })
- bar++;due=t+4*beat
-}
-function restartScore(){
- clearInterval(clock);syncAudio()
- if(!ctx)return
- const t=ctx.currentTime
- if(bus){const old=bus;old.gain.cancelScheduledValues(t);old.gain.setTargetAtTime(0,t,.08);setTimeout(()=>old.disconnect(),600);bus=null}
- if(!bgm)return
- bus=ctx.createGain();bus.connect(ctx.destination);bus.gain.setValueAtTime(.25,t);bus.gain.linearRampToValueAtTime(.8,t+.75)
- bar=0;due=t;scheduleScore();clock=setInterval(scheduleScore,80)
-}
-function unlockScore(){
- const C=window.AudioContext||window.webkitAudioContext
- if(!C)return
- if(!ctx){ctx=new C();restartScore()}
- if(ctx.state!=='running')ctx.resume().catch(()=>{})
-}
-document.addEventListener('pointerdown',unlockScore,{passive:true,capture:true})
-document.addEventListener('click',e=>{
- unlockScore()
- if(!ctx||!fx||!e.target.closest('button,summary,.logo,input[type=checkbox],input[type=radio]'))return
- chime(ctx.destination,81,ctx.currentTime,.075,.052,'sine',.003)
- chime(ctx.destination,88,ctx.currentTime+.022,.095,.025,'sine',.003)
-},true)
+/*SCORE — playback state is separate from story saves. */
+const score37=(()=>{
+ const titles={
+  ash:'Nocturne in Ash（夜色独白）',city:'Passing Windows（沿街的窗）',
+  night:'Neon River（霓虹入江）',spring:'April Bell（四月下课铃）',
+  velvet:'Velvet Knot（绒结）',glass:'Glass Hours（玻璃时分）',tide:'Undertow（回潮）',
+  wire:'Tripwire（一触即发）',silk:'Unsent（未寄的信）',dawn:'First Light（破晓）'
+ }
+ const stored=(key,def)=>{try{return read(key)??def}catch{return def}}
+ const persist=(key,v)=>{try{save(key,v)}catch{}}
+ const level=(k,v)=>Math.min(100,Math.max(0,Number(stored(k,v))||0))
+ let enabled=stored('bgm',false)===true,volume=level('musicVolume',70)
+ let fx=level('fxVolume',stored('fx',true)===false?0:60)
+ let context,master,clickBus,active,request,timer,failed=false,scene=0,overlay
+ const cache=new Map()
+ const cue=(id,mix='')=>({id,mix})
+ const ending=id=>[1,2,6,7].includes(id)?cue('silk','余音'):
+  [5,10,11,12].includes(id)?cue('dawn'): [3,13].includes(id)?cue('ash','暗流'):cue('silk')
+ function person(i,privateDate=false){
+  const r=g?.arc?.roles[i],l=g?.city?.links[i]
+  if(!r?.male||!l)return cue('city')
+  const id=({'意中人一':'velvet','意中人二':'glass','意中人三':'tide'})[r.kind]||['ash','silk','night'][(i+2)%3]
+  const mix=r.ex?'残影':l[2]>=8?'失控':l[2]>=5||r.need>=65&&r.trust<45?'暗流':
+    r.reunions&&g.arc.partner===i?'重逢':privateDate?'耳语':l[0]>=70||r.need>=55?'依恋':''
+  return cue(id,mix)
+ }
+ function choose(){
+  const q=g?.city?.pending
+  if(q&&g?.t)return cue('wire',q.clash||q.scene32?.key==='clash'?'对峙':'')
+  if(gameDialog.open&&overlay)return overlay
+  if(scene===0)return cue('ash')
+  if(scene===1||!g?.arc)return cue('silk')
+  if(g.end!=null)return ending(g.end)
+  const s=g.arc.scene
+  if(s&&document.querySelector('#app .play32')){
+   if(/^(crisis|cost|press|rival|clash|witness)/.test(s.key))return cue('wire')
+   if(/^(origin|duet|answer|personal|final|show|after)/.test(s.key))return person(s.i)
+   if(s.key==='opening'&&g.w===0)return cue('spring')
+   if(s.key==='opening'&&g.w===3)return cue('city','午后')
+  }
+  return g.done||g.ap<=1?cue('night'):cue('city')
+ }
+ // Each variation uses the same recorded motif. Rate, cutoff, bass, echo and level.
+ const mixes={
+  '':[1,19500,0,0,1], '耳语':[.94,3800,2,.13,.86], '依恋':[.98,14500,1,.17,.96],
+  '暗流':[.89,2550,5,.09,.88], '失控':[1.095,8000,4,.18,.86],
+  '残影':[.78,1900,-2,.27,.87], '重逢':[.955,8800,1,.21,.93],
+  '余音':[.87,4400,0,.14,.9], '对峙':[1.11,18000,3,.05,.95],
+  '午后':[1.045,12000,0,.05,1], '远音':[.97,2200,-2,.06,.55]
+ }
+ function show(){
+  const m=$('music')
+  if(m){
+   m.innerHTML=icon(+enabled)+' 音乐 · '+(enabled?'开':'关')
+   m.setAttribute('aria-pressed',enabled)
+  }
+  const el=$('audioPanel')
+  if(!el)return
+  if(!el.childElementCount){
+   el.innerHTML='<div class="scoreLine"><b>BGM</b><span id="playing" role="status" aria-live="polite"></span><button id="musicSwitch" onclick="sound()"></button></div>'+
+   ['音乐音量','音效音量'].map((label,i)=>'<label class="scoreSlider">'+label+'<output id="pct'+i+'"></output><input aria-label="'+label+'" type="range" min="0" max="100" step="1" id="vol'+i+'"></label>').join('')
+   ;[0,1].forEach(i=>{
+    const slider=$('vol'+i)
+    slider.oninput=()=>{
+     const value=+slider.value
+     if(i){fx=value;persist('fxVolume',fx);persist('fx',fx>0)}
+     else{volume=value;persist('musicVolume',volume)}
+     adjust();show()
+    }
+    if(i)slider.onchange=tap
+   })
+  }
+  const sw=$('musicSwitch')
+  sw.setAttribute('aria-pressed',enabled);sw.setAttribute('aria-label','背景音乐')
+  sw.textContent=enabled?'开启':'关闭'
+  const running=context?.state==='running'
+  const title=!enabled?'已关闭':failed&&!active?'暂时无法播放':!running?'等待播放':
+   active?titles[active.id]+(active.mix?' · '+active.mix:''):'正在加载…'
+  $('playing').textContent='♪  当前曲目：'+title
+  ;[volume,fx].forEach((v,i)=>{
+   $('pct'+i).textContent=v+'%'
+   $('vol'+i).value=v;$('vol'+i).style.setProperty('--at',v+'%')
+  })
+ }
+ function adjust(){
+  if(!master)return
+  master.gain.setTargetAtTime(.63*(volume/100)**1.5,context.currentTime,.018)
+  clickBus.gain.setTargetAtTime((fx/100)**1.5,context.currentTime,.009)
+ }
+ function tap(){
+  if(!context||!fx)return
+  const t=context.currentTime
+  for(const [freq,delay,amp] of [[880,0,.052],[1318,.022,.025]]){
+   const o=context.createOscillator(),v=context.createGain()
+   o.frequency.value=freq
+   v.gain.setValueAtTime(0,t+delay);v.gain.linearRampToValueAtTime(amp,t+delay+.003)
+   v.gain.exponentialRampToValueAtTime(.00001,t+delay+.09)
+   o.connect(v).connect(clickBus);o.start(t+delay);o.stop(t+delay+.1)
+  }
+ }
+ function unlock(){
+  try{
+   if(!context){
+    context=new (window.AudioContext||window.webkitAudioContext)()
+    master=context.createGain();clickBus=context.createGain()
+    master.gain.value=clickBus.gain.value=0
+    master.connect(context.destination);clickBus.connect(context.destination);adjust()
+    context.onstatechange=()=>{show();if(context.state==='running')plan()}
+   }
+   if(context.state!=='running')context.resume().catch(show)
+   if(enabled&&!active&&!request)plan()
+  }catch{failed=true;show()}
+ }
+ function fade(old,seconds){
+  if(!old)return
+  const t=context.currentTime,p=old.out.gain,v=p.value
+  p.cancelScheduledValues(t);p.setValueAtTime(v,t);p.linearRampToValueAtTime(0,t+seconds)
+  old.src.stop(t+seconds+.02)
+ }
+ function play(buffer,c){
+  const t=context.currentTime,old=active
+  const [speed,hz,db,echo,gain]=mixes[c.mix]
+  const src=context.createBufferSource(),low=context.createBiquadFilter(),bass=context.createBiquadFilter()
+  const out=context.createGain(),delay=context.createDelay(),wet=context.createGain()
+  src.buffer=buffer;src.loop=true;src.playbackRate.value=speed
+  low.frequency.value=Math.min(hz,context.sampleRate*.47);low.Q.value=-3
+  bass.type='lowshelf';bass.frequency.value=160;bass.gain.value=db
+  src.connect(low).connect(bass).connect(out).connect(master)
+  if(echo){
+   delay.delayTime.value=c.mix==='残影'?.49:.295;wet.gain.value=echo
+   bass.connect(delay).connect(wet).connect(out)
+  }
+  const offset=old?.id===c.id?(old.offset+(t-old.t)*old.speed)%buffer.duration:0
+  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(gain,t+(old?1.45:.52))
+  src.onended=()=>{for(const node of [src,low,bass,delay,wet,out])node.disconnect()}
+  src.start(t,offset);active={...c,src,out,offset,t,speed};fade(old,1.45)
+ }
+ async function refresh(){
+  const c=choose(),key=c.id+'/'+c.mix
+  if(request?.key===key&&enabled)return
+  request?.abort();request=null
+  if(!enabled||!context){
+   fade(active,.16);active=null;show();return
+  }
+  if(active?.id===c.id&&active.mix===c.mix){show();return}
+  const job=new AbortController();job.key=key;request=job;failed=false;show()
+  try{
+   let buffer=cache.get(c.id)
+   if(!buffer){
+    const res=await fetch('bgm/'+c.id+'.mp3',{signal:job.signal})
+    if(!res.ok)throw Error('BGM '+res.status)
+    buffer=await context.decodeAudioData(await res.arrayBuffer())
+   }
+   if(job!==request||!enabled)return
+   const target=choose()
+   if(target.id!==c.id||target.mix!==c.mix){plan();return}
+   cache.delete(c.id);cache.set(c.id,buffer)
+   if(cache.size>3)cache.delete(cache.keys().next().value)
+   play(buffer,c)
+  }catch(e){if(job===request){failed=true;console.warn('BGM',c.id,e)}}
+  finally{if(job===request){request=null;show()}}
+ }
+ function plan(){clearTimeout(timer);timer=setTimeout(refresh,130)}
+ for(const event of ['pointerdown','keydown'])document.addEventListener(event,unlock,true)
+ document.addEventListener('click',e=>{
+  unlock()
+  if(e.target.closest('button,summary,.logo,input[type=checkbox],input[type=radio]'))tap()
+ },true)
+ new MutationObserver(()=>{if(!gameDialog.open){overlay=null;plan()}}).observe(gameDialog,{attributes:true,attributeFilter:['open']})
+ window.addEventListener('online',plan)
+ return {show,person,ending,cue,scene(n){scene=n;plan()},
+  modal(c){if(c!=='settings')overlay=c;plan()},
+  toggle(){enabled=!enabled;persist('bgm',enabled);if(enabled)unlock();clearTimeout(timer);refresh()}
+ }
+})()
+function sceneMusic(n){score37.scene(n)}
+function sound(){score37.toggle()}
+function syncAudio(){score37.show()}
+function toggleRain(){const r=$('rain');r.hidden=!r.hidden;save('dry',r.hidden);$('rainToggle').textContent='雨丝 · '+(r.hidden?'关':'开')}
 
 $('controls').innerHTML='<button id="music" style="width:auto;padding:0 10px;border-radius:22px;font-size:13px" title="音乐" onclick="sound()">'+icon(0)+'</button><button title="全屏" onclick="full()">'+icon(2)+'</button><button title="设置" onclick="settings()">'+icon(3)+'</button>'
 async function full(){try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{pop('全屏','当前浏览器不支持全屏。')}}
-function pop(t,h){if(g?.t&&g.city?.daily&&g.end==null){if(town().pending?.incoming&&!t.startsWith('私会 · '))return encounter();if(town().pending?.obsession&&t!=='失衡 · 反复确认'||town().pending?.clash&&t!=='修罗场 · 同一张桌子')return encounter();if(daily().ill&&!town().pending&&t!=='急诊 · 雾川市立医院')return hospital();h=vitals()+h}$('modal').innerHTML='<div class="row"><h2>'+t+'</h2><button class="close" onclick="modal.close()">×</button></div>'+h;$('modal').showModal();$('modal').scrollTop=0}
-function settings(){pop('设置','<p>正文字号</p><input type="range" min="16" max="26" value="'+(read('size')||18)+'" oninput="save(\'size\',this.value);font()"><div id="audioPanel"></div><button onclick="home()">回到标题</button><button onclick="slots()">存档管理</button>');syncAudio()}
+function pop(t,h,music){if(g?.t&&g.city?.daily&&g.end==null){if(town().pending?.incoming&&!t.startsWith('私会 · '))return encounter();if(town().pending?.obsession&&t!=='失衡 · 反复确认'||town().pending?.clash&&t!=='修罗场 · 同一张桌子')return encounter();if(daily().ill&&!town().pending&&t!=='急诊 · 雾川市立医院')return hospital();h=vitals()+h}$('modal').innerHTML='<div class="row"><h2>'+t+'</h2><button class="close" onclick="modal.close()">×</button></div>'+h;$('modal').showModal();$('modal').scrollTop=0;score37.modal(music)}
+function settings(){pop('游戏设置','<div id="audioPanel"></div><p>正文字号</p><input type="range" min="16" max="26" value="'+(read('size')||18)+'" oninput="save(\'size\',this.value);font()"><div><button id="rainToggle" onclick="toggleRain()">雨丝 · '+($('rain').hidden?'关':'开')+'</button><button onclick="home()">回到标题</button><button onclick="slots()">存档管理</button></div>','settings');syncAudio()}
 function font(){document.querySelectorAll('.story').forEach(x=>x.style.fontSize=(read('size')||18)+'px')}
 $('rain').innerHTML=Array.from({length:55},()=>'<i style="left:'+Math.random()*110+'%;animation-delay:-'+Math.random()*4+'s;animation-duration:'+(1+Math.random()*2)+'s"></i>').join('');$('rain').hidden=read('dry')
 function screen(h,img='art',dark=0){delete document.body.dataset.sky;$('modal').close();$('foot').style.display='none';$('back').classList.toggle('titleArt',h.includes('class="cover"'));$('back').style.backgroundImage='url('+img+'.jpg)';$('back').style.filter='brightness('+(1-dark)+')';$('app').innerHTML=h;scrollTo(0,0);font()}
-function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>危险共生</h1><div class="en">Dangerous Symbiosis</div><div class="motto">我们互为解药，亦互为毒药。</div><div><button class="release25" onclick="showRelease25()">V36 · '+(read('release')===36?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36()">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
+function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>危险共生</h1><div class="en">Dangerous Symbiosis</div><div class="motto">我们互为解药，亦互为毒药。</div><div><button class="release25" onclick="showRelease25()">V37 · '+(read('release')===37?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36()">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
 function guide(){
  pop('游戏指南','<section class="brandIntro"><b>危险共生 · 雾川</b><br>我们互为解药，亦互为毒药。</section>'+
  '<p>凌晨一点，你刚把他的备注改回全名，他的消息就到了。</p><p>「睡了吗？」</p><p>你盯着对话框。昨晚你也问过他这三个字。直到现在，他都没回。</p><p>你打下「有事吗」，又删了。你想听他亲口说想你，也想让他尝尝等到天亮的滋味。</p>'+
@@ -120,7 +226,7 @@ function replay(i,filter=0){
  const m=read('memory'+i),l=m?.l,y=$('modal').scrollTop
  pop(esc(ends[i][0])+' · 回忆','<div style="position:sticky;top:0;background:#20161e;padding:8px"><button onclick="album('+y+','+filter+')">返回图鉴</button> <button class="outline" onclick="modal.close()">退出回忆</button></div>'+
  (l?'<p>'+esc(m.me)+' × '+esc(m.him)+'　·　第 '+l.t+' 回合</p><h3>'+esc(l.event)+'</h3><p>'+esc([l.story,...(l.notes||[]),l.echo].filter(Boolean).join('\n'))+'</p><div class="note">你　'+esc(l.txt)+'<p>'+esc(l.out)+'</p></div>'+(l.inner?'<p>你　'+esc(l.inner)+'</p>':''):'<p>旧记录仅保留了结局正文。</p>')+
- '<div class="line"><h2>'+esc(ends[i][0])+'</h2><p>'+esc(m?.text??ends[i][1])+'</p></div>')
+ '<div class="line"><h2>'+esc(ends[i][0])+'</h2><p>'+esc(m?.text??ends[i][1])+'</p></div>',score37.ending(i))
 }
 for(let slot=0;slot<=3;slot++){
  const old=read(slot)

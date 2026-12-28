@@ -36,7 +36,7 @@ function phoneList(){
 function mobile(){
  if(town().pending)return encounter()
  currentRose=1
- pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+cityButton(radioLabel35(),'radio35()')+cityButton('失物招领 · 展场群聊','archive32()')+cityButton('感情关系','network32()')+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>')
+ pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+cityButton(radioLabel35(),'radio35()')+cityButton('失物招领 · 展场群聊','archive32()')+cityButton('感情关系','network32()')+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>',score37.cue('night','远音'))
 }
 function agenda(){
  pop('今日行程','<small>雾川市 · '+roseClock().sky+'　选择当前时段可前往偶遇。主动邀约可另选地点。</small>'+town().links.map((_,i)=>'<h3>'+esc(nameAt(g,i+1))+'</h3>'+itinerary(i)).join('')+secretButton()+cityButton('返回手机','mobile()'))
@@ -48,7 +48,7 @@ function thread(i){
  pop(esc(nameAt(g,i+1)),cityButton('所有联系人','mobile()')+(g.arc?.fm35?.q?.i===i&&g.arc.fm35.q.guess>=0?cityButton(radioLabel35(),'radio35()'):'')+itinerary(i)+routeInfo(i)+
  (inbox||'<p>没有待回复的消息。</p>')+
  cityButton('打电话 · 0 点 · 体力 −2','ring('+i+')',!canRing(i))+cityButton(g.arc.roles[i].male?'选地点约会 · 1 点':'朋友出行 · 1 点','cityMap('+i+')',resting()||g.done||g.ap<1)+(g.arc.roles[i].male?cityButton('私会 · 1 点','cityMap('+i+',1)',resting()||g.done||g.ap<1):'')+cityButton('关系选择','relation32('+i+')')+
- recent.map(x=>'<div class="letter"><small>第 '+x.day+' 天</small><p>'+esc(x.line)+'</p><p class="mine">'+esc(x.reply)+'</p><p>'+esc(x.after)+'</p></div>').join('')+'<details><summary>共同经历</summary>'+cityLog(i)+'</details>')
+ recent.map(x=>'<div class="letter"><small>第 '+x.day+' 天</small><p>'+esc(x.line)+'</p><p class="mine">'+esc(x.reply)+'</p><p>'+esc(x.after)+'</p></div>').join('')+'<details><summary>共同经历</summary>'+cityLog(i)+'</details>',score37.cue('night','远音'))
 }
 function recordChat(i,line,reply,after){
  let z=town();(z.chat??=[]).push({i,day:g.t,line,reply,after});z.chat=z.chat.slice(-160)
@@ -59,7 +59,7 @@ function ring(i,k){
  let d=schedule(i,Math.min(slotNow(),4)),name=nameAt(g,i+1),noise=['书页翻动的轻响','电梯抵达的提示音','水壶碰到花架的声音','咖啡机的蒸汽声','检票员在提醒观众关机','有人在试麦','柜员在核对邮编','风把话音吹得断断续续','唱针落下的沙沙声'][d]
  let line='电话接通了。'+noise+'。\n「怎么了？」'
  let options=['「没事，就是想听听你的声音。」','「你旁边还有谁？」','「你先忙，我晚点再找你。」']
- if(k==null)return pop('通话 · '+esc(name),'<p>'+line+'</p>'+options.map((q,j)=>cityButton(q,'ring('+i+','+j+')')).join('')+'<small>体力 −2，每人每天一次。</small>')
+ if(k==null)return pop('通话 · '+esc(name),'<p>'+line+'</p>'+options.map((q,j)=>cityButton(q,'ring('+i+','+j+')')).join('')+'<small>体力 −2，每人每天一次。</small>',score37.cue('night','远音'))
  let anxious=g.arc.roles[i].style===attach[0],avoid=g.arc.roles[i].style===attach[1]
  let after=[avoid?'「哦。」那边静了几秒。你正想挂断，又听见一句「等一下」。':anxious?'「我一直以为你不会打了。」':'「那我换个安静的地方，你别挂。」',
  '「连打个电话，也得先问这个吗？」那头的声音远了。',
@@ -68,7 +68,7 @@ function ring(i,k){
  let z=town();(z.calls??={})[i]=today();
  recordChat(i,line,options[k],after)
  let msg='通话 · 免费\n'+options[k]+'\n'+after+'\n'+shiftLink(i,[2,-1,1][k],0,k===1?1:0)
- cityNote(msg,i);lobby();pop('通话结束','<p>'+esc(msg)+'</p>'+cityButton('查看私信','thread('+i+')'))
+ cityNote(msg,i);lobby();pop('通话结束','<p>'+esc(msg)+'</p>'+cityButton('查看私信','thread('+i+')'),score37.cue('night','远音'))
 }
 const chanceScenes=[
  ['隔着书架，一本书被往外推了一寸。空隙里露出一双熟悉的眼睛。','抽走那本书，悄声说「找到你了」','把书推回去，绕到另一排等着'],

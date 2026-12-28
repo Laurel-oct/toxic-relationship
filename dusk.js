@@ -14,14 +14,14 @@ evenings[0].push(
 )
 function foyer25(i){
  let car=assetName('flat')
- pop('玄关 · '+esc(nameAt(g,i+1)),'<small>'+car+'　/　私会 1 点 · 体力 −10</small><p>门锁轻响。他把鞋尖并在你的拖鞋旁，外套还搭在臂弯里。「想让我待多久？」你没有回答，伸手接过他的外套。</p><div class="rooms25">'+roomNames25.map((r,j)=>cityButton(r,'privatePass(0,'+i+',null,'+j+')')).join('')+'</div><small>选定回应才结算。私会中可能收到来电，也可能被撞见。</small>'+cityButton('今天到这里','myPlace()'))
+ pop('玄关 · '+esc(nameAt(g,i+1)),'<small>'+car+'　/　私会 1 点 · 体力 −10</small><p>门锁轻响。他把鞋尖并在你的拖鞋旁，外套还搭在臂弯里。「想让我待多久？」你没有回答，伸手接过他的外套。</p><div class="rooms25">'+roomNames25.map((r,j)=>cityButton(r,'privatePass(0,'+i+',null,'+j+')')).join('')+'</div><small>选定回应才结算。私会中可能收到来电，也可能被撞见。</small>'+cityButton('今天到这里','myPlace()'),score37.person(i,true))
 }
 function privatePass(c,i,k,room){
  if(town().pending||resting()||quietReason(c,i))return
  if(!c&&room==null)return foyer25(i)
  let z=town(),l=life(),key='e'+c+i+(c?'':room),count=l.visits?.[key]||0,id=(c?0:room*2)+count%2
  let [title,line,yes,a,no,b,x,y]=evenings[c][id]
- if(k==null)return pop(title,'<small>'+esc(nameAt(g,i+1))+'　/　'+(c?assetName('car'):roomNames25[room])+'　/　1 点 · 体力 −10</small><p>'+line+'</p>'+[yes,no].map((s,j)=>cityButton(s,'privatePass('+[c,i,j,room??0]+')')).join('')+cityButton(c?'暂不赴约':'返回玄关',c?'myPlace()':'foyer25('+i+')'))
+ if(k==null)return pop(title,'<small>'+esc(nameAt(g,i+1))+'　/　'+(c?assetName('car'):roomNames25[room])+'　/　1 点 · 体力 −10</small><p>'+line+'</p>'+[yes,no].map((s,j)=>cityButton(s,'privatePass('+[c,i,j,room??0]+')')).join('')+cityButton(c?'暂不赴约':'返回玄关',c?'myPlace()':'foyer25('+i+')'),score37.person(i,true))
  if((k!==0&&k!==1)||!effort(10,5))return
  g.ap--;l[c?'driveDay':'visitDay']=g.t;(l.visits??={})[key]=count+1
  let memory='e'+c+i+id.toString(16)+k
@@ -32,5 +32,5 @@ function privatePass(c,i,k,room){
  if(z.mail)(z.queue??=[]).push(z.mail)
  z.mail={i,day:g.t,line:k?y:x,options:k?['「下次再一起吧。」','「我倒是记住了另一件事。」']:['「我也一直在想刚才的事。」','「有些话，见面再告诉你。」']}
  cityNote(msg,i);discover32(i,1,c?'车库':roomNames25[room],'',-1,msg)
- lobby();if(!z.pending&&!resting())pop(title,'<p>'+esc(msg)+'</p>'+cityButton('查看私信','thread('+i+')'))
+ lobby();if(!z.pending&&!resting())pop(title,'<p>'+esc(msg)+'</p>'+cityButton('查看私信','thread('+i+')'),score37.person(i,true))
 }
