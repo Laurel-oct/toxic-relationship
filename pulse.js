@@ -236,7 +236,7 @@ function houseAct(i,j){
  if(id===30)msg='访谈末尾，主持人终于问出了你也好奇的问题。\n'+grow(4,roll25(1,2),1)+' · '+adjust25(3,7)
  if(id===31){let a=roll25(1,2);l.points[8]+=a;msg='街对面的花店换了橱窗。你第一次发现，店猫每天都趴在同一束花旁边。\n观察技能 +'+a+' · '+adjust25(-4,5)}
  if(id===40){let a=roll25(1,3);v.cook+=a;msg='你试着在最后加了一点柠檬皮屑，香气一下子亮了起来。\n烹饪技能 +'+a+' · '+adjust25(-4,5)}
- cityNote(name+' · '+msg,who);lobby();pop(name,'<p>'+esc(msg)+'</p>'+cityButton('继续 · '+rooms25[i][0],'room25('+i+')')+cityButton('回到家中','myPlace()'))
+ msg+=homeMoment(i,who);cityNote(name+' · '+msg,who);lobby();pop(name,'<p>'+esc(msg)+'</p>'+cityButton('继续 · '+rooms25[i][0],'room25('+i+')')+cityButton('回到家中','myPlace()'))
 }
 const dishes25=['照烧鸡腿饭','柠香三文鱼','番茄牛腩饭','香菇素什锦','玉子烧饭团','咖喱虾仁饭']
 function taste(i){
@@ -251,7 +251,7 @@ function pack25(i){
  if(!dishes25[i]||g.done||!g.ap||balance()<300||!effort(4))return
  g.ap--;post(-300,dishes25[i]);daily().box[i]++;daily().cook+=4
  let msg=dishes25[i]+'已装入背包 · 烹饪技能 +4 · ¥−300 · 1 点'
- cityNote(msg);lobby();bag(msg)
+ msg+=homeMoment(4,-1);cityNote(msg);lobby();bag(msg)
 }
 function bag(msg=''){
  let v=daily(),all=v.box.flatMap((n,i)=>n?[i]:[])
