@@ -702,9 +702,8 @@ function genAfter(){let p=afterState();if(!p||!g.t||p.again)return null
  return mail}
 function afterSummary(){let p=afterState();if(!p&&g.end!=null){g.arc.after34={turn:g.t,id:g.end,again:false,lit:[g.end],recent:[],lastNode:0,notice:''};p=afterInit(g.end)}if(!p)return
  let a=g.arc,mem=(a.mem?.list||[]).slice().sort((x,y)=>y.strong-x.strong||y.day-x.day).slice(0,5)
- let src=typeof endSrc36==='function'?endSrc36():{}
  pop('后日谈 · 本局总结','<p>首个结局「'+esc(ends[p.id][0])+'」之后，你又在这里生活了 '+afterDays()+' 天。</p>'+
  '<h3>关系历程</h3><p>'+(a.partner>=0?'现在与 '+esc(who32(a.partner))+' 交往中（'+esc(current32(a.partner))+'）。':'现在没有交往对象。')+'关注对象 '+esc(who32(a.focus))+' · '+esc(current32(a.focus))+'。</p>'+
- '<h3>本局点亮的结局</h3>'+p.lit.map(id=>'<div class="line"><b>'+esc(ends[id][0])+'</b><small>　'+esc(src[id]||(id===p.id?'首通':'后日谈'))+'</small></div>').join('')+
+ '<h3>本局点亮的结局</h3>'+p.lit.map(id=>'<div class="line"><b>'+esc(ends[id][0])+'</b></div>').join('')+
  (mem.length?'<h3>关键记忆</h3>'+mem.map(x=>'<div class="note"><small>第 '+x.day+' 天 · '+esc(who32(x.i))+'</small><p>'+esc(x.text)+'</p></div>').join(''):'')+
  cityButton('继续后日谈生活','modal.close()')+cityButton('结局图鉴','album()')+cityButton('结束本局，返回标题','home()'),null,true)}
