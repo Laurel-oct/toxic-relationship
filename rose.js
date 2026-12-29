@@ -31,7 +31,7 @@ function lobby(){
  try{save(0,g)}catch{alert('自动保存失败，请导出存档。')}
  const {time,light,sky}=roseClock(),labels=['地图',town().mail?'手机 · '+messages().length:'手机','人物','邀约','养成','商城','衣柜','回忆'],costs=['行动 1 点','','','见面 1 点','练习 1 点','','','']
  screen(`<section class="rose">
- <picture><img src="cover.svg?v=cover2" style="object-position:60% 35%" alt=""></picture>
+ <picture><source media="(orientation:portrait)" srcset="tall${light}.webp"><img src="wide${light}.webp" alt=""></picture>
  <div class="dayline"><div><small>DAY ${String(today()).padStart(2,'0')}　星期${'一二三四五六日'[(today()-1)%7]}</small><div class="clock">${time}</div></div>
  <div class="ledger"><span>活动点 <strong>${g.ap} / 5</strong></span><button class="wallet34" onclick="walletCity()">资金 <strong>${money(balance())}</strong></button><span>天气 <strong>${sky}</strong></span></div></div>
  ${dayTools()}
