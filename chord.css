@@ -212,3 +212,22 @@ dialog button.way{white-space:pre-line;line-height:1.65}
  #controls #music{padding-inline:5px!important;white-space:nowrap}
 }
 
+
+/* 预设背景图片选择：上方大图预览，下方一行小图横向滚动挑选 */
+#bgPicker{margin:6px 0 4px}
+.bgPreview{position:relative;aspect-ratio:16/7;min-height:150px;border-radius:16px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:flex-end;transition:background .3s}
+.bgPreviewText{width:100%;padding:26px 16px 12px;background:linear-gradient(transparent,#0b0716e0);display:flex;flex-direction:column;gap:2px}
+.bgPreviewText b{font-family:Georgia,SimSun,serif;font-size:22px;letter-spacing:2px;color:#fff4f2}
+.bgPreviewText small{color:#e8d8e2}
+.bgRow{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.bgTile{flex:0 0 auto;width:104px;padding:0;border-radius:12px;border:1px solid var(--line);background:#ffffff08;display:flex;flex-direction:column;overflow:hidden;text-align:center}
+.bgTile .bgThumb{display:block;width:100%;aspect-ratio:16/10}
+.bgTile .bgName{display:block;padding:6px 4px;font-size:13px;line-height:1.35;color:#e8d8e2;white-space:normal}
+.bgTile:hover{border-color:#ffc1d08c}
+.bgTile.sel,.bgTile[aria-pressed=true]{outline:2px solid var(--pink);outline-offset:-2px;background:#ffbfd11f}
+.bgTile.sel .bgName,.bgTile[aria-pressed=true] .bgName{color:#ffd1de;font-weight:600}
+.bgSelectLabel select{display:none}
+.panel>.fieldwrap:has(.bgSelectLabel){align-items:center;margin-top:2px}
+.panel>.fieldwrap:has(.bgSelectLabel) .die{margin-top:0}
+@media(max-width:680px){.bgPreview{aspect-ratio:16/9;min-height:132px}.bgTile{width:88px}.bgPreviewText b{font-size:19px}}
+@media(orientation:landscape) and (max-height:540px){.bgPreview{aspect-ratio:16/5;min-height:110px}.bgTile{width:92px}}

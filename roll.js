@@ -30,7 +30,49 @@ function pickSetting(x){
  if(n>=4&&n<4+specials.length){$('custom').value=specials[n-4][0];for(let k of ['job','role'])$(k).value=pick(jobPool(k));updateAges()}
  syncScene()
 }
-function syncScene(){let n=w<4?w:specials.findIndex(x=>x[0]===val('custom'))+4;$('worldChoice').value=w===4&&n===3?String(4+specials.length):String(n)}
+// 预设背景图片选择：上方大图预览当前场景，下方一行小图挑选（25 个预设 + 自订）。
+// 图片优先用仓库现有场景资产（0–3.jpg 世界图、place0–3、wide/tall、rain39、art），
+// 每项叠不同色调渐变与取景位置保证可辨识；无合适资产的场景用渐变占位图，不引入外部图链。
+const sceneArt={
+ '校园':['0.jpg','#2b3a67','#7a4a63','center 35%'],'都市日常':['1.jpg','#3a2b4d','#8a4a3a','center 40%'],
+ '娱乐圈':['2.jpg','#4d1f3a','#a03a5a','center 30%'],'职场':['3.jpg','#1f2f4d','#3a5a6b','center 40%'],
+ '独立乐团巡演':['2.jpg','#3a1f5a','#b03a6b','center 25%'],'职业电竞联赛':['','#0f2b3a','#1f6b5a','center'],
+ '海岛潜水基地':['place3.webp','#0f3a4d','#1f7a8a','center 60%'],'雪山滑雪营地':['','#3a4a6b','#9ab8d8','center'],
+ '古镇非遗工坊':['place0.webp','#4d3520','#8a6b3a','center 45%'],'国际邮轮航线':['place3.webp','#1f2f5a','#c98a4a','center 30%'],
+ '赛车围场':['1.jpg','#4d1f1f','#8a8a9a','center 55%'],'野生动物救助站':['','#1f3a2b','#5a8a4a','center'],
+ '深夜电台':['rain39.webp','#1a1430','#6b3a6b','center 35%'],'极地科考站':['','#24344d','#b8d8e8','center'],
+ '现代舞团':['2.jpg','#33204d','#d88ab0','center 45%'],'城市攀岩馆':['','#3a2b1f','#c97a3a','center'],
+ '山间天文台':['rain39.webp','#0f1830','#3a4a8a','center 20%'],'海边独立书店':['place0.webp','#2b3a4d','#d8b88a','center 30%'],
+ '花滑训练中心':['','#2b3a5a','#cfe4f2','center'],'旅行纪录片摄制组':['1.jpg','#2b4d3a','#d8a04a','center 30%'],
+ '城市律所':['place1.webp','#26262e','#8a7a5a','center 40%'],'气味实验室':['place2.webp','#3a2b3f','#b08ac9','center 35%'],
+ '清晨面包房':['place2.webp','#4d3320','#e8b87a','center 55%'],'建筑事务所':['3.jpg','#2e3440','#b8c4d0','center 30%'],
+ '当代美术馆':['art.jpg','#33262e','#a03a4a','center 35%'],'自订':['art.jpg','#2b2438','#6b5a8a','center 45%']}
+const sceneNames=()=>[...worlds.slice(0,4),...specials.map(a=>a[0]),'自订']
+function sceneStyle(name){
+ const [img,c1,c2,pos]=sceneArt[name]||sceneArt['自订'],a=c1.trim(),b=c2.trim()
+ return img?'background-image:linear-gradient(155deg,'+a+'d9,'+b+'8c),url('+img+');background-size:cover;background-position:'+pos
+ :'background-image:radial-gradient(circle at 78% 18%,'+b+'cc,transparent 55%),linear-gradient(155deg,'+a+','+b+');background-size:cover;background-position:'+pos
+}
+function sceneDesc(i){
+ const names=sceneNames()
+ if(i<4)return['大学与研究所的走廊、社团与课题组。','不限定职业的一般都市生活。','演艺、选秀、经纪与幕后制作。','公司、专案团队与跨部门合作。'][i]
+ if(i<4+specials.length)return specials[i-4][2]
+ return '自己写一个场域，故事按你的设定展开。'
+}
+function bgPickerHTML(){
+ const names=sceneNames()
+ return '<div class="bgPreview" id="bgPreview" style="'+sceneStyle('自订')+'"><div class="bgPreviewText"><b id="bgPreviewName">选择背景</b><small id="bgPreviewDesc">从 25 种预设背景中挑选，或自订。点下方小图，上方图片随之变化。</small></div></div>'
+ +'<div class="bgRow" id="bgRow" aria-label="预设背景场景">'+names.map((name,i)=>'<button type="button" class="bgTile" data-scene="'+i+'" aria-pressed="false" aria-label="背景 · '+name+'" onclick="pickSetting('+i+')"><span class="bgThumb" style="'+sceneStyle(name)+'"></span><span class="bgName">'+name+'</span></button>').join('')+'</div>'
+}
+function syncBgPicker(eff){
+ const row=$('bgRow');if(!row)return
+ const names=sceneNames(),name=names[eff]||'自订'
+ const prev=$('bgPreview');if(prev)prev.setAttribute('style',sceneStyle(name))
+ const nm=$('bgPreviewName');if(nm)nm.textContent=eff===names.length-1?(val('custom')||'自订'):name
+ const ds=$('bgPreviewDesc');if(ds)ds.textContent=sceneDesc(eff)
+ row.querySelectorAll('.bgTile').forEach(t=>{const on=+t.dataset.scene===eff;t.setAttribute('aria-pressed',on);t.classList.toggle('sel',on);if(on)row.scrollLeft=t.offsetLeft-row.clientWidth/2+t.clientWidth/2})
+}
+function syncScene(){let n=w<4?w:specials.findIndex(x=>x[0]===val('custom'))+4;const eff=w===4&&n===3?4+specials.length:n;$('worldChoice').value=String(eff);syncBgPicker(eff)}
 function wScene(p){return p.w===4&&p.t===1?(specials.find(x=>x[0]===p.world)?.[2]||setting(p)):setting(p)}
 const stages=['大一','大二','大三','大四','研一','研二','研三','博一','博二','博三','博四','博五']
 const ranges=[[18,19],[19,20],[20,21],[21,22],[22,24],[23,25],[24,26],[25,28],[26,29],[27,30],[28,31],[29,32]]
@@ -215,6 +257,7 @@ function world(i,fresh=false,sceneOnly=false){
  attachDie34(el)
  if(el.id in stored)el.value=stored[el.id]
  }
+ const cu=$('custom');if(cu)cu.oninput=()=>{if(w===4){const nm=$('bgPreviewName');if(nm)nm.textContent=cu.value.trim()||'自订'}}
  for(const k of ['why','types']){
  let items=[...document.querySelectorAll('[name='+k+']')],summary=items[0].closest('details').querySelector('summary')
  summary.innerHTML='<span>'+summary.textContent+'<small id="desc'+k+'"></small></span>'
