@@ -389,10 +389,10 @@ function genMemory(){
  bondMail(i,line,options,sour?'memory':'memorySweet')
  return {i,sour,mem}
 }
-function memListHtml(i){let m=g.arc?.mem;if(!m?.list?.length)return''
- let items=m.list.filter(x=>x.i===i).slice().reverse().slice(0,10)
- if(!items.length)return''
- return '<details><summary>他记得的事 · '+items.length+'</summary>'+items.map(x=>'<div class="note"><small>第 '+x.day+' 天 · '+esc(memTagNames[x.tag]||x.tag)+(x.flipped?' · 已提起':'')+'</small><p>'+esc(x.text)+'</p></div>').join('')+'</details>'}
+function memListHtml(i){let m=g.arc?.mem,chains=typeof chainHtml==='function'?chainHtml(i):''
+ let items=(m?.list||[]).filter(x=>x.i===i).slice().reverse().slice(0,10)
+ if(!items.length)return chains
+ return '<details><summary>他记得的事 · '+items.length+'</summary>'+items.map(x=>'<div class="note"><small>第 '+x.day+' 天 · '+esc(memTagNames[x.tag]||x.tag)+(x.flipped?' · 已提起':'')+'</small><p>'+esc(x.text)+'</p></div>').join('')+'</details>'+chains}
 
 // 关系网（1D）：主要人物两两独立关系。亲近 v（-100~100，负为敌意）+ 暧昧 amb（0~60 硬封顶）。
 // 作者尺度：NPC 之间只到暧昧不真谈——暧昧封顶、不进入恋爱、不抢可攻略人物；与玩家交往中者演化更克制。
@@ -512,3 +512,114 @@ function genEmo(){let e=emoState();if(!e||!g.t||e.lastDay>=g.t)return
   p.fatigue=Math.max(0,p.fatigue-2) // 自然缓慢恢复
   if(g.arc.partner===i&&r.trust>=35)p.commit=Math.min(100,p.commit+1) // 交往中稳步积累承诺
  })}
+
+// 连续事件链（第二阶段）：状态机推进的跨天事件，先验证 2 条，框架可扩展（加定义即可）。
+// 每条链一局只跑一次；阶段间隔 1-2 天（14 天模式压缩为 1 天，保证走得完）；
+// 通过私信呈现，选项后果写入好感/信任/伤害、记忆标签与疲惫/承诺；
+// 与 1B 行为/翻旧账同日不堆叠：当日已有 2 条主动私信则顺延；
+// 冷处理：阶段私信 4 天不回自动按冷处理走向推进（酸记忆+疲惫），不卡死。
+const chainDefs=[
+ {id:'eleven',title:'消失的十一秒',stages:[
+  {line:'【连续事件 · 消失的十一秒 1/4】我把那段录音又听了一遍。第十一秒的空白里，有一声很轻的门响。你那天……到底在门外站了多久？',
+   options:[
+    {label:'「站到雨停。你想听真话，我就说真话。」',after:'那边静了很久。「好。」他说，「那接下来的事，我也只跟你说真话。」',fx:[2,1,-1],trust:4,tag:'scene',tagText:'十一秒的空白里，他先向你交了底',flag:'honest'},
+    {label:'「你记错了。那天我根本没去。」',after:'「是吗。」他笑了一声，把录音进度条拖回去，又放了一遍那十一秒。「那这声门响，是谁的？」',fx:[-1,0,2],trust:-3,hurt:2,tag:'dodge',tagText:'他问起十一秒那天，你否认了',flag:'deny'},
+    {label:'「你先说。那十一秒里，你在跟谁说话？」',after:'他沉默了几秒。「……你果然听出来了。」录音被暂停，空白被拉得更长。',fx:[1,2,1],trust:1,tag:'scene',tagText:'你反问十一秒里的人，他没有躲',flag:'probe'}]},
+  {line:'【消失的十一秒 2/4】线索对上了：门响之后，有人把伞留在了楼道口，伞柄上刻着一个日期——是我们第一次见面那天。这把伞，你见过吗？',
+   options:[
+    {label:'「见过。是我留的，怕你淋雨。」',after:'「刻日期的人，不像只是怕我淋雨。」他把伞撑开，伞面内侧还有一行小字，他没让你看。',fx:[3,2,-1],trust:3,tag:'scene',tagText:'楼道口那把刻着日期的伞，他收下了',flag:'honest'},
+    {label:'「没见过。谁会刻这种东西。」',after:'「也是。」他把伞收好，动作很慢。「刻的人大概也不想被认出来。」',fx:[-1,0,2],trust:-2,hurt:1,tag:'dodge',tagText:'刻着日期的伞，你说没见过',flag:'deny'}]},
+  {line:'【消失的十一秒 3/4】今晚对质吧。把录音、那把伞、还有你没说完的话都带上。我在桥头等你，雨不停我不走。',
+   options:[
+    {label:'「好。今晚把话说完，谁都不许躲。」',after:'桥头的灯一盏盏亮起来。他先到了，伞撑在两个人中间偏你那边。「从哪句开始？」他问。',fx:[3,2,-2],trust:5,tag:'promise',tagText:'桥头对质那晚，你们把话说完了',flag:'honest'},
+    {label:'「改天吧。我还没想好怎么说。」',after:'「改天。」他重复了一遍。「十一秒都等了，我再等几天也行。只是别让我等成习惯。」',fx:[0,0,1],trust:-1,tag:'cold',tagText:'桥头对质，你让他再等等',flag:'delay'}]},
+  {line:'【消失的十一秒 4/4】最后一件事：那十一秒的空白，我补上了。是我关门之前，说了句没敢让你听见的话。你想知道吗？',
+   options:[
+    {label:'「想。你说，我听。」',after:'「我说的是——别走。」他把录音的最后一秒放给你听，雨声里那句很轻，却清楚。十一秒，终于满了。',fx:[4,3,-3],trust:6,tag:'scene',tagText:'十一秒补满那天，他说了「别走」',flag:'truth'},
+    {label:'「不用了。有些空白，留着也好。」',after:'他点点头，把录音存进了加密相册。「好。那这十一秒，就当我们共同的秘密。」',fx:[2,1,0],trust:2,tag:'scene',tagText:'十一秒的空白，你们决定一起留着',flag:'secret'}]}]},
+ {id:'umbrella',title:'雨夜借伞',stages:[
+  {line:'【连续事件 · 雨夜借伞 1/3】你上次借我的伞，我还没还。不是不想还——是伞柄上挂着你的发圈，我怕还了，就没理由找你了。',
+   options:[
+    {label:'「那你留着。理由我再给你一个。」',after:'「说话算话。」他把发圈套在手腕上，拍了张照片发你，「抵押品在我这儿。」',fx:[3,2,0],need:3,tag:'scene',tagText:'雨夜借伞，他把你的发圈留作抵押',flag:'sweet'},
+    {label:'「伞还我，发圈也还我。」',after:'「……好。」他答得很快，快得有点委屈。伞送到楼下，人却站在雨里没走。',fx:[0,0,1],trust:1,tag:'cold',tagText:'你让他把伞和发圈都还回来',flag:'sour'}]},
+  {line:'【雨夜借伞 2/3】今天又下雨。我在你常去的那家店门口，带了两把伞——一把还你，一把……你猜是给谁的？',
+   options:[
+    {label:'「我这就过去。你别淋着。」',after:'你到的时候他正把伞往你这边倾，自己半边肩膀全湿了。「习惯了。」他说，「你习惯就好。」',fx:[3,2,-1],trust:3,tag:'scene',tagText:'他带了两把伞在店门口等你',flag:'sweet'},
+    {label:'「你先回去吧，我今天不去了。」',after:'「嗯。」他把两把伞都收起来，站在屋檐下看了会儿雨。「那我替你把这场雨看完。」',fx:[-1,0,1],tag:'cold',tagText:'他带了两把伞等你，你没有去',flag:'sour'}]},
+  {line:'【雨夜借伞 3/3】最后一件事：以后下雨，你不用带伞了。不是我替你带——是我想让你习惯，有个人会在雨里等你。',
+   options:[
+    {label:'「好。那你也习惯，我会准时到。」',after:'他笑起来，把伞塞进你手里，自己钻到伞下。「成交。以后这把伞，算我们两个人的。」',fx:[4,3,-2],trust:4,need:3,tag:'scene',tagText:'雨夜借伞的最后，你们约好了一起等雨',flag:'sweet'},
+    {label:'「我还是自己带伞吧，比较安心。」',after:'「也好。」他把伞递给你，退后半步。「安心最重要。……我就在你身后，淋不着。」',fx:[1,0,0],trust:1,tag:'scene',tagText:'他说以后不用带伞，你还是留了自己的',flag:'guard'}]}]}
+]
+function chainState(){let a=g.arc;if(!a)return null;a.chains??={lastDay:0,per:{}};a.chains.per??={};return a.chains}
+function chainRunDay(){return typeof run32==='function'&&g.arc?run32():g.t}
+function chainGap(){return g.arc?.span===14?1:2} // 14天压缩间隔，28天正常节奏
+function chainTarget(id){let a=g.arc,links=town().links
+ let men=links.map((l,i)=>i).filter(i=>a.roles[i].male&&!bondRetreat(i))
+ if(!men.length)return -1
+ if(id==='eleven'){let f=a.focus;if(men.includes(f)&&(links[f][0]>=25||a.roles[f].trust>=25))return f
+  men.sort((x,y)=>links[y][0]-links[x][0]);return links[men[0]][0]>=25?men[0]:-1}
+ men.sort((x,y)=>(a.partner===y)-(a.partner===x)||links[y][0]-links[x][0])
+ return (a.partner>=0&&men.includes(a.partner))||links[men[0]][0]>=45?men[0]:-1}
+function chainSend(def,st){let stage=def.stages[st.stage]
+ st.pendingDay=g.t;st.sentStage=st.stage
+ bondMail(st.i,stage.line,stage.options.map(o=>o.label),'chain')
+ let d=dynState();if(d&&st.stage===0)d.list.push({day:g.t,i:st.i,time:'20:00',place:districts[schedule(st.i,4)][1],text:'发来一条很长的消息，像是想了很久才按下发送'})
+ return {id:def.id,stage:st.stage,i:st.i}}
+function chainFinish(def,st,cold){st.done=true;st.pendingDay=0;st.endedDay=g.t
+ let sweet=st.flags.filter(f=>['honest','truth','sweet'].includes(f)).length
+ st.ending=cold?'cold':sweet>=2?'warm':'mixed'
+ let text=cold?'「'+def.title+'」的事，他没再提。有些话等太久，就自己凉了。'
+  :st.ending==='warm'?'「'+def.title+'」走到了最后。有些事说开之后，雨都下得轻了一点。'
+  :'「'+def.title+'」告一段落。没说完的，留给了以后的日子。'
+ cityNote(text,st.i)
+ let d=dynState();if(d)d.list.push({day:g.t,i:st.i,time:'20:00',place:districts[schedule(st.i,4)][1],text:'在雨里站了一会儿，像是把一件想了很久的事放下了'})
+ return text}
+function resolveChain(mail,k){let c=chainState(),def=chainDefs.find(d=>c?.per[d.id]&&c.per[d.id].i===mail.i&&c.per[d.id].pendingDay)
+ if(!def)return['他回了一个句号。',shiftLink(mail.i,0,0,0)]
+ let st=c.per[def.id],stage=def.stages[st.sentStage??st.stage],opt=stage.options[Math.min(k,stage.options.length-1)]
+ let late=g.t-st.pendingDay>=3
+ st.flags.push(opt.flag);st.pendingDay=0
+ let r=g.arc.roles[st.i]
+ if(opt.trust)r.trust=Math.max(0,Math.min(100,r.trust+opt.trust))
+ if(opt.need)r.need=Math.max(0,Math.min(100,r.need+opt.need))
+ if(opt.hurt&&g.v)g.v[2]=Math.max(0,Math.min(100,g.v[2]+opt.hurt))
+ let fx=shiftLink(st.i,opt.fx[0],opt.fx[1],opt.fx[2])+(opt.trust?'　信任 '+(opt.trust>0?'+':'')+opt.trust:'')
+ tagMemory(st.i,late&&opt.tag==='scene'?'cold':opt.tag,opt.tagText,2)
+ let after=opt.after+(late?'\n（他等了几天才等到这句回复，语气里多了一点凉。）':'')
+ if(st.stage>=def.stages.length-1)after+='\n'+chainFinish(def,st,false)
+ else{st.stage++;st.nextDay=g.t+chainGap()}
+ return[after,fx]}
+function genChains(){
+ let c=chainState();if(!c||!g.t||c.lastDay>=g.t)return null
+ c.lastDay=g.t
+ let day=chainRunDay(),span=g.arc.span||28
+ // 冷处理自动推进：阶段私信 4 天不回，按冷处理走向走，不卡死、不堆叠新私信
+ for(const def of chainDefs){let st=c.per[def.id]
+  if(st&&!st.done&&st.pendingDay&&g.t-st.pendingDay>=4){
+   let z=town(),all=messages().filter(m=>!(m.kind==='chain'&&m.i===st.i))
+   z.mail=all.shift();z.queue=all
+   st.flags.push('cold');st.pendingDay=0;st.cold=(st.cold||0)+1
+   tagMemory(st.i,'cold','「'+def.title+'」的事，你一直没有回他',2)
+   cityNote('「'+def.title+'」的消息凉了几天，他把对话框划了过去。',st.i)
+   if(st.stage>=def.stages.length-1)chainFinish(def,st,true)
+   else{st.stage++;st.nextDay=g.t+1}
+   return {id:def.id,cold:true}}}
+ // 同日不堆叠：当日主动私信已达 2 条则顺延到明天
+ if(messages().filter(m=>m.day===g.t).length>=2)return null
+ // 已开始的链优先推进下一阶段
+ for(const def of chainDefs){let st=c.per[def.id]
+  if(st&&!st.done&&!st.pendingDay&&g.t>=(st.nextDay||0))return chainSend(def,st)}
+ // 开新链：十一秒第3天起、雨夜借伞第5天起（或十一秒走完后）；太晚不开新链保证能走完
+ let starts={eleven:3,umbrella:c.per.eleven?.done?Math.min(5,day):5}
+ for(const def of chainDefs){if(c.per[def.id])continue
+  if(day<starts[def.id])continue
+  if(day>span-def.stages.length-1&&!g.arc.after34)continue
+  let i=chainTarget(def.id);if(i<0)continue
+  c.per[def.id]={stage:0,i,flags:[],startedDay:g.t,nextDay:g.t,pendingDay:0,done:false}
+  return chainSend(def,c.per[def.id])}
+ return null}
+function chainHtml(i){let c=g.arc?.chains;if(!c?.per)return''
+ let rows=chainDefs.filter(d=>c.per[d.id]?.i===i).map(d=>{let st=c.per[d.id]
+  return '<div class="note"><small>连续事件 · '+d.title+'</small><p>'+(st.done?'已走完（'+({warm:'说开了',mixed:'告一段落',cold:'凉了下去'}[st.ending]||'告一段落')+'）':'进行中 · 第 '+(st.stage+1)+' / '+d.stages.length+' 段')+'</p></div>'})
+ return rows.length?'<details><summary>连续事件 · '+rows.length+'</summary>'+rows.join('')+'</details>':''}
