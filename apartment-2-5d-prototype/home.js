@@ -1,0 +1,92 @@
+// 居家场景。只在原活动成功结算时抽取插曲，写入同一份手记。
+function homeMoment(i,who){
+ const v=daily()
+ if(who>=0||v.homeDay===today()||resting()||town().pending||Math.random()>=.28)return ''
+ const lines=[
+ ['枕头底下硌着一枚袖扣。你摊开手，才想起来，那天他来时穿的是短袖。','刚要睡着，手机亮了。那句「睡了吗」被撤回，隔了半分钟，又原样发来。'],
+ ['热气慢慢爬上镜子，一行用手指写过的字浮了出来。你只辨出最后两个字，等我。','你伸手去拿毛巾，碰到一条干净的。昨天那条还挂在阳台上。'],
+ ['书页里滑出一张电影票。背面是他的字，「她笑的时候，我错过了结尾。」','台灯下，旧便签上透出上一页留下的笔痕。有人把你的名字练了整整一行。'],
+ ['楼下的车闪了两下灯。你拉上窗帘再掀开，那辆车还在，驾驶座却空了。','沙发缝里有张小票。两杯咖啡，一杯没加糖。那天他说他一个人。'],
+ ['冰箱里的柠檬被切成薄片，仔细挑掉了籽。你只提过一次，嫌柠檬籽苦。','橱柜最里侧多了一只杯子。和你常用的那只一样，连杯柄上的缺口都在同一边。']
+ ]
+ v.homeDay=today()
+ return '\n\n◇　'+pick(lines[i])
+}
+;(()=>{
+ const original=myPlace,oldMenu=roomsMenu
+ window.classicRoom41=room25
+ roomsMenu=()=>oldMenu().replaceAll("room25(","classicRoom41(")
+ let current=0,hints=false
+ const names=['客厅','卧室','厨房','浴室','玄关','书房']
+ const actions={
+ 手机:()=>mobile(),衣柜:()=>shop(2),背包:()=>bag(),便当:()=>menu25(),手记:()=>historyView(),
+ 出门:()=>cityMap(),住宅:original,电脑:()=>life().paper&&!life().graduated?campus31(true):career(),
+ 邀请:()=>visit(0),车库:()=>visit(1)
+ }
+ function visit(c){let why=quietReason(c,0);if(why)note(why);else guestList(c)}
+ const plans=[
+ [[1,40,18,32,30],[20,5,57,55,31],[1,73,34,24,'衣柜'],[64,67,16,22,20],[42,64,22,22,'背包']],
+ [[8,62,15,27,'手机'],[24,45,20,22,1],[27,68,55,30,0],[85,24,15,45,'衣柜'],[1,6,14,31,'手记']],
+ [[0,12,16,84,'便当'],[39,57,36,28,40],[73,30,25,45,'背包']],
+ [[0,43,29,32,11],[30,8,24,73,10],[62,54,37,36,10],[2,0,23,42,'衣柜']],
+ [[17,59,16,24,'车库'],[70,13,12,29,'邀请'],[82,6,18,77,'衣柜'],[40,3,29,87,'出门'],[17,27,17,31,'住宅']],
+ [[0,12,17,50,'衣柜'],[17,53,13,28,'背包'],[31,44,14,27,20],[45,39,14,31,'电脑'],[59,52,15,24,21],[74,9,14,37,22]]
+ ]
+ const css=document.createElement('style')
+ css.textContent=`
+ #modal:has(.apt41){width:min(98vw,1040px);max-width:100vw;padding:12px;background:#151419;color:#f3ebe4}
+ .apt41 .view41{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background:#201d20}
+ .apt41 img{display:block;width:100%;height:auto;pointer-events:none}
+ #modal .apt41 .view41 button{position:absolute;display:grid;place-items:center;padding:0;margin:0;min-width:0;min-height:0;background:transparent;border:0;box-shadow:none;transform:none;touch-action:manipulation}
+ .view41 span{opacity:0;pointer-events:none;white-space:nowrap;font:12px/1.5 sans-serif;color:#fff5ea;background:#171419ed;padding:3px 5px;border:1px solid #efd5b463;border-radius:7px;transition:opacity .16s}
+ .view41.show41 span,.view41 button:focus-visible span{opacity:1}
+ @media(hover:hover){.view41 button:hover span{opacity:1}}
+ .apt41 .tabs41{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:6px 0}
+ #modal .apt41 .tabs41 button,#modal .apt41 footer button{background:none;color:#d1c6c2;font-size:14px;letter-spacing:0;padding:9px 0;margin:0;border:0;border-radius:6px;min-width:0;box-shadow:none}
+ #modal .apt41 button[aria-pressed=true]{background:#493b39;color:#ffe2bd}
+ .apt41 footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .apt41 output{display:block;font:13px/1.6 sans-serif;color:#dfcbb6}
+ @media(max-width:520px){#modal:has(.apt41){padding:7px}.view41 span{font-size:10px;padding:3px 2px}}
+ `
+ document.head.append(css)
+ function note(s){const o=document.querySelector('.apt41 output');if(o)o.textContent=s}
+ function info(k){
+ if(typeof k==='string')return [{便当:'制作便当',电脑:life().paper&&!life().graduated?'毕业论文':'职业',住宅:'房车管理',邀请:'邀请到家'}[k]||k,'']
+ const [name,desc]=rooms25[Math.floor(k/10)][2][k%10]
+ return [name,desc+(k===1?'':' · 1 点')]
+ }
+ function enter(k){
+ if(resting())return hospital()
+ if(town().pending)return encounter()
+ if(typeof k==='string')return actions[k]()
+ if(g.done||g.end!=null)return note('今天已经结束。')
+ if(!g.ap&&k!==1)return note('行动点不足，晚安问候仍可使用。')
+ houseAct(Math.floor(k/10),k%10)
+ }
+ function draw(i){
+ if(resting())return hospital()
+ if(town().pending)return encounter()
+ current=i
+ const spots=plans[i].map(([x,y,w,h,k],n)=>{
+ let [s,d]=info(k)
+ return `<button data-spot="${n}" aria-label="${s}" title="${s} ${d}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><span>${s}</span></button>`
+ }).join('')
+ pop('家　·　'+names[i],`<section class="apt41"><div class="view41 ${hints?'show41':''}"><img alt="${names[i]}" src="apartment-2-5d-prototype/${i}.webp">${spots}</div>
+ <div class="tabs41">${names.map((s,j)=>`<button data-room="${j}" aria-pressed="${i===j}">${s}</button>`).join('')}</div>
+ <footer><small>行动点　${g.ap} / 5</small><button id="hint41" aria-pressed="${hints}">${hints?'隐藏提示':'显示提示'}</button><button id="manage41">住宅与车库</button><button onclick="cityMap()">出门</button></footer>
+ <output aria-live="polite">轻点画面中的物品。日常活动 1 点，晚安问候和打开功能 0 点。</output></section>`)
+ const el=document.querySelector('.apt41')
+ if(!el)return
+ el.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>draw(+b.dataset.room))
+ el.querySelectorAll('[data-spot]').forEach(b=>{
+ const k=plans[i][+b.dataset.spot][4]
+ b.onclick=()=>enter(k)
+ b.onfocus=b.onmouseenter=()=>note(b.title)
+ })
+ el.querySelector('img').onerror=()=>{note('图片未加载，请解压整个文件夹。可点住宅与车库使用原活动菜单。')}
+ $('hint41').onclick=()=>{hints=!hints;draw(i)}
+ $('manage41').onclick=original
+ }
+ myPlace=()=>draw(current)
+ room25=i=>draw([1,3,5,0,2][i])
+})()
