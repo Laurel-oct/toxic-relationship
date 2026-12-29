@@ -193,7 +193,9 @@ function datePage(d,i){
 }
 function keepsakes(){
  let entries=Object.entries(town().dates||{}).filter(([,r])=>r.keepsake)
- return privateAlbum()+'<details><summary>双人纪念册 · '+entries.length+' / '+9*town().links.length+'</summary><p>和同一个人再去一次相同地点，留下专属回忆。</p>'+entries.map(([key,r])=>{
+ let photos=Array.isArray(life().photoAlbum)?life().photoAlbum:[]
+ let photoAlbum='<details'+(photos.length?' open':'')+'><summary>旧照片 · '+photos.length+' 张</summary><p>'+(photos.length?'在书房冲洗出的旧照片会收在这里，和双人纪念册分开记录。':'还没有旧照片。回家去书房「冲洗旧照片」，洗出的照片会收在这里。')+'</p>'+photos.slice().reverse().map(r=>'<div class="note"><small>DAY '+esc(r.day)+(r.who>=0&&town().links[r.who]?' · '+esc(nameAt(g,r.who+1)):'')+'</small><p>'+esc(r.text)+'</p></div>').join('')+'</details>'
+ return photoAlbum+privateAlbum()+'<details><summary>双人纪念册 · '+entries.length+' / '+9*town().links.length+'</summary><p>和同一个人再去一次相同地点，留下专属回忆。</p>'+entries.map(([key,r])=>{
  let [d,i]=key.split('-').map(Number)
  return '<div class="note"><img loading="lazy" class="land" src="'+artAt(d)+'"><small>DAY '+r.day+' · '+esc(nameAt(g,i+1))+' · '+districts[d][1]+'</small><h3>'+(r.alternate?'后来那天':afterDates[d][0])+'</h3><p>'+esc(r.keepsake)+'</p></div>'
  }).join('')+'</details>'
