@@ -388,3 +388,93 @@ function memListHtml(i){let m=g.arc?.mem;if(!m?.list?.length)return''
  let items=m.list.filter(x=>x.i===i).slice().reverse().slice(0,10)
  if(!items.length)return''
  return '<details><summary>他记得的事 · '+items.length+'</summary>'+items.map(x=>'<div class="note"><small>第 '+x.day+' 天 · '+esc(memTagNames[x.tag]||x.tag)+(x.flipped?' · 已提起':'')+'</small><p>'+esc(x.text)+'</p></div>').join('')+'</details>'}
+
+// 关系网（1D）：主要人物两两独立关系。亲近 v（-100~100，负为敌意）+ 暧昧 amb（0~60 硬封顶）。
+// 作者尺度：NPC 之间只到暧昧不真谈——暧昧封顶、不进入恋爱、不抢可攻略人物；与玩家交往中者演化更克制。
+// 初始按身份：嫉妒对象对牵涉的意中人天然敌意、意中人之间情敌戒备、女性朋友偏亲近。
+// 每日小幅漂移 + 事件影响（同框偶遇、玩家亲近某人、醋意指向）；同框条目进城市动态，暧昧联动醋意。
+const webPools={
+ close:['和{b}在{p}碰了面，聊了很久，临走还替对方把伞撑到了街口','和{b}在{p}分了一份夜宵，账是抢着付的','在{p}替{b}留了个靠窗的位子，自己的咖啡都凉了','和{b}在{p}笑出了声，旁边的人都回头看'],
+ ally:['和{b}在{p}低声商量了什么，散场时像达成了某种默契','在{p}把一份资料递给{b}，两人交换了一个眼神','和{b}在{p}并肩站了很久，像在等同一场雨停'],
+ hostile:['和{b}在{p}擦肩而过，谁也没先开口，空气都冷了几度','在{p}看见{b}，把手里的东西攥紧了，转身走了另一条路','和{b}在{p}说了两句，句句带刺，店员都不敢插话','在{p}听见{b}的名字，脸色沉下来，茶也没喝完'],
+ amb:['和{b}在{p}站得有点近。雨声里，两个人都没有先退开','在{p}替{b}拂掉肩上的雨，手指停了半秒才收回','和{b}在{p}共撑一把伞，伞面大半偏向了对方那边','在{p}和{b}对视了几秒，又同时别开脸，像什么都没发生'],
+ distant:['和{b}在{p}打了个照面，点点头就各自走开','在{p}远远看见{b}，没有过去，只把耳机音量调大了一点']}
+function webState(){let a=g.arc;if(!a)return null
+ a.web??={pairs:{},lastDay:0,lastNote:0,recent:[]};a.web.pairs??={};a.web.recent??=[]
+ // 旧存档/新人物补齐：缺哪对按开局设定初始化哪对，不伪造历史演化
+ a.roles.forEach((r,i)=>a.roles.forEach((s,j)=>{if(j<=i)return;let k=i+'-'+j
+  if(a.web.pairs[k])return
+  let v=0,amb=0
+  if(isRival32(i)&&r.origin===j||isRival32(j)&&s.origin===i)v=r.male&&s.male?-38:-22 // 嫉妒对象 vs 牵涉的意中人
+  else if(isRival32(i)||isRival32(j))v=(r.male&&s.male)?-16:8
+  else v=(r.male&&s.male)?-12:6 // 意中人之间情敌戒备
+  if(r.ex||s.ex)v-=8
+  v+=Math.round((dynSeed((a.seed||7)*613+i*37+j*91)-.5)*16)
+  a.web.pairs[k]={v:Math.max(-100,Math.min(100,v)),amb}
+ }))
+ return a.web}
+function webPair(i,j){let w=webState();if(!w||i===j)return null;return w.pairs[Math.min(i,j)+'-'+Math.max(i,j)]||null}
+function webLabel(p){if(!p)return'平淡'
+ if(p.amb>=38)return'暧昧'
+ if(p.v>=48)return'结盟'
+ if(p.v>=20)return'亲近'
+ if(p.v<=-48)return'敌对'
+ if(p.v<=-20)return'戒备'
+ if(p.amb>=20)return'微妙'
+ return'平淡'}
+function webCap(i,j){return (g.arc.partner===i||g.arc.partner===j)?25:60} // 与玩家交往中者暧昧上限更低
+function genWeb(){
+ let w=webState();if(!w||!g.t||w.lastDay>=g.t)return null
+ w.lastDay=g.t
+ let a=g.arc,links=town().links,notable=[]
+ a.roles.forEach((r,i)=>a.roles.forEach((s,j)=>{if(j<=i)return
+  let p=w.pairs[i+'-'+j];if(!p)return
+  let base=(a.seed||7)*719+g.t*53+i*29+j*83
+  // 同框：今天任一时段在同一地点
+  let together=[0,1,2,3,4].some(h=>schedule(i,h)===schedule(j,h))
+  let dv=Math.round((dynSeed(base)-.5)*2) // 每日漂移 -1~1
+  if(together)dv+=p.v<-30?0:1 // 敌对者同框不缓和
+  // 玩家与某人亲近 → 情敌对他敌意升
+  ;[i,j].forEach(x=>{let y=x===i?j:i
+   if(links[x][0]>=65&&a.roles[y].male&&a.roles[x].male)dv-=1
+   if(a.partner===x&&a.roles[y].male)dv-=1})
+  // 醋意指向好感最高者
+  ;[i,j].forEach(x=>{let y=x===i?j:i
+   if(links[x][2]>=40&&links[y][0]>=Math.max(...links.map(l=>l[0]))-5&&y!==x)dv-=1})
+  p.v=Math.max(-100,Math.min(100,p.v+dv))
+  // 暧昧演化：亲近为正且同框才缓慢涨，硬封顶；敌对则消退。永不进入恋爱。
+  let cap=webCap(i,j)
+  if(p.v>10&&together&&dynSeed(base+1)<(cap===25?.18:.4))p.amb=Math.min(cap,p.amb+2)
+  else if(p.v<0)p.amb=Math.max(0,p.amb-2)
+  p.amb=Math.min(p.amb,cap)
+  if(Math.abs(p.v)>=38||p.amb>=38)notable.push({i,j,p,together})
+ }))
+ // 同框播报：至多每 2 天一条，进城市动态；暧昧联动醋意（克制）
+ let note=null
+ if(notable.length&&g.t>=2&&g.t-w.lastNote>=2){
+  notable.sort((x,y)=>(Math.abs(y.p.v)+y.p.amb)-(Math.abs(x.p.v)+x.p.amb))
+  let {i,j,p}=notable[0],kind=p.amb>=38?'amb':p.v>=48?'ally':p.v>=20?'close':p.v<=-20?'hostile':'distant'
+  let pool=webPools[kind],base=(a.seed||7)*827+g.t*61+i*43+j*97
+  let blocked=new Set(w.recent),tpl=null
+  for(let k=0;k<pool.length;k++){let c=pool[(Math.floor(dynSeed(base)*pool.length)+k)%pool.length];if(!blocked.has(c)){tpl=c;break}}
+  tpl??=pool[0];w.recent=[...blocked,tpl].slice(-6);w.lastNote=g.t
+  let place=districts[schedule(i,3)][1]
+  let text=tpl.replace('{p}',place).replace('{b}',nameAt(g,j+1))
+  let d=dynState();if(d)d.list.push({day:g.t,i,time:'17:30',place,text})
+  note={i,j,kind,text}
+  // 醋意联动：暧昧同框被玩家在意的人看见——与玩家交往/好感高的一方醋意小涨
+  if(kind==='amb'){[i,j].forEach(x=>{let y=x===i?j:i
+    if(a.partner===x||links[x][0]>=60){links[x][2]=Math.min(100,links[x][2]+2)}})}
+ }
+ return note
+}
+function webHtml(){let w=webState();if(!w)return''
+ let rows=[]
+ g.arc.roles.forEach((r,i)=>g.arc.roles.forEach((s,j)=>{if(j<=i)return
+  let p=w.pairs[i+'-'+j];if(!p)return
+  let dots='●'.repeat(Math.max(0,Math.round((p.v+100)/40)))+'○'.repeat(Math.max(0,5-Math.round((p.v+100)/40)))
+  rows.push({i,j,p,html:'<div class="route32"><div><b>'+esc(nameAt(g,i+1))+' × '+esc(nameAt(g,j+1))+'</b>　'+webLabel(p)+'<small>'+dots+(p.amb>=20?' · 有些微妙的张力':'')+'</small></div></div>'})
+ }))
+ rows.sort((x,y)=>(Math.abs(y.p.v)+y.p.amb)-(Math.abs(x.p.v)+x.p.amb))
+ return '<h3>关系网</h3><small>他们之间也有自己的来往。你不在场的时候，关系也在变。</small>'+rows.map(x=>x.html).join('')
+}

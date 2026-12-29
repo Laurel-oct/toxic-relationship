@@ -224,7 +224,7 @@ function memories32(i){
 }
 function network32(){
  let a=g.arc
- pop('感情关系','<p>'+(a.partner>=0?'正在交往 · '+esc(who32(a.partner)):'目前单身')+'　/　主线关注 · '+esc(who32(a.focus))+'</p><small>切换主线不会自动交往或分手。固定事件保留当事人，其余场景与终场跟随选择。</small>'+a.roles.map((r,i)=>'<div class="route32">'+portraitAt(i)+'<div><b>'+esc(who32(i))+'</b>　'+esc(current32(i))+'<small>'+esc(r.kind)+' · 好感 '+town().links[i][0]+'　信任 '+r.trust+'</small></div><button onclick="relation32('+i+')">'+(r.male?'感情线':'往来')+'</button></div>').join('')+cityButton('查看所有人对我的好感','peopleView()'),null,true)
+ pop('感情关系','<p>'+(a.partner>=0?'正在交往 · '+esc(who32(a.partner)):'目前单身')+'　/　主线关注 · '+esc(who32(a.focus))+'</p><small>切换主线不会自动交往或分手。固定事件保留当事人，其余场景与终场跟随选择。</small>'+a.roles.map((r,i)=>'<div class="route32">'+portraitAt(i)+'<div><b>'+esc(who32(i))+'</b>　'+esc(current32(i))+'<small>'+esc(r.kind)+' · 好感 '+town().links[i][0]+'　信任 '+r.trust+'</small></div><button onclick="relation32('+i+')">'+(r.male?'感情线':'往来')+'</button></div>').join('')+cityButton('查看所有人对我的好感','peopleView()')+(typeof webHtml==='function'?webHtml():''),null,true)
 }
 function target32(i){
  if(!g.arc.roles[i]?.male||g.end!=null||town().pending)return
