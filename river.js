@@ -137,20 +137,26 @@ function genDynamics(){
   if(r.style===attach[1])cats.push('solo','work')
   let base=(g.arc.seed||7)*131+g.t*17+i*101
   let cat=cats[Math.floor(dynSeed(base)*cats.length)]
-  let pool=dynPools[cat],recent=d.recent[i]||[]
-  let idx=Math.floor(dynSeed(base+1)*pool.length),key=cat+idx,tries=0
-  while(recent.includes(key)&&tries++<pool.length){idx=(idx+1)%pool.length;key=cat+idx}
-  d.recent[i]=[...recent,key].slice(-5)
   let h=Math.floor(dynSeed(base+2)*5),place=districts[schedule(i,h)][1]
-  d.list.push({day:g.t,i,time:slotsAt[h],place,text:pool[idx].replace('{p}',place)})
+  // 按渲染后文案去重：同一人物 5 天内不重复相同文案（含旧存档已生成的记录）
+  let blocked=new Set([...(d.recent[i]||[]),...d.list.filter(x=>x.i===i&&x.day>=g.t-5&&x.day<g.t).map(x=>x.text)])
+  let order=[cat,...Object.keys(dynPools).filter(c=>c!==cat)],text=null
+  for(const c of order){let pool=dynPools[c],start=Math.floor(dynSeed(base+1)*pool.length)
+   for(let k=0;k<pool.length;k++){let cand=pool[(start+k)%pool.length].replace('{p}',place);if(!blocked.has(cand)){text=cand;break}}
+   if(text)break}
+  if(!text)text=dynPools[cat][0].replace('{p}',place)
+  d.recent[i]=[...blocked,text].slice(-5)
+  d.list.push({day:g.t,i,time:slotsAt[h],place,text})
  })
  d.list=d.list.slice(-240)
 }
 function dynUnread(){let d=dynState();return d?d.list.filter(x=>x.day>d.seenDay).length:0}
 function cityDynamics(){
  let d=dynState();genDynamics()
- let items=d.list.slice().reverse()
+ let items=d.list.slice().sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time)))
  let html='<small>雾川市 · 你不在场的时候，他们也在过日子。</small>'+(items.length?items.map(x=>'<div class="letter"><small>第 '+x.day+' 天 · '+x.time+' · '+esc(x.place)+'</small><p><b>'+esc(nameAt(g,x.i+1))+'</b> '+esc(x.text)+'</p></div>').join(''):'<p>还没有动态。</p>')+cityButton('返回手机','mobile()')
  d.seenDay=g.t
  pop('城市动态',html,score37.cue('night','远音'),true)
+ // 打开即已读：同步修正导航栈里手机页快照上的未读数，点 × 返回与「返回手机」一致
+ if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/城市动态 · \d+ 条新动态/g,'城市动态')})
 }
