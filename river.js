@@ -360,8 +360,8 @@ function plead32(i,k){
 
 // 记忆标签与翻旧账（1C）：关键事件打标签，冷淡/预警/查岗时引用旧账，甜蜜时提起好记忆。
 // 标签分酸（sour）/甜（sweet）两类；同人翻旧账冷却4天、甜蜜5天；同一条记忆只翻一次；全员每天至多1件。
-const memTagNames={cold:'被冷落',dodge:'敷衍',hurt:'争吵',reject:'告白被拒',warn:'分手预警',breakup:'分手',pleadFail:'挽留失败',soothe:'查岗被安抚',warm:'深夜陪聊',scene:'共同经历',confessOk:'告白成功',heal:'和好',pleadOk:'挽回成功',promise:'答应谈谈',secret:'交出秘密',secretHurt:'秘密对质'}
-const memSour=new Set(['cold','dodge','hurt','reject','warn','breakup','pleadFail','secretHurt'])
+const memTagNames={cold:'被冷落',dodge:'敷衍',hurt:'争吵',reject:'告白被拒',warn:'分手预警',breakup:'分手',pleadFail:'挽留失败',soothe:'查岗被安抚',warm:'深夜陪聊',scene:'共同经历',confessOk:'告白成功',heal:'和好',pleadOk:'挽回成功',promise:'答应谈谈',secret:'交出秘密',secretHurt:'秘密对质',exHide:'隐瞒前任',exTell:'坦白前任'}
+const memSour=new Set(['cold','dodge','hurt','reject','warn','breakup','pleadFail','secretHurt','exHide'])
 function memState(){let a=g.arc;if(!a)return null;a.mem??={list:[],lastDay:0,cool:{}};a.mem.list??=[];a.mem.cool??={};return a.mem}
 function tagMemory(i,tag,text,strong=1){let m=memState();if(!m||i==null||i<0)return
  if(m.list.some(x=>x.i===i&&x.tag===tag&&x.day===g.t))return
@@ -921,3 +921,88 @@ function secretHtml(i){let s=g.arc?.secrets;if(!s?.per?.[i])return''
   return '<div class="note"><small>秘密档案 · '+esc(def.cat)+'（第 '+sec.truthDay+' 天得知）</small><p>'+esc(secretFill(def.truth,i))+'</p><p><small>'+({pretend:'你选择装作不知道。',gentle:'你温柔地接住了。',confront:'你拿它对质过。'}[sec.choice]||'')+'</small></p></div>'})
  let known=s.per[i].filter(x=>x.stage>=3).length
  return '<details><summary>秘密档案 · '+known+' / '+s.per[i].length+' 已揭露</summary>'+rows.join('')+'</details>'}
+
+// 前任情史：主控的前任作为独立人物回归。回归前不在人物表里出现，城市动态只有匿名痕迹；
+// 联系当天才追加进 npc/roles/links，之后复用好感、记忆、秘密、关系网与复合系统。
+const exNamePool=['顾临川','陆则明','沈听澜','江既白','温叙','裴照','谢临渊','程野','苏既明','傅聿']
+const exJobPool=['独立音乐人','建筑设计师','出版社编辑','咖啡馆主理人','纪录片导演','软件工程师']
+const exReasonPool=['上回分开，是因为他总把「忙」当答案，你等累了。','上回分开，是因为你提了分手，他一句挽留都没说。','上回分开，是因为异地把话都说成了已读不回。','上回分开，是因为他查岗查到你喘不过气，你先放了手。']
+const exTracePool=['有人在旧物店问起你。老板说，那人站了很久，最后买走了你以前常看的那张唱片。','便利店的夜班店员说，有个男人买了你以前常喝的那款酸奶，问你最近还来不来。','有人在你常去的桥边站了很久，抽完一根烟，把烟头摁灭在你以前坐过的位置旁边。']
+const exContactPool=['好久不见。号码没换，我就试着发了。{reason}我一直没把话说完。','是我。路过我们以前常去的那家店，老板问起你，我才发现我答不上来。','别急着删。我回雾川了。这次回来，有些话想当面说。']
+const exChatPool=['今天路过你以前上班的地方，灯还亮着。你最近……过得好吗？','翻到以前的照片了。没别的意思，就是想问问，你还留着吗？','他说他最近总梦见以前的事。「梦里你还没走。」','下雨了。以前这种天你总忘带伞，现在有人给你送吗？']
+function exTraceRun(){let s=g.arc.span;return s<=14?5:s<=32?9:s<=42?12:16}
+function exState(){
+ let a=g.arc;if(a.exReturn===false)return null
+ if(!a.exMan){
+  let seed=a.seed||7,pickAt=(pool,k)=>pool[Math.abs(seed*31+k*17)%pool.length]
+  let name=exNamePool.find(n=>!g.npc.some(x=>x[0]===n)&&n!==g.him&&n!==g.me)||pickAt(exNamePool,1)
+  let traceAt=a.start+exTraceRun()-1;if(traceAt<=g.t)traceAt=g.t+1
+  a.exMan={name,job:pickAt(exJobPool,2),tone:['克制','直白','散漫','执拗'][seed%4],style:attach[seed%3],type:[6,4,8,5,1][seed%5],age:22+seed%9,reason:pickAt(exReasonPool,3),stage:0,i:-1,traceAt,contactAt:traceAt+2,contacts:0,hidden:false,hideDay:0,toldTo:-1,cut:false,discovered:false,conflictDay:0,nextChat:0,lastDay:0,recent:[]}
+ }
+ return a.exMan}
+function exAppend(e){
+ let used=new Set([g.maleID??0,...(g.rivals||[]).filter(x=>x?.sex==='男').map(x=>x.id)])
+ let id=Array.from({length:21},(_,k)=>k).find(k=>!used.has(k))??0
+ g.npc.push([e.name,e.job,e.tone,'你的前任，想和你复合','同圈旧识','你的前任，想和你复合'])
+ g.rivals.push({sex:'男',id});g.people.push([42,0,0]);town().links.push([42,18,30])
+ g.arc.roles.push({kind:'前任',age:e.age,style:e.style,type:e.type,tie:'你的前任，想和你复合',origin:0,male:true,ex:true,wounds:1,trust:30,need:38,moves:0,since:0,last:-1,chapters:0,flags:{},decision:0,reunions:0})
+ if(life().edu)life().edu.push(1)
+ e.i=g.arc.roles.length-1;return e.i}
+function exCanReunite(){let e=g.arc.exMan;if(!e||e.i<0)return false;let r=g.arc.roles[e.i]
+ return g.arc.partner<0&&r.ex&&town().links[e.i][0]>=45&&r.trust>=30}
+function exPick(pool,e){let opts=pool.filter((_,k)=>!e.recent.includes(k));if(!opts.length){e.recent=[];opts=pool}
+ let k=pool.indexOf(opts[Math.abs((g.arc.seed||7)+g.t*7)%opts.length]);e.recent.push(k);e.recent=e.recent.slice(-3);return pool[k]}
+function genEx(){
+ let e=exState();if(!e||!g.t||e.lastDay>=g.t)return null;e.lastDay=g.t
+ let a=g.arc,today=messages().filter(m=>m.day===g.t).length
+ if(e.stage===0){if(g.t<e.traceAt)return null;e.stage=1
+  let d=dynState();d.list.push({day:g.t,i:-1,time:'21:40',place:'旧城区',text:exPick(exTracePool,e),tpl:'exTrace'});d.list=d.list.slice(-(a.span>=71?480:300))
+  cityNote('城市动态里有一条没有署名的痕迹，像是冲你来的。',0);return 'trace'}
+ if(e.stage===1){if(g.t<e.contactAt||today>=2)return null;exAppend(e);e.stage=2;e.nextChat=g.t+paceWin(4)
+  bondMail(e.i,exPick(exContactPool,e).replace('{reason}',e.reason),['「好久不见。」回他一句','不回，冷处理','「别再联系了。」'], 'exContact')
+  cityNote(e.name+'发来消息。他是你的前任。',e.i);return 'contact'}
+ if(e.cut||a.partner===e.i||today>=2)return null
+ let partner=a.partner
+ if(e.hidden&&partner>=0&&e.toldTo!==partner&&e.hideDay&&g.t>e.hideDay){
+  let same=slotsAt.some(s=>schedule(e.i,s)===schedule(partner,s))
+  let roll=Math.abs(((a.seed||7)*13+g.t*29)%100)/100
+  if(same||roll<0.35){e.hidden=false;e.toldTo=partner;e.discovered=true
+   let d=dynState();d.list.push({day:g.t,i:e.i,time:'20:15',place:schedule(e.i,'20:00'),text:'和你站在一起说话，被'+who32(partner)+'撞见了。',tpl:'exFound'})
+   bondMail(partner,'我看见了。你和'+e.name+'。你打算瞒我到什么时候？',['道歉，把话说清楚','「只是碰巧遇见。」'], 'exFound')
+   return 'found'}}
+ if(e.contacts>0&&partner>=0&&e.toldTo!==partner&&e.conflictDay&&g.t>=e.conflictDay){
+  e.conflictDay=0;town().links[partner][2]=Math.min(100,town().links[partner][2]+6)
+  bondMail(partner,'你最近总看手机。……是'+e.name+'吧？他找你了？',['坦白：他联系了我，我没想瞒你','隐瞒：「没有，你想多了。」','当他的面和前任断联'], 'exConflict')
+  return 'conflict'}
+ if(g.t>=e.nextChat){e.nextChat=g.t+paceWin(4)
+  bondMail(e.i,exPick(exChatPool,e),['回他，聊几句','不回，冷处理','「别再联系了。」'], 'exChat');return 'chat'}
+ return null}
+function resolveEx(mail,k){
+ let e=g.arc.exMan,i=e.i,partner=g.arc.partner
+ if(mail.kind==='exContact'||mail.kind==='exChat'){
+  if(k===0){shiftLink(i,3,2,0);g.arc.roles[i].trust=Math.min(100,g.arc.roles[i].trust+2);e.contacts++;e.hidden=true
+   if(partner>=0&&partner!==i&&e.toldTo!==partner&&!e.conflictDay)e.conflictDay=g.t+1
+   tagMemory(i,'scene','他回来联系你，你回了话',1)
+   return ['他回得很快，像是一直在等。有些话隔了这么久，还是没说完。','好感 +3']}
+  if(k===1){shiftLink(i,-2,0,0);e.nextChat=g.t+paceWin(6);return ['你把对话框划掉。他没再追问，只是「正在输入」亮了很久。','好感 −2']}
+  e.cut=true;shiftLink(i,-8,0,0);g.arc.roles[i].need=Math.min(100,g.arc.roles[i].need+3)
+  tagMemory(i,'cold','你让他别再联系',2)
+  return ['他回了个「好」。隔了很久，又发来一句：「这次我听你的。」','好感 −8']}
+ if(mail.kind==='exConflict'){let p=mail.i,r=g.arc.roles[p]
+  if(k===0){e.toldTo=p;e.hidden=false;r.trust=Math.min(100,r.trust+4);town().links[p][2]=Math.max(0,town().links[p][2]-3)
+   g.v[2]=Math.min(100,g.v[2]+1);tagMemory(p,'exTell','你坦白了前任联系的事',2)
+   return ['他沉默了很久。「……谢谢你告诉我。下次别等我问。」','信任 +4 · 醋意 −3']}
+  if(k===1){e.hidden=true;e.hideDay=g.t;town().links[p][2]=Math.min(100,town().links[p][2]+3)
+   return ['他看了你一会儿，没再问。只是那晚他睡得很晚。','醋意 +3']}
+  e.cut=true;e.toldTo=p;e.hidden=false;shiftLink(i,-6,0,0);r.trust=Math.min(100,r.trust+3)
+  town().links[p][2]=Math.max(0,town().links[p][2]-4);tagMemory(i,'cold','你当着现任的面和他断了联',2)
+  return ['你把话发出去，把手机递给他看。他握住你的手，没说话。','信任 +3 · 醋意 −4']}
+ if(mail.kind==='exFound'){let p=mail.i,r=g.arc.roles[p]
+  if(k===0){r.trust=Math.max(0,r.trust-4);g.v[2]=Math.min(100,g.v[2]+2);town().links[p][2]=Math.min(100,town().links[p][2]+6)
+   tagMemory(p,'exHide','你隐瞒前任的事被发现了',2);emoShift(p,6,-4)
+   return ['他听完，点点头。「我气的不是他，是你瞒我。」','信任 −4 · 伤害 +2']}
+  r.trust=Math.max(0,r.trust-8);g.v[2]=Math.min(100,g.v[2]+4);town().links[p][2]=Math.min(100,town().links[p][2]+8)
+  tagMemory(p,'exHide','你隐瞒前任被发现，还狡辩了',3);emoShift(p,10,-8)
+  let b=behState();b.cold[p]=g.t+2
+  return ['「碰巧？」他笑了一下，转身走了。那晚他没有回消息。','信任 −8 · 伤害 +4']}
+ return ['','']}
