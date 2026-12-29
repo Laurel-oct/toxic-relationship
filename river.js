@@ -45,7 +45,7 @@ function phoneList(){
 function mobile(){
  if(town().pending)return encounter()
  currentRose=1
- pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+cityButton(radioLabel35(),'radio35()')+cityButton('失物招领 · 展场群聊','archive32()')+cityButton('城市动态'+(dynUnread()?' · '+dynUnread()+' 条新动态':''),'cityDynamics()')+cityButton('朋友圈'+(momUnread()?' · '+momUnread()+' 条新动态':''),'moments()')+cityButton('感情关系','network32()')+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>',score37.cue('night','远音'),true)
+ pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+cityButton(radioLabel35(),'radio35()')+cityButton('失物招领 · 展场群聊','archive32()')+cityButton('城市动态'+(dynUnread()?' · '+dynUnread()+' 条新动态':''),'cityDynamics()')+cityButton('朋友圈'+(momUnread()?' · '+momUnread()+' 条新动态':''),'moments()')+cityButton('群聊'+(grpUnread()?' · '+grpUnread()+' 条新动态':''),'groupChat()')+cityButton('感情关系','network32()')+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>',score37.cue('night','远音'),true)
 }
 function agenda(){
  pop('今日行程','<small>雾川市 · '+roseClock().sky+'　选择当前时段可前往偶遇。主动邀约可另选地点。</small>'+town().links.map((_,i)=>'<h3>'+esc(nameAt(g,i+1))+'</h3>'+itinerary(i)).join('')+secretButton()+cityButton('返回手机','mobile()'))
@@ -155,7 +155,7 @@ function genDynamics(){
   for(const c of order){let pool=dynPools[c],start=Math.floor(dynSeed(base+1)*pool.length)
    for(let k=0;k<pool.length;k++){let cand=pool[(start+k)%pool.length];if(!blocked.has(cand)){tpl=cand;text=cand.replace('{p}',place);break}}
    if(text)break}
-  if(!text){tpl=dynPools[cat][0];text=tpl.replace('{p}',place)}
+  if(!text){tpl=dynPools[cat][0];text=(tpl||'').replace('{p}',place)}
   d.recent[i]=[...blocked,tpl].slice(-9)
   d.list.push({day:g.t,i,time:slotsAt[h],place,text,tpl})
  })
@@ -360,8 +360,8 @@ function plead32(i,k){
 
 // 记忆标签与翻旧账（1C）：关键事件打标签，冷淡/预警/查岗时引用旧账，甜蜜时提起好记忆。
 // 标签分酸（sour）/甜（sweet）两类；同人翻旧账冷却4天、甜蜜5天；同一条记忆只翻一次；全员每天至多1件。
-const memTagNames={cold:'被冷落',dodge:'敷衍',hurt:'争吵',reject:'告白被拒',warn:'分手预警',breakup:'分手',pleadFail:'挽留失败',soothe:'查岗被安抚',warm:'深夜陪聊',scene:'共同经历',confessOk:'告白成功',heal:'和好',pleadOk:'挽回成功',promise:'答应谈谈',secret:'交出秘密',secretHurt:'秘密对质',exHide:'隐瞒前任',exTell:'坦白前任',moment:'朋友圈互动',momentJealous:'朋友圈吃醋'}
-const memSour=new Set(['cold','dodge','hurt','reject','warn','breakup','pleadFail','secretHurt','exHide','momentJealous'])
+const memTagNames={cold:'被冷落',dodge:'敷衍',hurt:'争吵',reject:'告白被拒',warn:'分手预警',breakup:'分手',pleadFail:'挽留失败',soothe:'查岗被安抚',warm:'深夜陪聊',scene:'共同经历',confessOk:'告白成功',heal:'和好',pleadOk:'挽回成功',promise:'答应谈谈',secret:'交出秘密',secretHurt:'秘密对质',exHide:'隐瞒前任',exTell:'坦白前任',moment:'朋友圈互动',momentJealous:'朋友圈吃醋',group:'群聊互动',groupJealous:'群聊吃醋'}
+const memSour=new Set(['cold','dodge','hurt','reject','warn','breakup','pleadFail','secretHurt','exHide','momentJealous','groupJealous'])
 function memState(){let a=g.arc;if(!a)return null;a.mem??={list:[],lastDay:0,cool:{}};a.mem.list??=[];a.mem.cool??={};return a.mem}
 function tagMemory(i,tag,text,strong=1){let m=memState();if(!m||i==null||i<0)return
  if(m.list.some(x=>x.i===i&&x.tag===tag&&x.day===g.t))return
@@ -479,7 +479,7 @@ function genWeb(){
   for(let k=0;k<pool.length;k++){let c=pool[(Math.floor(dynSeed(base)*pool.length)+k)%pool.length];if(!blocked.has(c)){tpl=c;break}}
   tpl??=pool[0];w.recent=[...blocked,tpl].slice(-6);w.lastNote=g.t
   let place=districts[schedule(i,3)][1]
-  let text=tpl.replace('{p}',place).replace('{b}',nameAt(g,j+1))
+  let text=(tpl||'').replace('{p}',place).replace('{b}',nameAt(g,j+1))
   let d=dynState();if(d)d.list.push({day:g.t,i,time:'17:30',place,text})
   note={i,j,kind,text}
   // 醋意联动：暧昧同框被玩家在意的人看见——与玩家交往/好感高的一方醋意小涨
@@ -1097,7 +1097,7 @@ function genMoments(){
   for(let k=0;k<pool.length;k++){let c=pool[(start+k)%pool.length];if(!blocked.has(c)){tpl=c;break}}
   tpl??=pool[start]
   let h=Math.floor(dynSeed((g.arc.seed||7)*739+g.t*67+i*43)*5)
-  m.list.push({id:++m.seq,day:g.t,time:slotsAt[h],i,kind,tpl,text:tpl.replace('{p}',place),
+  m.list.push({id:++m.seq,day:g.t,time:slotsAt[h],i,kind,tpl,text:(tpl||'').replace('{p}',place),
    img:kind==='emo'&&h%2?'':artAt(schedule(i,h)),likes:[],comments:[],liked:false,commented:false,read:false})
   m.lastPost[i]=g.t
  })
@@ -1191,3 +1191,141 @@ function moments(){
  pop('朋友圈',head+body+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
  m.list.forEach(x=>x.read=true)
  if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/朋友圈 · \d+ 条新动态/g,'朋友圈')})}
+
+// 群聊沉浸（第三阶段第二批）：主要人物的「雾川群聊」，与展场配角群分开。
+// 每日按状态自动热闹：日常/约饭/阴阳怪气/起哄恋情/冷场/前任搅局/敌对互呛/暧昧被起哄。
+// 玩家可预设或自填发言，@某人他必回；发言轻量影响好感/醋意并记记忆标签。不耗活动点。
+const grpPools={
+ daily:['雾川这雨，下得跟不要钱似的。','刚路过江边，晚霞绝了，没带相机，气。','谁把伞落在我这了？认领一下。','今天的云像棉花糖，想咬一口。','新开的那家书店不错，推荐。','我把钥匙锁屋里了。在线等，挺急的。','刚听完一首老歌，循环一下午了。','楼下猫又生了，一窝小橘。'],
+ food:['今晚火锅，谁来？老地方。','新开的面馆排队一小时，值不值？','想吃烧烤了。举手报名。','谁会做糖醋排骨？在线求教程。','奶茶第二杯半价，拼单的来。','深夜放毒：刚出锅的饺子。'],
+ sour:['有些人回群消息倒是快，私聊装死。','照片拍得不错。旁边那位，挺上镜的。','合照发朋友圈了？行，我点赞了。手动微笑。','定位都不用发，我都知道某些人在哪。','没什么，就是提醒某些人：群里还有我。','晚安说得挺早，跟谁说的就不知道了。'],
+ tease:['哟，{a}和{b}又同框了？','{a}看{b}的眼神，啧啧。','这群里是不是要发喜糖了？','{a}，你伞是不是又偏到{b}头上去了？','我赌五毛，{a}今晚又要失眠。','某些人嘴上说没事，眼睛都黏人家身上了。'],
+ sweet:['她睡了，你们小声点。','伞在我这，她不用带。','她不吃香菜，点菜的注意。','到家了。她让我报平安。'],
+ cold:['嗯。','哦。','……','知道了。','嗯嗯。','好。','随便。','再说吧。'],
+ ex:['好久不见，这个群还在啊。','路过老地方，想起以前大家常去的那家店。','她以前最怕打雷，现在还怕吗？','号码没换，群也没退。有些习惯改不掉。','听说她最近挺好的。那就好。'],
+ fight:['{b}，你刚才那话什么意思？','{a}你别阴阳怪气的，有话直说。','{b}，上次的事还没算完。','{a}，你也就嘴上厉害。','{b}，少在群里装好人。','{a}，你急什么？被说中了？','{b}，咱俩的事私聊，别占群。','{a}，行，你记着今天。'],
+ amb:['{a}和{b}刚才站那么近，雨都淋不进去吧？','{a}给{b}拂肩上的雨，我看见了。','{a}和{b}对视那几秒，我数了。','这俩人不对劲，我先说。'],
+ replyFood:['火锅？我报名，带饮料。','吃！我请客，别跟我抢。','哪家？发定位，我马上到。'],
+ replyComfort:['我在。别一个人扛着。','累了就歇会儿，群里陪你说话。','今晚的雨我陪你听，别先睡。'],
+ replyLove:['……这话你当着全群说？','我听见了。记下了。','咳。私聊说。'],
+ replyNight:['晚安。做个好梦。','晚安，明天见。','睡吧，雨声陪你。'],
+ replyGeneric:['哈哈哈，确实。','+1，说得对。','我截图了啊。','这话我接不住，你赢了。','嗯，我在听。']}
+const grpPresets={
+ hi:['大家晚上好，今天都过得怎么样？','冒个泡，证明我还活着。'],
+ food:['今晚谁有空？一起吃火锅，我请客。','想吃烧烤了，报名的举手。'],
+ love:['他把伞偏过来了。雨再大也不怕。','下班有人等，雾川都温柔了。'],
+ emo:['有点累。想听你们说说话。','今天不太开心，陪我聊会儿吧。']}
+function grpState(){let a=g.arc;if(!a)return null;a.group??={list:[],lastDay:0,seq:0,playerDay:0,playerCount:0};a.group.list??=[];return a.group}
+function grpPick(pool,seed,blocked){let start=Math.floor(dynSeed(seed)*pool.length)
+ for(let k=0;k<pool.length;k++){let c=pool[(start+k)%pool.length];if(!blocked.has(c))return c}return null}
+function grpPush(s,i,kind,tpl,text,timeIdx){s.list.push({id:++s.seq,day:g.t,time:slotsAt[Math.min(timeIdx,4)],i,kind,tpl,text,read:false})}
+function genGroup(){
+ let s=grpState();if(!s||!g.t||s.lastDay>=g.t)return[]
+ s.lastDay=g.t
+ let span=spanDays(),win=span>=71?9:span>=32?7:5
+ let blocked=new Set(s.list.filter(x=>x.day>=g.t-win).map(x=>x.tpl))
+ let roles=g.arc.roles,links=town().links,partner=g.arc.partner
+ let msgs=[] // {i,kind,tpl,text}
+ let add=(i,kind,tpl,text)=>{if(i==null||i<0||!roles[i]||!tpl)return;msgs.push({i,kind,tpl,text:text||tpl});blocked.add(tpl)}
+ let seedBase=(g.arc.seed||7)*887+g.t*97
+ let others=roles.map((r,i)=>i).filter(i=>i!==partner&&!isCold(i))
+ let pickOther=tag=>others.length?others[Math.floor(dynSeed(seedBase+tag)*others.length)]:-1
+ // 交往中：群里起哄 + 现任护短
+ if(partner>=0&&dynSeed(seedBase+1)<.8){let t=pickOther(11)
+  if(t>=0){let tpl=grpPick(grpPools.tease,seedBase+12,blocked)
+   add(t,'tease',tpl,(tpl||'').replace('{a}',nameAt(g,partner+1)).replace('{b}',esc(g.me||'她')))}
+  if(!isCold(partner)&&dynSeed(seedBase+13)<.6)add(partner,'sweet',grpPick(grpPools.sweet,seedBase+14,blocked))}
+ // 前任搅局（回归后且未断联）
+ let exI=roles.findIndex(r=>r.ex)
+ if(exI>=0&&!(g.arc.exMan&&g.arc.exMan.cut)&&dynSeed(seedBase+21)<.75)
+  add(exI,'ex',grpPick(grpPools.ex,seedBase+22,blocked))
+ // 关系网敌对互呛 / 暧昧被起哄
+ let fight=null,amb=null
+ roles.forEach((r,i)=>roles.forEach((q,j)=>{if(j<=i)return;let p=webPair(i,j);if(!p)return
+  if(p.v<=-38&&(!fight||p.v<fight.v))fight={i,j,v:p.v}
+  if(p.amb>=38&&(!amb||p.amb>amb.amb))amb={i,j,amb:p.amb}}))
+ if(fight&&dynSeed(seedBase+31)<.7&&!isCold(fight.i)&&!isCold(fight.j)){
+  let t1=grpPick(grpPools.fight,seedBase+32,blocked)
+  add(fight.i,'fight',t1,(t1||'').replace('{a}',nameAt(g,fight.i+1)).replace('{b}',nameAt(g,fight.j+1)))
+  let t2=grpPick(grpPools.fight,seedBase+33,blocked)
+  add(fight.j,'fight',t2,(t2||'').replace('{a}',nameAt(g,fight.j+1)).replace('{b}',nameAt(g,fight.i+1)))}
+ else if(amb&&dynSeed(seedBase+41)<.7){let t=pickOther(42)
+  if(t>=0){let tpl=grpPick(grpPools.amb,seedBase+43,blocked)
+   add(t,'amb',tpl,(tpl||'').replace('{a}',nameAt(g,amb.i+1)).replace('{b}',nameAt(g,amb.j+1)))}}
+ // 醋意高阴阳怪气
+ let sourI=-1,sourV=39
+ links.forEach((l,i)=>{if(roles[i].male&&i!==partner&&!roles[i].ex&&!isCold(i)&&l[2]>sourV){sourV=l[2];sourI=i}})
+ if(sourI>=0&&dynSeed(seedBase+51)<.75)add(sourI,'sour',grpPick(grpPools.sour,seedBase+52,blocked))
+ // 冷淡期：不说话或只回嗯
+ let coldI=roles.findIndex((r,i)=>isCold(i))
+ if(coldI>=0&&dynSeed(seedBase+61)<.5)add(coldI,'cold',grpPick(grpPools.cold,seedBase+62,blocked))
+ // 日常/约饭填充到目标条数（71档更慢）
+ let target=span>=71?2+Math.floor(dynSeed(seedBase+71)*2):span>=32?3+Math.floor(dynSeed(seedBase+71)*2):3+Math.floor(dynSeed(seedBase+71)*3)
+ let speakers=roles.map((r,i)=>i).filter(i=>!isCold(i))
+ let guard=0
+ while(msgs.length<target&&speakers.length&&guard++<20){
+  let i=speakers[Math.floor(dynSeed(seedBase+80+guard*7)*speakers.length)]
+  if(msgs.filter(m=>m.i===i).length>=2)continue
+  let kind=dynSeed(seedBase+90+guard*7)<.35?'food':'daily'
+  add(i,kind,grpPick(grpPools[kind],seedBase+100+guard*7,blocked))}
+ msgs.slice(0,6).forEach((m,k)=>grpPush(s,m.i,m.kind,m.tpl,m.text,k%5))
+ s.list=s.list.slice(-(span>=71?360:240))
+ return msgs}
+function grpUnread(){let s=grpState();if(!s)return 0;genGroup();return s.list.filter(x=>x.i>=0&&!x.read).length}
+function grpReplyKind(text){
+ if(/吃|饭|火锅|烧烤|奶茶|饿/.test(text))return'food'
+ if(/累|难过|不开心|哭|emo|陪/.test(text))return'comfort'
+ if(/爱|喜欢|想你|伞偏|有人等/.test(text))return'love'
+ if(/晚安|睡了/.test(text))return'night'
+ return'generic'}
+function grpSpeak(kind,custom){
+ let s=grpState();if(!s)return
+ genGroup()
+ if(s.playerDay!==g.t){s.playerDay=g.t;s.playerCount=0}
+ if(s.playerCount>=6){cityNote('群聊里今天说得够多了，明天再聊。',-1);groupChat();return}
+ let text=custom!=null?String(custom).trim():(grpPresets[kind]||[])[Math.floor(dynSeed((g.arc.seed||7)*907+g.t*101+s.playerCount*13)*(grpPresets[kind]||['']).length)]
+ if(!text)return
+ text=text.slice(0,120);s.playerCount++
+ let timeIdx=Math.min(slotNow(),4)
+ grpPush(s,-1,'player',text,text,timeIdx);s.list[s.list.length-1].read=true
+ let roles=g.arc.roles,links=town().links,partner=g.arc.partner
+ // @某人他必回（文本含@名字或名字）
+ let atI=roles.findIndex((r,i)=>text.includes('@'+nameAt(g,i+1))||text.includes(nameAt(g,i+1)))
+ let rk=kind==='love'?'love':kind==='emo'?'comfort':kind==='food'?'food':grpReplyKind(text)
+ let pool=rk==='food'?grpPools.replyFood:rk==='comfort'?grpPools.replyComfort:rk==='love'?grpPools.replyLove:rk==='night'?grpPools.replyNight:grpPools.replyGeneric
+ let notes=[],repliers=[]
+ if(atI>=0)repliers.push(atI)
+ let ranked=links.map((l,i)=>({i,f:l[0]})).filter(x=>x.i!==atI&&!isCold(x.i)).sort((a,b)=>b.f-a.f)
+ if(partner>=0&&partner!==atI&&!isCold(partner)&&(rk==='love'||rk==='comfort'))repliers.push(partner)
+ ranked.slice(0,repliers.length?1:2).forEach(x=>{if(x.f>=30||dynSeed((g.arc.seed||7)*919+g.t*103+x.i*17)<.5)repliers.push(x.i)})
+ repliers=[...new Set(repliers)].slice(0,3)
+ let fxDay=s.playerCount<=3 // 每天前3次发言有数值影响，防刷
+ repliers.forEach((i,k)=>{
+  let line=isCold(i)?grpPools.cold[Math.floor(dynSeed((g.arc.seed||7)*929+g.t*107+i)*grpPools.cold.length)]
+   :pool[Math.floor(dynSeed((g.arc.seed||7)*937+g.t*109+i*19+k)*pool.length)]
+  grpPush(s,i,'reply',line,line,timeIdx);s.list[s.list.length-1].read=true
+  if(fxDay&&!isCold(i))notes.push(shiftLink(i,1,0,0))})
+ if(fxDay){
+  if(kind==='love'||rk==='love'){
+   if(partner>=0){notes.push(shiftLink(partner,2,1,-2));tagMemory(partner,'group','你在群里秀恩爱，他嘴上没说，心里高兴',2)}
+   links.forEach((l,i)=>{if(i!==partner&&roles[i].male&&l[0]>=40)notes.push(shiftLink(i,0,0,2))})}
+  if(atI>=0&&partner>=0&&atI!==partner&&roles[atI].male){
+   notes.push(shiftLink(partner,0,0,1));tagMemory(partner,'groupJealous','你在群里@了'+nameAt(g,atI+1)+'，他看见了',1)}
+  if(repliers.length&&atI<0)tagMemory(repliers[0],'group','你在群里说话，他接了话',1)}
+ cityNote('群聊发言\n你　'+text+(notes.length?'\n'+notes.join('\n'):''),-1)
+ groupChat()}
+function grpSpeakCustom(){let el=document.getElementById('grpInput');if(el)grpSpeak(null,el.value)}
+function groupChat(){
+ let s=grpState();genGroup()
+ let items=s.list.slice(-60)
+ let body=items.length?items.map(m=>{
+  let mine=m.i<0,name=mine?esc(g.me||'我'):esc(nameAt(g,m.i+1))
+  return '<div class="letter"><small>第 '+m.day+' 天 · '+m.time+'</small><p><b>'+name+'：</b>'+esc(m.text)+'</p></div>'}).join('')
+  :'<p>群里还安静着。过一天再来看看。</p>'
+ let head='<small>雾川群聊 · 主要人物都在这里。@某人他必回。不耗活动点。</small><h3>说句话</h3>'+
+  [['hi','打招呼'],['food','约饭'],['love','秀恩爱'],['emo','求安慰']].map(([k,label])=>cityButton(label,'grpSpeak(\''+k+'\')')).join('')+
+  '<p><input id="grpInput" maxlength="120" placeholder="自己打字，@名字他必回" style="width:70%"> '+
+  '<button onclick="grpSpeakCustom()">发送</button></p>'
+ pop('群聊',head+body+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
+ s.list.forEach(x=>x.read=true)
+ if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/群聊 · \d+ 条新动态/g,'群聊')})}
