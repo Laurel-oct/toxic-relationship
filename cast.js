@@ -14,7 +14,7 @@ function setBond32(k,v){if(k===2)npcEx32=!!v;else if(k)npcBreakup32=!!v;else npc
 function castControls32(){
  let bar=(s,a,sel,fn,unit)=>'<div class="countbar"><span>'+s+'</span>'+a.map(n=>'<button type="button" style="white-space:nowrap" aria-pressed="'+(n===sel)+'" onclick="'+fn+'('+n+')">'+n+unit+'</button>').join('')+'</div>'
  let tog=(s,sel,k)=>'<div class="countbar"><span>'+s+'</span>'+[[1,'开'],[0,'关']].map(([v,t])=>'<button type="button" style="white-space:nowrap" aria-pressed="'+(sel===!!v)+'" onclick="setBond32('+k+','+v+')">'+t+'</button>').join('')+'</div>'
- return '<div class="row castBar">'+bar('意中人',[1,2,3],leadCount32,'setLeads32','人')+bar('篇幅',[14,32,71],span32,'setSpan32','回合')+'</div><small>14 回合速通：适合快速看结局、刷图鉴。32 回合标准（推荐）：拉扯与和好都有空间。71 回合沉浸：一个夏天的长度，关系会完整走过交往、危机与前任。长档好感涨得更慢，事件间隔更宽。</small><div class="row castBar">'+tog('允许主动告白',npcConfess32,0)+tog('允许主动分手',npcBreakup32,1)+'</div><div class="row">'
+ return '<div class="row castBar">'+bar('意中人',[1,2,3],leadCount32,'setLeads32','人')+bar('篇幅',[14,32,71],span32,'setSpan32','回合')+'</div><small>14 回合速通：适合快速看结局、刷图鉴。32 回合标准（推荐）：拉扯与和好都有空间。71 回合沉浸：一个夏天的长度，关系会完整走过交往、危机与前任。长档好感涨得更慢，事件间隔更宽。</small><div class="row castBar">'+tog('允许主动告白',npcConfess32,0)+tog('允许主动分手',npcBreakup32,1)+tog('允许前任回归',npcEx32,2)+'</div><div class="row">'
 }
 function setSpan32(n){span32=n;setupRoll()}
 function setLeads32(n){
