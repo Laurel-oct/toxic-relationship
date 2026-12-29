@@ -46,14 +46,19 @@ function homeMoment(i,who){
  #modal .apt41 button[aria-pressed=true]{background:#493b39;color:#ffe2bd}
  .apt41 .tools41{display:flex;position:static;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
  .apt41 output{display:block;font:13px/1.6 sans-serif;color:#dfcbb6}
+ .apt41 .notes41{margin-top:8px;border-top:1px solid #efd5b433;padding-top:8px}
+ .apt41 .notes41 div{display:flex;justify-content:space-between;gap:12px;padding:3px 2px;font-size:13px;line-height:1.6}
+ .apt41 .notes41 b{color:#ffe2bd;white-space:nowrap}
+ .apt41 .notes41 span{color:#d8c6bd;text-align:right}
  @media(max-width:520px){#modal:has(.apt41){padding:7px}.view41 span{font-size:10px;padding:3px 2px}}
  `
  document.head.append(css)
  function note(s){const o=document.querySelector('.apt41 output');if(o)o.textContent=s}
+ const actionNotes={手机:'打开手机 · 0 点',衣柜:'打开衣柜 · 穿戴后属性加成生效',背包:'查看便当 · 自己吃：体力 +5 · 心情 +5 · 随机技能 +1；赠送：好感 +3（命中喜好 +4）· 男性暧昧 +4 · 体力 −2',便当:'制作便当 · 1 点 · 体力 −4 · ¥300 · 烹饪技能 +4',手记:'打开回忆手记 · 0 点',出门:'打开城市地图 · 行动 1 点',住宅:'住宅与车库 · 查看房产、车辆与原活动菜单',电脑:'学业与职业 / 毕业论文 · 写作 1 点 · 体力 −4 · 心情 +1 · 导师好感 +5',邀请:'邀请到家 · 选定回应后私会 1 点，好感等数值随回应变化',车库:'车内私会 · 选定回应后私会 1 点，好感等数值随回应变化'}
  function info(k){
- if(typeof k==='string')return [{便当:'制作便当',电脑:life().paper&&!life().graduated?'毕业论文':'职业',住宅:'房车管理',邀请:'邀请到家'}[k]||k,'']
- const [name,desc]=rooms25[Math.floor(k/10)][2][k%10]
- return [name,desc+(k===1?'':' · 1 点')]
+ if(typeof k==='string')return [{便当:'制作便当',电脑:life().paper&&!life().graduated?'毕业论文':'职业',住宅:'房车管理',邀请:'邀请到家'}[k]||k,actionNotes[k]||'']
+ const i=Math.floor(k/10),j=k%10
+ return [rooms25[i][2][j][0],houseNote(i,j)]
  }
  function enter(k){
  if(resting())return hospital()
@@ -74,7 +79,8 @@ function homeMoment(i,who){
  pop('家　·　'+names[i],`<section class="apt41"><div class="view41 ${hints?'show41':''}"><img alt="${names[i]}" src="apartment-2-5d-prototype/${i}.webp">${spots}</div>
  <div class="tabs41">${names.map((s,j)=>`<button data-room="${j}" aria-pressed="${i===j}">${s}</button>`).join('')}</div>
  <div class="tools41"><small>行动点　${g.ap} / 5</small><button id="hint41" aria-pressed="${hints}">${hints?'隐藏提示':'显示提示'}</button><button id="manage41">住宅与车库</button><button onclick="cityMap()">出门</button></div>
- <output aria-live="polite">轻点画面中的物品。日常活动 1 点，晚安问候和打开功能 0 点。</output></section>`)
+ <output aria-live="polite">轻点画面中的物品。日常活动 1 点，晚安问候和打开功能 0 点。</output>
+ <div class="notes41">${[...new Map(plans[i].map(p=>[p[4],info(p[4])])).values()].map(([n,d])=>`<div><b>${n}</b><span>${d}</span></div>`).join('')}</div></section>`)
  const el=document.querySelector('.apt41')
  if(!el)return
  el.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>draw(+b.dataset.room))

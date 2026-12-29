@@ -182,13 +182,61 @@ function toggleRain(){const r=$('rain');r.hidden=!r.hidden;save('dry',r.hidden);
 
 $('controls').innerHTML='<button id="music" style="width:auto;padding:0 10px;border-radius:22px;font-size:13px" title="音乐" onclick="sound()">'+icon(0)+'</button><button title="全屏" onclick="full()">'+icon(2)+'</button><button title="设置" onclick="settings()">'+icon(3)+'</button>'
 async function full(){try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{pop('全屏','当前浏览器不支持全屏。')}}
-function pop(t,h,music,bare){if(g?.t&&g.city?.daily&&g.end==null){if(town().pending?.incoming&&!t.startsWith('私会 · '))return encounter();if(town().pending?.obsession&&t!=='失衡 · 反复确认'||town().pending?.clash&&t!=='修罗场 · 同一张桌子')return encounter();if(daily().ill&&!town().pending&&t!=='急诊 · 雾川市立医院')return hospital();h=(bare?'':vitals())+h}$('modal').innerHTML='<div class="row"><h2>'+t+'</h2><button class="close" onclick="closeModal()">×</button></div>'+h;$('modal').showModal();$('modal').scrollTop=0;score37.modal(music)}
-function closeModal(){if(typeof clearPendingChoice==='function')clearPendingChoice();$('modal').close()}
-$('modal').addEventListener('cancel',()=>{if(typeof clearPendingChoice==='function')clearPendingChoice()})
+let navStack=[],navTitle=''
+function navReset(){navStack=[];navTitle=''}
+function pop(t,h,music,bare){if(g?.t&&g.city?.daily&&g.end==null){if(town().pending?.incoming&&!t.startsWith('私会 · '))return encounter();if(town().pending?.obsession&&t!=='失衡 · 反复确认'||town().pending?.clash&&t!=='修罗场 · 同一张桌子')return encounter();if(daily().ill&&!town().pending&&t!=='急诊 · 雾川市立医院')return hospital();h=(bare?'':vitals())+h}
+ const m=$('modal')
+ if(!m.open)navStack=[]
+ else if(navTitle&&navTitle!==t){m.querySelector('.statToast')?.remove();const at=navStack.findIndex(e=>e.title===t);if(at>=0)navStack.length=at;else navStack.push({title:navTitle,html:m.innerHTML,scroll:m.scrollTop})}
+ m.innerHTML='<div class="row"><h2>'+t+'</h2><button class="close" aria-label="关闭" onclick="closeModal()">×</button></div>'+h;if(!m.open)m.showModal();m.scrollTop=0;navTitle=t;score37.modal(music)}
+function closeModal(){
+ const hadPending=typeof pendingChoice!=='undefined'&&pendingChoice!=null
+ if(typeof clearPendingChoice==='function')clearPendingChoice()
+ const forced=hadPending||g?.city?.pending||g?.city?.daily?.ill
+ if(!forced&&navStack.length){const prev=navStack.pop(),m=$('modal');m.innerHTML=prev.html;navTitle=prev.title;if(!m.open)m.showModal();m.scrollTop=prev.scroll||0;score37.modal();return}
+ navReset();$('modal').close()}
+$('modal').addEventListener('cancel',e=>{e.preventDefault();closeModal()})
+/* 数值变化小弹窗：点击前后快照 diff，覆盖一切同步结算的活动。 */
+let toastTimer=null
+function statSnapshot(){
+ try{
+  if(!g?.t||!g.city?.daily||typeof permanent!=='function')return null
+  const v=daily(),l=life()
+  return {ref:g,t:g.t,offset:v.offset,skills:skills.map((_,i)=>permanent(i)),points:l.points.slice(),
+   vitals:[v.energy,v.mood,v.clean],knowledge:v.knowledge,cook:v.cook,
+   career:[l.xp||0,l.studyXP||0,l.performance||0],cash:balance(),
+   links:town().links.map(x=>x.slice())}
+ }catch{return null}
+}
+function statDiff(a,b){
+ if(!a||!b||a.ref!==b.ref||a.t!==b.t||a.offset!==b.offset)return []
+ const out=[],add=(label,d,money=false)=>{if(d)out.push(label+' '+(d>0?'+':'−')+(money?'¥'+Math.abs(d).toLocaleString():Math.abs(d)))}
+ a.skills.forEach((v,i)=>add(skills[i],b.skills[i]-v))
+ a.points.forEach((v,i)=>add(techniques[i]+'技能',b.points[i]-v))
+ add('学识',b.knowledge-a.knowledge);add('烹饪技能',b.cook-a.cook)
+ a.vitals.forEach((v,i)=>add(['体力','心情','清洁'][i],b.vitals[i]-v))
+ add('职场经验',b.career[0]-a.career[0]);add('学业经验',b.career[1]-a.career[1]);add('绩效',b.career[2]-a.career[2])
+ a.links.forEach((v,i)=>{if(!b.links[i])return;const n=nameAt(g,i+1);add(n+'好感',b.links[i][0]-v[0]);add(n+'暧昧',b.links[i][1]-v[1]);add(n+'醋意',b.links[i][2]-v[2])})
+ add('资金',b.cash-a.cash,true)
+ return out
+}
+function statToast(items){
+ if(!items.length)return
+ document.querySelector('.statToast')?.remove();clearTimeout(toastTimer)
+ const el=document.createElement('div');el.className='statToast';el.setAttribute('role','status')
+ el.textContent=items.slice(0,10).join('　·　')
+ const host=$('modal').open?$('modal'):document.body;host.append(el)
+ requestAnimationFrame(()=>el.classList.add('show'))
+ toastTimer=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),250)},3000)
+}
+document.addEventListener('click',()=>{
+ const before=statSnapshot();if(!before)return
+ setTimeout(()=>statToast(statDiff(before,statSnapshot())),0)
+},true)
 function settings(){pop('游戏设置','<div id="audioPanel"></div><p>正文字号</p><input type="range" min="16" max="26" value="'+(read('size')||18)+'" oninput="save(\'size\',this.value);font()"><div><button id="rainToggle" onclick="toggleRain()">雨丝 · '+($('rain').hidden?'关':'开')+'</button><button onclick="home()">回到标题</button><button onclick="slots()">存档管理</button></div>','settings');syncAudio()}
 function font(){document.querySelectorAll('.story').forEach(x=>x.style.fontSize=(read('size')||18)+'px')}
 $('rain').innerHTML=Array.from({length:55},()=>'<i style="left:'+Math.random()*110+'%;animation-delay:-'+Math.random()*4+'s;animation-duration:'+(1+Math.random()*2)+'s"></i>').join('');$('rain').hidden=read('dry')
-function screen(h,img='art',dark=0){delete document.body.dataset.sky;$('modal').close();$('foot').style.display='none';$('back').classList.toggle('titleArt',h.includes('class="cover"'));$('back').style.backgroundImage='url('+img+'.jpg)';$('back').style.filter='brightness('+(1-dark)+')';$('app').innerHTML=h;scrollTo(0,0);font()}
+function screen(h,img='art',dark=0){delete document.body.dataset.sky;navReset();$('modal').close();$('foot').style.display='none';$('back').classList.toggle('titleArt',h.includes('class="cover"'));$('back').style.backgroundImage='url('+img+'.jpg)';$('back').style.filter='brightness('+(1-dark)+')';$('app').innerHTML=h;scrollTo(0,0);font()}
 function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>危险共生</h1><div class="en">Dangerous Symbiosis</div><div class="motto">我们互为解药，亦互为毒药。</div><div><button class="release25" onclick="showRelease25()">V37 · '+(read('release')===37?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36(1)">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
 function guide(t='游戏指南'){
  pop(t,'<section class="brandIntro"><b>危险共生 · 雾川</b><br>我们互为解药，亦互为毒药。</section>'+

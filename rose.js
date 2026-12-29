@@ -55,6 +55,7 @@ function roseDo(i){
  activity(g,i);g.ap-=cost[i];g.spent.push(i);lobby();roseOpen(currentRose)
 }
 function roseOpen(i){
+ if(typeof navReset==='function')navReset()
  if(resting()&&![1,2,5,6,7].includes(i))return hospital()
  currentRose=i
  if(town().pending)return encounter()
