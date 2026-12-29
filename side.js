@@ -20,7 +20,10 @@ function suffix32(fn){
  case 'ring':if(!Number.isInteger(b))break;link(a,[2,-1,1][b],0,b===1?1:0);vital(-2,b===1?-3:1);break
  case 'chance':if(!Number.isInteger(c))break;link(b,c?3:6);vital(-7,2);break
  case 'forecastText':if(!args)break;link(0,a?0:1,0,a?1:0);vital(-2,0);break
- case 'answerCity':link(messages()[b]?.i,a?1:2);vital(-2,0);break
+ case 'answerCity':{let m=messages()[b]
+  if(m?.kind==='chain'&&typeof chainDefs!=='undefined'){let def=chainDefs.find(d=>d.id===m.chain),st=g.arc?.chains?.per?.[m.chain],stage=def?.stages[m.chainStage??st?.sentStage??st?.stage],opt=stage?.options[Math.max(0,Math.min(a,stage.options.length-1))]
+   if(opt){let f=opt.fx[0];if(f>0&&typeof emoOf==='function'&&emoOf(m.i).fatigue>=60)f=Math.ceil(f/2);link(m.i,f,opt.fx[1],opt.fx[2]);if(opt.trust)add('信任',opt.trust)}else link(m.i,a?1:2)}
+  else link(m?.i,a?1:2);vital(-2,0);break} // 连续事件按钮预览与实际结算同源，不再用通用 +2/+1 预测
  case 'roof':if(!Number.isInteger(b))break;link(a,b?1:3,b?0:2);vital(-7,2);break
  case 'goodnight':if(v.night[a]!==today()){link(a,3,3);vital(-2,0)}break
  case 'lunch25':if(b===-1){vital(5,5);extra.push('随机技能 +1')}else if(Number.isInteger(b)){link(b,taste(b)===a?4:3,4);vital(-2,0)}break
