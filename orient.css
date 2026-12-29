@@ -1,7 +1,8 @@
 /* 横竖屏分别布局：横屏多栏利用宽度，竖屏单栏拇指友好。
    主页内容/顺序/视觉不变，只做排布适配。旋转自动切换，不丢状态。 */
 body{overflow-x:clip}
-.rose nav{position:sticky;bottom:0;z-index:5;background:linear-gradient(transparent,#100d12e8 22%);backdrop-filter:blur(10px)}
+.rose{min-height:calc(100svh - 76px)}
+.rose nav{position:sticky;bottom:0;z-index:5;margin-top:auto;background:linear-gradient(transparent,#100d12e8 22%);backdrop-filter:blur(10px)}
 dialog{overscroll-behavior:contain}
 
 /* ---------- 竖屏：单栏、大按钮、导航贴底 ---------- */
@@ -52,7 +53,7 @@ dialog{overscroll-behavior:contain}
 @media(orientation:landscape) and (min-width:560px){
  .rose{width:min(96%,1500px);display:grid;column-gap:28px;align-content:start;
   grid-template-columns:minmax(290px,5fr) minmax(0,7fr);
-  grid-template-areas:"day chapter" "pulse chapter" "quick chapter" "notice books" "quest books" "nav nav"}
+  grid-template-areas:"day chapter" "pulse chapter" "quick chapter" "notice books" "quest books" "nav nav";grid-template-rows:auto auto auto auto 1fr auto;align-content:stretch;min-height:calc(100svh - 76px)}
  .rose .dayline{grid-area:day;flex-direction:column;align-items:stretch;gap:10px;padding-top:1vh}
  .rose .dayline>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}
  .rose .ledger{width:100%}
@@ -65,7 +66,7 @@ dialog{overscroll-behavior:contain}
  .rose .books36{grid-area:books;align-self:start}
  .rose .chapter{grid-area:chapter;margin-top:0;padding:2vh 0 12px;align-self:center}
  .rose:has(.pulse25) .chapter{padding-top:2vh}
- .rose nav{grid-area:nav;grid-template-columns:repeat(8,1fr);padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+ .rose nav{grid-area:nav;align-self:end;grid-template-columns:repeat(8,1fr);padding:8px 0 max(8px,env(safe-area-inset-bottom))}
  .rose nav button{min-height:52px}
  .panel{width:min(1120px,96vw)}
  dialog{width:min(1080px,96vw);max-width:1080px;max-height:94dvh}

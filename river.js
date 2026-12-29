@@ -30,7 +30,7 @@ function portraitAt(i){
 function phoneList(){
  return '<div class="contacts">'+mentorCard31()+town().links.map((_,i)=>{
  let unread=messages().filter(m=>m.i===i)
- return '<button onclick="thread('+i+')">'+portraitAt(i)+'<span><b>'+esc(nameAt(g,i+1))+'</b><small>'+esc(unread[0]?.line|| (isCold(i)?'回复很慢 · 像在躲你':slotNow()===5?'今天已结束':districts[schedule(i)][1]))+'</small></span>'+(unread.length?'<em>'+unread.length+'</em>':'')+'</button>'
+ return '<button onclick="thread('+i+')">'+portraitAt(i)+'<span><b>'+esc(nameAt(g,i+1))+'</b><small>'+esc(unread[0]?.line|| (emoOf(i).fatigue>=50?fatigueWord(emoOf(i).fatigue)+' · 回复变慢了':isCold(i)?'回复很慢 · 像在躲你':slotNow()===5?'今天已结束':districts[schedule(i)][1]))+'</small></span>'+(unread.length?'<em>'+unread.length+'</em>':'')+'</button>'
  }).join('')+'</div>'
 }
 function mobile(){
@@ -197,7 +197,9 @@ function genBehavior(){
  town().links.forEach((l,i)=>{
   let r=g.arc.roles[i];if(!r.male||bondRetreat(i))return
   let cool=b.cool[i]||{}
-  if(hurt>=18&&r.trust<=25&&l[0]>=30&&g.t-(cool.cold||-99)>=5)cands.push({i,kind:'cold',sev:hurt+(25-r.trust)})
+  let fat=emoOf(i).fatigue
+  if(hurt>=(fat>=60?14:18)&&r.trust<=25&&l[0]>=30&&g.t-(cool.cold||-99)>=5)cands.push({i,kind:'cold',sev:hurt+(25-r.trust)})
+  else if(fat>=80)return // 疲惫过高：不再主动联系
   else if(!isCold(i)&&l[2]>=40&&g.t-(cool.jealous||-99)>=3)cands.push({i,kind:'jealous',sev:l[2]})
   else if(!isCold(i)&&r.need>=55&&r.trust<45&&g.t-(cool.need||-99)>=3)cands.push({i,kind:'need',sev:r.need})
  })
@@ -297,7 +299,8 @@ function genBond(){
     tagMemory(i,'breakup','你们分手那天，他把东西放在了门卫室',3);bondMail(i,bondPick(breakupPools,i,'breakup'),['「好，我尊重你。」','「我们真的没可能了吗？」'],'breakup')
     let l=town().links[i];l[0]=Math.max(0,l[0]-5);if(i)g.people[i-1][0]=l[0];else g.h=l[0]}}
   else if(hurt>=18&&r.trust<=25){b.streak++
-   if(b.streak>=3){let win=a.span===14?1:2;b.crisis={i,warnDay:g.t,deadline:g.t+win,baseTrust:r.trust}
+   let needDays=(emoOf(i).fatigue>=70||emoOf(i).commit<25)?2:3
+   if(b.streak>=needDays){let win=(a.span===14?1:2)+(emoOf(i).commit>=70?1:0);b.crisis={i,warnDay:g.t,deadline:g.t+win,baseTrust:r.trust}
     let beh=behState();if(beh)beh.cold[i]=g.t+1
     bondMail(i,bondPick(warnPools,i,'warn'),['「我们谈谈。今晚我去找你。」','「你先冷静一下，我不打扰你。」'],'warn')}}
   else b.streak=0}
@@ -306,7 +309,7 @@ function genBond(){
  if(bondOpt('npcConfess')&&a.partner<0&&!b.pending&&g.t>=2){
   let cands=[]
   town().links.forEach((l,i)=>{let r=a.roles[i];if(!r.male||isCold(i)||bondRetreat(i)||g.t<(b.cool[i]||0))return
-   let need=r.style===attach[1]?70:r.style===attach[2]?(l[2]>=40?55:60):55
+   let need=(r.style===attach[1]?70:r.style===attach[2]?(l[2]>=40?55:60):55)+(emoOf(i).commit<25?5:emoOf(i).commit>=70?-3:0)+(emoOf(i).fatigue>=75?5:0)
    if(l[0]>=need&&(r.trust>=35||r.need>=45)&&hurt<18)cands.push({i,score:l[0]+(l[2]>=40&&r.style===attach[2]?5:0)})})
   cands.sort((x,y)=>y.score-x.score)
   if(cands.length){let i=cands[0].i,r=a.roles[i],line=bondPick(confessPools[r.style]||confessPools[attach[2]],i,'confess')
@@ -322,7 +325,8 @@ const pleadPools={
  pride:['他怔了怔，把到嘴边的话咽了回去。「……我只说一次。留下吧。」说完他别开脸，不再开口。','「好。」他答得干脆，手却在口袋里攥紧了。「但我还是想说，我没想过要换人。就这一句。」','他低头笑了一下。「行，我不缠你。」顿了顿，又补了一句，「……你再想想。想好了告诉我。」'],
  weak:['他听完，慢慢点了点头。「……其实我也想过很多次了。」他没有拦你，只把你的东西递过来。','「好。」他说得很平静，平静得不像他。「我们都累了，就到这里吧。」','他站在原地没动。「你说得对。」雨声里，他的声音很淡。「走吧，我不送了。」']}
 function pleadKind(i){let r=g.arc.roles[i],l=town().links[i],hurt=(g.v&&g.v[2])||0
- if(l[0]<35||hurt>=35)return'weak'
+ if(l[0]<35||hurt>=35||emoOf(i).commit<20)return'weak'
+ if(emoOf(i).commit>=70&&![0,5].includes(r.type)&&r.style!==attach[1])return r.need>=55?'need':'strong'
  if([0,5].includes(r.type)||r.style===attach[1])return'avoid'
  if([4,8,1].includes(r.type))return'strong'
  if(r.style===attach[0])return r.need>=55?'need':'direct'
@@ -351,7 +355,8 @@ const memSour=new Set(['cold','dodge','hurt','reject','warn','breakup','pleadFai
 function memState(){let a=g.arc;if(!a)return null;a.mem??={list:[],lastDay:0,cool:{}};a.mem.list??=[];a.mem.cool??={};return a.mem}
 function tagMemory(i,tag,text,strong=1){let m=memState();if(!m||i==null||i<0)return
  if(m.list.some(x=>x.i===i&&x.tag===tag&&x.day===g.t))return
- m.list.push({i,day:g.t,tag,text,strong,sour:memSour.has(tag),flipped:false});m.list=m.list.slice(-120)}
+ m.list.push({i,day:g.t,tag,text,strong,sour:memSour.has(tag),flipped:false});m.list=m.list.slice(-120)
+ if(typeof emoShift==='function')memSour.has(tag)?emoShift(i,3+strong*2,-strong*2):emoShift(i,-2-strong*2,2+strong*2)}
 const memSourPools=[
  '上次你也是这样。第{d}天，{text}。我当时没说，不代表我忘了。',
  '你还记得第{d}天吗？{text}。今天又来一遍，你是真不怕我记仇。',
@@ -478,3 +483,32 @@ function webHtml(){let w=webState();if(!w)return''
  rows.sort((x,y)=>(Math.abs(y.p.v)+y.p.amb)-(Math.abs(x.p.v)+x.p.amb))
  return '<h3>关系网</h3><small>他们之间也有自己的来往。你不在场的时候，关系也在变。</small>'+rows.map(x=>x.html).join('')
 }
+
+// 疲惫/承诺（1E）：每位主要人物情感疲惫 fatigue 与承诺 commitment（0-100）。
+// 显示方式（作者拍板）：平时只显示分档状态词，完整档案可看精确数值，并提示玩家去档案看。
+// 升降统一挂在记忆标签上：酸事件疲惫升、承诺降；甜事件反之。每日自然恢复一点。
+function emoState(){let a=g.arc;if(!a)return null
+ a.emo??={lastDay:0,hintShown:false,per:{}};a.emo.per??={}
+ let hurt=(g.v&&g.v[2])||0
+ a.roles.forEach((r,i)=>{if(a.emo.per[i])return
+  let fav=town().links[i]?.[0]??40
+  a.emo.per[i]={fatigue:Math.max(0,Math.min(100,Math.round(12+hurt*.5-r.trust*.08))),
+   commit:Math.max(0,Math.min(100,Math.round(15+fav*.3+r.trust*.35+(a.partner===i?15:0))))}
+ })
+ return a.emo}
+function emoOf(i){let e=emoState();return e?e.per[i]:{fatigue:0,commit:0}}
+function emoShift(i,df,dc){let e=emoState();if(!e||!e.per[i])return
+ e.per[i].fatigue=Math.max(0,Math.min(100,e.per[i].fatigue+df))
+ e.per[i].commit=Math.max(0,Math.min(100,e.per[i].commit+dc))}
+function fatigueWord(v){return v>=75?'快撑不住了':v>=50?'很累':v>=25?'有点累':'状态平稳'}
+function commitWord(v){return v>=70?'认定了':v>=35?'认真':'不太认真'}
+function emoMood(i){let e=emoOf(i);return fatigueWord(e.fatigue)+' · '+commitWord(e.commit)}
+function emoHintHtml(){let e=emoState();if(!e)return''
+ let first=!e.hintShown;e.hintShown=true
+ return '<small>他累不累、认不认真，平时只看状态词；想看具体数值，去他的档案里看。'+(first?'（第一次提示，之后不再重复）':'')+'</small>'}
+function genEmo(){let e=emoState();if(!e||!g.t||e.lastDay>=g.t)return
+ e.lastDay=g.t
+ g.arc.roles.forEach((r,i)=>{let p=e.per[i];if(!p)return
+  p.fatigue=Math.max(0,p.fatigue-2) // 自然缓慢恢复
+  if(g.arc.partner===i&&r.trust>=35)p.commit=Math.min(100,p.commit+1) // 交往中稳步积累承诺
+ })}

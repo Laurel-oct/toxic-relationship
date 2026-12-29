@@ -215,7 +215,7 @@ function peopleView(i=0){
  let j=i-1,r=a.roles[j],l=town().links[j],person=g.npc[j-1],male=r.male
  let identity=j?[person[1],person[2],person[3]]:[g.role,g.nature,g.meet]
  let info='<h3>'+esc(who32(j))+'</h3><p>'+esc([r.age+' 岁',...identity,r.style,male?types[r.type]:''].filter(Boolean).join(' · '))+'</p><small>开局　'+esc(r.tie)+(isRival32(j)?'<br>牵涉 '+esc(who32(r.origin))+' · '+esc(person[4]):'')+'</small>'
- let stats=meter('对你的好感',l[0])+meter('信任',r.trust)+(male?meter('暧昧',l[1])+meter('醋意',l[2])+meter('依赖',r.need):'')
+ let stats=meter('对你的好感',l[0])+meter('信任',r.trust)+(male?meter('暧昧',l[1])+meter('醋意',l[2])+meter('依赖',r.need):'')+(typeof emoOf==='function'?meter('情感疲惫',emoOf(j).fatigue)+meter('承诺',emoOf(j).commit)+'<small>平时只显示状态词（'+emoMood(j)+'），具体数值在档案里看。</small>':'')
  const portrait=isRival32(j)?portraitAt(j)+'<div>'+info+'</div><button onclick="rivalPicker('+(j-1)+',true)">换形象</button>':leadPortrait33(j,false,true)+'<div>'+info+'</div>'
  pop('人物档案',top+'<div class="self32">'+portrait+'</div>'+stats+'<p>'+esc(current32(j))+(r.wounds?' · 旧伤 '+r.wounds+' 次':'')+(bondMood(j)?' · '+bondMood(j):'')+' · '+degrees29[life().edu[i]]+' · 喜欢'+esc(dishes25[taste(j)])+'</p>'+cityButton(male?'关系选择 · '+current32(j):'查看竞争与合作','relation32('+j+')')+riverProfile(j)+memories32(j),score37.person(j),true)
 }
@@ -224,7 +224,7 @@ function memories32(i){
 }
 function network32(){
  let a=g.arc
- pop('感情关系','<p>'+(a.partner>=0?'正在交往 · '+esc(who32(a.partner)):'目前单身')+'　/　主线关注 · '+esc(who32(a.focus))+'</p><small>切换主线不会自动交往或分手。固定事件保留当事人，其余场景与终场跟随选择。</small>'+a.roles.map((r,i)=>'<div class="route32">'+portraitAt(i)+'<div><b>'+esc(who32(i))+'</b>　'+esc(current32(i))+'<small>'+esc(r.kind)+' · 好感 '+town().links[i][0]+'　信任 '+r.trust+'</small></div><button onclick="relation32('+i+')">'+(r.male?'感情线':'往来')+'</button></div>').join('')+cityButton('查看所有人对我的好感','peopleView()')+(typeof webHtml==='function'?webHtml():''),null,true)
+ pop('感情关系','<p>'+(a.partner>=0?'正在交往 · '+esc(who32(a.partner)):'目前单身')+'　/　主线关注 · '+esc(who32(a.focus))+'</p><small>切换主线不会自动交往或分手。固定事件保留当事人，其余场景与终场跟随选择。</small>'+a.roles.map((r,i)=>'<div class="route32">'+portraitAt(i)+'<div><b>'+esc(who32(i))+'</b>　'+esc(current32(i))+'<small>'+esc(r.kind)+' · 好感 '+town().links[i][0]+'　信任 '+r.trust+(typeof emoMood==='function'?' · '+emoMood(i):'')+'</small></div><button onclick="relation32('+i+')">'+(r.male?'感情线':'往来')+'</button></div>').join('')+cityButton('查看所有人对我的好感','peopleView()')+(typeof emoHintHtml==='function'?emoHintHtml():'')+(typeof webHtml==='function'?webHtml():''),null,true)
 }
 function target32(i){
  if(!g.arc.roles[i]?.male||g.end!=null||town().pending)return
@@ -238,7 +238,7 @@ function relation32(i){
  cityButton(m?'谈分手与挽留':r.ex?'提出复合':'向他告白','relationship32('+i+')',blocked||!m&&a.partner>=0||r.decision===g.t)+
  '<small>'+(m?'分手后仍可联系，次回合起能提出复合。':a.partner>=0?'可以继续邀约。正式交往前，需要先与现任谈分手。':r.ex?'复合需好感 ≥ 45、信任 ≥ 30。':'告白需好感 ≥ 50、信任 ≥ 25。')+(r.decision===g.t?' 今天已谈过关系。':'')+'</small>':''
  const id=isRival32(i)?'rival'+i:'personal'+i
- pop(esc(who32(i))+' · '+current32(i),cityButton('全部关系','network32()')+'<div class="route32">'+portraitAt(i)+'<div><b>'+esc(r.kind)+'</b><small>开局设定 · '+esc(r.tie)+'</small></div></div>'+meter('好感',town().links[i][0])+meter('信任',r.trust)+story+(!past32(id)&&a.scene?.key!==id?cityButton('专属情节 · '+personal32(i).title+' · 1 点','branch32('+i+')',blocked||!g.ap):'')+cityButton(r.male?'约会 · 选择地点':'朋友出行 · 选择地点','cityMap('+i+')',blocked||!g.ap)+(r.male?cityButton('私会 · 选择地点','cityMap('+i+',1)',blocked||!g.ap):'')+cityButton('私信','thread('+i+')')+cityButton('完整档案','peopleView('+(i+1)+')')+memories32(i),score37.person(i),true)
+ pop(esc(who32(i))+' · '+current32(i),cityButton('全部关系','network32()')+'<div class="route32">'+portraitAt(i)+'<div><b>'+esc(r.kind)+'</b><small>开局设定 · '+esc(r.tie)+'</small></div></div>'+meter('好感',town().links[i][0])+meter('信任',r.trust)+(typeof emoMood==='function'?'<p>'+emoMood(i)+'　<small>想看具体数值，去完整档案里看。</small></p>':'')+story+(!past32(id)&&a.scene?.key!==id?cityButton('专属情节 · '+personal32(i).title+' · 1 点','branch32('+i+')',blocked||!g.ap):'')+cityButton(r.male?'约会 · 选择地点':'朋友出行 · 选择地点','cityMap('+i+')',blocked||!g.ap)+(r.male?cityButton('私会 · 选择地点','cityMap('+i+',1)',blocked||!g.ap):'')+cityButton('私信','thread('+i+')')+cityButton('完整档案','peopleView('+(i+1)+')')+memories32(i),score37.person(i),true)
 }
 
 function relationship32(i,k){
