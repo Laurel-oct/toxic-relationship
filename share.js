@@ -23,4 +23,4 @@ window.addEventListener('unhandledrejection',blackGuard)
 window.addEventListener('pageshow',blackGuard)
 const lookbook33El=document.getElementById('lookbook33')
 if(lookbook33El)lookbook33El.addEventListener('cancel',()=>{try{lookbook33El.close()}catch(e){lookbook33El.removeAttribute('open')}})
-new Image().src='cover.svg?v=cover4'
+new Image().src='cover.svg?v=cover6'
