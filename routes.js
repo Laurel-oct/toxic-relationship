@@ -20,8 +20,8 @@ function changes32(scene,o){
   const r=a.roles[i]
   if(!r||(!r.male&&label==='暧昧'))continue
   let name=who32(i)+' · '+label
-  if(axes32.includes(label))put(z.links[i],axes32.indexOf(label),name,label==='醋意'?n:(typeof paceScale==='function'?paceScale(n,obj[key]):n))
-  else if(label==='信任'||label==='依赖')put(r,label==='信任'?'trust':'need',name,typeof paceScale==='function'?paceScale(n,obj[key]):n)
+  if(axes32.includes(label))put(z.links[i],axes32.indexOf(label),name,label==='醋意'?n:(typeof paceScale==='function'?paceScale(n,z.links[i][axes32.indexOf(label)]):n))
+  else if(label==='信任'||label==='依赖')put(r,label==='信任'?'trust':'need',name,typeof paceScale==='function'?paceScale(n,label==='信任'?r.trust:r.need):n)
   else throw Error(token)
  }
  }
@@ -88,7 +88,7 @@ function continue34(){
  last.ending34=g.end
  last.coda34=g.coda||ends[g.end][1]
  last.notes.push('达成结局 · '+ends[g.end][0])
- g.arc.after34={turn:g.t,id:g.end,again:false}
+ g.arc.after34={turn:g.t,id:g.end,again:false,lit:[g.end],recent:[],lastNode:0,notice:''};if(typeof afterInit==='function')afterInit(g.end)
  delete g.end;delete g.finalName;delete g.coda
  next()
 }
@@ -112,7 +112,7 @@ function refresh32(){
  if(!g.done&&g.arc.scene&&(g.arc.after34||['opening','final','cost','crisis','guest','press','answer','author','show','duet'].includes(g.arc.scene.key)))build32()
 }
 function breakup32(i){
- let a=g.arc,r=a.roles[i]
+ let a=g.arc,r=a.roles[i];if(typeof afterQueueCheck==='function')afterQueueCheck('break',i)
  r.ex=true;r.wounds++;r.split=g.t;r.since=0;r.flags.split=run32()
  if(a.partner===i)a.partner=-1
  if(i===0)delete g.bond
@@ -121,7 +121,7 @@ function pair32(i){
  let a=g.arc,r=a.roles[i]
  if(a.partner>=0&&a.partner!==i)breakup32(a.partner)
  if(r.ex)r.reunions=(r.reunions||0)+1
- r.ex=false;r.since=g.t;a.partner=i;a.focus=i
+ r.ex=false;r.since=g.t;a.partner=i;a.focus=i;if(typeof afterQueueCheck==='function')afterQueueCheck('pair',i)
  if(i===0)g.bond=g.t
 }
 function stamp32(s,k,o,delta){
@@ -163,7 +163,7 @@ function close32(s,k,ready){
  g.end=id;g.finalName=who32(i)
  let detail=a.after34?'上次的结局是「'+ends[a.after34.id][0]+'」。这一次，你在第 '+today()+' 天给出了新的答案。':outcome32('show',['散场前兑现的约定，被写在了票根上。','日历上多了一个明年的日期。','台上那排名字留在了最后一张照片里。','那张被戳破的节目单还夹在包里。'])
  g.coda=detail+'\n\n'+ends[id][1].replaceAll('@n',g.finalName)+(r.wounds&&[0,3,8,10,11,12,13].includes(id)?'\n\n你们都没再提那 '+r.wounds+' 次争执。手机换过，聊天记录却一次也没丢。':'')
- collect(g)
+ collect(g,id,a.after34?'后日谈':'首通')
 }
 function custom32(){
  let s=g.arc.scene,k=+$('intent32').value,txt=val('free')
@@ -306,7 +306,7 @@ function render(){
  if(p.done){
  let questLine='';if(questCelebrate){questCelebrate=false;let q=questState();if(q)q.seen=true;questLine='<p class="questDoneLine">第一天任务完成 · 今天这座城市，算是被你走出了一条路。剩下的时间，留给想见的人。</p>'}
  main='<section class="result32"><small>你的回应</small><h3>'+esc(l.txt)+'</h3>'+amounts32(l.actual||[])+'<p>'+esc(l.out)+'</p>'+questLine+'</section>'
- if(ended)main+='<div class="line"><small>已点亮 · '+esc(p.finalName||p.him)+'</small><h2>'+esc(ends[p.end][0])+'</h2><p>'+esc(p.coda||ends[p.end][1])+'</p><p><button class="primary" onclick="continue34()">继续当前游戏</button></p><small>保留关系、资产和已收集的结局，从明天开始后日谈。之后仍能选择其他结局。</small><p><button class="outline" onclick="album()">结局图鉴</button> <button class="outline" onclick="home()">返回标题</button></p></div>'
+ if(ended)main+='<div class="line"><small>已点亮 · '+esc(p.finalName||p.him)+'</small><h2>'+esc(ends[p.end][0])+'</h2><p>'+esc(p.coda||ends[p.end][1])+'</p><p><button class="primary" onclick="continue34()">进入后日谈 · 继续生活</button> <button class="outline" onclick="afterSummary()">结束本局 · 看总结</button></p><small>后日谈保留关系、资产和已收集的结局，日子照常过；关系变化还能点亮其他结局。也可以先结束本局看总结，存档还在，随时能回来继续。</small><p><button class="outline" onclick="album()">结局图鉴</button> <button class="outline" onclick="home()">返回标题</button></p></div>'
  else main+='<button class="primary" onclick="next()">下一天</button> <button class="outline" onclick="network32()">查看关系</button>'
  }else{
  let route=s.key==='final'?'<div class="final32"><b>这次见谁</b>'+men32().map(i=>'<button aria-pressed="'+(i===s.i)+'" onclick="target32('+i+');render()">'+esc(who32(i))+' · '+town().links[i][0]+'</button>').join('')+'</div>':''

@@ -67,7 +67,7 @@ function drill(j){
 function calendarButton(){
  if(!isFinal32()||g.done||g.end!=null)return ''
  const post=g.arc.after34
- return '<button class="shiftTag" onclick="lifeCalendar()">'+(post?'生活日历':'继续生活')+'</button>'+(post?'<button class="shiftTag" onclick="toggleFinal34()">'+(post.again?'返回后日谈':'再次选择结局')+'</button>':'')
+ return '<button class="shiftTag" onclick="lifeCalendar()">'+(post?'生活日历':'继续生活')+'</button>'+(post?'<button class="shiftTag" onclick="toggleFinal34()">'+(post.again?'返回后日谈':'再次选择结局')+'</button><button class="shiftTag" onclick="afterSummary()">本局总结</button>':'')
 }
 function lifeCalendar(){
  if(town().pending)return encounter()

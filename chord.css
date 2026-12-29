@@ -2,7 +2,9 @@
 body,button,small,.story{overflow-wrap:anywhere}
 #roller .castBar,.target32{margin-bottom:14px;gap:10px;flex-wrap:wrap}
 #roller>.row{flex-wrap:wrap}
-.castBar .countbar{flex-wrap:wrap}
+.castBar .countbar{flex-wrap:wrap;gap:8px;min-width:0}
+.castBar .countbar button{width:auto;min-width:64px;height:44px;padding:0 14px;white-space:nowrap;flex:0 1 auto}
+@media(max-width:680px){.castBar .countbar{justify-content:flex-start}.castBar .countbar button{min-width:60px;padding:0 10px}}
 #form input,#form select,.fieldwrap,.fieldwrap label,.grid>*{min-width:0;max-width:100%}
 #form .born32{grid-template-columns:repeat(5,minmax(0,1fr))}
 #form .stat34{display:flex;align-items:center;gap:2px;min-width:0;background:#fff5fa08;border:1px solid #ffc1d02b;border-radius:12px;padding:3px}
