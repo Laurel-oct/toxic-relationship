@@ -25,6 +25,9 @@ function suffix32(fn){
    if(opt){let f=opt.fx[0];if(f>0&&typeof emoOf==='function'&&emoOf(m.i).fatigue>=60)f=Math.ceil(f/2);link(m.i,f,opt.fx[1],opt.fx[2]);if(opt.trust)add('信任',opt.trust)}else link(m.i,a?1:2)}
   else if(m?.kind==='secretFrag'){link(m.i,[2,0,-2][a]??0,[1,0,0][a]??0,[-1,0,2][a]??0);if(a===0)add('信任',3)}
   else if(m?.kind==='secretTruth'){link(m.i,[1,3,-3][a]??0,[0,2,0][a]??0,[-1,-2,3][a]??0);if(a===1)add('信任',5)}
+  else if(m?.kind==='exContact'||m?.kind==='exChat'){link(m.i,[3,-2,-8][a]??0,[2,0,0][a]??0);if(a===0)add('信任',2)}
+  else if(m?.kind==='exConflict'){if(a===0){add('信任',4);add('醋意',-3)}else if(a===1)add('醋意',3);else{add('信任',3);add('醋意',-4)}}
+  else if(m?.kind==='exFound'){add('信任',a?-8:-4);add('醋意',a?8:6)}
   else link(m?.i,a?1:2);vital(-2,0);break} // 连续事件按钮预览与实际结算同源，不再用通用 +2/+1 预测
  case 'roof':if(!Number.isInteger(b))break;link(a,b?1:3,b?0:2);vital(-7,2);break
  case 'goodnight':if(v.night[a]!==today()){link(a,3,3);vital(-2,0)}break

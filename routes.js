@@ -268,7 +268,7 @@ function relationship32(i,k){
 function personal32(i){
  let a=g.arc,c=part32(i)
  if(isRival32(i))return rivalry32(i)
- let slot=a.roles.slice(0,i).filter(r=>!r.kind.startsWith('嫉妒')).length
+ let slot=Math.min(2,a.roles.slice(0,i).filter(r=>!r.kind.startsWith('嫉妒')).length)
  let rows=[
  ['他的未接来电','@n点开最近通话。你的名字往下滑了两屏，每一通都只有一秒。「我知道拨出去马上挂断，你那边不会响。我就是想有个地方，能每天都看到你名字。」','当面拨回去，等他接听|他明明就在眼前，却在电话里笑了。「这次算一整分钟吧。」|好感+10 依赖+8','「下回别挂。」|「那你要接。」他把设置里的铃声调到最大。|信任+7 暧昧+5','告诉他有一通你其实看到了|「哪天？」他一下坐直了。「那天你为什么没回？」|醋意+3 真心+4'],
  ['别人的备注','@n递给你一张名片。背面写着「临时联系人」。你看向他，他说：「这是你每次介绍我的时候用的词。我今天来申请转正。」','在名片上划掉「临时」|「还剩三个字。」他把笔又塞回你手里。「慢慢来。」|好感+11 信任+5','问他想要什么称呼|「说名字就够了。别再说我只是来帮忙的。」|真心+4 信任+7','把名片放在手机壳后面|他看见背面透出的那行字，伸手替你翻了个面。|暧昧+7 依赖+6'],
@@ -320,7 +320,7 @@ function validArc32(p){
  if(!a)return true
  if(a.after34!=null&&(!validNum(a.after34.id,ends.length-1)||!validNum(a.after34.turn,p.t-1)||!a.after34.turn||typeof a.after34.again!=='boolean'))return false
  let ok=i=>validNum(i,p.npc.length)
- return p.npc.length<=5&&Array.isArray(a.roles)&&a.roles.length===p.npc.length+1&&validRadio35(p)&&a.roles.every((r,i)=>r&&validNum(r.age,50)&&r.age>=18&&typeof r.kind==='string'&&typeof r.tie==='string'&&attach.slice(0,3).includes(r.style)&&validNum(r.type,9)&&ok(r.origin)&&typeof r.male==='boolean'&&r.male===(i===0||rival(p,i-1)?.sex==='男')&&[r.trust,r.need].every(x=>validNum(x,100)))&&ok(a.focus)&&a.roles[a.focus].male&&(a.partner===-1||ok(a.partner)&&a.roles[a.partner].male)&&[14,28,32,42,71].includes(a.span)&&validNum(a.start,p.t+1)&&a.start>0&&Array.isArray(a.crew)&&a.crew.length===3&&a.crew.every(x=>strings([x.name,x.role,x.goal])&&validNum(x.f,100))&&Array.isArray(a.history)&&Array.isArray(a.feed)&&Array.isArray(a.evidence)&&a.events&&typeof a.events==='object'&&(a.scene==null?p.done:ok(a.scene.i)&&a.roles[a.scene.i].male&&ok(a.scene.rival)&&(a.scene.other===-1||ok(a.scene.other))&&Array.isArray(a.scene.opts)&&a.scene.opts.length===4&&a.scene.opts.every(o=>strings([o.fx,o.say,o.out,o.action])))
+ return p.npc.length<=6&&Array.isArray(a.roles)&&a.roles.length===p.npc.length+1&&validRadio35(p)&&a.roles.every((r,i)=>r&&validNum(r.age,50)&&r.age>=18&&typeof r.kind==='string'&&typeof r.tie==='string'&&attach.slice(0,3).includes(r.style)&&validNum(r.type,9)&&ok(r.origin)&&typeof r.male==='boolean'&&r.male===(i===0||rival(p,i-1)?.sex==='男')&&[r.trust,r.need].every(x=>validNum(x,100)))&&ok(a.focus)&&a.roles[a.focus].male&&(a.partner===-1||ok(a.partner)&&a.roles[a.partner].male)&&[14,28,32,42,71].includes(a.span)&&validNum(a.start,p.t+1)&&a.start>0&&Array.isArray(a.crew)&&a.crew.length===3&&a.crew.every(x=>strings([x.name,x.role,x.goal])&&validNum(x.f,100))&&Array.isArray(a.history)&&Array.isArray(a.feed)&&Array.isArray(a.evidence)&&a.events&&typeof a.events==='object'&&(a.scene==null?p.done:ok(a.scene.i)&&a.roles[a.scene.i].male&&ok(a.scene.rival)&&(a.scene.other===-1||ok(a.scene.other))&&Array.isArray(a.scene.opts)&&a.scene.opts.length===4&&a.scene.opts.every(o=>strings([o.fx,o.say,o.out,o.action])))
 }
 
 

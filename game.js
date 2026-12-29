@@ -326,7 +326,7 @@ const validNum=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
 const seq=(a,max)=>Array.isArray(a)&&a.every(n=>validNum(n,max))
 const strings=a=>Array.isArray(a)&&a.every(v=>typeof v==='string')
 function checkState(p){
- return p&&(!p.people||(Array.isArray(p.people)&&p.people.length===p.npc.length&&p.people.every(x=>seq(x,100)&&x.length===3)))&&(!p.startValues||(seq(p.startValues,100)&&p.startValues.length===7+3*p.npc.length))&&validNum(p.t,100000)&&p.t>0&&validNum(p.w,4)&&validNum(p.ap,5)&&validNum(p.cat,5)&&validNum(p.c,6)&&
+ return p&&(!p.people||(Array.isArray(p.people)&&p.people.length===p.npc.length&&p.people.every(x=>seq(x,100)&&x.length===3)))&&(!p.startValues||(seq(p.startValues,100)&&p.startValues.length>=7&&(p.startValues.length-7)%3===0&&p.startValues.length<=7+3*p.npc.length))&&validNum(p.t,100000)&&p.t>0&&validNum(p.w,4)&&validNum(p.ap,5)&&validNum(p.cat,5)&&validNum(p.c,6)&&
  strings([p.me,p.him,p.event,p.story,p.world,p.echo])&&strings(p.why)&&strings(p.opts)&&p.opts.length===4&&
  seq(p.m,9)&&p.m.length&&seq(p.spent,5)&&seq(p.v,100)&&p.v.length===5&&validNum(p.h,100)&&validNum(p.a,100)&&
  Array.isArray(p.npc)&&p.npc.length&&p.npc.every(strings)&&(!p.n||strings(p.n))&&

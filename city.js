@@ -169,6 +169,7 @@ function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
  else if(a.kind==='memory'){let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+[4,-3,1][k]));after=['那边静了很久。「……这句道歉，我等了很久。」他把伞往你这边偏了偏。','「记错？」他笑了一声，把聊天记录翻出来，一条一条念给你听。','「是啊，我记仇。」他盯着你，「所以你最好别再给我添新的。」'][k];fx=shiftLink(a.i,[2,-2,0][k],0,[ -2,3,1][k])+'　信任 '+['+4','−3','+1'][k]}
  else if(a.kind==='afterNode'){after=a.after?.[k]||after;fx=shiftLink(a.i,k?1:2,0,0)}
  else if(a.kind==='secretFrag'||a.kind==='secretTruth'){[after,fx]=resolveSecret(a,k)}
+ else if(a.kind&&a.kind.startsWith('ex')){[after,fx]=resolveEx(a,k)}
  else if(a.kind==='chain'){let chosen;[after,fx,chosen]=resolveChain(a,k);if(chosen)a.options[k]=chosen} // 记录写入实际结算的选项文案
  else if(a.kind==='memorySweet'){let r=g.arc.roles[a.i];r.need=Math.min(100,r.need+2);after=['「那说好了，谁都不许忘。」他把那天的照片设成了壁纸。','「想了很多遍，怎么了。」他耳尖有点红，嘴上却不认。','他也不说话了。两个人隔着屏幕，听同一场雨。'][k];fx=shiftLink(a.i,[3,2,1][k],2,0)+'　依赖 +2'}
  else fx=shiftLink(a.i,k?1:2,0,0)
@@ -179,7 +180,7 @@ function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
 function validTown(p){
  let z=p.city;if(z==null)return true
  let nine=a=>seq(a,100)&&a.length===9
- if(z.dates!=null&&(typeof z.dates!=='object'||Array.isArray(z.dates)||!Object.entries(z.dates).every(([key,r])=>/^[0-8]-[0-5]$/.test(key)&&+key[2]<=p.npc.length&&validNum(r?.first,1)&&validNum(r.count,100000)&&(!r.keepsake||typeof r.keepsake==='string'&&validNum(r.day,p.t)))))return false
+ if(z.dates!=null&&(typeof z.dates!=='object'||Array.isArray(z.dates)||!Object.entries(z.dates).every(([key,r])=>/^[0-8]-[0-6]$/.test(key)&&+key[2]<=p.npc.length&&validNum(r?.first,1)&&validNum(r.count,100000)&&(!r.keepsake||typeof r.keepsake==='string'&&validNum(r.day,p.t)))))return false
  let mail=a=>a&&validNum(a.i,p.npc.length)&&validNum(a.day,p.t)&&typeof a.line==='string'&&strings(a.options)&&a.options.length>=2&&a.options.length<=3
  return validLife(p)&&nine(z.base)&&nine(z.gain)&&Number.isSafeInteger(z.cash)&&Array.isArray(z.links)&&z.links.length===p.npc.length+1&&z.links.every(l=>seq(l,100)&&l.length===3)&&Array.isArray(z.book)&&z.book.every(a=>typeof a?.msg==='string'&&Number.isInteger(a.i))&&['trained','known','students'].every(k=>Array.isArray(z[k]))&&(!z.seen||strings(z.seen))&&(!z.pair||seq(z.pair,p.npc.length)&&z.pair.length===2&&z.pair[0]!==z.pair[1])&&(!z.clash||validNum(z.clash.i,p.npc.length)&&validNum(z.clash.j,p.npc.length))&&(!z.mail||mail(z.mail))&&(!z.queue||Array.isArray(z.queue)&&z.queue.every(mail))&&(!z.pending||validNum(z.pending.i,p.npc.length)&&validNum(z.pending.j,p.npc.length))
 }
