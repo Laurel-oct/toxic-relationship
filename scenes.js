@@ -242,7 +242,15 @@ function build32(){
  const c=part32(i),last=g.log.at(-1),rel=men32().find(j=>j!==i&&j!==0&&!isRival32(j))
  const base=['opening','receipt','rival','guest','origin','duet','press','crisis','answer','cost','small','author','show','final']
  const full=['opening','receipt','rival','guest','origin','duet','press','crisis','answer','small','small','rival','small','small','small','small','rival','small','small','small','small','cost','small','small','small','author','show','final']
- let key=(a.span===14?base:full)[d-1]||'final',page
+ // 32/71（及旧42）档主线铺开：关键节点按比例分布，其余日子小事件/情敌线轮替，不提前进终场
+ let sched=a.span===14?base:a.span===28?full:null
+ if(!sched){sched=Array(a.span).fill('small')
+  const anchors=[[1,'opening'],[2,'receipt'],[3,'rival'],[4,'guest'],[5,'origin'],[6,'duet'],[7,'press'],
+   [Math.round(a.span*.32),'crisis'],[Math.round(a.span*.4),'answer'],[Math.round(a.span*.55),'rival'],
+   [Math.round(a.span*.72),'cost'],[a.span-2,'author'],[a.span-1,'show'],[a.span,'final']]
+  anchors.forEach(([day,k])=>{if(day>=1&&day<=a.span)sched[day-1]=k})
+  for(let day=8;day<a.span-2;day++)if(sched[day-1]==='small'&&day%9===0)sched[day-1]='rival'}
+ let key=sched[d-1]||'final',page
  if(a.after34){key='after';page=a.after34.again?postFinal34(c):afterPage34(c)}
  else if(isFinal32())page=finale32(c)
  else if(key==='rival'){
@@ -250,7 +258,7 @@ function build32(){
  if(j!=null)page=rivalry32(j);else key='small'
  }
  if(key==='small'||(key==='crisis'&&past32('duet')?.title===impulse32[c.r.type][0])){
- const pool=vignettes32.map((_,k)=>k).filter(k=>!past32('short'+k))
+ let pool=vignettes32.map((_,k)=>k).filter(k=>!past32('short'+k));if(!pool.length)pool=vignettes32.map((_,k)=>k) // 长档小事件池用完后轮换重演，不崩
  page=small32(c,pool[(a.seed+7*d)%pool.length])
  }
  if(key==='duet')page=duet32(part32(i,rel??-1))

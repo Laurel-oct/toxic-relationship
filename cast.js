@@ -1,5 +1,5 @@
 // 各人保留原有的城市联系人序号。0 为第一位意中人，随后是嫉妒对象、其他意中人。
-let leadCount32=2,span32=14,extras32=[],npcConfess32=true,npcBreakup32=true
+let leadCount32=2,span32=32,extras32=[],npcConfess32=true,npcBreakup32=true
 const motives32={
  男:['暗恋你，嫉妒你在意的他','正在追求你，和他公开较劲','你的前任，想和你复合','你对他有好感，他还在观望','你们彼此动心，谁也没挑明'],
  女:['暗恋他，嫉妒他偏爱你','正在追求他，公开与你竞争','他的前任，想和他复合','他对她动过心，她没有回应','同圈对手，介意你的优先权']
@@ -9,12 +9,12 @@ const castHints32={
  女:['她知道一些你没听过的旧事。','她会自己去邀约，也可能与你交换线索。','她仍留着一份旧日约定。','他曾向她示好，她不愿被当成假想敌。','她争的是机会和署名，可以与你合作。']
 }
 const leadTies32=['旧识重逢','暧昧未明','主动追求你','分手后重逢','刚认识']
-function resetCast32(){leadCount32=2;span32=14;extras32=[];countNPC=1;npcConfess32=true;npcBreakup32=true}
+function resetCast32(){leadCount32=2;span32=32;extras32=[];countNPC=1;npcConfess32=true;npcBreakup32=true}
 function setBond32(k,v){if(k)npcBreakup32=!!v;else npcConfess32=!!v;setupRoll()}
 function castControls32(){
  let bar=(s,a,sel,fn,unit)=>'<div class="countbar"><span>'+s+'</span>'+a.map(n=>'<button type="button" style="white-space:nowrap" aria-pressed="'+(n===sel)+'" onclick="'+fn+'('+n+')">'+n+unit+'</button>').join('')+'</div>'
  let tog=(s,sel,k)=>'<div class="countbar"><span>'+s+'</span>'+[[1,'开'],[0,'关']].map(([v,t])=>'<button type="button" style="white-space:nowrap" aria-pressed="'+(sel===!!v)+'" onclick="setBond32('+k+','+v+')">'+t+'</button>').join('')+'</div>'
- return '<div class="row castBar">'+bar('意中人',[1,2,3],leadCount32,'setLeads32','人')+bar('篇幅',[14,28],span32,'setSpan32','回合')+'</div><div class="row castBar">'+tog('允许主动告白',npcConfess32,0)+tog('允许主动分手',npcBreakup32,1)+'</div><div class="row">'
+ return '<div class="row castBar">'+bar('意中人',[1,2,3],leadCount32,'setLeads32','人')+bar('篇幅',[14,32,71],span32,'setSpan32','回合')+'</div><small>14 回合速通：适合快速看结局、刷图鉴。32 回合标准（推荐）：拉扯与和好都有空间。71 回合沉浸：一个夏天的长度，关系会完整走过交往、危机与前任。长档好感涨得更慢，事件间隔更宽。</small><div class="row castBar">'+tog('允许主动告白',npcConfess32,0)+tog('允许主动分手',npcBreakup32,1)+'</div><div class="row">'
 }
 function setSpan32(n){span32=n;setupRoll()}
 function setLeads32(n){
