@@ -360,8 +360,8 @@ function plead32(i,k){
 
 // 记忆标签与翻旧账（1C）：关键事件打标签，冷淡/预警/查岗时引用旧账，甜蜜时提起好记忆。
 // 标签分酸（sour）/甜（sweet）两类；同人翻旧账冷却4天、甜蜜5天；同一条记忆只翻一次；全员每天至多1件。
-const memTagNames={cold:'被冷落',dodge:'敷衍',hurt:'争吵',reject:'告白被拒',warn:'分手预警',breakup:'分手',pleadFail:'挽留失败',soothe:'查岗被安抚',warm:'深夜陪聊',scene:'共同经历',confessOk:'告白成功',heal:'和好',pleadOk:'挽回成功',promise:'答应谈谈'}
-const memSour=new Set(['cold','dodge','hurt','reject','warn','breakup','pleadFail'])
+const memTagNames={cold:'被冷落',dodge:'敷衍',hurt:'争吵',reject:'告白被拒',warn:'分手预警',breakup:'分手',pleadFail:'挽留失败',soothe:'查岗被安抚',warm:'深夜陪聊',scene:'共同经历',confessOk:'告白成功',heal:'和好',pleadOk:'挽回成功',promise:'答应谈谈',secret:'交出秘密',secretHurt:'秘密对质'}
+const memSour=new Set(['cold','dodge','hurt','reject','warn','breakup','pleadFail','secretHurt'])
 function memState(){let a=g.arc;if(!a)return null;a.mem??={list:[],lastDay:0,cool:{}};a.mem.list??=[];a.mem.cool??={};return a.mem}
 function tagMemory(i,tag,text,strong=1){let m=memState();if(!m||i==null||i<0)return
  if(m.list.some(x=>x.i===i&&x.tag===tag&&x.day===g.t))return
@@ -399,7 +399,7 @@ function genMemory(){
  bondMail(i,line,options,sour?'memory':'memorySweet')
  return {i,sour,mem}
 }
-function memListHtml(i){let m=g.arc?.mem,chains=typeof chainHtml==='function'?chainHtml(i):''
+function memListHtml(i){let m=g.arc?.mem,chains=(typeof chainHtml==='function'?chainHtml(i):'')+(typeof secretHtml==='function'?secretHtml(i):'')
  let items=(m?.list||[]).filter(x=>x.i===i).slice().reverse().slice(0,10)
  if(!items.length)return chains
  return '<details><summary>他记得的事 · '+items.length+'</summary>'+items.map(x=>'<div class="note"><small>第 '+x.day+' 天 · '+esc(memTagNames[x.tag]||x.tag)+(x.flipped?' · 已提起':'')+'</small><p>'+esc(x.text)+'</p></div>').join('')+'</details>'+chains}
@@ -707,3 +707,133 @@ function afterSummary(){let p=afterState();if(!p&&g.end!=null){g.arc.after34={tu
  '<h3>本局点亮的结局</h3>'+p.lit.map(id=>'<div class="line"><b>'+esc(ends[id][0])+'</b></div>').join('')+
  (mem.length?'<h3>关键记忆</h3>'+mem.map(x=>'<div class="note"><small>第 '+x.day+' 天 · '+esc(who32(x.i))+'</small><p>'+esc(x.text)+'</p></div>').join(''):'')+
  cityButton('继续后日谈生活','modal.close()')+cityButton('结局图鉴','album()')+cityButton('结束本局，返回标题','home()'),null,true)}
+
+// 秘密档案（第二阶段）：每位主要人物 2-3 条秘密（过去/谎言/软肋），分层揭露。
+// 线索（城市动态偶遇）→ 碎片（信任达标后私信试探，接住才拼上）→ 真相（高信任时他自己说，或对质逼出来）。
+// 未解锁只显示「？？？」与状态词式提示，不显示精确数值门槛；知道真相后可装不知道/温柔提起/拿来对质。
+// 长档分段更慢（间隔按档位），后日谈继续揭露；与十一秒事件链、翻旧账联动（秘密入记忆标签）。
+const secretPools=[
+ {cat:'过去',clue:'{n}在旧物店门口站了很久，橱窗里摆着一台早就停产的相机。他伸手碰了碰玻璃，又收了回去。',
+  probe:'有件事我一直没跟人提过。……你先别问，我就是想试试，说出来会不会轻一点。',
+  frag:'碎片拼上了一角：那台相机是{n}少年时攒了很久的钱买的，后来为了替家里还一笔债，亲手卖掉了。卖掉那天，他在店门口站到打烊。',
+  truth:'真相是：那笔债其实早就还清了。{n}这些年一直往那个账户里存钱，不是为了还债，是怕停下来，就得承认那段日子真的过去了。他说：「我怕的不是穷，是怕自己只剩下那段日子能证明我努力过。」'},
+ {cat:'谎言',clue:'群聊里有人随口提了一句，{n}报的那个地址，三年前就拆迁了。他回了个表情，把话题岔开了。',
+  probe:'我跟你说的有些事……不全是真的。你要是介意，我现在就说；你不问，我可能一直拖着。',
+  frag:'碎片拼上了一角：{n}一直说自己住在城东，其实那是他租来放东西的空房。他真正住的地方小得多，也旧得多，他怕你看见会心疼，更怕你看见会走。',
+  truth:'真相是：空房的租约上写的是他母亲的名字。{n}每月按时交租，维持着一个「家还在」的假象，连对自己都演。他说：「我不是想骗你。我是还没想好，怎么把这么难看的一面递到你面前。」'},
+ {cat:'软肋',clue:'{n}听见救护车的声音会下意识让到路边，站得很直，像在等什么人下车。车过去了，他才继续走。',
+  probe:'我有个毛病，听见某种声音就走不动道。……不是什么大事，就是想让你知道，免得哪天吓着你。',
+  frag:'碎片拼上了一角：几年前{n}陪亲人在医院住了很久，走廊尽头那张长椅，他睡了整整一个冬天。现在听见推车轮子的声音，他还是会先找长椅。',
+  truth:'真相是：那年冬天他答应过「等春天就带你去看海」，春天到的时候，人已经不在了。{n}说：「我后来一个人去看了。海很好看。我站了很久，想把那句迟到的话说完。」'},
+ {cat:'过去',clue:'{n}的钱包夹层里有一张过期的车票，终点站是座小城。票面被摸得发白，日期是好几年前的冬天。',
+  probe:'有张票我一直留着。不是舍不得，是……有些话没赶上说，票就成了证据。',
+  frag:'碎片拼上了一角：那年{n}买了票想去追一个要走的人，在车站坐了一夜，最后没上车。他说不清是怕被拒绝，还是怕被接受。',
+  truth:'真相是：他其实上了车，坐了两站又下来了。{n}说：「我怕的不是她不回头，是她回头了，我却给不了她想要的日子。怯懦这种事，我一直没原谅自己。」'},
+ {cat:'谎言',clue:'{n}说自己不喝酒，可酒柜最里面藏着一瓶开过的，瓶口的封蜡是新补的，像怕人看出来动过。',
+  probe:'我跟你说我戒了。其实……偶尔还是会喝一点。就一点。你别生气，我先坦白。',
+  frag:'碎片拼上了一角：{n}只在睡不着的夜里喝，喝完把瓶子藏回去，早上照常把杯子洗干净。他怕的不是酒，是怕你发现他也会失控。',
+  truth:'真相是：他喝酒的那几个夜里，都在写没发出去的消息，收件人是你。{n}把草稿箱给你看：「清醒的时候我太会装了。只有这时候，话才是真的。」'},
+ {cat:'软肋',clue:'{n}对数字特别敏感，谁欠他多少记得清清楚楚，唯独对自己花出去的钱，从来不记。',
+  probe:'我这个人，账算得清，情算不清。……你要是哪天觉得我小气，先想想这句话。',
+  frag:'碎片拼上了一角：{n}小时候家里为钱吵过很多次，他发誓长大后绝不欠人情。所以他对谁都大方，唯独不肯接受别人的好——接受了，就欠了。',
+  truth:'真相是：他给你花的每一笔都记在小本子上，不是为了讨回来，是怕自己哪天不够好了，至少还有账能证明他认真过。{n}说：「我学不会理所当然地被爱。只能一笔一笔，慢慢学。」'},
+ {cat:'过去',clue:'{n}的旧手机一直没扔，充电口都松了。有人问起，他说：「里面有东西，删不掉，也不想删。」',
+  probe:'我有个旧手机，里面存着一段录音。……不是什么见不得人的，就是我一直没敢听完。',
+  frag:'碎片拼上了一角：录音是很多年前一段日常对话，背景里有炒菜声和电视声。{n}说那是家里还热闹的时候录的，后来人散了，声音留下了。',
+  truth:'真相是：录音最后三十秒，有人喊了他的小名，说「回来吃饭」。{n}说：「我每年只敢听一次。听完那天，我就当自己回过家了。」'},
+ {cat:'谎言',clue:'{n}说自己早就把那段过去放下了，可他的歌单里，前十首全是那几年循环过的歌，一首没删。',
+  probe:'我说我放下了，其实……歌单出卖我了。你要是听见了，就当没听见，行吗？',
+  frag:'碎片拼上了一角：{n}不是放不下那个人，是放不下那时候的自己——敢不管不顾、敢把日子过得热气腾腾的自己。歌一响，他就想起那股劲儿。',
+  truth:'真相是：他最近开始往歌单里加新歌了，一首一首，加得很慢。{n}说：「不是替换，是续上。以前的我和现在的我，总得见个面。」'},
+ {cat:'软肋',clue:'{n}怕黑怕得不明显：走夜路必开手电，停电时第一件事是找蜡烛，第二件事才是找人。',
+  probe:'我怕黑。这事说出来有点丢人，但你迟早会发现，不如我自己说。',
+  frag:'碎片拼上了一角：小时候{n}被独自留在停电的屋里一整夜，大人回来时他没哭，只是一直盯着门缝那点光。从那以后，黑暗对他就不是黑，是等不到。',
+  truth:'真相是：他现在住的地方，玄关永远留一盏小灯。{n}说：「不是给我留的。是给那个等了一夜的小孩留的，告诉他，这次有人回来。」'}]
+function secretState(){let a=g.arc;if(!a)return null
+ a.secrets??={lastDay:0,lastMail:0,per:{}};a.secrets.per??={}
+ let n=spanDays()>=71?3:2 // 长档每人3条，短档2条
+ a.roles.forEach((r,i)=>{if(a.secrets.per[i])return
+  let base=Math.floor(dynSeed((a.seed||7)*911+i*137)*secretPools.length)
+  a.secrets.per[i]=Array.from({length:n},(_,k)=>({id:(base+k*3)%secretPools.length,stage:0,clueDay:0,fragDay:0,truthDay:0,choice:'',cool:0}))
+ })
+ return a.secrets}
+function secretGap(){let s=spanDays();return s<=14?1:s<=32?2:s<=42?3:4}
+function secretFill(s,i){return s.replaceAll('{n}',who32(i))}
+function secretOf(i,idx){let s=secretState();return s?.per[i]?.[idx]||null}
+// 每日推进：线索进城市动态（不堆私信），碎片/真相走私信试探，与主动事件同日不堆叠。
+function genSecrets(){
+ let s=secretState();if(!s||!g.t||s.lastDay>=g.t)return null
+ s.lastDay=g.t
+ let a=g.arc,links=town().links,gap=secretGap()
+ let clueStart=spanDays()>=71?7:spanDays()>=32?4:2
+ // 1) 碎片/真相私信优先于新线索，避免线索连发堵住揭露：当日主动私信已达2条则顺延；每人冷却
+ if(messages().filter(m=>m.day===g.t).length>=2)return null
+ let mailCands=[]
+ a.roles.forEach((r,i)=>{if(!r.male||bondRetreat(i)||isCold(i))return
+  s.per[i].forEach((sec,idx)=>{
+   if(sec.stage===1&&g.t-sec.clueDay>=gap&&g.t>=(sec.cool||0)){
+    let chainBonus=g.arc.chains?.per?.eleven?.i===i&&g.arc.chains.per.eleven.done?10:0 // 十一秒说开过，他更愿意开口
+    if(r.trust+chainBonus>=35||links[i][0]>=45)mailCands.push({i,idx,kind:'secretFrag',score:r.trust+links[i][0]})}
+   if(sec.stage===2&&g.t-sec.fragDay>=gap&&g.t>=(sec.cool||0)&&(r.trust>=60||(a.partner===i&&r.trust>=50)))
+    mailCands.push({i,idx,kind:'secretTruth',score:200+r.trust})})})
+ if(mailCands.length){
+ mailCands.sort((x,y)=>y.score-x.score)
+ let {i,idx,kind}=mailCands[0],sec=s.per[i][idx],def=secretPools[sec.id]
+ let line,options
+ if(kind==='secretFrag'){line='【秘密 · 试探】'+secretFill(def.probe,i)
+  options=['「你慢慢说，我听着。不想说完也没关系。」','「嗯，我什么都没听见。」','「别绕了。到底是什么事？」']}
+ else{line='【秘密 · 真相】'+secretFill(def.truth,i)
+  options=['装作不知道，像从前一样对他','「谢谢你告诉我。以后不用一个人扛。」','「你瞒了我这么久，凭什么现在才说？」']}
+ bondMail(i,line,options,kind)
+ let sent=town().mail;if(sent)sent.secretIdx=idx
+ return {kind,i,idx}}
+ // 2) 线索：每天至多一条，关注/交往对象优先
+ let clueCands=[]
+ a.roles.forEach((r,i)=>{if(bondRetreat(i))return
+  s.per[i].forEach((sec,idx)=>{if(sec.stage===0&&g.t>=clueStart+idx*gap*2&&(links[i][0]>=20||a.partner===i||a.focus===i))
+   clueCands.push({i,idx,score:(a.partner===i?100:a.focus===i?50:0)+links[i][0]})})})
+ if(clueCands.length){clueCands.sort((x,y)=>y.score-x.score)
+  let {i,idx}=clueCands[0],sec=s.per[i][idx],def=secretPools[sec.id]
+  sec.stage=1;sec.clueDay=g.t
+  let d=dynState();if(d)d.list.push({day:g.t,i,time:'17:30',place:districts[schedule(i,3)][1],text:secretFill(def.clue,i).replace(who32(i),'')||secretFill(def.clue,i),tpl:'secret-clue-'+sec.id})
+  cityNote('秘密线索 · '+secretFill(def.clue,i),i)
+  return {kind:'clue',i,idx}}
+ return null}
+function resolveSecret(mail,k){let i=mail.i,idx=mail.secretIdx??0,sec=secretOf(i,idx),r=g.arc.roles[i]
+ if(!sec)return['他回了一个句号。','']
+ let def=secretPools[sec.id]
+ if(mail.kind==='secretFrag'){
+  if(k===1){sec.cool=g.t+secretGap()+2 // 装作没听懂：他收回去，过几天再试探
+   return['「……好。」他把话咽了回去，笑得有点勉强。「那就当我没说。」','']}
+  if(k===2&&r.trust<55){sec.cool=g.t+secretGap()+3
+   let beh=behState();if(beh)beh.cold[i]=g.t+1 // 追问太急：冷淡风险
+   if(g.v)g.v[2]=Math.min(100,g.v[2]+2)
+   tagMemory(i,'secretHurt','他试探着想说秘密时，你追问得太急',2)
+   return['他的脸一下子冷下来。「算了，当我没提。」接下来一整天，他的回复都慢得像隔着一层玻璃。',shiftLink(i,-2,0,2)]}
+  sec.stage=2;sec.fragDay=g.t
+  r.trust=Math.min(100,r.trust+3)
+  return[secretFill(def.frag,i)+'\n他说完长出一口气：「剩下的……等我再攒攒勇气。」',shiftLink(i,2,1,-1)+'　信任 +3']}
+ // 真相已揭露：玩家选择如何对待这个秘密
+ sec.stage=3;sec.truthDay=g.t;sec.choice=['pretend','gentle','confront'][k]
+ if(k===0){tagMemory(i,'secret','他把秘密告诉了你，你装作不知道，照常对他',2)
+  return['你什么都没说，第二天照常给他带了热的。他盯着你看了很久，忽然笑了：「……谢谢你，不拿它当回事。」',shiftLink(i,1,0,-1)]}
+ if(k===1){r.trust=Math.min(100,r.trust+5);r.need=Math.min(100,r.need+3)
+  tagMemory(i,'secret','他把瞒了很久的事告诉了你，你接住了',3)
+  return['他愣了很久，然后把脸埋进手掌里，肩膀抖了抖——不是哭，是终于松了劲。「早知道……早该告诉你的。」',shiftLink(i,3,2,-2)+'　信任 +5　依赖 +3']}
+ // 对质：信任够高是说开，信任不够则冷淡+伤害
+ if(r.trust>=65){r.trust=Math.min(100,r.trust+2)
+  tagMemory(i,'secret','你拿他的秘密对质，他没有躲，你们说开了',3)
+  return['他没有躲。「你骂得对。」他说，「瞒你是我不对。但你愿意当面骂我，而不是转身走——这比什么都强。」',shiftLink(i,1,1,1)+'　信任 +2']}
+ let beh=behState();if(beh)beh.cold[i]=g.t+1
+ if(g.v)g.v[2]=Math.min(100,g.v[2]+3)
+ r.trust=Math.max(0,r.trust-4)
+ tagMemory(i,'secretHurt','他交出秘密那天，你拿它对质，他冷了下去',3)
+ return['他的脸色一点点白下去。「我把最难看的一面递给你，你就这么接？」那天之后，他回复的速度慢了下来，像在躲你。',shiftLink(i,-3,0,3)+'　信任 −4']}
+function secretHtml(i){let s=g.arc?.secrets;if(!s?.per?.[i])return''
+ let rows=s.per[i].map(sec=>{let def=secretPools[sec.id]
+  if(sec.stage===0)return '<div class="note"><small>秘密档案 · ？？？</small><p>他好像瞒着什么。留意城市动态里的线索——你不在场的时候，痕迹会自己露出来。</p></div>'
+  if(sec.stage===1)return '<div class="note"><small>秘密档案 · 线索（第 '+sec.clueDay+' 天）</small><p>'+esc(secretFill(def.clue,i))+'</p><p><small>碎片还没拼上。等他愿意开口时，私信里接住他的试探——别追问太急。</small></p></div>'
+  if(sec.stage===2)return '<div class="note"><small>秘密档案 · 碎片（第 '+sec.fragDay+' 天）</small><p>'+esc(secretFill(def.frag,i))+'</p><p><small>真相还差最后一层。信任再深一点，他会自己说；想看他的状态，去完整档案里看。</small></p></div>'
+  return '<div class="note"><small>秘密档案 · '+esc(def.cat)+'（第 '+sec.truthDay+' 天得知）</small><p>'+esc(secretFill(def.truth,i))+'</p><p><small>'+({pretend:'你选择装作不知道。',gentle:'你温柔地接住了。',confront:'你拿它对质过。'}[sec.choice]||'')+'</small></p></div>'})
+ let known=s.per[i].filter(x=>x.stage>=3).length
+ return '<details><summary>秘密档案 · '+known+' / '+s.per[i].length+' 已揭露</summary>'+rows.join('')+'</details>'}

@@ -168,6 +168,7 @@ function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
  else if(a.kind==='bondnote'){after=k?'他回了一个句号。很久以后，又撤回了。':'「不用对不起。」他说，「是我自己要等的。」';fx=shiftLink(a.i,k?0:1,0,0)}
  else if(a.kind==='memory'){let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+[4,-3,1][k]));after=['那边静了很久。「……这句道歉，我等了很久。」他把伞往你这边偏了偏。','「记错？」他笑了一声，把聊天记录翻出来，一条一条念给你听。','「是啊，我记仇。」他盯着你，「所以你最好别再给我添新的。」'][k];fx=shiftLink(a.i,[2,-2,0][k],0,[ -2,3,1][k])+'　信任 '+['+4','−3','+1'][k]}
  else if(a.kind==='afterNode'){after=a.after?.[k]||after;fx=shiftLink(a.i,k?1:2,0,0)}
+ else if(a.kind==='secretFrag'||a.kind==='secretTruth'){[after,fx]=resolveSecret(a,k)}
  else if(a.kind==='chain'){let chosen;[after,fx,chosen]=resolveChain(a,k);if(chosen)a.options[k]=chosen} // 记录写入实际结算的选项文案
  else if(a.kind==='memorySweet'){let r=g.arc.roles[a.i];r.need=Math.min(100,r.need+2);after=['「那说好了，谁都不许忘。」他把那天的照片设成了壁纸。','「想了很多遍，怎么了。」他耳尖有点红，嘴上却不认。','他也不说话了。两个人隔着屏幕，听同一场雨。'][k];fx=shiftLink(a.i,[3,2,1][k],2,0)+'　依赖 +2'}
  else fx=shiftLink(a.i,k?1:2,0,0)
