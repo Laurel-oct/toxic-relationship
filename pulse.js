@@ -35,7 +35,7 @@ function vitals(){
 }
 function dayTools(){
  let v=daily()
- return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':shiftButtons29(true)+(life().paper&&!life().graduated&&canReport31(life().paper)?'<button class="check25" onclick="campus31()">导师等你汇报</button>':'')+'<button onclick="myPlace()">回家</button><button onclick="hospital()">医院</button>')+'<button onclick="bag()">背包 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
+ return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':shiftButtons29(true)+(life().paper&&!life().graduated&&canReport31(life().paper)?'<button class="check25" onclick="campus31()">导师等你汇报</button>':'')+'<button onclick="myPlace()">回家 · 免费</button><button onclick="hospital()">医院 · 免费</button>')+'<button onclick="bag()">背包 · 免费 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
 }
 function shiftName(){
  return daily().out?'待业':life().attend?'已出勤':daily().hired===today()?'已入职':daily().excused===today()?'病假':isWeekday()?'待出勤':'休息日'
@@ -59,10 +59,10 @@ function shiftButtons29(compact=false){
  return compact?'<button class="check25" '+(g.ap?'':'disabled')+' onclick="'+fn+'">'+label+'</button>':cityButton(label+(!s||life().student?' · 随机奖 ¥1,200–2,800':''),fn,!g.ap)
  }).join('')
 }
-function attendance(auto=false,s=life().student){
- if(town().pending||g.ap<1||(s?!dueClass29():life().student||!dueShift()))return
+function attendance(auto=false,s=life().student,resume=false){
+ if(town().pending||g.ap<1||(s?!dueClass29():life().student||!dueShift()))return false
  let l=life(),v=daily()
- if(!effort(s?6:8,s?-1:-3))return
+ if(!effort(s?6:8,s?-1:-3))return false
  g.ap--
  if(s){
   l.classDay=today();l.studyXP+=shiftGain29
@@ -80,8 +80,28 @@ function attendance(auto=false,s=life().student){
  if(finished)msg+='\n'+v.notice
  if(s&&!finished&&l.studyXP>=100)msg+='\n学业经验已达标。'+hint31(l)
  cityNote(msg)
- if(!auto){lobby();pop(finished?'毕业通知':s?'已上课':'已出勤','<p>'+esc(msg)+'</p>'+(s?paperLink31():'')+cityButton('查看进度','career()'))}
+ if(!auto){lobby();pop(finished?'毕业通知':s?'已上课':'已出勤','<p>'+esc(msg)+'</p>'+(s?paperLink31():'')+(resume&&pendingChoice!=null?cityButton('继续刚才的选择','continuePendingChoice()'):'')+cityButton('查看进度',resume&&pendingChoice!=null?'clearPendingChoice();career()':'career()'))}
+ return true
 }
+let pendingChoice=null,pendingCustom=null
+function clearPendingChoice(){pendingChoice=null;pendingCustom=null}
+function attendanceThenChoose(){
+ if(pendingChoice==null)return
+ attendance(false,false,true)
+}
+function continuePendingChoice(){
+ const k=pendingChoice,custom=pendingCustom
+ if(k==null)return
+ clearPendingChoice()
+ if(k===4){
+  render()
+  const free=$('free'),intent=$('intent32')
+  if(!free||!intent||!custom)return
+  free.value=custom.text;intent.value=custom.intent
+ }
+ choose(k)
+}
+function cancelShiftPrompt(){clearPendingChoice();modal.close()}
 function finalizeShift(){
  let v=daily(),l=life()
  if(v.closed===today())return
@@ -97,7 +117,8 @@ function finalizeShift(){
 }
 function shiftPrompt(k){
  if(!dueShift()||life().student)return false
- pop('今天还没有打卡','<p>结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton(g.ap?'先打卡 · 随机奖 ¥1,200–2,800 · 1 点 · 体力 −8 · 心情 −3 · 经验 +'+shiftGain29+' · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '):'行动点不足，无法打卡','attendance()',!g.ap)+cityButton('确认缺勤并继续 · 绩效 −'+Math.min(10,life().performance)+' · 缺勤 +1','choose('+k+',true)')+cityButton('返回','modal.close()'))
+ pendingChoice=k;pendingCustom=k===4?{text:val('free'),intent:$('intent32').value}:null
+ pop('今天还没有打卡','<p>你刚才的主线选择已经留好了。先打卡的话，看完出勤收益再点「继续刚才的选择」，不用重选。结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton(g.ap?'先打卡 · 随机奖 ¥1,200–2,800 · 1 点 · 体力 −8 · 心情 −3 · 经验 +'+shiftGain29+' · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '):'行动点不足，无法打卡','attendanceThenChoose()',!g.ap)+cityButton('确认缺勤并继续 · 绩效 −'+Math.min(10,life().performance)+' · 缺勤 +1','clearPendingChoice();choose('+k+',true)')+cityButton('返回','cancelShiftPrompt()'))
  return true
 }
 function payday(){
@@ -232,11 +253,16 @@ function houseAct(i,j){
  if(Math.random()<.45){
  who=roll25(0,town().links.length-1)
  msg+='\n'+nameAt(g,who+1)+pick(['在合照边缘替你挡着刺眼的阳光。你发去照片，对方回了一张同一天拍的你。','的围巾占了半张照片。你这才想起，那天突然降温，有个人把围巾分给了你一半。','正看向镜头外的你。你发去照片，对方隔了很久才回：「原来当时这么明显。」'])+'\n'+shiftLink(who,roll25(3,6),0,0)
- }}
+ }
+ const album=l.photoAlbum??=[]
+ album.push({day:today(),who,text:msg})
+ l.photoAlbum=album.slice(-27)
+ msg+='\n已收入回忆手记 · 旧照片第 '+l.photoAlbum.length+' 张。'
+ }
  if(id===30)msg='访谈末尾，主持人终于问出了你也好奇的问题。\n'+grow(4,roll25(1,2),1)+' · '+adjust25(3,7)
  if(id===31){let a=roll25(1,2);l.points[8]+=a;msg='街对面的花店换了橱窗。你第一次发现，店猫每天都趴在同一束花旁边。\n观察技能 +'+a+' · '+adjust25(-4,5)}
  if(id===40){let a=roll25(1,3);v.cook+=a;msg='你试着在最后加了一点柠檬皮屑，香气一下子亮了起来。\n烹饪技能 +'+a+' · '+adjust25(-4,5)}
- msg+=homeMoment(i,who);cityNote(name+' · '+msg,who);lobby();pop(name,'<p>'+esc(msg)+'</p>'+cityButton('继续 · '+rooms25[i][0],'room25('+i+')')+cityButton('回到家中','myPlace()'))
+ msg+=homeMoment(i,who);cityNote(name+' · '+msg,who);lobby();pop(name,'<p>'+esc(msg)+'</p>'+(id===22?cityButton('查看回忆手记 · 旧照片','historyView()'):'')+cityButton('继续 · '+rooms25[i][0],'room25('+i+')')+cityButton('回到家中','myPlace()'))
 }
 const dishes25=['照烧鸡腿饭','柠香三文鱼','番茄牛腩饭','香菇素什锦','玉子烧饭团','咖喱虾仁饭']
 function taste(i){
