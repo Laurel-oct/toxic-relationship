@@ -242,26 +242,47 @@ function callFx(i,fx){let notes=[]
  if(fx[3]){r.trust=Math.max(0,Math.min(100,r.trust+fx[3]));notes.push('信任 '+(fx[3]>0?'+':'')+fx[3])}
  if(fx[4]){r.need=Math.max(0,Math.min(100,r.need+fx[4]));notes.push('依赖 '+(fx[4]>0?'+':'')+fx[4])}
  return notes.filter(Boolean)}
+const callPhoneSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>'
+function callHead(p,sub){return '<div class="callHead"><div class="callAvatar">'+portraitAt(p.i)+'</div><div class="callWho"><h2>'+esc(nameAt(g,p.i+1))+'</h2><small>'+sub+'</small></div></div>'}
+function slideShouldAnswer(dx,max){return max>0&&dx>=max*.65}
+function initSlideAnswer(){
+ let bar=document.getElementById('slideAnswer'),knob=document.getElementById('slideKnob')
+ if(!bar||!knob)return
+ let startX=null,dx=0,moved=false,done=false
+ let max=()=>Math.max(0,bar.clientWidth-knob.offsetWidth-8)
+ knob.addEventListener('pointerdown',e=>{startX=e.clientX;dx=0;moved=false;knob.style.transition='none';try{knob.setPointerCapture(e.pointerId)}catch{}})
+ knob.addEventListener('pointermove',e=>{if(startX==null||done)return;dx=Math.max(0,Math.min(max(),e.clientX-startX));if(dx>6)moved=true;knob.style.transform='translateX('+dx+'px)'})
+ let end=()=>{if(startX==null||done)return;startX=null
+  if(slideShouldAnswer(dx,max())||!moved){done=true;answerCall()}
+  else{knob.style.transition='transform .25s';knob.style.transform='translateX(0)'}}
+ knob.addEventListener('pointerup',end);knob.addEventListener('pointercancel',end)}
+function callTimer(p){let sec=p.startedAt?Math.max(0,Math.floor((Date.now()-p.startedAt)/1000)):0
+ return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
 function incomingCall(){
  let s=callState();if(!s?.pending)return
  let p=s.pending;s.shownDay=g.t
- pop('来电','<section class="callScreen"><small>第 '+p.day+' 天 · '+p.time+' · '+callKindLabel[p.kind]+'</small>'+
-  '<div class="callAvatar">'+portraitAt(p.i)+'</div><h2>'+esc(nameAt(g,p.i+1))+'</h2><p>正在呼叫你……</p>'+
-  cityButton('接听','answerCall()')+cityButton('挂断','hangCall()')+cityButton('稍后回拨','laterCall()')+'</section>',score37.cue('night','远音'),true)}
+ pop('来电','<section class="iphoneCall incoming">'+callHead(p,'第 '+p.day+' 天 · '+p.time+' · '+callKindLabel[p.kind])+
+  '<p class="callState">正在呼叫你……</p><div class="callSpacer"></div>'+
+  '<div class="callMinor"><button onclick="hangCall()">挂断</button><button onclick="laterCall()">稍后回拨</button></div>'+
+  '<div class="slideAnswer" id="slideAnswer"><button class="slideKnob" id="slideKnob" aria-label="滑动或点击接听" onclick="if(event.detail===0)answerCall()">'+callPhoneSvg+'</button><span>滑动来接听</span></div></section>',score37.cue('night','远音'),true)
+ initSlideAnswer()}
 function callTalk(p){
  let set=callPools[p.kind][p.set],name=nameAt(g,p.i+1)
  if(p.stage>=2)return finishCall(p,set)
  let round=set.r[p.stage]
  let head=p.stage===0?set.o:'（通话中）'
- pop('通话 · '+esc(name),'<section class="callScreen"><small>'+callKindLabel[p.kind]+' · 第 '+(p.stage+1)+' 轮</small><p>'+esc(head)+'</p>'+
-  round.map((o,k)=>cityButton(o[0],'callChoose('+k+')')).join('')+
-  cityButton('挂断电话','hangCall(true)')+'</section>',score37.cue('night','远音'),true)}
+ pop('通话 · '+esc(name),'<section class="iphoneCall talking">'+callHead(p,callKindLabel[p.kind]+' · 通话中 '+callTimer(p))+
+  '<div class="callBubble"><p>'+esc(head)+'</p></div><div class="callOpts">'+
+  round.map((o,k)=>cityButton(o[0],'callChoose('+k+')')).join('')+'</div>'+
+  '<div class="hangWrap"><button class="hangBtn" aria-label="挂断电话" onclick="hangCall(true)">'+callPhoneSvg+'</button><small>挂断</small></div></section>',score37.cue('night','远音'),true)}
 function callChoose(k){let s=callState(),p=s?.active;if(!p)return
  let set=callPools[p.kind][p.set],opt=set.r[p.stage][k];if(!opt)return
  opt[2].forEach((v,j)=>p.fx[j]+=v)
  p.stage++
- pop('通话 · '+esc(nameAt(g,p.i+1)),'<section class="callScreen"><p>'+esc(opt[0])+'</p><p>'+esc(opt[1])+'</p>'+
-  cityButton(p.stage>=2?'说完最后一句':'继续聊','callTalk(callState().active)')+'</section>',score37.cue('night','远音'),true)}
+ pop('通话 · '+esc(nameAt(g,p.i+1)),'<section class="iphoneCall talking">'+callHead(p,callKindLabel[p.kind]+' · 通话中 '+callTimer(p))+
+  '<div class="callBubble"><p>'+esc(opt[0])+'</p><p>'+esc(opt[1])+'</p></div><div class="callOpts">'+
+  cityButton(p.stage>=2?'说完最后一句':'继续聊','callTalk(callState().active)')+'</div>'+
+  '<div class="hangWrap"><button class="hangBtn" aria-label="挂断电话" onclick="hangCall(true)">'+callPhoneSvg+'</button><small>挂断</small></div></section>',score37.cue('night','远音'),true)}
 function finishCall(p,set){
  let s=callState();s.active=null;if(s.pending===p)s.pending=null
  let notes=callFx(p.i,p.fx)
@@ -311,9 +332,9 @@ function dialCall(i,missedIdx){
   lobby()
   pop('无人接听','<p>铃声响到自动挂断。那边大概看见了，只是还没想好怎么接。</p>'+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
   return}
- let p={i,kind,day:g.t,time:roseClock().time,set:callPick(kind,i),stage:0,dir:'out',fx:[0,0,0,0,0]}
+ let p={i,kind,day:g.t,time:roseClock().time,set:callPick(kind,i),stage:0,dir:'out',fx:[0,0,0,0,0],startedAt:Date.now()}
  s.active=p
  callTalk(p)}
 function answerCall(){let s=callState();if(!s?.pending)return
  if(!effort(2,0,true))return
- s.active=s.pending;callTalk(s.active)}
+ s.active=s.pending;s.active.startedAt=Date.now();callTalk(s.active)}
