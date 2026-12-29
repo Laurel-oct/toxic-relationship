@@ -110,3 +110,14 @@ dialog{overscroll-behavior:contain}
  .faces{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
  .rose .quest1 ol{max-height:38svh}
 }
+
+/* 黑屏修复：竖屏主页封面整图可见（横图 cover 裁切只剩暗部）、遮罩放轻、大厅图兜底 */
+#back:not(.titleArt)+#veil{background:linear-gradient(#120d1466,#150f154d 40%,#100d12b8)!important}
+dialog::backdrop{background:#0906098c!important;backdrop-filter:blur(2px)}
+.rose picture{background:#14121c url(art.jpg) center/cover no-repeat}
+@media(orientation:portrait){
+ #back[class].titleArt{background-image:url(cover.svg?v=cover4)!important;background-size:100% auto!important;background-position:50% 15%!important;background-repeat:no-repeat!important;background-color:#100b14!important;filter:brightness(1.1)!important}
+ #back[class].titleArt+#veil{background:linear-gradient(#09061133,transparent 18%,transparent 42%,#100b1459 68%,#0b0811e6 92%)!important}
+ #rain{opacity:.55}
+ .rose picture:after{background:linear-gradient(#14121c99,transparent 30%,#14121c26 48%,#14121cd9 82%,#14121c)!important}
+}
