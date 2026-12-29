@@ -46,7 +46,7 @@ function thread(i){
  let all=messages(),inbox=all.map((m,j)=>m.i!==i?'':'<div class="letter"><small>第 '+esc(m.day)+' 天 · 待回复</small><p>'+esc(m.line)+'</p>'+m.options.map((s,k)=>cityButton(s,'answerCity('+k+','+j+',true)',g.done&&!daily().ward)).join('')+'</div>').join('')
  let recent=town().chat?.filter(x=>x.i===i).slice(-12).reverse()||[]
  pop(esc(nameAt(g,i+1)),cityButton('所有联系人','mobile()')+(g.arc?.fm35?.q?.i===i&&g.arc.fm35.q.guess>=0?cityButton(radioLabel35(),'radio35()'):'')+itinerary(i)+routeInfo(i)+
- confessCard(i)+(inbox||'<p>没有待回复的消息。</p>')+
+ confessCard(i)+(inbox||'<p>没有待回复的消息。</p>')+(inbox&&g.done&&!daily().ward?'<small>今天已经结束，回复按钮暂时禁用；进入下一天就能回他，消息不会丢。连续事件超过 4 天不回才会按冷处理推进。</small>':'')+
  cityButton('打电话 · 0 点 · 体力 −2','ring('+i+')',!canRing(i))+cityButton(g.arc.roles[i].male?'选地点约会 · 1 点':'朋友出行 · 1 点','cityMap('+i+')',resting()||g.done||g.ap<1)+(g.arc.roles[i].male?cityButton('私会 · 1 点','cityMap('+i+',1)',resting()||g.done||g.ap<1):'')+cityButton('关系选择','relation32('+i+')')+
  recent.map(x=>'<div class="letter"><small>第 '+x.day+' 天</small><p>'+esc(x.line)+'</p><p class="mine">'+esc(x.reply)+'</p><p>'+esc(x.after)+'</p></div>').join('')+'<details><summary>共同经历</summary>'+cityLog(i)+'</details>',score37.cue('night','远音'))
 }
@@ -564,6 +564,7 @@ function chainTarget(id){let a=g.arc,links=town().links
 function chainSend(def,st){let stage=def.stages[st.stage]
  st.pendingDay=g.t;st.sentStage=st.stage
  bondMail(st.i,stage.line,stage.options.map(o=>o.label),'chain')
+ let sent=town().mail;if(sent){sent.chain=def.id;sent.chainStage=st.stage} // 邮件自带链/阶段标识，结算与记录同源，不靠当前状态猜
  let d=dynState();if(d&&st.stage===0)d.list.push({day:g.t,i:st.i,time:'20:00',place:districts[schedule(st.i,4)][1],text:'发来一条很长的消息，像是想了很久才按下发送'})
  return {id:def.id,stage:st.stage,i:st.i}}
 function chainFinish(def,st,cold){st.done=true;st.pendingDay=0;st.endedDay=g.t
@@ -575,9 +576,9 @@ function chainFinish(def,st,cold){st.done=true;st.pendingDay=0;st.endedDay=g.t
  cityNote(text,st.i)
  let d=dynState();if(d)d.list.push({day:g.t,i:st.i,time:'20:00',place:districts[schedule(st.i,4)][1],text:'在雨里站了一会儿，像是把一件想了很久的事放下了'})
  return text}
-function resolveChain(mail,k){let c=chainState(),def=chainDefs.find(d=>c?.per[d.id]&&c.per[d.id].i===mail.i&&c.per[d.id].pendingDay)
- if(!def)return['他回了一个句号。',shiftLink(mail.i,0,0,0)]
- let st=c.per[def.id],stage=def.stages[st.sentStage??st.stage],opt=stage.options[Math.min(k,stage.options.length-1)]
+function resolveChain(mail,k){let c=chainState(),def=chainDefs.find(d=>d.id===mail.chain)||chainDefs.find(d=>c?.per[d.id]&&c.per[d.id].i===mail.i&&c.per[d.id].pendingDay)
+ if(!def||!c?.per[def.id])return['他回了一个句号。',shiftLink(mail.i,0,0,0),mail.options?.[k]||'']
+ let st=c.per[def.id],stage=def.stages[mail.chainStage??st.sentStage??st.stage],opt=stage.options[Math.max(0,Math.min(k,stage.options.length-1))]
  let late=g.t-st.pendingDay>=3
  st.flags.push(opt.flag);st.pendingDay=0
  let r=g.arc.roles[st.i]
@@ -589,7 +590,7 @@ function resolveChain(mail,k){let c=chainState(),def=chainDefs.find(d=>c?.per[d.
  let after=opt.after+(late?'\n（他等了几天才等到这句回复，语气里多了一点凉。）':'')
  if(st.stage>=def.stages.length-1)after+='\n'+chainFinish(def,st,false)
  else{st.stage++;st.nextDay=g.t+chainGap()}
- return[after,fx]}
+ return[after,fx,opt.label]} // 回显/往来记录/记忆标签共用同一 opt，文案与数值同源
 function genChains(){
  let c=chainState();if(!c||!g.t||c.lastDay>=g.t)return null
  c.lastDay=g.t
