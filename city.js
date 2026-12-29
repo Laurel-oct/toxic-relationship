@@ -131,6 +131,10 @@ function shiftLink(i,f,a,j){
  if(g.arc&&!g.arc.roles[i].male)a=0
  if(typeof paceScale==='function'){let cur=town().links[i];f=paceScale(f,cur[0]);a=paceScale(a,cur[1])} // 回目档位节奏：长档正向增益放慢，负向不变
  if(f>0&&typeof emoOf==='function'&&emoOf(i).fatigue>=60)f=Math.ceil(f/2) // 疲惫高时好感增益打折
+ let trait=g.arc?.trait
+ if(trait==='magnet'){if(j>0)j+=1;if(a>0)a+=1}
+ else if(trait==='blunt'){if(j>0)j=Math.max(0,j-1);if(f>=3)f-=1}
+ else if(trait==='careerist'&&f>=4)f-=1
  let l=town().links[i],before=l.slice()
  l[0]=limit100(l[0]+Math.max(-8,f));l[1]=limit100(l[1]+a);l[2]=limit100(l[2]+Math.min(5,j))
  if(i)g.people[i-1][0]=l[0];else g.h=l[0]
@@ -167,6 +171,7 @@ function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
  else if(a.kind==='cooloff'){let b=bondState();if(k){breakup32(a.i);if(b)b.cool[a.i]=g.t+7;after='「好。」他说，「三天我等到了，答案也等到了。」他把你的备注改回了全名。';fx=shiftLink(a.i,-4,-4,2)}else{let r=g.arc.roles[a.i];r.trust=Math.min(100,r.trust+4);after='「真的？」他几乎是秒回。「那我去买你爱喝的那个。等我。」';fx='信任 +4'}}
  else if(a.kind==='bondnote'){after=k?'他回了一个句号。很久以后，又撤回了。':'「不用对不起。」他说，「是我自己要等的。」';fx=shiftLink(a.i,k?0:1,0,0)}
  else if(a.kind==='memory'){let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+[4,-3,1][k]));after=['那边静了很久。「……这句道歉，我等了很久。」他把伞往你这边偏了偏。','「记错？」他笑了一声，把聊天记录翻出来，一条一条念给你听。','「是啊，我记仇。」他盯着你，「所以你最好别再给我添新的。」'][k];fx=shiftLink(a.i,[2,-2,0][k],0,[ -2,3,1][k])+'　信任 '+['+4','−3','+1'][k]}
+ else if(a.kind==='opening'){after=k?'他回了个句号，隔了很久又补了一句：「行，我记住了。」':'那边安静了几秒，然后是压不住的笑意：「好。那说定了。」';fx=shiftLink(a.i,k?1:2,k?0:1,k?1:0)}
  else if(a.kind==='afterNode'){after=a.after?.[k]||after;fx=shiftLink(a.i,k?1:2,0,0)}
  else if(a.kind==='secretFrag'||a.kind==='secretTruth'){[after,fx]=resolveSecret(a,k)}
  else if(a.kind&&a.kind.startsWith('ex')){[after,fx]=resolveEx(a,k)}
