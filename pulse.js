@@ -219,19 +219,23 @@ function wardDay(){
  else pop('出院','<p>'+v.notice+'</p>'+cityButton('返回大厅','modal.close()'))
 }
 const rooms25=[
- ['卧室','床头的阅读灯下，手机屏幕还亮着。',[['休息睡觉','体力 +20 · 心情 +20'],['晚安问候','打开联系人 · 0 点 · 体力 −2']]],
+ ['卧室','床头的阅读灯下，手机屏幕还亮着。',[['休息睡觉','体力 +20 · 心情 +20'],['晚安问候','打开联系人 · 0 点 · 体力 −2 · 好感 +3 · 男性暧昧 +3']]],
  ['卫生间','热水溅在瓷砖上，镜子蒙上一层薄雾。',[['洗澡','体力 +10 · 心情 +10 · 清洁 +30'],['洗漱','体力 +7 · 心情 +10 · 清洁 +15']]],
- ['书房','书脊间露出一角旧相纸。桌上还有几封没寄出的信。',[['阅读','学识 +4（上限 100）· 表达技能 +2'],['整理书桌','清洁 +5 · 心情 +5 · 意志 +1'],['冲洗旧照片','心情 +5 · 才艺 +1–2 · 可能触发回忆']]],
+ ['书房','书脊间露出一角旧相纸。桌上还有几封没寄出的信。',[['阅读','学识 +4（上限 100）· 表达技能 +2'],['整理书桌','清洁 +5 · 心情 +5 · 意志 +1'],['冲洗旧照片','心情 +5 · 才艺 +1–2 · 可能触发回忆 · 可能好感 +3–6']]],
  ['客厅','遥控器躲进了靠垫底下。窗外，整座城正在慢慢变色。',[['看电视','体力 +3 · 心情 +7 · 沟通技能 +1 · 情商 +1–2'],['眺望窗外','心情 +5 · 观察技能 +1–2']]],
  ['厨房','冰箱上贴着一张小小的手写菜单。',[['试做新菜','心情 +5 · 烹饪技能 +1–3'],['制作便当','选菜 · ¥300 · 烹饪技能 +4']]]
 ]
+function houseNote(i,j){
+ const txt=rooms25[i][2][j][1]
+ return txt+(i===0&&j===1?'':' · 1 点'+(i===2||i===3&&j||i===4?' · 体力 −4':''))
+}
 function roomsMenu(){
- return '<div class="rooms25">'+rooms25.map(([s,,opts],i)=>'<button onclick="room25('+i+')"><b>'+s+'</b><small>'+opts.map(a=>a[0]).join(' · ')+'</small></button>').join('')+'<button onclick="bag()"><b>背包</b><small>查看或赠送便当</small></button></div>'
+ return '<div class="rooms25">'+rooms25.map(([s,,opts],i)=>'<button onclick="room25('+i+')"><b>'+s+'</b><span class="roomNotes">'+opts.map((a,j)=>a[0]+'：'+houseNote(i,j)).join('<br>')+'</span></button>').join('')+'<button onclick="bag()"><b>背包</b><span class="roomNotes">查看便当 · 自己吃：体力 +5 · 心情 +5 · 随机技能 +1<br>赠送：好感 +3（命中喜好 +4）· 男性暧昧 +4 · 体力 −2</span></button></div>'
 }
 function room25(i){
  if(resting())return hospital()
  let [name,desc,opts]=rooms25[i]
- pop(name,'<p>'+desc+'</p>'+(i===2&&life().paper&&!life().graduated?cityButton('毕业论文 · 选题与写作','campus31(true)'):'')+opts.map(([s,txt],j)=>cityButton(s+'　'+txt+(i===0&&j===1?'':' · 1 点'+(i===2||i===3&&j||i===4?' · 体力 −4':'')),'houseAct('+[i,j]+')',g.done||!g.ap&&!(i===0&&j===1))).join('')+cityButton('回到家中','myPlace()'))
+ pop(name,'<p>'+desc+'</p>'+(i===2&&life().paper&&!life().graduated?(cityButton('毕业论文 · 选题与写作','campus31(true)')+'<small class="homeNote">写作 · 1 点 · 体力 −4 · 心情 +1 · 导师好感 +5 · 论文进度按智慧/意志/学识与研究/表达技能计算</small>'):'')+opts.map(([s],j)=>cityButton(s,'houseAct('+[i,j]+')',g.done||!g.ap&&!(i===0&&j===1))+'<small class="homeNote">'+houseNote(i,j)+'</small>').join('')+cityButton('回到家中','myPlace()'))
 }
 function houseAct(i,j){
  if(g.done||resting()||town().pending)return

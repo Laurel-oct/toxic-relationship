@@ -193,7 +193,7 @@ function current32(i){
 function roster32(){
  let a=g.arc
  const row=(pic,n,sub,value,cmd)=>'<button onclick="'+cmd+'">'+pic+'<span><b>'+esc(n)+'</b><small>'+esc(sub)+'</small><progress value="'+value+'" max="100"></progress></span><strong>'+value+'<small> / 100</small></strong></button>'
- return '<h3>大家对我的好感</h3><div class="index32">'+a.roles.map((r,i)=>row(portraitAt(i),who32(i),r.kind+' · '+current32(i),town().links[i][0],'peopleView('+(i+1)+')')).join('')+a.crew.map((p,i)=>row('<em>'+esc(p.name[0])+'</em>',p.name,p.role+(!p.favor&&run32()<a.span-2?' · 有事找你':''),p.f,'crew32('+i+')')).join('')+(life().paper?row('<em>陈</em>',advisor31(),'论文导师 · 师生好感',mentorFavor32(),'mentor31()'):'')+'</div><details><summary>职场同事的好感</summary><div class="index32">'+life().team.map(([f,t],j)=>row('<em>'+coworkers25[j][0][0]+'</em>',coworkers25[j][0],coworkers25[j][1]+' · 忠诚 '+t,f,'coworker32('+j+')')).join('')+'</div>'
+ return '<h3>大家对我的好感</h3><div class="index32">'+a.roles.map((r,i)=>row(portraitAt(i),who32(i),r.kind+' · '+current32(i),town().links[i][0],'peopleView('+(i+1)+')')).join('')+a.crew.map((p,i)=>row('<em>'+esc(p.name[0])+'</em>',p.name,p.role+(!p.favor&&run32()<a.span-2?' · 有事找你':''),p.f,'crew32('+i+')')).join('')+(life().paper?row('<em>陈</em>',advisor31(),'论文导师 · 师生好感',mentorFavor32(),'mentor31()'):'')+'</div><details><summary>职场同事的好感</summary><div class="index32">'+life().team.map(([f,t],j)=>row('<em>'+coworkers25[j][0][0]+'</em>',coworkers25[j][0],coworkers25[j][1]+' · 忠诚 '+t,f,'coworker32('+j+')')).join('')+'</div></details>'
 }
 function coworker32(j){
  let [name,job]=coworkers25[j],[f,t]=life().team[j]
