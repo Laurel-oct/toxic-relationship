@@ -1,5 +1,5 @@
 // 各人保留原有的城市联系人序号。0 为第一位意中人，随后是嫉妒对象、其他意中人。
-let leadCount32=2,span32=14,extras32=[]
+let leadCount32=2,span32=14,extras32=[],npcConfess32=true,npcBreakup32=true
 const motives32={
  男:['暗恋你，嫉妒你在意的他','正在追求你，和他公开较劲','你的前任，想和你复合','你对他有好感，他还在观望','你们彼此动心，谁也没挑明'],
  女:['暗恋他，嫉妒他偏爱你','正在追求他，公开与你竞争','他的前任，想和他复合','他对她动过心，她没有回应','同圈对手，介意你的优先权']
@@ -9,10 +9,12 @@ const castHints32={
  女:['她知道一些你没听过的旧事。','她会自己去邀约，也可能与你交换线索。','她仍留着一份旧日约定。','他曾向她示好，她不愿被当成假想敌。','她争的是机会和署名，可以与你合作。']
 }
 const leadTies32=['旧识重逢','暧昧未明','主动追求你','分手后重逢','刚认识']
-function resetCast32(){leadCount32=2;span32=14;extras32=[];countNPC=1}
+function resetCast32(){leadCount32=2;span32=14;extras32=[];countNPC=1;npcConfess32=true;npcBreakup32=true}
+function setBond32(k,v){if(k)npcBreakup32=!!v;else npcConfess32=!!v;setupRoll()}
 function castControls32(){
  let bar=(s,a,sel,fn,unit)=>'<div class="countbar"><span>'+s+'</span>'+a.map(n=>'<button type="button" style="white-space:nowrap" aria-pressed="'+(n===sel)+'" onclick="'+fn+'('+n+')">'+n+unit+'</button>').join('')+'</div>'
- return '<div class="row castBar">'+bar('意中人',[1,2,3],leadCount32,'setLeads32','人')+bar('篇幅',[14,28],span32,'setSpan32','回合')+'</div><div class="row">'
+ let tog=(s,sel,k)=>'<div class="countbar"><span>'+s+'</span>'+[[1,'开'],[0,'关']].map(([v,t])=>'<button type="button" style="white-space:nowrap" aria-pressed="'+(sel===!!v)+'" onclick="setBond32('+k+','+v+')">'+t+'</button>').join('')+'</div>'
+ return '<div class="row castBar">'+bar('意中人',[1,2,3],leadCount32,'setLeads32','人')+bar('篇幅',[14,28],span32,'setSpan32','回合')+'</div><div class="row castBar">'+tog('允许主动告白',npcConfess32,0)+tog('允许主动分手',npcBreakup32,1)+'</div><div class="row">'
 }
 function setSpan32(n){span32=n;setupRoll()}
 function setLeads32(n){
@@ -108,7 +110,7 @@ function beginArc32(p,roles,span,start,old){
  while(avoid.has(name))name+='宁'
  avoid.add(name);return {name,role,goal,f: [65,34,36][k]}
  })
- p.arc={start,span,roles,crew,focus:0,partner:(p.bond||p.rel===rels[7])?0:-1,feed:[],events:{},evidence:[],used:[],scene:null,heat:[],run:0,author:roll25(0,2),history:[],seed:roll25(1,99999)}
+ p.arc={start,span,roles,crew,focus:0,partner:(p.bond||p.rel===rels[7])?0:-1,feed:[],events:{},evidence:[],used:[],scene:null,heat:[],run:0,author:roll25(0,2),history:[],seed:roll25(1,99999),npcConfess:npcConfess32,npcBreakup:npcBreakup32}
  roles.forEach((r,i)=>{
  r.male=i===0||p.rivals[i-1].sex==='男'
  r.ex=r.male&&/前任|分手/.test(r.tie)
