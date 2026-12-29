@@ -210,20 +210,20 @@ function archive32(){
 function peopleView(i=0){
  let a=g.arc
  const top='<div class="peopleTabs"><button aria-pressed="'+!i+'" onclick="peopleView()">我</button>'+a.roles.map((r,j)=>'<button aria-pressed="'+(i===j+1)+'" onclick="peopleView('+(j+1)+')"><small>'+esc(r.kind)+'</small>'+esc(who32(j))+'</button>').join('')+'</div>'
- if(!i)return pop('主控档案',top+'<div class="self32">'+pic(g.faceID,'width:64px')+'<div><h3>'+esc(g.me)+'</h3><small>'+esc(g.job)+' · '+esc(g.age)+' 岁 · '+esc(g.att)+'</small></div><button onclick="popFaces()">更换形象</button></div>'+roster32()+playerSummary26()+'<h3>我的情绪</h3>'+labels.slice(0,4).map((n,k)=>meter(n,g.v[k])).join('')+meter('最高醋意',maxJealous32())+'<p>'+esc([g.face,g.look,g.inner,g.past,...g.why].filter(Boolean).join(' · '))+'</p>')
+ if(!i)return pop('主控档案',top+'<div class="self32">'+pic(g.faceID,'width:64px')+'<div><h3>'+esc(g.me)+'</h3><small>'+esc(g.job)+' · '+esc(g.age)+' 岁 · '+esc(g.att)+'</small></div><button onclick="popFaces()">更换形象</button></div>'+roster32()+playerSummary26()+'<h3>我的情绪</h3>'+labels.slice(0,4).map((n,k)=>meter(n,g.v[k])).join('')+meter('最高醋意',maxJealous32())+'<p>'+esc([g.face,g.look,g.inner,g.past,...g.why].filter(Boolean).join(' · '))+'</p>',null,true)
  let j=i-1,r=a.roles[j],l=town().links[j],person=g.npc[j-1],male=r.male
  let identity=j?[person[1],person[2],person[3]]:[g.role,g.nature,g.meet]
  let info='<h3>'+esc(who32(j))+'</h3><p>'+esc([r.age+' 岁',...identity,r.style,male?types[r.type]:''].filter(Boolean).join(' · '))+'</p><small>开局　'+esc(r.tie)+(isRival32(j)?'<br>牵涉 '+esc(who32(r.origin))+' · '+esc(person[4]):'')+'</small>'
  let stats=meter('对你的好感',l[0])+meter('信任',r.trust)+(male?meter('暧昧',l[1])+meter('醋意',l[2])+meter('依赖',r.need):'')
  const portrait=isRival32(j)?portraitAt(j)+'<div>'+info+'</div><button onclick="rivalPicker('+(j-1)+',true)">换形象</button>':leadPortrait33(j,false,true)+'<div>'+info+'</div>'
- pop('人物档案',top+'<div class="self32">'+portrait+'</div>'+stats+'<p>'+esc(current32(j))+(r.wounds?' · 旧伤 '+r.wounds+' 次':'')+' · '+degrees29[life().edu[i]]+' · 喜欢'+esc(dishes25[taste(j)])+'</p>'+cityButton(male?'关系选择 · '+current32(j):'查看竞争与合作','relation32('+j+')')+riverProfile(j)+memories32(j),score37.person(j))
+ pop('人物档案',top+'<div class="self32">'+portrait+'</div>'+stats+'<p>'+esc(current32(j))+(r.wounds?' · 旧伤 '+r.wounds+' 次':'')+' · '+degrees29[life().edu[i]]+' · 喜欢'+esc(dishes25[taste(j)])+'</p>'+cityButton(male?'关系选择 · '+current32(j):'查看竞争与合作','relation32('+j+')')+riverProfile(j)+memories32(j),score37.person(j),true)
 }
 function memories32(i){
  return g.arc.history.filter(x=>x.i===i).reverse().slice(0,12).map(x=>'<details><summary>第 '+x.day+' 天 · '+esc(x.title)+'</summary><p>'+esc(x.say+'\n'+x.out)+'</p>'+amounts32(x.delta)+'</details>').join('')
 }
 function network32(){
  let a=g.arc
- pop('感情关系','<p>'+(a.partner>=0?'正在交往 · '+esc(who32(a.partner)):'目前单身')+'　/　主线关注 · '+esc(who32(a.focus))+'</p><small>切换主线不会自动交往或分手。固定事件保留当事人，其余场景与终场跟随选择。</small>'+a.roles.map((r,i)=>'<div class="route32">'+portraitAt(i)+'<div><b>'+esc(who32(i))+'</b>　'+esc(current32(i))+'<small>'+esc(r.kind)+' · 好感 '+town().links[i][0]+'　信任 '+r.trust+'</small></div><button onclick="relation32('+i+')">'+(r.male?'感情线':'往来')+'</button></div>').join('')+cityButton('查看所有人对我的好感','peopleView()'))
+ pop('感情关系','<p>'+(a.partner>=0?'正在交往 · '+esc(who32(a.partner)):'目前单身')+'　/　主线关注 · '+esc(who32(a.focus))+'</p><small>切换主线不会自动交往或分手。固定事件保留当事人，其余场景与终场跟随选择。</small>'+a.roles.map((r,i)=>'<div class="route32">'+portraitAt(i)+'<div><b>'+esc(who32(i))+'</b>　'+esc(current32(i))+'<small>'+esc(r.kind)+' · 好感 '+town().links[i][0]+'　信任 '+r.trust+'</small></div><button onclick="relation32('+i+')">'+(r.male?'感情线':'往来')+'</button></div>').join('')+cityButton('查看所有人对我的好感','peopleView()'),null,true)
 }
 function target32(i){
  if(!g.arc.roles[i]?.male||g.end!=null||town().pending)return
@@ -237,7 +237,7 @@ function relation32(i){
  cityButton(m?'谈分手与挽留':r.ex?'提出复合':'向他告白','relationship32('+i+')',blocked||!m&&a.partner>=0||r.decision===g.t)+
  '<small>'+(m?'分手后仍可联系，次回合起能提出复合。':a.partner>=0?'可以继续邀约。正式交往前，需要先与现任谈分手。':r.ex?'复合需好感 ≥ 45、信任 ≥ 30。':'告白需好感 ≥ 50、信任 ≥ 25。')+(r.decision===g.t?' 今天已谈过关系。':'')+'</small>':''
  const id=isRival32(i)?'rival'+i:'personal'+i
- pop(esc(who32(i))+' · '+current32(i),cityButton('全部关系','network32()')+'<div class="route32">'+portraitAt(i)+'<div><b>'+esc(r.kind)+'</b><small>开局设定 · '+esc(r.tie)+'</small></div></div>'+meter('好感',town().links[i][0])+meter('信任',r.trust)+story+(!past32(id)&&a.scene?.key!==id?cityButton('专属情节 · '+personal32(i).title+' · 1 点','branch32('+i+')',blocked||!g.ap):'')+cityButton(r.male?'约会 · 选择地点':'朋友出行 · 选择地点','cityMap('+i+')',blocked||!g.ap)+(r.male?cityButton('私会 · 选择地点','cityMap('+i+',1)',blocked||!g.ap):'')+cityButton('私信','thread('+i+')')+cityButton('完整档案','peopleView('+(i+1)+')')+memories32(i),score37.person(i))
+ pop(esc(who32(i))+' · '+current32(i),cityButton('全部关系','network32()')+'<div class="route32">'+portraitAt(i)+'<div><b>'+esc(r.kind)+'</b><small>开局设定 · '+esc(r.tie)+'</small></div></div>'+meter('好感',town().links[i][0])+meter('信任',r.trust)+story+(!past32(id)&&a.scene?.key!==id?cityButton('专属情节 · '+personal32(i).title+' · 1 点','branch32('+i+')',blocked||!g.ap):'')+cityButton(r.male?'约会 · 选择地点':'朋友出行 · 选择地点','cityMap('+i+')',blocked||!g.ap)+(r.male?cityButton('私会 · 选择地点','cityMap('+i+',1)',blocked||!g.ap):'')+cityButton('私信','thread('+i+')')+cityButton('完整档案','peopleView('+(i+1)+')')+memories32(i),score37.person(i),true)
 }
 
 function relationship32(i,k){
@@ -308,7 +308,7 @@ function render(){
  else main+='<button class="primary" onclick="next()">下一天</button> <button class="outline" onclick="network32()">查看关系</button>'
  }else{
  let route=s.key==='final'?'<div class="final32"><b>这次见谁</b>'+men32().map(i=>'<button aria-pressed="'+(i===s.i)+'" onclick="target32('+i+');render()">'+esc(who32(i))+' · '+town().links[i][0]+'</button>').join('')+'</div>':''
- main=route+'<div class="choices32"><div class="row"><b>你的选择</b><small>不消耗行动点 · 选择后结束今天</small></div><div class="grid">'+s.opts.map((o,j)=>choice32(s,j,'choose('+j+')')).join('')+'</div></div><details><summary>自填对白</summary><label>选择与对白一致的行动<select id="intent32" onchange="custom32()">'+s.opts.map((o,k)=>'<option value="'+k+'">'+'ABCD'[k]+'　'+esc(o.say)+'</option>').join('')+'</select></label><input id="free" maxlength="250" oninput="custom32()" placeholder="写下你想说的话"><div id="manualPreview"></div><button class="outline" onclick="choose(4)">按所选行动回应</button></details><div class="tools">'+acts.map((q,i)=>activityButton(i)).join('')+'<button onclick="longform()">长篇联写</button></div>'+p.spent.map(i=>activityCard(p,i)).join('')
+ main=route+'<div class="choices32"><div class="row"><b>你的选择</b><small>选择后结束今天</small></div><div class="grid">'+s.opts.map((o,j)=>choice32(s,j,'choose('+j+')')).join('')+'</div></div><details><summary>自填对白</summary><label>选择与对白一致的行动<select id="intent32" onchange="custom32()">'+s.opts.map((o,k)=>'<option value="'+k+'">'+'ABCD'[k]+'　'+esc(o.say)+'</option>').join('')+'</select></label><input id="free" maxlength="250" oninput="custom32()" placeholder="写下你想说的话"><div id="manualPreview"></div><button class="outline" onclick="choose(4)">按所选行动回应</button></details><div class="tools">'+acts.map((q,i)=>activityButton(i)).join('')+'<button onclick="longform()">长篇联写</button></div>'+p.spent.map(i=>activityCard(p,i)).join('')
  }
  screen('<div class="play play32"><div class="row"><div class="tools"><button onclick="lobby()">返回大厅</button><button onclick="network32()">感情关系</button><button onclick="peopleView()">主控档案</button><button onclick="mobile()">手机</button><button onclick="historyView()">手记</button><button onclick="slots()">存档</button>'+bookButtons36()+calendarButton()+'</div><small>行动点 '+p.ap+' / 5</small></div><div class="scene"><small class="chapter32">'+esc(p.world)+'　/　'+chapterLabel34()+'</small><h2>'+esc(p.event)+'</h2>'+flow32()+'<div class="story">'+esc(p.extra||p.story)+'</div>'+main+'<details><summary>情绪与信任</summary>'+stats()+vitals()+'</details></div></div>',1,.18)
  storyArt();if(p.done)document.querySelector('.result32')?.scrollIntoView({block:'center'})

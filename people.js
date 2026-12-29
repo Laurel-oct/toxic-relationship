@@ -39,7 +39,7 @@ function playerSummary26(){
 function logChanges(l){
  if(l.actual)return '<div class="note">'+esc(l.txt)+amounts32(l.actual)+'</div>'
  const recordedCost=l.singleAP?cost:[1,0,2,2,2,0]
- return (l.actions||[]).map(i=>'<div class="note">'+acts[i]+ (recordedCost[i]?' · 行动点 −'+recordedCost[i]:' · 免费')+badges(l.moves?.[i]||[])+'</div>').join('')+'<div class="note">'+esc(l.txt)+badges(l.effect||l.delta)+'</div>'
+ return (l.actions||[]).map(i=>'<div class="note">'+acts[i]+ (recordedCost[i]?' · 行动点 −'+recordedCost[i]:'')+badges(l.moves?.[i]||[])+'</div>').join('')+'<div class="note">'+esc(l.txt)+badges(l.effect||l.delta)+'</div>'
 }
 
 const maleCount=21

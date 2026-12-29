@@ -67,7 +67,7 @@ function hours(d){
 }
 function cityMap(i=-1,m=0){
  if(resting())return hospital()
- pop('雾川市',mapEntry(i,m)+'<p>'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':g.arc.roles[i].male?' 约会':' 朋友出行'))+'</p><div class="atlas">'+districts.map(([a,b,,,fee],d)=>'<button onclick="visit('+[d,i,m]+')" style="background-image:linear-gradient(#17132040,#140e1cf2),url('+artAt(d)+')"><small>'+zoneNames[d]+'　'+(hours(d)||(+fee?'¥'+fee:'免费'))+'</small><strong>'+(i>=0&&!m&&visited(d,i)&&!town().dates?.[d+'-'+i]?.keepsake?'续篇 · ':'')+b+'</strong><small>'+esc(present(d))+'</small></button>').join('')+'</div><small>浏览免费 · 独行或同行均为 1 点。标价为基础体验及同行费用，打工免费入场。</small>'+secretButton(),i>=0?score37.person(i,m):score37.cue(g.ap<=1?'night':'city'))
+ pop('雾川市',mapEntry(i,m)+'<p>'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':g.arc.roles[i].male?' 约会':' 朋友出行'))+'</p><div class="atlas">'+districts.map(([a,b,,,fee],d)=>'<button onclick="visit('+[d,i,m]+')" style="background-image:linear-gradient(#17132040,#140e1cf2),url('+artAt(d)+')"><small>'+zoneNames[d]+'　'+(hours(d)||'¥'+fee)+'</small><strong>'+(i>=0&&!m&&visited(d,i)&&!town().dates?.[d+'-'+i]?.keepsake?'续篇 · ':'')+b+'</strong><small>'+esc(present(d))+'</small></button>').join('')+'</div><small>独行或同行均为 1 点。标价为基础体验及同行费用。</small>'+secretButton(),i>=0?score37.person(i,m):score37.cue(g.ap<=1?'night':'city'),true)
 }
 function blocked(d,i){
  return (resting()?'住院中':'')||hours(d)||(g.done?'今日已结束':g.ap<1?'活动点不足':balance()<+districts[d][4]?'余额不足':town().book.some(x=>x.day===g.t&&x.d===d)?'今天已经来过这里':'')

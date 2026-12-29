@@ -48,11 +48,11 @@ function switchGuide36(i){
 // 第一天新手任务链：只引导不锁玩法，乱序完成照样记账。
 const questSteps=[
  ['出勤打卡','先去上班或上课，奖金和经验都从这里来','1 点'],
- ['回一条手机消息','打开手机回复一条，天气消息也算，先让对话动起来','免费'],
+ ['回一条手机消息','打开手机回复一条，天气消息也算，先让对话动起来',''],
  ['去地图做一件事','选个地点完成一次行动，独行也算','1 点'],
  ['养成练习一次','挑一项顺眼的练，属性和技能一起涨','1 点'],
  ['约一个人见面','约会、私会、专属情节都算，选好回应才结算','1 点'],
- ['做主线选择','回到剧情选回应，会结束今天，所以放最后','免费']
+ ['做主线选择','回到剧情选回应，会结束今天，所以放最后','']
 ]
 let questCollapsed=false,questCelebrate=false
 function questState(){
@@ -86,29 +86,29 @@ function questCard(){
  if(q.bits===63)return '<section class="quest1 done"><div class="questHead"><b>第一天 · 先把日子过起来</b><span>6 / 6</span></div><p>今天这座城市，算是被你走出了一条路。剩下的时间，留给想见的人。</p><button onclick="questDismiss()">收起任务</button></section>'
  let next=questSteps.findIndex((_,i)=>!(q.bits>>i&1))
  return '<section class="quest1"><div class="questHead"><b>第一天 · 先把日子过起来</b><span>'+questCount(q)+' / 6</span><button onclick="questCollapsed=!questCollapsed;lobby()">'+(questCollapsed?'展开':'收起')+'</button></div>'+
- (questCollapsed?'<p>下一步：'+questSteps[next][0]+' · '+questSteps[next][2]+'</p>':'<p>六步共耗 4 点，还留 1 点随你安排。顺序随便，任务不锁玩法，也不用为了它结束今天。</p><ol>'+
+ (questCollapsed?'<p>下一步：'+questSteps[next][0]+(questSteps[next][2]?' · '+questSteps[next][2]:'')+'</p>':'<p>六步共耗 4 点，还留 1 点随你安排。顺序随便，任务不锁玩法，也不用为了它结束今天。</p><ol>'+
  questSteps.map(([name,desc,cost],i)=>{let done=q.bits>>i&1;return '<li class="'+(done?'done':i===next?'next':'')+'"><span>'+(done?'✓':'○')+'</span><div><b>'+name+'</b><small>'+desc+'</small></div><em>'+cost+'</em>'+(done?'':'<button onclick="questGo('+i+')">去完成</button>')+'</li>'}).join('')+'</ol>')+
  '<button class="questSkip" onclick="questSkip()">先自己逛逛</button></section>'
 }
 function questHandbook(){
  let q=g?.t===1?questState():null
- if(!q)return ''
- return '<section class="live36"><b>第一天任务 · '+questCount(q)+' / 6</b><p>'+(q.bits===63?'已经全部完成。':q.skip?'你先自己逛了，任务还留着，进度不会丢。':'任务卡在大厅里，乱序完成也记账。')+'</p>'+(q.bits<63?'<button onclick="questReopen()">'+(q.skip?'重新打开第一天任务':'回到大厅看任务')+'</button>':'')+'</section>'
+ if(!q||!q.skip||q.bits===63)return ''
+ return '<section class="live36"><button onclick="questReopen()">重新打开第一天任务</button></section>'
 }
-function handbook36(){
+function handbook36(fromHome){
  const active=g?.t&&g.arc,i=active?g.arc.focus:0
- const panel=questHandbook()+(active?'<section class="live36"><label>本局攻略 · 仅查看，不切换主线<select onchange="switchGuide36(+this.value)">'+men32().map(j=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+esc(who32(j))+' · '+esc(g.arc.roles[j].kind)+'</option>').join('')+'</select></label><div id="person36">'+gaps36(i)+'</div></section>':'<section class="live36"><b>第一天怎么安排？</b><p>开局大厅有「第一天任务」：打卡、回手机消息、地图行动、养成练习、约人见面、主线选择，共耗 4 点，还留 1 点随你安排。顺序随便，可以先自己逛逛，之后在玩法说明里重新打开。</p><small>每天 5 点。打开地图、手机、人物、商城、衣柜、回忆都不扣点；完成约会、练习、出勤等动作时才扣 1 点。手机回复、晚安、群聊和告白不扣行动点（有些会耗体力）。选定主线回应就会结束当天，剩余点数不会结转。进入游戏后，这里会按人物显示进度。</small></section>')
+ const panel=questHandbook()+(active?'<section class="live36"><label>本局攻略 · 仅查看，不切换主线<select onchange="switchGuide36(+this.value)">'+men32().map(j=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+esc(who32(j))+' · '+esc(g.arc.roles[j].kind)+'</option>').join('')+'</select></label><div id="person36">'+gaps36(i)+'</div></section>':'<section class="live36"><b>第一天怎么安排？</b><p>开局大厅有「第一天任务」：打卡、回手机消息、地图行动、养成练习、约人见面、主线选择，共耗 4 点，还留 1 点随你安排。顺序随便，可以先自己逛逛，之后在玩法说明里重新打开。</p><small>选定主线回应就会结束当天，剩余点数不会结转。进入游戏后，这里会按人物显示进度。</small></section>')
  const sections=[
  ['行动点与日常状态','每天恢复到 5 点。打开入口本身不扣点；标明消耗的活动每次用 1 点，约会和私会选好回应后才扣点。主线回应、手机回复、晚安问候、展场群聊、告白/复合、购物穿戴和存取款不扣行动点。','浏览手机不扣体力，互动或购物通常消耗 2 点。休息和进食会显示实际恢复量。过夜后体力增加 22 点，心情增加 6 点，清洁减少 6 点。<br>体力低于 20 或心情低于 30 时需要就医。急诊住院 1–3 天，主线保留。主动住院消耗 1 点行动点和 ¥3,500，体力与心情各恢复 40 点。'],
  ['建档与多线攻略','在建档页选择 1–3 位意中人和 1–3 位嫉妒对象。想走情敌线，就把至少一位嫉妒对象设为男性。女性嫉妒对象有竞争与友情剧情。','点每一格旁的骰子只重选该项。点主控的一项初始属性数值，可以锁定它再重掷其他属性。','在大厅点「感情关系」切换关注对象。终场还能重新选人，部分固定情节保留原来的当事人。'],
  ['告白、复合与修罗场','在「主控档案」查看每个人对你的好感。自填对白时要选择对应行动。约会可收集纪念，购入房车后可解锁相应私会地点。','初次告白要好感 ≥ 50、信任 ≥ 25。复合要好感 ≥ 45、信任 ≥ 30，分手当回合不能复合。每人每回合只能谈一次关系。','想加好感，优先选普通约会。私会还会增加暧昧。其他男角色好感达到 35 可能撞见约会，超过 80 可能发现私会。','想触发修罗场，可以在电台约人，再带另一位男角色去。看选项下方的醋意变化，累积到 8 就有机会触发对峙。'],
- ['午夜电台与指名点播','在大厅或手机打开「午夜电台」。不用等到晚上。看不出地点时，展开免费的背景声提示，再从三个地点中选一个。','猜错仍能回信。每猜对 3 次可以点播一次。选择 A 约好见面后，下一回合点「待赴约」。赴约花 1 点，回信或取消不花行动点。处理完约定后才能收新信。'],
+ ['午夜电台与指名点播','在大厅或手机打开「午夜电台」。不用等到晚上。看不出地点时，展开背景声提示，再从三个地点中选一个。','猜错仍能回信。每猜对 3 次可以点播一次。选择 A 约好见面后，下一回合点「待赴约」。赴约花 1 点，回信或取消不花行动点。处理完约定后才能收新信。'],
  ['学业与升职','在读期间，学业经验达到 100、论文进度达到 100% 并完成两次汇报才能毕业。论文一到 20% 就去第一次汇报，达到 65% 后可做第二次，两次至少相隔 3 天。','工作日上课或到工位出勤，每次消耗 1 点行动点，增加对应经验 5 点。兼职学生两项可各做一次。打工每次净赚 ¥500，职场经验增加 5 点。<br>新档基础属性为 45–95。首次晋升需要 60 点职场经验、两项职业属性各达 70、两项相关技能合计达到 30。成为项目负责人后可进入高端场所，后续晋升还会考核资金、房车和心腹。具体条件见「学业与职业」。<br>从连续缺勤的第 5 个工作日起，每次缺勤都有 50% 的概率被辞退。重新求职可在手机「招聘」里预约面试。'],
  ['收入与资产','开局有 ¥100,000。点击大厅的资金查看收支、存款或取款。每月 30 天，首笔工资或生活费在第 31 天到账。'+internTerms30()+'<br>上班可获 ¥1,200–2,800 随机奖金，上课可获同额区间的奖学金。周日按有效出勤天数结算，每天 ¥1,000，满 5 天另奖 ¥3,000。管理层有月末奖金，每 360 天结算年终奖。<br>在商城买卖房车，回家时点地图上的「我的家」。','点大厅「资金」可以存取款和买房买车。入门住房和小车共 106,600 元。新档满勤两周，按最低日奖、无其他开销计算，买完可剩 21,400 元。'],
  ['存档与联写','换设备前，在「存档管理」导出 JSON 文件。把文件传到新设备，打开同一网址，选择「导入存档」。点击左上角 TR 可返回标题页。<br>使用长篇联写时，可自行复制原文规则和进度，交给选定的外部写作工具，再把正文粘贴回来。游戏不会自动发送资料。'],
  ['一份存档收集多个结局','第 14 或 28 回合进入终场。先在「存档」里手动保存一次，方便回到选择之前。','A 先判定能否交往，再依次检查复合经历、男性嫉妒对象、第二或第三位意中人，最后看第一位意中人的数值。B 可独自离开。C 看伤害，D 看真实暴露和对方好感。','达成后点「继续当前游戏」保留关系和资产。进入后日谈后，随时点「再次选择结局」。已点亮的结局可以在图鉴重温。']
  ]
- pop('玩法说明 · 新手必看','<section class="reader36"><div class="from36"><button onclick="guide()">世界观指南</button><button onclick="album()">结局图鉴</button></div>'+panel+sections.map(([title,...rows])=>'<details><summary>'+title+'</summary>'+rows.map(x=>'<p>'+x+'</p>').join('')+'</details>').join('')+'</section>')
+ pop(fromHome?'游戏攻略':'玩法说明 · 新手必看','<section class="reader36">'+panel+sections.map(([title,...rows])=>'<details><summary>'+title+'</summary>'+rows.map(x=>'<p>'+x+'</p>').join('')+'</details>').join('')+'</section>',null,true)
 }
 function album(y=0,filter=0){
  const ids=lit36(),total=ends.length,n=ids.length
@@ -121,7 +121,7 @@ function album(y=0,filter=0){
   return '<article class="end36'+(lit?' lit36':'')+'"><div class="pair36"><small>'+esc(full)+'</small><span>'+(lit?'已点亮':'未点亮')+'</span></div><h3>'+esc(ends[i][0])+'</h3><p>'+esc(rule)+'</p>'+
    (lit?'<button onclick="replay('+i+','+filter+')">▷　重温'+(read('memory'+i)?.l?'首次达成片段':'结局正文')+'</button>':'')+'</article>'
  }).join('')
- pop('结局图鉴',top+(cards||'<p class="live36">'+(filter===1?'还没有点亮结局。点「全部」可以查看达成条件。':'恭喜，已点亮全部 '+total+' 个结局。')+'</p>')+'</section>')
+ pop('结局图鉴',top+(cards||'<p class="live36">'+(filter===1?'还没有点亮结局。点「全部」可以查看达成条件。':'恭喜，已点亮全部 '+total+' 个结局。')+'</p>')+'</section>',null,true)
  $('modal').scrollTop=y
 }
 
