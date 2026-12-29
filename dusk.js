@@ -31,6 +31,6 @@ function privatePass(c,i,k,room){
  let msg='私会 · '+title+'　−1 点\n'+line+'\n'+(k?no:yes)+'\n'+(k?b:a)+hush+garmentStory()+share25(i)+'\n'+shiftLink(i,k?6:9,k?3:7,0)
  if(z.mail)(z.queue??=[]).push(z.mail)
  z.mail={i,day:g.t,line:k?y:x,options:k?['「下次再一起吧。」','「我倒是记住了另一件事。」']:['「我也一直在想刚才的事。」','「有些话，见面再告诉你。」']}
- cityNote(msg,i);discover32(i,1,c?'车库':roomNames25[room],'',-1,msg)
+ cityNote(msg,i);questDone(4);discover32(i,1,c?'车库':roomNames25[room],'',-1,msg)
  lobby();if(!z.pending&&!resting())pop(title,'<p>'+esc(msg)+'</p>'+cityButton('查看私信','thread('+i+')'),score37.person(i,true))
 }

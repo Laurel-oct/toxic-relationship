@@ -112,7 +112,7 @@ function settle(d,i,m,k){
  z.mail={i,day:g.t,line:page?page.reply[k]:reply,options:page?page.answers:replyOptions[d]}
  if(m)msg+=share25(i)
  discover32(i,m,b,via,d,msg)
- cityNote(msg,i);z.book.at(-1).d=d
+ cityNote(msg,i);z.book.at(-1).d=d;questDone(2);questDone(4)
  commitCity()
  if(z.pending)return
  pop(b,'<p>'+esc(msg)+'</p>'+cityButton(i<0?'继续逛逛':'查看回信',i<0?'cityMap()':'mobile()'),score37.person(i,m))
@@ -157,7 +157,7 @@ function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
  let inbox=messages(),a=inbox[idx];if(!a||g.done&&!daily().ward||!effort(2,0,true))return
  recordChat(a.i,a.line,a.options[k],k?'对方正在输入，过了一会儿又停了。':'对方发来一个很轻的笑脸。')
  cityNote(a.line+'\n你　'+a.options[k]+'\n'+shiftLink(a.i,k?1:2,0,0),a.i)
- inbox.splice(idx,1);z.mail=inbox.shift();z.queue=inbox;commitCity();chat?thread(a.i):mobile()
+ inbox.splice(idx,1);z.mail=inbox.shift();z.queue=inbox;questDone(1);commitCity();chat?thread(a.i):mobile()
 }
 function validTown(p){
  let z=p.city;if(z==null)return true

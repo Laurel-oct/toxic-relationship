@@ -59,7 +59,7 @@ function friendship32(d,i,k){
  if(why)return
  post(-fee,b+' · 朋友出行')
  let o=s.opts[k],delta=apply32(s,o)
- cityNote(b+' · '+o.say+'\n'+o.out,i);town().book.at(-1).d=d;recordChat(i,b,o.say,o.out)
+ cityNote(b+' · '+o.say+'\n'+o.out,i);town().book.at(-1).d=d;recordChat(i,b,o.say,o.out);questDone(2);questDone(4)
  lobby();if(!resting())pop(b,'<p>'+esc(o.out)+'</p>'+amounts32(delta)+cityButton('返回地图','cityMap()'))
 }
 function discover32(i,m,place,via,d,msg){

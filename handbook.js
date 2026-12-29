@@ -44,9 +44,60 @@ function gaps36(i){
 function switchGuide36(i){
  if(g?.t&&g.arc&&men32().includes(i))$('person36').innerHTML=gaps36(i)
 }
+
+// 第一天新手任务链：只引导不锁玩法，乱序完成照样记账。
+const questSteps=[
+ ['出勤打卡','先去上班或上课，奖金和经验都从这里来','1 点'],
+ ['回一条手机消息','打开手机回复一条，天气消息也算，先让对话动起来','免费'],
+ ['去地图做一件事','选个地点完成一次行动，独行也算','1 点'],
+ ['养成练习一次','挑一项顺眼的练，属性和技能一起涨','1 点'],
+ ['约一个人见面','约会、私会、专属情节都算，选好回应才结算','1 点'],
+ ['做主线选择','回到剧情选回应，会结束今天，所以放最后','免费']
+]
+let questCollapsed=false,questCelebrate=false
+function questState(){
+ if(!g?.arc)return null
+ let l=life()
+ if(l.quest1)return l.quest1
+ if(g.t!==1)return null
+ let z=town(),bits=0
+ if(l.attend||l.classDay===today())bits|=1
+ if((z.book||[]).some(b=>b.day===1&&b.d!=null)||Object.keys(z.dates||{}).length||Object.keys(z.privateCount||{}).length||z.seen?.length)bits|=4
+ if((z.trained||[]).some(v=>v===1))bits|=8
+ if(Object.keys(z.dates||{}).length||Object.keys(z.privateCount||{}).length||z.seen?.length||Object.keys(l.visits||{}).length||Object.keys(l.memories||{}).length||Object.keys(g.arc.events||{}).some(k=>/^(personal|rival)/.test(k)))bits|=16
+ if(g.done||g.log?.length)bits|=32
+ return l.quest1={bits,skip:false,seen:false}
+}
+function questDone(i){
+ let q=questState()
+ if(!q||g.t!==1||q.bits>>i&1)return false
+ q.bits|=1<<i
+ if(q.bits===63&&!q.seen)questCelebrate=true
+ return true
+}
+function questCount(q){return questSteps.filter((_,i)=>q.bits>>i&1).length}
+function questGo(i){[()=>career(),()=>mobile(),()=>cityMap(),()=>training(),()=>invite(),()=>render()][i]()}
+function questSkip(){let q=questState();if(q)q.skip=true;lobby()}
+function questReopen(){let q=questState();if(q)q.skip=false;questCollapsed=false;lobby()}
+function questDismiss(){let q=questState();if(q)q.seen=true;questCelebrate=false;lobby()}
+function questCard(){
+ let q=questState()
+ if(!q||g.t!==1||q.skip||q.bits===63&&q.seen)return ''
+ if(q.bits===63)return '<section class="quest1 done"><div class="questHead"><b>第一天 · 先把日子过起来</b><span>6 / 6</span></div><p>今天这座城市，算是被你走出了一条路。剩下的时间，留给想见的人。</p><button onclick="questDismiss()">收起任务</button></section>'
+ let next=questSteps.findIndex((_,i)=>!(q.bits>>i&1))
+ return '<section class="quest1"><div class="questHead"><b>第一天 · 先把日子过起来</b><span>'+questCount(q)+' / 6</span><button onclick="questCollapsed=!questCollapsed;lobby()">'+(questCollapsed?'展开':'收起')+'</button></div>'+
+ (questCollapsed?'<p>下一步：'+questSteps[next][0]+' · '+questSteps[next][2]+'</p>':'<p>六步共耗 4 点，还留 1 点随你安排。顺序随便，任务不锁玩法，也不用为了它结束今天。</p><ol>'+
+ questSteps.map(([name,desc,cost],i)=>{let done=q.bits>>i&1;return '<li class="'+(done?'done':i===next?'next':'')+'"><span>'+(done?'✓':'○')+'</span><div><b>'+name+'</b><small>'+desc+'</small></div><em>'+cost+'</em>'+(done?'':'<button onclick="questGo('+i+')">去完成</button>')+'</li>'}).join('')+'</ol>')+
+ '<button class="questSkip" onclick="questSkip()">先自己逛逛</button></section>'
+}
+function questHandbook(){
+ let q=g?.t===1?questState():null
+ if(!q)return ''
+ return '<section class="live36"><b>第一天任务 · '+questCount(q)+' / 6</b><p>'+(q.bits===63?'已经全部完成。':q.skip?'你先自己逛了，任务还留着，进度不会丢。':'任务卡在大厅里，乱序完成也记账。')+'</p>'+(q.bits<63?'<button onclick="questReopen()">'+(q.skip?'重新打开第一天任务':'回到大厅看任务')+'</button>':'')+'</section>'
+}
 function handbook36(){
  const active=g?.t&&g.arc,i=active?g.arc.focus:0
- const panel=active?'<section class="live36"><label>本局攻略 · 仅查看，不切换主线<select onchange="switchGuide36(+this.value)">'+men32().map(j=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+esc(who32(j))+' · '+esc(g.arc.roles[j].kind)+'</option>').join('')+'</select></label><div id="person36">'+gaps36(i)+'</div></section>':'<section class="live36"><b>第一天怎么安排？</b><p>先上班或上课，接着邀约想攻略的人。剩余行动点用来养成或写论文。回到大厅看一封「午夜电台」的来信，最后再选主线回应。</p><small>每天 5 点。打开地图、手机、人物、商城、衣柜、回忆都不扣点；完成约会、练习、出勤等动作时才扣 1 点。手机回复、晚安、群聊和告白不扣行动点（有些会耗体力）。选定主线回应就会结束当天，剩余点数不会结转。进入游戏后，这里会按人物显示进度。</small></section>'
+ const panel=questHandbook()+(active?'<section class="live36"><label>本局攻略 · 仅查看，不切换主线<select onchange="switchGuide36(+this.value)">'+men32().map(j=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+esc(who32(j))+' · '+esc(g.arc.roles[j].kind)+'</option>').join('')+'</select></label><div id="person36">'+gaps36(i)+'</div></section>':'<section class="live36"><b>第一天怎么安排？</b><p>开局大厅有「第一天任务」：打卡、回手机消息、地图行动、养成练习、约人见面、主线选择，共耗 4 点，还留 1 点随你安排。顺序随便，可以先自己逛逛，之后在玩法说明里重新打开。</p><small>每天 5 点。打开地图、手机、人物、商城、衣柜、回忆都不扣点；完成约会、练习、出勤等动作时才扣 1 点。手机回复、晚安、群聊和告白不扣行动点（有些会耗体力）。选定主线回应就会结束当天，剩余点数不会结转。进入游戏后，这里会按人物显示进度。</small></section>')
  const sections=[
  ['行动点与日常状态','每天恢复到 5 点。打开入口本身不扣点；标明消耗的活动每次用 1 点，约会和私会选好回应后才扣点。主线回应、手机回复、晚安问候、展场群聊、告白/复合、购物穿戴和存取款不扣行动点。','浏览手机不扣体力，互动或购物通常消耗 2 点。休息和进食会显示实际恢复量。过夜后体力增加 22 点，心情增加 6 点，清洁减少 6 点。<br>体力低于 20 或心情低于 30 时需要就医。急诊住院 1–3 天，主线保留。主动住院消耗 1 点行动点和 ¥3,500，体力与心情各恢复 40 点。'],
  ['建档与多线攻略','在建档页选择 1–3 位意中人和 1–3 位嫉妒对象。想走情敌线，就把至少一位嫉妒对象设为男性。女性嫉妒对象有竞争与友情剧情。','点每一格旁的骰子只重选该项。点主控的一项初始属性数值，可以锁定它再重掷其他属性。','在大厅点「感情关系」切换关注对象。终场还能重新选人，部分固定情节保留原来的当事人。'],

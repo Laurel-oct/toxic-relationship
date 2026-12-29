@@ -162,3 +162,20 @@ dialog .pulse25{width:100%;margin:0 0 14px;background:#ffffff05}
 .rose nav small{font-size:11px;letter-spacing:0;color:#d9b8c9;line-height:1.25}
 #foot .newbieGuide{color:#ffd8e4;border:1px solid #ffbfd266;border-radius:22px;background:#5b2d4399;padding-inline:14px;letter-spacing:1px}
 @media(max-width:600px){#foot .newbieGuide{padding-inline:7px;letter-spacing:0}}
+
+.quest1{margin:12px 0;padding:14px 16px;border:1px solid #ffbfd255;border-radius:16px;background:#221522d9;backdrop-filter:blur(14px);max-width:640px}
+.quest1 p{margin:8px 0;color:#f3dce8;line-height:1.55}
+.questHead{display:flex;align-items:center;gap:12px}
+.questHead b{font:600 18px Georgia,"Songti SC",SimSun,serif;letter-spacing:2px;color:#ffe3ee}
+.questHead span{color:#f4bbd0}
+.questHead button,.questSkip{margin-left:auto;font-size:14px;padding:6px 12px}
+.quest1 ol{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}
+.quest1 li{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:#ffffff08}
+.quest1 li.next{border:1px solid #ffbfd266;background:#5b2d4355}
+.quest1 li.done{opacity:.62}
+.quest1 li small{display:block;color:#d9b8c9;line-height:1.4}
+.quest1 li em{font-style:normal;color:#f4bbd0;font-size:14px;white-space:nowrap}
+.quest1 li button{font-size:14px;padding:6px 10px;white-space:nowrap}
+.questSkip{margin-left:0}
+.questDoneLine{color:#ffd8e4}
+@media(max-width:520px){.quest1{padding:12px}.questHead b{font-size:16px;letter-spacing:1px}.quest1 li{grid-template-columns:20px minmax(0,1fr) auto}.quest1 li button{grid-column:2/4;justify-self:start}}

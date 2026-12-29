@@ -79,7 +79,7 @@ function attendance(auto=false,s=life().student,resume=false){
  const finished=s&&graduate31(g,l)
  if(finished)msg+='\n'+v.notice
  if(s&&!finished&&l.studyXP>=100)msg+='\n学业经验已达标。'+hint31(l)
- cityNote(msg)
+ cityNote(msg);questDone(0)
  if(!auto){lobby();pop(finished?'毕业通知':s?'已上课':'已出勤','<p>'+esc(msg)+'</p>'+(s?paperLink31():'')+(resume&&pendingChoice!=null?cityButton('继续刚才的选择','continuePendingChoice()'):'')+cityButton('查看进度',resume&&pendingChoice!=null?'clearPendingChoice();career()':'career()'))}
  return true
 }
@@ -245,7 +245,7 @@ function houseAct(i,j){
  if(id===11)msg='你擦干脸，把乱发拢到耳后。\n'+adjust25(7,10,15)
  if(id===20){
  let a=Math.max(0,Math.min(4,100-v.knowledge)),b=2;v.knowledge+=a;l.points[1]+=b
- msg='你重新读了一遍最喜欢的段落，合上书，用自己的话讲了一次。\n学识 +'+a+' · 表达技能 +'+b+' · '+adjust25(-4)
+ msg='你重新读了一遍最喜欢的段落，合上书，用自己的话讲了一次。\n学识 +'+a+' · 表达技能 +'+b+' · '+adjust25(-4);questDone(3)
  }
  if(id===21)msg='你终于把过期车票收进了抽屉。\n'+grow(7,1)+' · '+adjust25(-4,5,5)
  if(id===22){

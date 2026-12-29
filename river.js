@@ -91,7 +91,7 @@ function chance(d,i,k){
  let outcome=k?'对方的笑意停了一下。「你真想知道，还是已经替我想好了？」':'对方低头笑了。「我还在想，今天会不会遇见你。」'
  if(!i&&d===0&&z.students[1]&&!z.known.includes(1)){z.known.push(1);outcome+='\n借阅机提示他取回学生证。你第一次知道他还在这里念书。'}
  let msg=districts[d][1]+' · 偶遇 −1 点 · −¥'+fee+'\n'+[a,b][k]+'\n'+outcome+'\n'+shiftLink(i,k?3:6,0,0)
- cityNote(msg,i);z.book.at(-1).d=d
+ cityNote(msg,i);z.book.at(-1).d=d;questDone(2);questDone(4)
  if(z.mail)(z.queue??=[]).push(z.mail)
  z.mail={i,day:g.t,line:k?'刚才我以为你在生气。是我会错意了吗？':'走出去才想起来，刚才忘了问你下次什么时候有空。',options:k?['「有一点。你没猜错。」','「我只是好奇。」']:['「下次你来定。」','「等我忙完找你。」']}
  lobby();pop('擦肩之后','<p>'+esc(msg)+'</p>'+cityButton('查看私信','thread('+i+')'))
@@ -111,6 +111,6 @@ function forecastText(k){
  life().forecast=g.t
  let after=k?'聊天框里的「正在输入」消失了。过了几分钟，他回了一句「算我多心」。':'「好。」他又撤回，重新发来一句「我等你」。'
  recordChat(0,a[0],a[k+1],after)
- cityNote(sky+' · '+a[0]+'\n'+a[k+1]+'\n'+shiftLink(0,k?0:1,0,k?1:0),0)
+ questDone(1);cityNote(sky+' · '+a[0]+'\n'+a[k+1]+'\n'+shiftLink(0,k?0:1,0,k?1:0),0)
  lobby();thread(0)
 }

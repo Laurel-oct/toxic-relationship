@@ -96,7 +96,7 @@ function train(i,store=false,tab=0){
  if(!effort(store?2:6,0,store&&!!tab))return
  if(store)post(-price,name);else g.ap--
  z.trained[a]=g.t
- cityNote(name+(price?' −¥'+price:' −1 点')+' · '+grow(i,tab?2:store?4:3,tab?0:2))
+ cityNote(name+(price?' −¥'+price:' −1 点')+' · '+grow(i,tab?2:store?4:3,tab?0:2));questDone(3)
  lobby();training(store,tab)
 }
 // 25 种背景，每行对应三个可独立参与的项目。
@@ -172,7 +172,7 @@ function project(d,k){
  msg+=' · 职场经验 +'+partTimeXP26+'（累计 '+l.xp+'）'
  }else if(d===9&&!l.student){l.xp+=6;msg+=' · 职场经验 +6'}
  if(d===0)town().students.forEach((v,j)=>{if(v&&!town().known.includes(j)){town().known.push(j);msg+='\n'+(j?'他在借阅台收起学生证。原来他还在这里念书。':'你刷了学生证，读卡器亮起。你的另一重身份终于藏不住了。')}})
- cityNote(msg);town().book.at(-1).d=d;lobby();pop(name,'<p>'+esc(msg)+'</p>'+cityButton('回到地图','cityMap()'))
+ cityNote(msg);town().book.at(-1).d=d;if(d<9)questDone(2);lobby();pop(name,'<p>'+esc(msg)+'</p>'+cityButton('回到地图','cityMap()'))
 }
 function jobsBoard(){
  if(resting())return hospital()
@@ -225,7 +225,7 @@ function roof(i,k){
  post(-fee,'江畔天台');g.ap--;life().roof=g.t
  let line=k===2?'快门响起时，你对着镜头笑。拿到照片才发现，身边的人根本没在看镜头。':k?'「因为人一多，你就不看我了。」':f?'她笑着拆开一包糖，像从前一样把第一颗留给你。':close?'他走近一步。「那下次见面，我可以当作你也喜欢我吗？」':'他看着你。「再给我点时间。我不想一直猜。」'
  let msg='天台 · −1 点 −¥'+fee+' · '+grow([4,3,5][k],k===2?2:1)+'\n'+opts[k]+'\n'+line+'\n'+shiftLink(i,k?1:3,k||f?0:2,0)
- cityNote(msg,i);lobby();pop('天色渐暗','<p>'+esc(msg)+'</p>')
+ cityNote(msg,i);questDone(4);lobby();pop('天色渐暗','<p>'+esc(msg)+'</p>')
 }
 function validLife(p){
  let z=p.city,l=z.life
@@ -238,6 +238,7 @@ function validLife(p){
  if(week&&(!validNum(week.week,Math.ceil(maxDay/7))||!validNum(week.days,5)||!validNum(week.last,maxDay)||!validNum(week.closed,maxDay)))return false
  if(l?.edition===31&&!validPaper31(l,maxDay))return false
  let keyed=(a,fn)=>!a||typeof a==='object'&&Object.entries(a).every(([k,v])=>fn(k,v))
+ if(l?.quest1!=null&&(!l.quest1||typeof l.quest1!=='object'||Array.isArray(l.quest1)||!validNum(l.quest1.bits,63)||typeof l.quest1.skip!=='boolean'||typeof l.quest1.seen!=='boolean'))return false
  if(l?.photoAlbum!=null&&(!Array.isArray(l.photoAlbum)||l.photoAlbum.length>27||!l.photoAlbum.every(r=>r&&validNum(r.day,maxDay)&&(r.who===-1||validNum(r.who,p.npc.length))&&typeof r.text==='string'&&r.text.length<=2000)))return false
  if(l&&(!['flat','car'].every(k=>l[k]===undefined||validNum(l[k],5))||!['atHome','rewarded','drilled','visitDay','driveDay','club0','club1','club2'].every(k=>l[k]===undefined||validNum(l[k],maxDay))||!keyed(l.memories,(k,v)=>/^e(?:0[0-5][0-9ab]|1[0-5][01])[01]$/.test(k)&&+k[2]<=p.npc.length&&validNum(v,maxDay))||!keyed(l.visits,(k,v)=>/^e[01][0-5][0-5]?$/.test(k)&&validNum(v,maxDay))))return false
  if(l&&(!seq(l.points,1000000)||l.points.length!==9||!validNum(l.rank,l.edition>=25?10:6)||!validNum(l.xp,10000000)||!validNum(l.work,500000)||![100000,5000,3280].includes(l.opening)||!validNum(l.paid,100000)||!validNum(l.last,p.t)||!(l.costume===-1||validNum(l.costume,goods.length-1)&&isDress25(l.costume)&&p.rose?.owned?.includes(l.costume))||!Array.isArray(l.ledger)||!l.ledger.every(x=>validNum(x?.day,maxDay)&&Number.isSafeInteger(x.amount)&&typeof x.label==='string')||l.worn&&!seq(l.worn,goods.length-1)))return false

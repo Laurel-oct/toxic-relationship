@@ -182,7 +182,7 @@ function choose(k,skip=false){
  stamp32(s,k,o,delta)
  a.events[s.key]={i:s.i,other:s.other,k,title:s.title}
  const l={t:g.t,event:s.title,key32:s.key,k,key,txt:o.say,out:o.out,delta:difference(prior,g.v),story:g.extra||g.story,echo:g.echo,notes:[...g.spent.map(clue),...town().book.filter(b=>b.day===g.t).map(b=>b.msg)],effect:difference(before,values(g)),actual:delta,actions:g.spent.slice(),moves:g.moves,singleAP:true}
- g.log.push(l);g.done=true
+ g.log.push(l);g.done=true;questDone(5)
  if(s.key==='final')close32(s,k,ready)
  render()
 }
@@ -280,7 +280,7 @@ function branch32(i,k){
  if(past32(s.key)||g.arc.scene?.key===s.key)return
  s.opts.forEach(o=>o.fx+=' 行动点-1 体力-4')
  if(k==null)return pop(esc(s.title),'<p>'+esc(s.body)+'</p>'+s.opts.map((o,j)=>choice32(s,j,'branch32('+i+','+j+')')).join(''),score37.person(i))
- g.arc.events[s.key]={i:s.i,k,title:s.title};resolveSide32(s,k,i)
+ g.arc.events[s.key]={i:s.i,k,title:s.title};questDone(4);resolveSide32(s,k,i)
 }
 function resolveSide32(s,k,back){
  let o=s.opts[k],delta=apply32(s,o)
@@ -302,7 +302,8 @@ function render(){
  try{save(0,p)}catch{alert('浏览器空间不足，请导出存档。')}
  let main=''
  if(p.done){
- main='<section class="result32"><small>你的回应</small><h3>'+esc(l.txt)+'</h3>'+amounts32(l.actual||[])+'<p>'+esc(l.out)+'</p></section>'
+ let questLine='';if(questCelebrate){questCelebrate=false;let q=questState();if(q)q.seen=true;questLine='<p class="questDoneLine">第一天任务完成 · 今天这座城市，算是被你走出了一条路。剩下的时间，留给想见的人。</p>'}
+ main='<section class="result32"><small>你的回应</small><h3>'+esc(l.txt)+'</h3>'+amounts32(l.actual||[])+'<p>'+esc(l.out)+'</p>'+questLine+'</section>'
  if(ended)main+='<div class="line"><small>已点亮 · '+esc(p.finalName||p.him)+'</small><h2>'+esc(ends[p.end][0])+'</h2><p>'+esc(p.coda||ends[p.end][1])+'</p><p><button class="primary" onclick="continue34()">继续当前游戏</button></p><small>保留关系、资产和已收集的结局，从明天开始后日谈。之后仍能选择其他结局。</small><p><button class="outline" onclick="album()">结局图鉴</button> <button class="outline" onclick="home()">返回标题</button></p></div>'
  else main+='<button class="primary" onclick="next()">下一天</button> <button class="outline" onclick="network32()">查看关系</button>'
  }else{
