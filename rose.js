@@ -21,7 +21,7 @@ function storyArt(){
  let s=(g.event||'')+' '+(g.story||'').split('\n')[0]
  let j=[/图书馆|书架|自习/,/会议|汇报|提案/,/咖啡|餐厅|菜单|小店/,/江边|河边|步道|散步/].findIndex(re=>re.test(s))
  let url=j>=0?'place'+j+'.webp':/公寓|客厅|家里/.test(s)?'wide'+roseClock().light+'.webp':/教室|选课/.test(s)?'0.jpg':/街道|打车|车站|屋檐/.test(s)?'1.jpg':/化妆间|后台/.test(s)?'2.jpg':/办公室|工位/.test(s)?'3.jpg':g.w===4?'wide'+roseClock().light+'.webp':g.w+'.jpg'
- $('back').style.backgroundImage='url('+url+')'
+ $('back').classList.remove('coverArt','titleArt');$('back').style.backgroundImage='url('+url+')'
  document.body.dataset.sky=roseClock().sky
 }
 function lobby(){
@@ -31,7 +31,7 @@ function lobby(){
  try{save(0,g)}catch{alert('自动保存失败，请导出存档。')}
  const {time,light,sky}=roseClock(),labels=['地图',town().mail?'手机 · '+messages().length:'手机','人物','邀约','养成','商城','衣柜','回忆'],costs=['行动 1 点','','','见面 1 点','练习 1 点','','','']
  screen(`<section class="rose">
- <picture><source media="(orientation:portrait)" srcset="tall${light}.webp"><img src="wide${light}.webp" alt=""></picture>
+ <picture><img src="cover.svg?v=cover2" style="object-position:60% 35%" alt=""></picture>
  <div class="dayline"><div><small>DAY ${String(today()).padStart(2,'0')}　星期${'一二三四五六日'[(today()-1)%7]}</small><div class="clock">${time}</div></div>
  <div class="ledger"><span>活动点 <strong>${g.ap} / 5</strong></span><button class="wallet34" onclick="walletCity()">资金 <strong>${money(balance())}</strong></button><span>天气 <strong>${sky}</strong></span></div></div>
  ${dayTools()}
