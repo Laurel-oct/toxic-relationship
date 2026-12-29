@@ -159,6 +159,11 @@ function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
  if(a.kind==='jealous'){after=k?'他没再回。过了很久，动态里多了一张桥头的照片。':'「查完了。」他停了停，「下次我直接问，不绕路了。」';fx=shiftLink(a.i,k?0:1,0,k?2:-3)}
  else if(a.kind==='need'){after=k?'电话那头安静下来，呼吸慢慢匀了。':'他笑了一声，声音哑哑的。「好，那我睡了。你别先挂。」';let r=g.arc.roles[a.i];r.need=Math.max(0,Math.min(100,r.need+(k?2:-3)));r.trust=Math.max(0,Math.min(100,r.trust+(k?0:2)));fx=shiftLink(a.i,k?0:1,0,0)+'　依赖 '+(k?'+2':'−3')+(k?'':'　信任 +2')}
  else if(a.kind==='cold'){after=k?'「嗯。」这回连句号都省了。':'隔了很久，他回：「……没怎么。就是累。」';let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+(k?0:2)));fx=shiftLink(a.i,k?-1:0,0,0)+(k?'':'　信任 +2')}
+ else if(a.kind==='confess'){[after,fx]=resolveConfess(a.i,k)}
+ else if(a.kind==='warn'){let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+(k?-2:3)));after=k?'他回了一个「好」，然后再没有消息。窗外的雨下了一整夜。':'「好，我等你。」他发来定位，是你们常去的那家店。「你不来，我就坐到打烊。」';fx='信任 '+(k?'−2':'+3')}
+ else if(a.kind==='breakup'){after=k?'「没可能了。」他回得很慢。「但你问这一句，我会记很久。」':'「嗯。」他说，「你也保重。」聊天框安静下来，像雪落进水里。';fx=shiftLink(a.i,0,-4,0)}
+ else if(a.kind==='cooloff'){let b=bondState();if(k){breakup32(a.i);if(b)b.cool[a.i]=g.t+7;after='「好。」他说，「三天我等到了，答案也等到了。」他把你的备注改回了全名。';fx=shiftLink(a.i,-4,-4,2)}else{let r=g.arc.roles[a.i];r.trust=Math.min(100,r.trust+4);after='「真的？」他几乎是秒回。「那我去买你爱喝的那个。等我。」';fx='信任 +4'}}
+ else if(a.kind==='bondnote'){after=k?'他回了一个句号。很久以后，又撤回了。':'「不用对不起。」他说，「是我自己要等的。」';fx=shiftLink(a.i,k?0:1,0,0)}
  else fx=shiftLink(a.i,k?1:2,0,0)
  recordChat(a.i,a.line,a.options[k],after)
  cityNote(a.line+'\n你　'+a.options[k]+'\n'+fx,a.i)
@@ -168,7 +173,7 @@ function validTown(p){
  let z=p.city;if(z==null)return true
  let nine=a=>seq(a,100)&&a.length===9
  if(z.dates!=null&&(typeof z.dates!=='object'||Array.isArray(z.dates)||!Object.entries(z.dates).every(([key,r])=>/^[0-8]-[0-5]$/.test(key)&&+key[2]<=p.npc.length&&validNum(r?.first,1)&&validNum(r.count,100000)&&(!r.keepsake||typeof r.keepsake==='string'&&validNum(r.day,p.t)))))return false
- let mail=a=>a&&validNum(a.i,p.npc.length)&&validNum(a.day,p.t)&&typeof a.line==='string'&&strings(a.options)&&a.options.length===2
+ let mail=a=>a&&validNum(a.i,p.npc.length)&&validNum(a.day,p.t)&&typeof a.line==='string'&&strings(a.options)&&a.options.length>=2&&a.options.length<=3
  return validLife(p)&&nine(z.base)&&nine(z.gain)&&Number.isSafeInteger(z.cash)&&Array.isArray(z.links)&&z.links.length===p.npc.length+1&&z.links.every(l=>seq(l,100)&&l.length===3)&&Array.isArray(z.book)&&z.book.every(a=>typeof a?.msg==='string'&&Number.isInteger(a.i))&&['trained','known','students'].every(k=>Array.isArray(z[k]))&&(!z.seen||strings(z.seen))&&(!z.pair||seq(z.pair,p.npc.length)&&z.pair.length===2&&z.pair[0]!==z.pair[1])&&(!z.clash||validNum(z.clash.i,p.npc.length)&&validNum(z.clash.j,p.npc.length))&&(!z.mail||mail(z.mail))&&(!z.queue||Array.isArray(z.queue)&&z.queue.every(mail))&&(!z.pending||validNum(z.pending.i,p.npc.length)&&validNum(z.pending.j,p.npc.length))
 }
 function finishClash(k){

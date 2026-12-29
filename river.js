@@ -46,7 +46,7 @@ function thread(i){
  let all=messages(),inbox=all.map((m,j)=>m.i!==i?'':'<div class="letter"><small>第 '+esc(m.day)+' 天 · 待回复</small><p>'+esc(m.line)+'</p>'+m.options.map((s,k)=>cityButton(s,'answerCity('+k+','+j+',true)',g.done&&!daily().ward)).join('')+'</div>').join('')
  let recent=town().chat?.filter(x=>x.i===i).slice(-12).reverse()||[]
  pop(esc(nameAt(g,i+1)),cityButton('所有联系人','mobile()')+(g.arc?.fm35?.q?.i===i&&g.arc.fm35.q.guess>=0?cityButton(radioLabel35(),'radio35()'):'')+itinerary(i)+routeInfo(i)+
- (inbox||'<p>没有待回复的消息。</p>')+
+ confessCard(i)+(inbox||'<p>没有待回复的消息。</p>')+
  cityButton('打电话 · 0 点 · 体力 −2','ring('+i+')',!canRing(i))+cityButton(g.arc.roles[i].male?'选地点约会 · 1 点':'朋友出行 · 1 点','cityMap('+i+')',resting()||g.done||g.ap<1)+(g.arc.roles[i].male?cityButton('私会 · 1 点','cityMap('+i+',1)',resting()||g.done||g.ap<1):'')+cityButton('关系选择','relation32('+i+')')+
  recent.map(x=>'<div class="letter"><small>第 '+x.day+' 天</small><p>'+esc(x.line)+'</p><p class="mine">'+esc(x.reply)+'</p><p>'+esc(x.after)+'</p></div>').join('')+'<details><summary>共同经历</summary>'+cityLog(i)+'</details>',score37.cue('night','远音'))
 }
@@ -194,7 +194,7 @@ function genBehavior(){
  b.lastDay=g.t
  let hurt=(g.v&&g.v[2])||0,cands=[]
  town().links.forEach((l,i)=>{
-  let r=g.arc.roles[i];if(!r.male)return
+  let r=g.arc.roles[i];if(!r.male||bondRetreat(i))return
   let cool=b.cool[i]||{}
   if(hurt>=18&&r.trust<=25&&l[0]>=30&&g.t-(cool.cold||-99)>=5)cands.push({i,kind:'cold',sev:hurt+(25-r.trust)})
   else if(!isCold(i)&&l[2]>=40&&g.t-(cool.jealous||-99)>=3)cands.push({i,kind:'jealous',sev:l[2]})
@@ -217,4 +217,128 @@ function genBehavior(){
   cityNote((kind==='cold'?'冷淡期 · ':kind==='need'?'深夜来电 · ':'查岗 · ')+pick[0],i)
  })
  return fired
+}
+
+// 主动告白 / 主动分手 / 主控分手挽留。开关 arc.npcConfess / arc.npcBreakup（默认开，旧存档默认开）。
+// 告白：焦虑型好感≥55、混合型≥60（醋意≥40 时≥55 逼问）、回避型≥70；且信任≥35 或依赖≥45、伤害<18。
+// 三选答应/再想想(3天)/拒绝(退缩3天)；被拒或收回后冷却7天；同时最多一人待处理。
+// 分手：伤害≥18 且信任≤25 持续3天→预警→挽回窗口(28天模式2天/14天模式1天)→未拉回则分手进前任。
+const confessPools={
+ 焦虑型:['我数过你回消息的时间，也数过你没回的。……我不想再数了。你愿意跟我在一起吗？','雨下了一整夜，我把想说的话写了又删。删到最后只剩一句：选我，好不好？','你每次说「晚点聊」，我都当真等。等到今天，我想问个准话——我们算什么？'],
+ 回避型:['有件事我拖了很久。……算了，直说吧。我想跟你在一起。你不用现在回答。','我本来打算一直不说。可是今天路过你楼下，我站了二十分钟。……在一起吧。','别看我，我说完就走。……我喜欢你，想正式一点。'],
+ 混合型:['我问你一句，你别躲。你对我，到底有没有一点是真的？有的话，我们就在一起。','我受够了猜来猜去。今晚你给我个答案：跟我在一起，还是以后别再对我笑了。','你看着我。……好，我先说。我想要你，不只是暧昧那种要。']}
+const warnPools=[
+ '我们谈谈吧。今晚，或者明天。有些话我憋了很久，再不说，我怕自己先走。',
+ '你最近看我的眼神，像在看一个快要过期的人。……我们谈谈吧，我不想这样耗下去。',
+ '我把你的东西收进了一个袋子，又拿出来了。来谈谈吧，在我下次收好之前。']
+const breakupPools=[
+ '好。那就到这里吧。袋子我放在门卫那儿了，你不用上楼。……以后下雨，记得带伞。',
+ '我想了很久，不是冲动。我们分手吧。不是不喜欢了，是喜欢得太累了。',
+ '就这样吧。你别送了，我自己走回去。……这条路我陪你走过很多次，记得路。']
+const healPools=[
+ '……好。我把袋子里的东西又放回去了。这次我们都别先松手。',
+ '你来了，我就当你选我了。以后有话直说，别让我一个人猜到天亮。',
+ '雨停了。你看，老天都给我们留了台阶。……这次好好走。']
+const withdrawPools=[
+ '那句话我收回了。你当没看见吧。……我还是会路过你楼下，只是不会再抬头了。',
+ '三天到了。没关系，沉默也是一种回答。我把置顶取消了。',
+ '算了，我替你把答案说了。就当那天雨太大，我说了胡话。']
+function bondState(){let a=g.arc;if(!a)return null;a.bond??={lastDay:0,pending:null,cool:{},retreat:{},crisis:null,streak:0,cooloff:null,aftermath:null,recent:{}};a.bond.cool??={};a.bond.retreat??={};a.bond.recent??={};return a.bond}
+const bondOpt=k=>g.arc?.[k]!==false
+function bondRetreat(i){let b=g.arc?.bond;return !!(b&&b.retreat&&b.retreat[i]>=g.t)}
+function bondMail(i,line,options,kind){let z=town();if(z.mail)(z.queue??=[]).push(z.mail);z.mail={i,day:g.t,line,options,kind};cityNote(line,i)}
+function bondPick(pool,i,tag){let b=bondState(),base=(g.arc.seed||7)*389+g.t*41+i*67+tag.length*17,blocked=new Set(b.recent[tag+i]||[]),pick=null
+ for(let k=0;k<pool.length;k++){let c=pool[(Math.floor(dynSeed(base)*pool.length)+k)%pool.length];if(!blocked.has(c)){pick=c;break}}
+ pick??=pool[0];b.recent[tag+i]=[...blocked,pick].slice(-2);return pick}
+function bondMood(i){let b=g.arc?.bond;if(!b)return''
+ if(b.crisis&&b.crisis.i===i)return'最近很不安 · 关系岌岌可危'
+ if(b.cooloff&&b.cooloff.i===i)return'冷静期中'
+ if(b.pending&&b.pending.i===i)return'他好像有话想对你说'
+ if(bondRetreat(i))return'最近在躲你'
+ return''}
+function resolveConfess(i,k){ // k:0答应 1再想想 2拒绝；返回[after,fx]
+ let b=bondState(),r=g.arc.roles[i]
+ if(k===1){if(b.pending)b.pending.stage='think',b.pending.deadline=g.t+3
+  return['「好，我等你三天。」他把手机扣在桌上，又忍不住翻过来看了一眼。「三天后你不说，我就当你说了。」','']}
+ if(k===0&&g.arc.partner<0){b.pending=null;pair32(i);r.trust=Math.min(100,r.trust+4);r.need=Math.min(100,r.need+5)
+  return['那边静了两秒，然后是压不住的笑。「你再说一遍？……不用了，我录下来了。」雨声里，他跑起来的脚步声越来越近。',shiftLink(i,4,6,-4)+'　信任 +4　依赖 +5']}
+ b.pending=null;b.cool[i]=g.t+7;b.retreat[i]=g.t+3;r.need=Math.min(100,r.need+3)
+ return[k===0?'「……我知道了。他比我先到。」他笑了一下，把伞往你那边推了推，自己走进了雨里。':'「嗯。」他点头点得很快。「我没事，真的。」转身的时候，他把准备好的那束花留在了长椅上。','依赖 +3']}
+function bondAnswer(i,k){ // 再想想期间在私信页答应/拒绝
+ let b=bondState();if(!b?.pending||b.pending.i!==i)return
+ let [after,fx]=resolveConfess(i,k?2:0);recordChat(i,'（他的告白还在等你的答复）',k?'「对不起，我想清楚了。」':'「我想清楚了。我们在一起吧。」',after)
+ cityNote(after+(fx?'\n'+fx:''),i);lobby();thread(i)}
+function confessCard(i){let b=g.arc?.bond;if(!b?.pending||b.pending.i!==i)return''
+ return '<div class="letter"><small>他的告白 · '+(b.pending.stage==='think'?'还剩 '+Math.max(0,b.pending.deadline-g.t)+' 天':'待回复')+'</small><p>'+esc(b.pending.line)+'</p>'+(b.pending.stage==='think'?cityButton('「我想清楚了。我们在一起吧。」','bondAnswer('+i+',0)')+cityButton('「对不起，我想清楚了。」','bondAnswer('+i+',1)'):'<p>在下方消息里回复他。</p>')+'</div>'}
+function genBond(){
+ let b=bondState();if(!b||!g.t||b.lastDay>=g.t)return
+ b.lastDay=g.t
+ let a=g.arc,hurt=(g.v&&g.v[2])||0
+ // 事后留痕（回避型被分手/强挽留失败后的私信与动态）
+ if(b.aftermath&&g.t>=b.aftermath.day){let i=b.aftermath.i,kind=b.aftermath.kind;b.aftermath=null
+  if(kind==='avoid'){bondMail(i,'你的伞还在我这儿。不用特意来拿，我放门卫了。……那天我没说完的话，也不用说了。',['「伞我不要了。你把话说完。」','「好，谢谢你。」'],'bondnote')
+   let d=dynState();if(d)d.list.push({day:g.t,i,time:'20:00',place:districts[schedule(i,4)][1],text:'在你楼下站了一会儿，把一把伞留在了门卫室，走了'})}
+  else bondMail(i,'我把聊天记录翻完了。你说过的每一句「晚点」，我都等到了。……这次等不到了，是吗？',['「别翻了。向前看。」','「对不起。」'],'bondnote')}
+ // 冷静期到期
+ if(b.cooloff&&g.t>b.cooloff.until){let i=b.cooloff.i;b.cooloff=null
+  if(a.partner===i)bondMail(i,'三天到了。我这几天把话想清楚了——你呢？我们还继续吗？',['「继续。这次好好谈。」','「我想清楚了，还是分开吧。」'],'cooloff')}
+ // 告白待处理过期收回
+ if(b.pending&&g.t>b.pending.deadline){let i=b.pending.i;b.pending=null;b.cool[i]=g.t+7;b.retreat[i]=g.t+3
+  bondMail(i,bondPick(withdrawPools,i,'withdraw'),['「对不起，让你等了。」','「……我看见了。」'],'bondnote')}
+ if(b.pending&&a.partner>=0&&a.partner!==b.pending.i){b.cool[b.pending.i]=g.t+7;b.pending=null}
+ // 主动分手：持续→预警→窗口→分手/和好
+ if(bondOpt('npcBreakup')&&a.partner>=0){let i=a.partner,r=a.roles[i]
+  if(b.crisis&&b.crisis.i!==i)b.crisis=null
+  if(b.crisis){let c=b.crisis,recovered=r.trust>=35||r.trust>=c.baseTrust+10||hurt<12
+   if(recovered){b.crisis=null;b.streak=0;r.trust=Math.min(100,r.trust+3)
+    bondMail(i,bondPick(healPools,i,'heal'),['「这次我不松手。」','「以后有话直说。」'],'bondnote')}
+   else if(g.t>c.deadline){b.crisis=null;b.streak=0;breakup32(i);b.cool[i]=g.t+7;b.retreat[i]=g.t+3
+    bondMail(i,bondPick(breakupPools,i,'breakup'),['「好，我尊重你。」','「我们真的没可能了吗？」'],'breakup')
+    let l=town().links[i];l[0]=Math.max(0,l[0]-5);if(i)g.people[i-1][0]=l[0];else g.h=l[0]}}
+  else if(hurt>=18&&r.trust<=25){b.streak++
+   if(b.streak>=3){let win=a.span===14?1:2;b.crisis={i,warnDay:g.t,deadline:g.t+win,baseTrust:r.trust}
+    let beh=behState();if(beh)beh.cold[i]=g.t+1
+    bondMail(i,bondPick(warnPools,i,'warn'),['「我们谈谈。今晚我去找你。」','「你先冷静一下，我不打扰你。」'],'warn')}}
+  else b.streak=0}
+ else if(a.partner<0){b.crisis=null;b.streak=0}
+ // 主动告白
+ if(bondOpt('npcConfess')&&a.partner<0&&!b.pending&&g.t>=2){
+  let cands=[]
+  town().links.forEach((l,i)=>{let r=a.roles[i];if(!r.male||isCold(i)||bondRetreat(i)||g.t<(b.cool[i]||0))return
+   let need=r.style===attach[1]?70:r.style===attach[2]?(l[2]>=40?55:60):55
+   if(l[0]>=need&&(r.trust>=35||r.need>=45)&&hurt<18)cands.push({i,score:l[0]+(l[2]>=40&&r.style===attach[2]?5:0)})})
+  cands.sort((x,y)=>y.score-x.score)
+  if(cands.length){let i=cands[0].i,r=a.roles[i],line=bondPick(confessPools[r.style]||confessPools[attach[2]],i,'confess')
+   b.pending={i,day:g.t,deadline:g.t+3,stage:'ask',line}
+   bondMail(i,line,['「好，我们在一起吧。」','「让我想想，三天后给你答复。」','「对不起，我现在不能答应你。」'],'confess')}}
+}
+// 主控提出分手时的挽留：按性格/行动取向分强度，好感低或伤害极高时挽留弱。
+const pleadPools={
+ strong:['他堵在楼道口，雨伞都没收，水顺着伞尖往下滴。「不许走。你要什么条件，说，我都答应。就是不许说分手。」','手机在他手里震个不停——他把你置顶的聊天打开又关上。「你再想想。我们走到今天，你一句话就想清零？」','「谈条件吧。」他把门带上，声音压得很低。「你要空间、要道歉、要我改哪一点，都行。分手不行。」'],
+ need:['他一下就红了眼，抓着你的袖口不放。「我哪里不好你告诉我，我改。你别不要我，我只有你了。」','「求你了。」他蹲下去，脸埋在膝盖里，声音闷闷的。「我昨晚还梦见我们去看海。你别把梦收走。」','他哭得喘不上气，还在替你找理由。「是不是我太粘人了？我以后少发消息，真的，你别走。」'],
+ avoid:['他沉默了很久，最后只说：「……好。」他替你把门打开，站在门边，没有看你。','「知道了。」他点点头，转身去倒水，水杯碰出很响的一声。他没有回头。','他笑了一下，很轻。「行。那你路上小心。」说完他先转身，像是怕你看见什么。'],
+ direct:['「等一下。」他拦住你，眼睛盯着你。「原因。我要听真话。听完我再争取一次，就一次。」','他把话摊开：「是那件事，还是我这个人？你说清楚，我改得掉的现在就改。」','「我不接受没头没尾。」他站在雨里没躲。「给我十分钟，把话说完，之后你走我不拦。」'],
+ pride:['他怔了怔，把到嘴边的话咽了回去。「……我只说一次。留下吧。」说完他别开脸，不再开口。','「好。」他答得干脆，手却在口袋里攥紧了。「但我还是想说，我没想过要换人。就这一句。」','他低头笑了一下。「行，我不缠你。」顿了顿，又补了一句，「……你再想想。想好了告诉我。」'],
+ weak:['他听完，慢慢点了点头。「……其实我也想过很多次了。」他没有拦你，只把你的东西递过来。','「好。」他说得很平静，平静得不像他。「我们都累了，就到这里吧。」','他站在原地没动。「你说得对。」雨声里，他的声音很淡。「走吧，我不送了。」']}
+function pleadKind(i){let r=g.arc.roles[i],l=town().links[i],hurt=(g.v&&g.v[2])||0
+ if(l[0]<35||hurt>=35)return'weak'
+ if([0,5].includes(r.type)||r.style===attach[1])return'avoid'
+ if([4,8,1].includes(r.type))return'strong'
+ if(r.style===attach[0])return r.need>=55?'need':'direct'
+ if([3,6].includes(r.type))return'direct'
+ return'pride'}
+function plead32(i,k){
+ let a=g.arc,r=a.roles[i],kind=pleadKind(i)
+ if(k==null)return pop(esc(who32(i))+' · 挽留','<p>'+esc(bondPick(pleadPools[kind],i,'plead'))+'</p><small>决定权在你。坚持、被挽回，或者先冷静几天。</small>'+cityButton('「我决定了。分手吧。」坚持分手','plead32('+i+',0)')+cityButton('「……好，我不走了。」被挽回','plead32('+i+',1)')+cityButton('「我们先冷静三天。」冷静期','plead32('+i+',2)'),score37.person(i))
+ r.decision=g.t;let b=bondState(),msg,fx=''
+ if(k===0){breakup32(i);b.cool[i]=g.t+7
+  if(kind==='avoid'||kind==='strong')b.aftermath={i,day:g.t+1,kind:kind==='avoid'?'avoid':'strong'}
+  fx=shiftLink(i,-6,0,2);r.trust=Math.max(0,r.trust-5);r.need=Math.min(100,r.need+3)
+  msg=kind==='weak'?'他替你拉开门。你走出楼道，楼上的灯一盏一盏亮起来，始终没人关。':kind==='avoid'?'他站在门边目送你。电梯门合上之前，他一直没有动。':'门在身后合上。他的消息一条接一条亮起来，你一条都没有点开。'}
+ else if(k===1){fx=shiftLink(i,2,2,-2);r.trust=Math.min(100,r.trust+2);r.need=Math.min(100,r.need+4)
+  msg='他愣了两秒，伸手把你拉回来，抱得很紧，紧得有点抖。「你吓死我了。……这次别再吓我了。」'}
+ else{b.cooloff={i,until:g.t+3};r.need=Math.min(100,r.need+2)
+  msg='「三天。」他重复了一遍，像在确认刑期。「好，我等。三天后你说什么，我都听。」'}
+ cityNote(msg+(fx?'\n'+fx:''),i);lobby()
+ pop(esc(who32(i))+' · '+current32(i),'<p>'+esc(msg)+'</p>'+cityButton('返回关系','relation32('+i+')')+cityButton('继续剧情','render()'),score37.person(i))
 }
