@@ -134,7 +134,7 @@ function payday(){
  if(rent){post(-rent,'月租');cityNote('支付房租 −'+money(rent))}
 }
 function onDay(){
- genDynamics()
+ genDynamics();genBehavior()
  let l=life(),v=daily()
  if(l.last>=g.t)return
  if(v.notice.startsWith('已出院')||v.hired===today()-1)v.notice=''

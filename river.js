@@ -30,7 +30,7 @@ function portraitAt(i){
 function phoneList(){
  return '<div class="contacts">'+mentorCard31()+town().links.map((_,i)=>{
  let unread=messages().filter(m=>m.i===i)
- return '<button onclick="thread('+i+')">'+portraitAt(i)+'<span><b>'+esc(nameAt(g,i+1))+'</b><small>'+esc(unread[0]?.line|| (slotNow()===5?'今天已结束':districts[schedule(i)][1]))+'</small></span>'+(unread.length?'<em>'+unread.length+'</em>':'')+'</button>'
+ return '<button onclick="thread('+i+')">'+portraitAt(i)+'<span><b>'+esc(nameAt(g,i+1))+'</b><small>'+esc(unread[0]?.line|| (isCold(i)?'回复很慢 · 像在躲你':slotNow()===5?'今天已结束':districts[schedule(i)][1]))+'</small></span>'+(unread.length?'<em>'+unread.length+'</em>':'')+'</button>'
  }).join('')+'</div>'
 }
 function mobile(){
@@ -60,8 +60,8 @@ function ring(i,k){
  let line='电话接通了。'+noise+'。\n「怎么了？」'
  let options=['「没事，就是想听听你的声音。」','「你旁边还有谁？」','「你先忙，我晚点再找你。」']
  if(k==null)return pop('通话 · '+esc(name),'<p>'+line+'</p>'+options.map((q,j)=>cityButton(q,'ring('+i+','+j+')')).join('')+'<small>体力 −2，每人每天一次。</small>',score37.cue('night','远音'))
- let anxious=g.arc.roles[i].style===attach[0],avoid=g.arc.roles[i].style===attach[1]
- let after=[avoid?'「哦。」那边静了几秒。你正想挂断，又听见一句「等一下」。':anxious?'「我一直以为你不会打了。」':'「那我换个安静的地方，你别挂。」',
+ let anxious=g.arc.roles[i].style===attach[0],avoid=g.arc.roles[i].style===attach[1],cold=isCold(i)
+ let after=cold?['「嗯。」那边静了很久，雨声比人声清楚。','「没谁。」他答得很快，快得不像没事。','「好。」他先挂了，忙音拖得很长。'][k]:[avoid?'「哦。」那边静了几秒。你正想挂断，又听见一句「等一下」。':anxious?'「我一直以为你不会打了。」':'「那我换个安静的地方，你别挂。」',
  '「连打个电话，也得先问这个吗？」那头的声音远了。',
  anxious?'「晚点是几点？」':'「好。」你们都没有先按下挂断。'][k]
  if(!effort(2,k===1?-3:1,true))return
@@ -159,4 +159,62 @@ function cityDynamics(){
  pop('城市动态',html,score37.cue('night','远音'),true)
  // 打开即已读：同步修正导航栈里手机页快照上的未读数，点 × 返回与「返回手机」一致
  if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/城市动态 · \d+ 条新动态/g,'城市动态')})
+}
+
+// 数值驱动行为（1B）：已有数值反过来让人物主动做事。不加新维度、不主动分手/告白。
+// 醋意≥40 查岗（冷却3天）；依赖≥55 且信任<45 深夜来电（冷却3天）；
+// 伤害累积≥18 且信任≤25、好感≥30 进入冷淡期（持续2天，冷却5天）。每日全员最多2件。
+const behPools={
+ jealous:[
+  ['你今天和谁在一起？我路过的时候，看见你笑了。','「路过？你在哪条路上路过的？」','「普通朋友。你先别急。」'],
+  ['定位发我。……算了，你当我没说。发不发？','「发你了。查完记得回我。」','「你这是查岗，还是想我？」'],
+  ['他送你到楼下了？我在对面便利店，看得挺清楚。','「那你怎么不过来？」','「你跟踪我？」'],
+  ['照片里那只手是谁的？别说是路人，路人不搭你肩膀。','「我把原图发你，你自己看。」','「你放大看了几遍？」'],
+  ['你回他消息的速度，比回我快。','「他问的是正事。你问的是什么？」','「那你多发点，我慢慢回。」'],
+  ['今晚别跟他走同一条路。我在桥头等你，雨还没停。','「等我，我这就过去。」','「你等多久了？」']],
+ need:[
+  ['（深夜来电）睡了吗？没事，就是……你别挂，听我把这支烟抽完。','「我陪你。你慢慢抽。」','「抽完就去睡，我数着。」'],
+  ['（深夜来电）我刚梦见你走了。醒来第一件事是确认你还在。','「我在。你听，雨声还在。」','「梦里我走去哪了？」'],
+  ['你今天没找我。我数了，一整天。','「现在找了，算不算数？」','「你数这个干什么。」'],
+  ['（来电）别说话也行。你那边有声音，我就睡得着。','「那我把窗开着，你听雨。」','「明天你得请我喝咖啡。」'],
+  ['我把你的备注改成了一个句号。这样找你的时候，看起来没那么急。','「改回来。我不怕你急。」','「句号也挺像你的。」'],
+  ['（深夜来电）你要是忙就挂。我就是想确认，这个号码还通。','「通着呢。你说，我听。」','「下次别挑半夜确认。」']],
+ cold:[
+  ['嗯。','「就一个字？你今天怎么了。」','「好，我不吵你了。」'],
+  ['在忙。晚点说。','「晚点是几点？我等。」','「行，你忙完再说。」'],
+  ['随便，你决定。','「我决定你先把话说完。」','「那我决定了，你别后悔。」'],
+  ['没事。','「没事的人不会隔六个小时回。」','「好，没事就好。」'],
+  ['知道了。','「你知道什么了？说给我听听。」','「嗯，知道了就好。」'],
+  ['（已读）','「我看见你读了。」','「……我先睡了。」']]
+}
+function behState(){let a=g.arc;if(!a)return null;a.behavior??={lastDay:0,cool:{},cold:{},recent:{}};a.behavior.cool??={};a.behavior.cold??={};a.behavior.recent??={};return a.behavior}
+function isCold(i){let b=g.arc?.behavior;return !!(b&&b.cold&&b.cold[i]>=g.t)}
+function genBehavior(){
+ let b=behState();if(!b||!g.t||b.lastDay>=g.t)return[]
+ b.lastDay=g.t
+ let hurt=(g.v&&g.v[2])||0,cands=[]
+ town().links.forEach((l,i)=>{
+  let r=g.arc.roles[i];if(!r.male)return
+  let cool=b.cool[i]||{}
+  if(hurt>=18&&r.trust<=25&&l[0]>=30&&g.t-(cool.cold||-99)>=5)cands.push({i,kind:'cold',sev:hurt+(25-r.trust)})
+  else if(!isCold(i)&&l[2]>=40&&g.t-(cool.jealous||-99)>=3)cands.push({i,kind:'jealous',sev:l[2]})
+  else if(!isCold(i)&&r.need>=55&&r.trust<45&&g.t-(cool.need||-99)>=3)cands.push({i,kind:'need',sev:r.need})
+ })
+ cands.sort((x,y)=>y.sev-x.sev)
+ let fired=cands.slice(0,2),z=town()
+ fired.forEach(({i,kind})=>{
+  let pool=behPools[kind],base=(g.arc.seed||7)*271+g.t*31+i*57+kind.length*13
+  let blocked=new Set(b.recent[i]||[]),pick=null
+  for(let k=0;k<pool.length;k++){let c=pool[(Math.floor(dynSeed(base)*pool.length)+k)%pool.length];if(!blocked.has(c[0])){pick=c;break}}
+  pick??=pool[0]
+  b.recent[i]=[...blocked,pick[0]].slice(-4)
+  ;(b.cool[i]??={})[kind]=g.t
+  if(kind==='cold')b.cold[i]=g.t+1
+  let mail={i,day:g.t,line:pick[0],options:[pick[1],pick[2]],kind}
+  if(z.mail)(z.queue??=[]).push(z.mail)
+  z.mail=mail
+  if(kind==='jealous'){let d=dynState();if(d)d.list.push({day:g.t,i,time:'20:00',place:districts[schedule(i,4)][1],text:'在你常去的地方附近停了很久，像是在等谁，又像只是路过'})}
+  cityNote((kind==='cold'?'冷淡期 · ':kind==='need'?'深夜来电 · ':'查岗 · ')+pick[0],i)
+ })
+ return fired
 }

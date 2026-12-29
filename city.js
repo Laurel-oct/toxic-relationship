@@ -155,8 +155,13 @@ function resolveCity(k){
 function messages(){let z=town();return [z.mail,...(z.queue||[])].filter(Boolean)}
 function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
  let inbox=messages(),a=inbox[idx];if(!a||g.done&&!daily().ward||!effort(2,0,true))return
- recordChat(a.i,a.line,a.options[k],k?'对方正在输入，过了一会儿又停了。':'对方发来一个很轻的笑脸。')
- cityNote(a.line+'\n你　'+a.options[k]+'\n'+shiftLink(a.i,k?1:2,0,0),a.i)
+ let after=k?'对方正在输入，过了一会儿又停了。':'对方发来一个很轻的笑脸。',fx
+ if(a.kind==='jealous'){after=k?'他没再回。过了很久，动态里多了一张桥头的照片。':'「查完了。」他停了停，「下次我直接问，不绕路了。」';fx=shiftLink(a.i,k?0:1,0,k?2:-3)}
+ else if(a.kind==='need'){after=k?'电话那头安静下来，呼吸慢慢匀了。':'他笑了一声，声音哑哑的。「好，那我睡了。你别先挂。」';let r=g.arc.roles[a.i];r.need=Math.max(0,Math.min(100,r.need+(k?2:-3)));r.trust=Math.max(0,Math.min(100,r.trust+(k?0:2)));fx=shiftLink(a.i,k?0:1,0,0)+'　依赖 '+(k?'+2':'−3')+(k?'':'　信任 +2')}
+ else if(a.kind==='cold'){after=k?'「嗯。」这回连句号都省了。':'隔了很久，他回：「……没怎么。就是累。」';let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+(k?0:2)));fx=shiftLink(a.i,k?-1:0,0,0)+(k?'':'　信任 +2')}
+ else fx=shiftLink(a.i,k?1:2,0,0)
+ recordChat(a.i,a.line,a.options[k],after)
+ cityNote(a.line+'\n你　'+a.options[k]+'\n'+fx,a.i)
  inbox.splice(idx,1);z.mail=inbox.shift();z.queue=inbox;questDone(1);commitCity();chat?thread(a.i):mobile()
 }
 function validTown(p){
