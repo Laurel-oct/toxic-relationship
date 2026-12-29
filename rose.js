@@ -35,7 +35,7 @@ function lobby(){
  <div class="dayline"><div><small>DAY ${String(today()).padStart(2,'0')}　星期${'一二三四五六日'[(today()-1)%7]}</small><div class="clock">${time}</div></div>
  <div class="ledger"><span>活动点 <strong>${g.ap} / 5</strong></span><button class="wallet34" onclick="walletCity()">资金 <strong>${money(balance())}</strong></button><span>天气 <strong>${sky}</strong></span></div></div>
  ${dayTools()}
- ${questCard()}
+ ${lobbyQuest44()}
  ${bookButtons36()}
  <div class="chapter"><div><button class="shiftTag" onclick="career()">${assignment()} · ${shiftName()}　${(today()>1&&today()%30===1)?'本月已结算':life().pay34?.closed===today()&&life().pay34.days?'周奖 +'+money(weeklyAmount34(life().pay34.days)):life().rewarded===today()?'奖金到账':'学业与职业'}</button><button class="shiftTag" onclick="jobsBoard()">找兼职 · 接班 1 点</button><button class="shiftTag fmTag35" onclick="radio35()"><span aria-hidden="true">◉</span> <span data-fm35>${radioLabel35()}</span></button><br><small>${g.done?'今日回顾':'当前故事'}　/　${chapterLabel34()}</small>
  <h2>${esc(g.event||'')}</h2><p>${esc(g.done?g.log.at(-1).out:(g.story||'').split('\n')[0])}</p>
@@ -66,4 +66,14 @@ function roseOpen(i){
  if(i===4)return training()
  if(i===7)return historyView()
  return shop(i===5?0:2)
+}
+
+function lobbyQuest44(){
+ const card=questCard()
+ if(!card)return ''
+ return card+'<button class="questOpen44" onclick="openQuest44()">首日任务　'+questCount(questState())+' / 6 <span>查看任务 ›</span></button>'
+}
+function openQuest44(){
+ questCollapsed=false
+ pop('首日任务',questCard().replace(/<button onclick="questCollapsed=[^<]*<\/button>/,''),undefined,true)
 }

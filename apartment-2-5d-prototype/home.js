@@ -71,28 +71,37 @@ function homeMoment(i,who){
  function draw(i){
  if(resting())return hospital()
  if(town().pending)return encounter()
+ if($('modal').open&&$('modal').querySelector('.apt41'))navTitle=''
  current=i
  const spots=plans[i].map(([x,y,w,h,k],n)=>{
  let [s,d]=info(k)
  return `<button data-spot="${n}" aria-label="${s}" title="${s} ${d}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><span>${s}</span></button>`
  }).join('')
- pop('家　·　'+names[i],`<section class="apt41"><div class="view41 ${hints?'show41':''}"><img alt="${names[i]}" src="apartment-2-5d-prototype/${i}.webp">${spots}</div>
+ pop('家　·　'+names[i],`<section class="apt41" data-scene="${i}"><div class="frame44"><div class="view41 ${hints?'show41':''}"><img alt="${names[i]}" src="apartment-2-5d-prototype/${i}.webp">${spots}</div></div><div class="side44">
  <div class="tabs41">${names.map((s,j)=>`<button data-room="${j}" aria-pressed="${i===j}">${s}</button>`).join('')}</div>
  <div class="tools41"><small>行动点　${g.ap} / 5</small><button id="hint41" aria-pressed="${hints}">${hints?'隐藏提示':'显示提示'}</button><button id="manage41">住宅与车库</button><button onclick="cityMap()">出门</button></div>
- <output aria-live="polite">轻点画面中的物品。日常活动 1 点，晚安问候和打开功能 0 点。</output>
- <div class="notes41">${[...new Map(plans[i].map(p=>[p[4],info(p[4])])).values()].map(([n,d])=>`<div><b>${n}</b><span>${d}</span></div>`).join('')}</div></section>`)
- const el=document.querySelector('.apt41')
- if(!el)return
- el.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>draw(+b.dataset.room))
- el.querySelectorAll('[data-spot]').forEach(b=>{
- const k=plans[i][+b.dataset.spot][4]
- b.onclick=()=>enter(k)
- b.onfocus=b.onmouseenter=()=>note(b.title)
- })
- el.querySelector('img').onerror=()=>{note('图片未加载，请解压整个文件夹。可点住宅与车库使用原活动菜单。')}
- $('hint41').onclick=()=>{hints=!hints;draw(i)}
- $('manage41').onclick=original
+ <button class="info41">活动说明与消耗</button><output aria-live="polite">轻点画面中的物品。日常活动 1 点，晚安问候和打开功能 0 点。</output>
+ <div class="notes41">${[...new Map(plans[i].map(p=>[p[4],info(p[4])])).values()].map(([n,d])=>`<div><b>${n}</b><span>${d}</span></div>`).join('')}</div></div></section>`)
  }
+ // Dialog history restores HTML. Delegate once so restored rooms stay interactive.
+ const dlg=$('modal')
+ dlg.addEventListener('click',e=>{
+ const b=e.target.closest('button'),root=b?.closest('.apt41')
+ if(!root)return
+ const i=current=+root.dataset.scene
+ if(b.hasAttribute('data-room'))return draw(+b.dataset.room)
+ if(b.hasAttribute('data-spot'))return enter(plans[i][+b.dataset.spot][4])
+ if(b.id==='hint41'){
+ hints=root.querySelector('.view41').classList.toggle('show41')
+ b.setAttribute('aria-pressed',String(hints));b.textContent=hints?'隐藏提示':'显示提示'
+ }else if(b.id==='manage41')original()
+ else if(b.classList.contains('info41'))pop(names[i]+' · 活动说明',root.querySelector('.notes41').outerHTML+cityButton('返回房间','closeModal()'),undefined,true)
+ })
+ for(const type of ['focusin','pointerover'])dlg.addEventListener(type,e=>{
+ const b=e.target.closest('.apt41 [data-spot]')
+ if(b)note(b.title)
+ })
+ dlg.addEventListener('error',e=>{if(e.target.matches?.('.apt41 img'))note('场景未加载，请点住宅与车库使用原活动菜单。')},true)
  myPlace=()=>draw(current)
  room25=i=>draw([1,3,5,0,2][i])
 })()
