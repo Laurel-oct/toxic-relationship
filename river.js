@@ -138,15 +138,16 @@ function genDynamics(){
   let base=(g.arc.seed||7)*131+g.t*17+i*101
   let cat=cats[Math.floor(dynSeed(base)*cats.length)]
   let h=Math.floor(dynSeed(base+2)*5),place=districts[schedule(i,h)][1]
-  // 按渲染后文案去重：同一人物 5 天内不重复相同文案（含旧存档已生成的记录）
-  let blocked=new Set([...(d.recent[i]||[]),...d.list.filter(x=>x.i===i&&x.day>=g.t-5&&x.day<g.t).map(x=>x.text)])
-  let order=[cat,...Object.keys(dynPools).filter(c=>c!==cat)],text=null
+  // 按模板去重：同一人物 5 天内同一模板句不再出现，即使地点不同（旧记录无 tpl 时由文案反推）
+  let tplOf=x=>x.tpl||x.text.replace('在'+x.place,'在{p}')
+  let blocked=new Set(d.list.filter(x=>x.i===i&&x.day>=g.t-5&&x.day<g.t).map(tplOf))
+  let order=[cat,...Object.keys(dynPools).filter(c=>c!==cat)],text=null,tpl=null
   for(const c of order){let pool=dynPools[c],start=Math.floor(dynSeed(base+1)*pool.length)
-   for(let k=0;k<pool.length;k++){let cand=pool[(start+k)%pool.length].replace('{p}',place);if(!blocked.has(cand)){text=cand;break}}
+   for(let k=0;k<pool.length;k++){let cand=pool[(start+k)%pool.length];if(!blocked.has(cand)){tpl=cand;text=cand.replace('{p}',place);break}}
    if(text)break}
-  if(!text)text=dynPools[cat][0].replace('{p}',place)
-  d.recent[i]=[...blocked,text].slice(-5)
-  d.list.push({day:g.t,i,time:slotsAt[h],place,text})
+  if(!text){tpl=dynPools[cat][0];text=tpl.replace('{p}',place)}
+  d.recent[i]=[...blocked,tpl].slice(-5)
+  d.list.push({day:g.t,i,time:slotsAt[h],place,text,tpl})
  })
  d.list=d.list.slice(-240)
 }
@@ -260,9 +261,9 @@ function resolveConfess(i,k){ // k:0答应 1再想想 2拒绝；返回[after,fx]
  let b=bondState(),r=g.arc.roles[i]
  if(k===1){if(b.pending)b.pending.stage='think',b.pending.deadline=g.t+3
   return['「好，我等你三天。」他把手机扣在桌上，又忍不住翻过来看了一眼。「三天后你不说，我就当你说了。」','']}
- if(k===0&&g.arc.partner<0){b.pending=null;pair32(i);r.trust=Math.min(100,r.trust+4);r.need=Math.min(100,r.need+5)
+ if(k===0&&g.arc.partner<0){b.pending=null;pair32(i);tagMemory(i,'confessOk','他告白那天，你答应了他',3);r.trust=Math.min(100,r.trust+4);r.need=Math.min(100,r.need+5)
   return['那边静了两秒，然后是压不住的笑。「你再说一遍？……不用了，我录下来了。」雨声里，他跑起来的脚步声越来越近。',shiftLink(i,4,6,-4)+'　信任 +4　依赖 +5']}
- b.pending=null;b.cool[i]=g.t+7;b.retreat[i]=g.t+3;r.need=Math.min(100,r.need+3)
+ b.pending=null;b.cool[i]=g.t+7;b.retreat[i]=g.t+3;tagMemory(i,'reject','他告白那天，你没有答应',3);r.need=Math.min(100,r.need+3)
  return[k===0?'「……我知道了。他比我先到。」他笑了一下，把伞往你那边推了推，自己走进了雨里。':'「嗯。」他点头点得很快。「我没事，真的。」转身的时候，他把准备好的那束花留在了长椅上。','依赖 +3']}
 function bondAnswer(i,k){ // 再想想期间在私信页答应/拒绝
  let b=bondState();if(!b?.pending||b.pending.i!==i)return
@@ -291,9 +292,9 @@ function genBond(){
   if(b.crisis&&b.crisis.i!==i)b.crisis=null
   if(b.crisis){let c=b.crisis,recovered=r.trust>=35||r.trust>=c.baseTrust+10||hurt<12
    if(recovered){b.crisis=null;b.streak=0;r.trust=Math.min(100,r.trust+3)
-    bondMail(i,bondPick(healPools,i,'heal'),['「这次我不松手。」','「以后有话直说。」'],'bondnote')}
+    tagMemory(i,'heal','差点分手那次，你们和好了',3);bondMail(i,bondPick(healPools,i,'heal'),['「这次我不松手。」','「以后有话直说。」'],'bondnote')}
    else if(g.t>c.deadline){b.crisis=null;b.streak=0;breakup32(i);b.cool[i]=g.t+7;b.retreat[i]=g.t+3
-    bondMail(i,bondPick(breakupPools,i,'breakup'),['「好，我尊重你。」','「我们真的没可能了吗？」'],'breakup')
+    tagMemory(i,'breakup','你们分手那天，他把东西放在了门卫室',3);bondMail(i,bondPick(breakupPools,i,'breakup'),['「好，我尊重你。」','「我们真的没可能了吗？」'],'breakup')
     let l=town().links[i];l[0]=Math.max(0,l[0]-5);if(i)g.people[i-1][0]=l[0];else g.h=l[0]}}
   else if(hurt>=18&&r.trust<=25){b.streak++
    if(b.streak>=3){let win=a.span===14?1:2;b.crisis={i,warnDay:g.t,deadline:g.t+win,baseTrust:r.trust}
@@ -331,14 +332,59 @@ function plead32(i,k){
  let a=g.arc,r=a.roles[i],kind=pleadKind(i)
  if(k==null)return pop(esc(who32(i))+' · 挽留','<p>'+esc(bondPick(pleadPools[kind],i,'plead'))+'</p><small>决定权在你。坚持、被挽回，或者先冷静几天。</small>'+cityButton('「我决定了。分手吧。」坚持分手','plead32('+i+',0)')+cityButton('「……好，我不走了。」被挽回','plead32('+i+',1)')+cityButton('「我们先冷静三天。」冷静期','plead32('+i+',2)'),score37.person(i))
  r.decision=g.t;let b=bondState(),msg,fx=''
- if(k===0){breakup32(i);b.cool[i]=g.t+7
+ if(k===0){breakup32(i);b.cool[i]=g.t+7;tagMemory(i,'pleadFail','你提分手时，他挽留过，你还是走了',3)
   if(kind==='avoid'||kind==='strong')b.aftermath={i,day:g.t+1,kind:kind==='avoid'?'avoid':'strong'}
   fx=shiftLink(i,-6,0,2);r.trust=Math.max(0,r.trust-5);r.need=Math.min(100,r.need+3)
   msg=kind==='weak'?'他替你拉开门。你走出楼道，楼上的灯一盏一盏亮起来，始终没人关。':kind==='avoid'?'他站在门边目送你。电梯门合上之前，他一直没有动。':'门在身后合上。他的消息一条接一条亮起来，你一条都没有点开。'}
- else if(k===1){fx=shiftLink(i,2,2,-2);r.trust=Math.min(100,r.trust+2);r.need=Math.min(100,r.need+4)
+ else if(k===1){tagMemory(i,'pleadOk','你提分手时，他把你挽留了下来',3);fx=shiftLink(i,2,2,-2);r.trust=Math.min(100,r.trust+2);r.need=Math.min(100,r.need+4)
   msg='他愣了两秒，伸手把你拉回来，抱得很紧，紧得有点抖。「你吓死我了。……这次别再吓我了。」'}
  else{b.cooloff={i,until:g.t+3};r.need=Math.min(100,r.need+2)
   msg='「三天。」他重复了一遍，像在确认刑期。「好，我等。三天后你说什么，我都听。」'}
  cityNote(msg+(fx?'\n'+fx:''),i);lobby()
  pop(esc(who32(i))+' · '+current32(i),'<p>'+esc(msg)+'</p>'+cityButton('返回关系','relation32('+i+')')+cityButton('继续剧情','render()'),score37.person(i))
 }
+
+// 记忆标签与翻旧账（1C）：关键事件打标签，冷淡/预警/查岗时引用旧账，甜蜜时提起好记忆。
+// 标签分酸（sour）/甜（sweet）两类；同人翻旧账冷却4天、甜蜜5天；同一条记忆只翻一次；全员每天至多1件。
+const memTagNames={cold:'被冷落',dodge:'敷衍',hurt:'争吵',reject:'告白被拒',warn:'分手预警',breakup:'分手',pleadFail:'挽留失败',soothe:'查岗被安抚',warm:'深夜陪聊',scene:'共同经历',confessOk:'告白成功',heal:'和好',pleadOk:'挽回成功',promise:'答应谈谈'}
+const memSour=new Set(['cold','dodge','hurt','reject','warn','breakup','pleadFail'])
+function memState(){let a=g.arc;if(!a)return null;a.mem??={list:[],lastDay:0,cool:{}};a.mem.list??=[];a.mem.cool??={};return a.mem}
+function tagMemory(i,tag,text,strong=1){let m=memState();if(!m||i==null||i<0)return
+ if(m.list.some(x=>x.i===i&&x.tag===tag&&x.day===g.t))return
+ m.list.push({i,day:g.t,tag,text,strong,sour:memSour.has(tag),flipped:false});m.list=m.list.slice(-120)}
+const memSourPools=[
+ '上次你也是这样。第{d}天，{text}。我当时没说，不代表我忘了。',
+ '你还记得第{d}天吗？{text}。今天又来一遍，你是真不怕我记仇。',
+ '我把话说在前面：第{d}天那次，{text}，我记到现在。你打算怎么算这笔账？',
+ '雨下得跟第{d}天一样。那天{text}。你看，我什么都记得，就你忘得快。']
+const memSweetPools=[
+ '刚路过那家店，想起第{d}天。{text}。……那天我其实高兴了一整晚。',
+ '第{d}天的事我还留着。{text}。你以后要是忘了，我提醒你。',
+ '今天心情好，奖励你听一句：第{d}天，{text}。那是我最近最喜欢的一天。']
+function memPick(i,sour){let m=memState();if(!m)return null
+ let pool=m.list.filter(x=>x.i===i&&x.sour===sour&&!x.flipped&&x.day<g.t)
+ pool.sort((a,b)=>b.strong-a.strong||a.day-b.day);return pool[0]||null}
+function genMemory(){
+ let m=memState();if(!m||!g.t||m.lastDay>=g.t||g.t<3)return null
+ m.lastDay=g.t
+ let b=g.arc.bond,cands=[]
+ town().links.forEach((l,i)=>{let r=g.arc.roles[i];if(!r.male||bondRetreat(i))return
+  let cool=m.cool[i]||{}
+  let sourTrig=isCold(i)||(b?.crisis&&b.crisis.i===i)||l[2]>=55
+  if(sourTrig&&g.t-(cool.sour||-99)>=4){let mem=memPick(i,true);if(mem)cands.push({i,sour:true,mem,sev:mem.strong*10+l[2]})}
+  else if(g.arc.partner===i&&l[0]>=65&&!isCold(i)&&!(b?.crisis)&&g.t-(cool.sweet||-99)>=5){let mem=memPick(i,false);if(mem)cands.push({i,sour:false,mem,sev:mem.strong*10+l[0]/10})}
+ })
+ if(!cands.length)return null
+ cands.sort((x,y)=>y.sev-x.sev)
+ let {i,sour,mem}=cands[0];mem.flipped=true;(m.cool[i]??={})[sour?'sour':'sweet']=g.t
+ let pools=sour?memSourPools:memSweetPools
+ let line=pools[Math.floor(dynSeed((g.arc.seed||7)*503+g.t*43+i*71)*pools.length)].replace('{d}',mem.day).replace('{text}',mem.text)
+ let options=sour?['「是我不对。那次我一直欠你一句道歉。」','「你记错了，根本不是那样。」','「你翻旧账的样子，倒是一点没变。」']
+  :['「我也记得。那天我也不想忘。」','「记得这么清楚，是不是偷偷想了很多遍？」','「……嗯。」']
+ bondMail(i,line,options,sour?'memory':'memorySweet')
+ return {i,sour,mem}
+}
+function memListHtml(i){let m=g.arc?.mem;if(!m?.list?.length)return''
+ let items=m.list.filter(x=>x.i===i).slice().reverse().slice(0,10)
+ if(!items.length)return''
+ return '<details><summary>他记得的事 · '+items.length+'</summary>'+items.map(x=>'<div class="note"><small>第 '+x.day+' 天 · '+esc(memTagNames[x.tag]||x.tag)+(x.flipped?' · 已提起':'')+'</small><p>'+esc(x.text)+'</p></div>').join('')+'</details>'}

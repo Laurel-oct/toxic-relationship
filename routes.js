@@ -129,6 +129,7 @@ function stamp32(s,k,o,delta){
  r.last=g.t;r.moves++;r.lastEffect=/伤害\+|信任-/.test(o.fx)?'hurt':'warm'
  if(r.lastEffect==='hurt'&&o.action!=='break')r.wounds++
  a.history.push({i:s.i,title:s.title,day:today(),say:o.say,out:o.out,delta})
+ if(typeof tagMemory==='function')tagMemory(s.i,r.lastEffect==='hurt'?'hurt':'scene','「'+s.title+'」那次，'+(r.lastEffect==='hurt'?'你们把话说得很重':'你们一起经历了那件事'),r.lastEffect==='hurt'?2:1)
  a.history=a.history.slice(-100)
  if(o.action==='break')breakup32(s.i)
  if(o.action==='date'||o.action==='back')pair32(s.i)
@@ -219,7 +220,7 @@ function peopleView(i=0){
  pop('人物档案',top+'<div class="self32">'+portrait+'</div>'+stats+'<p>'+esc(current32(j))+(r.wounds?' · 旧伤 '+r.wounds+' 次':'')+(bondMood(j)?' · '+bondMood(j):'')+' · '+degrees29[life().edu[i]]+' · 喜欢'+esc(dishes25[taste(j)])+'</p>'+cityButton(male?'关系选择 · '+current32(j):'查看竞争与合作','relation32('+j+')')+riverProfile(j)+memories32(j),score37.person(j),true)
 }
 function memories32(i){
- return g.arc.history.filter(x=>x.i===i).reverse().slice(0,12).map(x=>'<details><summary>第 '+x.day+' 天 · '+esc(x.title)+'</summary><p>'+esc(x.say+'\n'+x.out)+'</p>'+amounts32(x.delta)+'</details>').join('')
+ return g.arc.history.filter(x=>x.i===i).reverse().slice(0,12).map(x=>'<details><summary>第 '+x.day+' 天 · '+esc(x.title)+'</summary><p>'+esc(x.say+'\n'+x.out)+'</p>'+amounts32(x.delta)+'</details>').join('')+(typeof memListHtml==='function'?memListHtml(i):'')
 }
 function network32(){
  let a=g.arc
