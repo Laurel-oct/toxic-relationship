@@ -36,15 +36,15 @@ function homeMoment(i,who){
  css.textContent=`
  #modal:has(.apt41){width:min(98vw,1040px);max-width:100vw;padding:12px;background:#151419;color:#f3ebe4}
  .apt41 .view41{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background:#201d20}
- .apt41 img{display:block;width:100%;height:auto;pointer-events:none}
+ .apt41 img{display:block;width:100%;aspect-ratio:1672/941;height:auto;pointer-events:none}
  #modal .apt41 .view41 button{position:absolute;display:grid;place-items:center;padding:0;margin:0;min-width:0;min-height:0;background:transparent;border:0;box-shadow:none;transform:none;touch-action:manipulation}
  .view41 span{opacity:0;pointer-events:none;white-space:nowrap;font:12px/1.5 sans-serif;color:#fff5ea;background:#171419ed;padding:3px 5px;border:1px solid #efd5b463;border-radius:7px;transition:opacity .16s}
  .view41.show41 span,.view41 button:focus-visible span{opacity:1}
  @media(hover:hover){.view41 button:hover span{opacity:1}}
- .apt41 .tabs41{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:6px 0}
- #modal .apt41 .tabs41 button,#modal .apt41 footer button{background:none;color:#d1c6c2;font-size:14px;letter-spacing:0;padding:9px 0;margin:0;border:0;border-radius:6px;min-width:0;box-shadow:none}
+ .apt41 .tabs41{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:6px 0}
+ #modal .apt41 .tabs41 button,#modal .apt41 .tools41 button{background:none;color:#d1c6c2;font-size:14px;letter-spacing:0;padding:9px 0;margin:0;border:0;border-radius:6px;min-width:0;min-height:44px;touch-action:manipulation;box-shadow:none}
  #modal .apt41 button[aria-pressed=true]{background:#493b39;color:#ffe2bd}
- .apt41 footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .apt41 .tools41{display:flex;position:static;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
  .apt41 output{display:block;font:13px/1.6 sans-serif;color:#dfcbb6}
  @media(max-width:520px){#modal:has(.apt41){padding:7px}.view41 span{font-size:10px;padding:3px 2px}}
  `
@@ -73,7 +73,7 @@ function homeMoment(i,who){
  }).join('')
  pop('家　·　'+names[i],`<section class="apt41"><div class="view41 ${hints?'show41':''}"><img alt="${names[i]}" src="apartment-2-5d-prototype/${i}.webp">${spots}</div>
  <div class="tabs41">${names.map((s,j)=>`<button data-room="${j}" aria-pressed="${i===j}">${s}</button>`).join('')}</div>
- <footer><small>行动点　${g.ap} / 5</small><button id="hint41" aria-pressed="${hints}">${hints?'隐藏提示':'显示提示'}</button><button id="manage41">住宅与车库</button><button onclick="cityMap()">出门</button></footer>
+ <div class="tools41"><small>行动点　${g.ap} / 5</small><button id="hint41" aria-pressed="${hints}">${hints?'隐藏提示':'显示提示'}</button><button id="manage41">住宅与车库</button><button onclick="cityMap()">出门</button></div>
  <output aria-live="polite">轻点画面中的物品。日常活动 1 点，晚安问候和打开功能 0 点。</output></section>`)
  const el=document.querySelector('.apt41')
  if(!el)return
