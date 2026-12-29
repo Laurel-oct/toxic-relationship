@@ -640,3 +640,71 @@ function chainHtml(i){let c=g.arc?.chains;if(!c?.per)return''
  let rows=chainDefs.filter(d=>c.per[d.id]?.i===i).map(d=>{let st=c.per[d.id]
   return '<div class="note"><small>连续事件 · '+d.title+'</small><p>'+(st.done?'已走完（'+({warm:'说开了',mixed:'告一段落',cold:'凉了下去'}[st.ending]||'告一段落')+'）':'进行中 · 第 '+(st.stage+1)+' / '+d.stages.length+' 段')+'</p></div>'})
  return rows.length?'<details><summary>连续事件 · '+rows.length+'</summary>'+rows.join('')+'</details>':''}
+
+// 后日谈生活延续：不写新主线，结局后日子照常过，系统继续产生故事。
+// 每7天一个节点私信（在一起之后/分开之后的日常）；关系变化可重新判定点亮新结局。
+const afterNodePools={
+ partner:[
+  ['后日谈第{d}天。冰箱上多了一张便签，是{n}的字：「牛奶过期了，我扔了。新的在第二层。」落款画了个歪歪扭扭的太阳。','「太阳画得不错。下次画我。」','「你什么时候学会报备了？」','{n}回：「报备是跟你学的。太阳是自学的。」','{n}回：「从发现你会盯着过期牛奶发呆那天起。」'],
+  ['{n}把两把钥匙放在桌上，一把新的，一把旧的。「旧的我留着。新的……你想给谁就给谁。」他说完自己先笑了。','把新钥匙推回去：「给你。别弄丢。」','「旧的那把，为什么还留着？」','{n}把钥匙串进自己的环里，动作慢得像在完成什么仪式。','{n}说：「因为那天你开门的时候，我站在门外想了很多。」'],
+  ['吵完架的第二天，{n}照常把你的杯子洗了，放在你惯用的位置。什么都没说，像在等你先开口，又像在说他不会走。','「昨天那句，我收回。」','把他的杯子也洗了，并排放在一起','{n}嗯了一声，耳尖红了。「我也收回我的。」','{n}盯着两只杯子看了很久。「……这样挺好。」'],
+  ['纪念日快到了。{n}假装随口问：「那天你有安排吗？没有的话，我订了个地方。不去也行。」手机屏幕上是订座成功的页面。','「去。几点？我提前下班。」','「你订都订了，还问我？」','{n}立刻把定位发过来，附带一句「别迟到」。','{n}说：「问是尊重。订是……怕你被别人约走。」'],
+  ['{n}半夜醒来，看见你还在改东西，把外套披在你肩上，自己靠着椅背睡着了。呼吸很轻，像怕吵到你。','把外套分他一半，靠着他眯一会儿','「去床上睡，我马上好。」','醒来时天已经亮了，两个人的脖子都僵得不行，他却说睡得很好。','{n}迷迷糊糊地嗯了一声，手还搭在你椅背上没收回去。'],
+  ['朋友问你们现在怎么样。{n}看了你一眼，先答：「就……过日子呗。」语气平常得像在说天气，你却听出了炫耀。','「对，过日子。挺好的。」','「你管这叫过日子？」','{n}在桌下碰了碰你的手。','{n}挑眉：「不然呢？要我当场表白吗？」']],
+ ex:[
+  ['后日谈第{d}天。{n}发来一张照片：你落下的那本书，书签还夹在原来那页。「还要吗？不要我捐了。」','「要。哪天方便，我去拿。」','「捐了吧。书签留着。」','{n}回：「周六。我在楼下等你，不上去。」','{n}回：「书签我留了。书……我再想想。」'],
+  ['在常去的店里碰见{n}。他端着两杯喝的，习惯性地往你这边递，递到一半停住了。「……顺手了。」','接过来：「谢了。坐一会儿？」','「你自己喝吧。我走了。」','你们坐了二十分钟，聊的全是无关紧要的事，临走他说「这样也挺好」。','{n}点点头，把两杯都放在自己面前，目送你出门。'],
+  ['{n}的朋友圈发了张新照片，背景是你们没去成的那个地方。配文只有两个字：「到了。」','点个赞，什么都不说','私信他：「替我多看两眼。」','过了一会儿，他回赞了你三年前的一条动态。','{n}发来三张照片，最后一张是空着的副驾。'],
+  ['深夜收到{n}的消息又撤回了。只剩一行小字：对方撤回了一条消息。你盯着看了很久。','「我看见了。说什么？」','把手机扣过去，睡觉','{n}隔了十分钟回：「没什么。就是想问你睡了没。现在知道了。」','第二天早上，他发来一句「早」，像什么都没发生。']],
+ single:[
+  ['后日谈第{d}天。你一个人把阳台收拾了出来，摆上椅子，泡了茶。城市在脚下亮着，你忽然觉得这样也不错。','拍张照片发动态：「新据点。」','把茶喝完，早点睡','动态下面很快多了几个赞，还有一条评论：「下次带我。」','你睡了个好觉，梦里没有谁在等你回消息。'],
+  ['旧照片洗出来了。那时候的你笑得没心没肺。你把照片收进册子，最新一页空着，留给以后。','在空页上写下今天的日期','合上册子，去给自己买束花','日期写得很工整。往后翻，全是还没发生的故事。','花店老板问送给谁，你说：「我自己。」'],
+  ['有人问起你和他的事。你想了想，说：「都过去了。」说完发现，这次是真的不疼了。','「以后别提了。聊点新的。」','笑笑，换了个话题','对方识趣地聊起最近的新店，你记下了地址。','话题转开的时候，你心里那块地方安安静静的。'],
+  ['日历翻到新的一页。你在上面标了三个想去的地方，第一个就在下周。日子是自己的了。','把行程发给朋友，约她一起','先订票，再想别的','朋友秒回：「终于！我等你这句话等了好久。」','订票成功的短信跳出来，你对着屏幕笑了一下。']]}
+function afterState(){let a=g.arc;if(!a?.after34)return null;let p=a.after34
+ p.lit??=[p.id];p.recent??=[];p.lastNode??=0;p.notice??='';return p}
+function afterDays(){let p=afterState();return p?Math.max(0,g.t-p.turn):0}
+function afterInit(id){let p=afterState();if(p){p.lit=[...new Set([id,...(p.lit||[])])];p.recent??=[];p.lastNode??=0;p.snap=afterSnap()}return p}
+function afterSnap(){let a=g.arc,i=a.partner>=0?a.partner:a.focus,r=a.roles[i],l=town().links[i]
+ return {partner:a.partner,i,trust:Math.floor(r.trust/16),favor:Math.floor(l[0]/20),hurt:g.v[2]>=32?2:g.v[2]>=24?1:0,truth:g.v[3]>=30?2:g.v[3]>=24?1:0}}
+function afterQueueCheck(kind,i){let p=afterState();if(p&&!p.again)p.pendingCheck={kind,i,day:g.t}}
+function afterCandidate(kind,i){let a=g.arc
+ if(a.partner>=0){let j=a.partner;return endingId36(j,0,true,g.v,a.roles[j].need)}
+ if(kind==='break')return 7
+ let j=i??a.focus;return endingId36(j,g.v[2]>=32?2:3,false,g.v,a.roles[j].need)}
+function afterRelight(kind,i){let p=afterState();if(!p||p.again)return null
+ let id=afterCandidate(kind,i);if(id==null||p.lit.includes(id))return null
+ let wasLit=lit36().includes(id);p.lit.push(id)
+ if(typeof collect==='function')collect(g,id,'后日谈')
+ p.noticeDay=g.t;p.notice='后日谈点亮新结局「'+ends[id][0]+'」'+(wasLit?'（图鉴中已有）':'，已记入结局图鉴')
+ cityNote(p.notice,i??g.arc.focus)
+ let d=dynState();if(d)d.list.push({day:g.t,i:i??g.arc.focus,time:'20:00',place:'后日谈',text:'关系走到了新的岔口——「'+ends[id][0]+'」被点亮了',tpl:'after-lit'})
+ return id}
+function genAfter(){let p=afterState();if(!p||!g.t||p.again)return null
+ if(p.notice&&p.noticeDay<g.t)p.notice=''
+ if(p.pendingCheck){let c=p.pendingCheck;delete p.pendingCheck;afterRelight(c.kind,c.i)}
+ let snap=afterSnap()
+ if(p.snap&&JSON.stringify(snap)!==JSON.stringify(p.snap))afterRelight('threshold',snap.i)
+ p.snap=snap
+ let days=afterDays()
+ if(!days||days%7||p.lastNode===g.t)return null
+ p.lastNode=g.t
+ let a=g.arc,i=a.partner>=0?a.partner:a.focus,r=a.roles[i]
+ let cat=a.partner>=0?'partner':r.ex?'ex':'single',pool=afterNodePools[cat]
+ let blocked=new Set(p.recent),idx=pool.findIndex((_,k)=>!blocked.has(cat+k))
+ if(idx<0){p.recent=p.recent.filter(x=>!x.startsWith(cat));idx=0}
+ p.recent.push(cat+idx);p.recent=p.recent.slice(-12)
+ let fill=s=>s.replaceAll('{n}',who32(i)).replaceAll('{d}',days)
+ let node=pool[idx],z=town()
+ let mail={i,day:g.t,line:'【后日谈 · 第 '+days+' 天】'+fill(node[0]),options:[fill(node[1]),fill(node[2])],kind:'afterNode',after:[fill(node[3]),fill(node[4])]}
+ if(z.mail)(z.queue??=[]).push(z.mail);z.mail=mail
+ cityNote('后日谈第 '+days+' 天 · '+fill(node[0]),i)
+ return mail}
+function afterSummary(){let p=afterState();if(!p&&g.end!=null){g.arc.after34={turn:g.t,id:g.end,again:false,lit:[g.end],recent:[],lastNode:0,notice:''};p=afterInit(g.end)}if(!p)return
+ let a=g.arc,mem=(a.mem?.list||[]).slice().sort((x,y)=>y.strong-x.strong||y.day-x.day).slice(0,5)
+ let src=typeof endSrc36==='function'?endSrc36():{}
+ pop('后日谈 · 本局总结','<p>首个结局「'+esc(ends[p.id][0])+'」之后，你又在这里生活了 '+afterDays()+' 天。</p>'+
+ '<h3>关系历程</h3><p>'+(a.partner>=0?'现在与 '+esc(who32(a.partner))+' 交往中（'+esc(current32(a.partner))+'）。':'现在没有交往对象。')+'关注对象 '+esc(who32(a.focus))+' · '+esc(current32(a.focus))+'。</p>'+
+ '<h3>本局点亮的结局</h3>'+p.lit.map(id=>'<div class="line"><b>'+esc(ends[id][0])+'</b><small>　'+esc(src[id]||(id===p.id?'首通':'后日谈'))+'</small></div>').join('')+
+ (mem.length?'<h3>关键记忆</h3>'+mem.map(x=>'<div class="note"><small>第 '+x.day+' 天 · '+esc(who32(x.i))+'</small><p>'+esc(x.text)+'</p></div>').join(''):'')+
+ cityButton('继续后日谈生活','modal.close()')+cityButton('结局图鉴','album()')+cityButton('结束本局，返回标题','home()'),null,true)}

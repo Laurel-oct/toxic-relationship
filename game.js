@@ -263,11 +263,11 @@ const routes=[
  [2,'C · 停在今晚','伤害 ≥ 32。'],[9,'C','伤害 < 32。'],
  [5,'D · 交换真话','真实暴露 ≥ 30 且该角色好感 > 35。'],[4,'D','真实暴露 < 30，或该角色好感 ≤ 35。']
 ]
-function collect(p){
- const i=p.end
+function collect(p,id,source){
+ const i=id??p.end
  try{
  const ids=read('ends')||[]
- if(!ids.includes(i))save('ends',ids.concat(i))
+ if(!ids.includes(i)){save('ends',ids.concat(i));const src=read('endSrc')||{};src[i]=source||'首通';save('endSrc',src)}
  if(!read('memory'+i))save('memory'+i,{me:p.me,him:p.finalName||p.him,l:p.log.at(-1),text:p.coda||ends[i][1]})
  }catch{alert('浏览器空间不足，结局或回忆未能完整保存。')}
 }
