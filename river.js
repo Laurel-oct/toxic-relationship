@@ -1,5 +1,14 @@
 // 日程由档案、天数和时段决定。查看地图和读档不会重掷。
 const slotsAt=['07:30','10:00','13:30','17:30','20:00']
+// 回目三档节奏（14速通/32标准/71沉浸；旧档28/42插值兼容）：
+// 正向好感/暧昧/信任增益按系数放慢，负向变化不放大，避免长档前两周满好感、也避免惩罚翻倍。
+function spanDays(){return g.arc?.span||32}
+function spanPace(span=spanDays()){return span<=14?1:span<=28?.8:span<=32?.75:span<=42?.65:.5}
+function paceScale(n,cur=0){if(n<=0)return n
+ let f=spanPace()*(spanDays()>=32?(cur>=70?.3:cur>=50?.6:1):1) // 高位递减：越接近满格涨得越慢，长档不早早爆表
+ return Math.max(cur>=95?0:1,Math.round(n*f))}
+function paceWin(base){let s=spanDays();return base+(s>=71?2:s>=32?1:0)} // 冷却/窗口：长档更宽
+function paceCool(){let s=spanDays();return s>=71?12:s>=32?9:7} // 告白/分手后冷却
 function slotNow(){return g.done?5:5-g.ap}
 function schedule(i,h=slotNow()){
  if(h>=5)return -1
@@ -140,16 +149,17 @@ function genDynamics(){
   let h=Math.floor(dynSeed(base+2)*5),place=districts[schedule(i,h)][1]
   // 按模板去重：同一人物 5 天内同一模板句不再出现，即使地点不同（旧记录无 tpl 时由文案反推）
   let tplOf=x=>x.tpl||x.text.replace('在'+x.place,'在{p}')
-  let blocked=new Set(d.list.filter(x=>x.i===i&&x.day>=g.t-5&&x.day<g.t).map(tplOf))
+  let win=spanDays()>=71?9:spanDays()>=32?7:5
+  let blocked=new Set(d.list.filter(x=>x.i===i&&x.day>=g.t-win&&x.day<g.t).map(tplOf))
   let order=[cat,...Object.keys(dynPools).filter(c=>c!==cat)],text=null,tpl=null
   for(const c of order){let pool=dynPools[c],start=Math.floor(dynSeed(base+1)*pool.length)
    for(let k=0;k<pool.length;k++){let cand=pool[(start+k)%pool.length];if(!blocked.has(cand)){tpl=cand;text=cand.replace('{p}',place);break}}
    if(text)break}
   if(!text){tpl=dynPools[cat][0];text=tpl.replace('{p}',place)}
-  d.recent[i]=[...blocked,tpl].slice(-5)
+  d.recent[i]=[...blocked,tpl].slice(-9)
   d.list.push({day:g.t,i,time:slotsAt[h],place,text,tpl})
  })
- d.list=d.list.slice(-240)
+ d.list=d.list.slice(-(spanDays()>=71?480:300))
 }
 function dynUnread(){let d=dynState();return d?d.list.filter(x=>x.day>d.seenDay).length:0}
 function cityDynamics(){
@@ -198,10 +208,10 @@ function genBehavior(){
   let r=g.arc.roles[i];if(!r.male||bondRetreat(i))return
   let cool=b.cool[i]||{}
   let fat=emoOf(i).fatigue
-  if(hurt>=(fat>=60?14:18)&&r.trust<=25&&l[0]>=30&&g.t-(cool.cold||-99)>=5)cands.push({i,kind:'cold',sev:hurt+(25-r.trust)})
+  if(hurt>=(fat>=60?14:18)&&r.trust<=25&&l[0]>=30&&g.t-(cool.cold||-99)>=paceWin(5))cands.push({i,kind:'cold',sev:hurt+(25-r.trust)})
   else if(fat>=80)return // 疲惫过高：不再主动联系
-  else if(!isCold(i)&&l[2]>=40&&g.t-(cool.jealous||-99)>=3)cands.push({i,kind:'jealous',sev:l[2]})
-  else if(!isCold(i)&&r.need>=55&&r.trust<45&&g.t-(cool.need||-99)>=3)cands.push({i,kind:'need',sev:r.need})
+  else if(!isCold(i)&&l[2]>=40&&g.t-(cool.jealous||-99)>=paceWin(3))cands.push({i,kind:'jealous',sev:l[2]})
+  else if(!isCold(i)&&r.need>=55&&r.trust<45&&g.t-(cool.need||-99)>=paceWin(3))cands.push({i,kind:'need',sev:r.need})
  })
  cands.sort((x,y)=>y.sev-x.sev)
  let fired=cands.slice(0,2),z=town()
@@ -261,11 +271,11 @@ function bondMood(i){let b=g.arc?.bond;if(!b)return''
  return''}
 function resolveConfess(i,k){ // k:0答应 1再想想 2拒绝；返回[after,fx]
  let b=bondState(),r=g.arc.roles[i]
- if(k===1){if(b.pending)b.pending.stage='think',b.pending.deadline=g.t+3
+ if(k===1){if(b.pending)b.pending.stage='think',b.pending.deadline=g.t+paceWin(3)
   return['「好，我等你三天。」他把手机扣在桌上，又忍不住翻过来看了一眼。「三天后你不说，我就当你说了。」','']}
  if(k===0&&g.arc.partner<0){b.pending=null;pair32(i);tagMemory(i,'confessOk','他告白那天，你答应了他',3);r.trust=Math.min(100,r.trust+4);r.need=Math.min(100,r.need+5)
   return['那边静了两秒，然后是压不住的笑。「你再说一遍？……不用了，我录下来了。」雨声里，他跑起来的脚步声越来越近。',shiftLink(i,4,6,-4)+'　信任 +4　依赖 +5']}
- b.pending=null;b.cool[i]=g.t+7;b.retreat[i]=g.t+3;tagMemory(i,'reject','他告白那天，你没有答应',3);r.need=Math.min(100,r.need+3)
+ b.pending=null;b.cool[i]=g.t+paceCool();b.retreat[i]=g.t+paceWin(3);tagMemory(i,'reject','他告白那天，你没有答应',3);r.need=Math.min(100,r.need+3)
  return[k===0?'「……我知道了。他比我先到。」他笑了一下，把伞往你那边推了推，自己走进了雨里。':'「嗯。」他点头点得很快。「我没事，真的。」转身的时候，他把准备好的那束花留在了长椅上。','依赖 +3']}
 function bondAnswer(i,k){ // 再想想期间在私信页答应/拒绝
  let b=bondState();if(!b?.pending||b.pending.i!==i)return
@@ -286,21 +296,21 @@ function genBond(){
  if(b.cooloff&&g.t>b.cooloff.until){let i=b.cooloff.i;b.cooloff=null
   if(a.partner===i)bondMail(i,'三天到了。我这几天把话想清楚了——你呢？我们还继续吗？',['「继续。这次好好谈。」','「我想清楚了，还是分开吧。」'],'cooloff')}
  // 告白待处理过期收回
- if(b.pending&&g.t>b.pending.deadline){let i=b.pending.i;b.pending=null;b.cool[i]=g.t+7;b.retreat[i]=g.t+3
+ if(b.pending&&g.t>b.pending.deadline){let i=b.pending.i;b.pending=null;b.cool[i]=g.t+paceCool();b.retreat[i]=g.t+paceWin(3)
   bondMail(i,bondPick(withdrawPools,i,'withdraw'),['「对不起，让你等了。」','「……我看见了。」'],'bondnote')}
- if(b.pending&&a.partner>=0&&a.partner!==b.pending.i){b.cool[b.pending.i]=g.t+7;b.pending=null}
+ if(b.pending&&a.partner>=0&&a.partner!==b.pending.i){b.cool[b.pending.i]=g.t+paceCool();b.pending=null}
  // 主动分手：持续→预警→窗口→分手/和好
  if(bondOpt('npcBreakup')&&a.partner>=0){let i=a.partner,r=a.roles[i]
   if(b.crisis&&b.crisis.i!==i)b.crisis=null
   if(b.crisis){let c=b.crisis,recovered=r.trust>=35||r.trust>=c.baseTrust+10||hurt<12
    if(recovered){b.crisis=null;b.streak=0;r.trust=Math.min(100,r.trust+3)
     tagMemory(i,'heal','差点分手那次，你们和好了',3);bondMail(i,bondPick(healPools,i,'heal'),['「这次我不松手。」','「以后有话直说。」'],'bondnote')}
-   else if(g.t>c.deadline){b.crisis=null;b.streak=0;breakup32(i);b.cool[i]=g.t+7;b.retreat[i]=g.t+3
+   else if(g.t>c.deadline){b.crisis=null;b.streak=0;breakup32(i);b.cool[i]=g.t+paceCool();b.retreat[i]=g.t+paceWin(3)
     tagMemory(i,'breakup','你们分手那天，他把东西放在了门卫室',3);bondMail(i,bondPick(breakupPools,i,'breakup'),['「好，我尊重你。」','「我们真的没可能了吗？」'],'breakup')
     let l=town().links[i];l[0]=Math.max(0,l[0]-5);if(i)g.people[i-1][0]=l[0];else g.h=l[0]}}
   else if(hurt>=18&&r.trust<=25){b.streak++
-   let needDays=(emoOf(i).fatigue>=70||emoOf(i).commit<25)?2:3
-   if(b.streak>=needDays){let win=(a.span===14?1:2)+(emoOf(i).commit>=70?1:0);b.crisis={i,warnDay:g.t,deadline:g.t+win,baseTrust:r.trust}
+   let needDays=(spanDays()>=71?4:3)-((emoOf(i).fatigue>=70||emoOf(i).commit<25)?1:0)
+   if(b.streak>=needDays){let win=(a.span<=14?1:a.span>=71?3:2)+(emoOf(i).commit>=70?1:0);b.crisis={i,warnDay:g.t,deadline:g.t+win,baseTrust:r.trust}
     let beh=behState();if(beh)beh.cold[i]=g.t+1
     bondMail(i,bondPick(warnPools,i,'warn'),['「我们谈谈。今晚我去找你。」','「你先冷静一下，我不打扰你。」'],'warn')}}
   else b.streak=0}
@@ -313,7 +323,7 @@ function genBond(){
    if(l[0]>=need&&(r.trust>=35||r.need>=45)&&hurt<18)cands.push({i,score:l[0]+(l[2]>=40&&r.style===attach[2]?5:0)})})
   cands.sort((x,y)=>y.score-x.score)
   if(cands.length){let i=cands[0].i,r=a.roles[i],line=bondPick(confessPools[r.style]||confessPools[attach[2]],i,'confess')
-   b.pending={i,day:g.t,deadline:g.t+3,stage:'ask',line}
+   b.pending={i,day:g.t,deadline:g.t+paceWin(3),stage:'ask',line}
    bondMail(i,line,['「好，我们在一起吧。」','「让我想想，三天后给你答复。」','「对不起，我现在不能答应你。」'],'confess')}}
 }
 // 主控提出分手时的挽留：按性格/行动取向分强度，好感低或伤害极高时挽留弱。
@@ -336,7 +346,7 @@ function plead32(i,k){
  let a=g.arc,r=a.roles[i],kind=pleadKind(i)
  if(k==null)return pop(esc(who32(i))+' · 挽留','<p>'+esc(bondPick(pleadPools[kind],i,'plead'))+'</p><small>决定权在你。坚持、被挽回，或者先冷静几天。</small>'+cityButton('「我决定了。分手吧。」坚持分手','plead32('+i+',0)')+cityButton('「……好，我不走了。」被挽回','plead32('+i+',1)')+cityButton('「我们先冷静三天。」冷静期','plead32('+i+',2)'),score37.person(i))
  r.decision=g.t;let b=bondState(),msg,fx=''
- if(k===0){breakup32(i);b.cool[i]=g.t+7;tagMemory(i,'pleadFail','你提分手时，他挽留过，你还是走了',3)
+ if(k===0){breakup32(i);b.cool[i]=g.t+paceCool();tagMemory(i,'pleadFail','你提分手时，他挽留过，你还是走了',3)
   if(kind==='avoid'||kind==='strong')b.aftermath={i,day:g.t+1,kind:kind==='avoid'?'avoid':'strong'}
   fx=shiftLink(i,-6,0,2);r.trust=Math.max(0,r.trust-5);r.need=Math.min(100,r.need+3)
   msg=kind==='weak'?'他替你拉开门。你走出楼道，楼上的灯一盏一盏亮起来，始终没人关。':kind==='avoid'?'他站在门边目送你。电梯门合上之前，他一直没有动。':'门在身后合上。他的消息一条接一条亮起来，你一条都没有点开。'}
@@ -449,14 +459,14 @@ function genWeb(){
   p.v=Math.max(-100,Math.min(100,p.v+dv))
   // 暧昧演化：亲近为正且同框才缓慢涨，硬封顶；敌对则消退。永不进入恋爱。
   let cap=webCap(i,j)
-  if(p.v>10&&together&&dynSeed(base+1)<(cap===25?.18:.4))p.amb=Math.min(cap,p.amb+2)
+  if(p.v>10&&together&&dynSeed(base+1)<(cap===25?.18:.4))p.amb=Math.min(cap,p.amb+(spanDays()>=71?1:2))
   else if(p.v<0)p.amb=Math.max(0,p.amb-2)
   p.amb=Math.min(p.amb,cap)
   if(Math.abs(p.v)>=38||p.amb>=38)notable.push({i,j,p,together})
  }))
  // 同框播报：至多每 2 天一条，进城市动态；暧昧联动醋意（克制）
  let note=null
- if(notable.length&&g.t>=2&&g.t-w.lastNote>=2){
+ if(notable.length&&g.t>=2&&g.t-w.lastNote>=(spanDays()>=71?3:2)){
   notable.sort((x,y)=>(Math.abs(y.p.v)+y.p.amb)-(Math.abs(x.p.v)+x.p.amb))
   let {i,j,p}=notable[0],kind=p.amb>=38?'amb':p.v>=48?'ally':p.v>=20?'close':p.v<=-20?'hostile':'distant'
   let pool=webPools[kind],base=(a.seed||7)*827+g.t*61+i*43+j*97
@@ -509,8 +519,8 @@ function emoHintHtml(){let e=emoState();if(!e)return''
 function genEmo(){let e=emoState();if(!e||!g.t||e.lastDay>=g.t)return
  e.lastDay=g.t
  g.arc.roles.forEach((r,i)=>{let p=e.per[i];if(!p)return
-  p.fatigue=Math.max(0,p.fatigue-2) // 自然缓慢恢复
-  if(g.arc.partner===i&&r.trust>=35)p.commit=Math.min(100,p.commit+1) // 交往中稳步积累承诺
+  p.fatigue=Math.max(0,p.fatigue-(spanDays()>=71?1:2)) // 自然缓慢恢复，长档恢复更慢
+  if(g.arc.partner===i&&r.trust>=35&&(spanDays()<71||g.t%2===0))p.commit=Math.min(100,p.commit+1) // 交往中稳步积累承诺
  })}
 
 // 连续事件链（第二阶段）：状态机推进的跨天事件，先验证 2 条，框架可扩展（加定义即可）。
@@ -553,7 +563,7 @@ const chainDefs=[
 ]
 function chainState(){let a=g.arc;if(!a)return null;a.chains??={lastDay:0,per:{}};a.chains.per??={};return a.chains}
 function chainRunDay(){return typeof run32==='function'&&g.arc?run32():g.t}
-function chainGap(){return g.arc?.span===14?1:2} // 14天压缩间隔，28天正常节奏
+function chainGap(){let s=spanDays();return s<=14?1:s<=32?2:s<=42?3:4} // 间隔按档位：14:1天 32:2天 71:4天
 function chainTarget(id){let a=g.arc,links=town().links
  let men=links.map((l,i)=>i).filter(i=>a.roles[i].male&&!bondRetreat(i))
  if(!men.length)return -1
@@ -582,10 +592,10 @@ function resolveChain(mail,k){let c=chainState(),def=chainDefs.find(d=>d.id===ma
  let late=g.t-st.pendingDay>=3
  st.flags.push(opt.flag);st.pendingDay=0
  let r=g.arc.roles[st.i]
- if(opt.trust)r.trust=Math.max(0,Math.min(100,r.trust+opt.trust))
+ if(opt.trust)r.trust=Math.max(0,Math.min(100,r.trust+paceScale(opt.trust)))
  if(opt.need)r.need=Math.max(0,Math.min(100,r.need+opt.need))
  if(opt.hurt&&g.v)g.v[2]=Math.max(0,Math.min(100,g.v[2]+opt.hurt))
- let fx=shiftLink(st.i,opt.fx[0],opt.fx[1],opt.fx[2])+(opt.trust?'　信任 '+(opt.trust>0?'+':'')+opt.trust:'')
+ let fx=shiftLink(st.i,opt.fx[0],opt.fx[1],opt.fx[2])+(opt.trust?'　信任 '+(opt.trust>0?'+':'')+paceScale(opt.trust):'')
  tagMemory(st.i,late&&opt.tag==='scene'?'cold':opt.tag,opt.tagText,2)
  let after=opt.after+(late?'\n（他等了几天才等到这句回复，语气里多了一点凉。）':'')
  if(st.stage>=def.stages.length-1)after+='\n'+chainFinish(def,st,false)
@@ -597,7 +607,7 @@ function genChains(){
  let day=chainRunDay(),span=g.arc.span||28
  // 冷处理自动推进：阶段私信 4 天不回，按冷处理走向走，不卡死、不堆叠新私信
  for(const def of chainDefs){let st=c.per[def.id]
-  if(st&&!st.done&&st.pendingDay&&g.t-st.pendingDay>=4){
+  if(st&&!st.done&&st.pendingDay&&g.t-st.pendingDay>=paceWin(4)){
    let z=town(),all=messages().filter(m=>!(m.kind==='chain'&&m.i===st.i))
    z.mail=all.shift();z.queue=all
    st.flags.push('cold');st.pendingDay=0;st.cold=(st.cold||0)+1
@@ -611,11 +621,17 @@ function genChains(){
  // 已开始的链优先推进下一阶段
  for(const def of chainDefs){let st=c.per[def.id]
   if(st&&!st.done&&!st.pendingDay&&g.t>=(st.nextDay||0))return chainSend(def,st)}
- // 开新链：十一秒第3天起、雨夜借伞第5天起（或十一秒走完后）；太晚不开新链保证能走完
- let starts={eleven:3,umbrella:c.per.eleven?.done?Math.min(5,day):5}
+ // 长档后段第二轮：两条链走完且过半程后，可再跑一轮（走向由新选择决定），避免后40天无主动事件
+ if(span>=32&&day>=Math.floor(span*.55))for(const def of chainDefs){let st=c.per[def.id]
+  if(st?.done&&!st.round2&&day<=span-(def.stages.length-1)*chainGap()-1){let i=chainTarget(def.id);if(i<0)continue
+   Object.assign(st,{stage:0,i,flags:[],pendingDay:0,done:false,round2:true,nextDay:g.t})
+   return chainSend(def,st)}}
+ // 开新链：起始日按档位后移；太晚不开新链保证能走完
+ let startBase=span>=71?[8,16]:span>=32?[5,9]:[3,5]
+ let starts={eleven:startBase[0],umbrella:c.per.eleven?.done?Math.min(startBase[1],day):startBase[1]}
  for(const def of chainDefs){if(c.per[def.id])continue
   if(day<starts[def.id])continue
-  if(day>span-def.stages.length-1&&!g.arc.after34)continue
+  if(day>span-(def.stages.length-1)*chainGap()-1&&!g.arc.after34)continue
   let i=chainTarget(def.id);if(i<0)continue
   c.per[def.id]={stage:0,i,flags:[],startedDay:g.t,nextDay:g.t,pendingDay:0,done:false}
   return chainSend(def,c.per[def.id])}

@@ -129,6 +129,7 @@ const replyOptions=[
 ['「我想听完整版。」','「下次我给你和声。」']]
 function shiftLink(i,f,a,j){
  if(g.arc&&!g.arc.roles[i].male)a=0
+ if(typeof paceScale==='function'){let cur=town().links[i];f=paceScale(f,cur[0]);a=paceScale(a,cur[1])} // 回目档位节奏：长档正向增益放慢，负向不变
  if(f>0&&typeof emoOf==='function'&&emoOf(i).fatigue>=60)f=Math.ceil(f/2) // 疲惫高时好感增益打折
  let l=town().links[i],before=l.slice()
  l[0]=limit100(l[0]+Math.max(-8,f));l[1]=limit100(l[1]+a);l[2]=limit100(l[2]+Math.min(5,j))

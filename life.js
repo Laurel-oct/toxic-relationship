@@ -273,10 +273,14 @@ function encore32(d,i,m){
 function walletPanel34(){
  const l=life(),cash=balance(),reserve=l.deposit34||0,need=(l.flat?0:realty[1][1])+(l.car?0:motors[1][1]),gap=cash-need
  const transfer=(n,txt)=>cityButton(txt+' '+money(Math.abs(n)),'deposit34('+n+')',g.end!=null||!n||(n>0?n>cash:-n>reserve))
- return '<div class="row"><b>存款 '+money(reserve)+'</b><span>现金与存款合计 '+money(cash+reserve)+'</span></div><small>购物仅使用钱包余额。</small><div class="bank34">'+transfer(5000,'存入')+transfer(10000,'存入')+transfer(-5000,'取出')+transfer(-reserve,'全部取出')+'</div>'+
+ return '<div class="row"><b>存款 '+money(reserve)+'</b><span>现金与存款合计 '+money(cash+reserve)+'</span></div><small>购物仅使用钱包余额。存款每日计息并滚入存款（14回合0.10%/天、32回合0.15%/天、71回合0.20%/天），长档存钱更划算。</small><div class="bank34">'+transfer(5000,'存入')+transfer(10000,'存入')+transfer(-5000,'取出')+transfer(-reserve,'全部取出')+'</div>'+
  (need?'<p>购齐入门房车还需 '+money(need)+'。'+(gap>=0?'买完钱包可剩 '+money(gap):'钱包还差 '+money(-gap))+'。</p>':'<p>已拥有住房和车辆。</p>')+
  '<div class="bank34">'+cityButton('房产','market(\'flat\')')+cityButton('车辆','market(\'car\')')+'</div>'+bonusPanel34()
 }
+function depositInterest34(){let l=life(),reserve=l.deposit34||0;if(reserve<=0||l.interestDay===g.t)return 0
+ l.interestDay=g.t;let span=g.arc?.span||32,rate=span>=71?.002:span>=32?.0015:.001
+ let amount=Math.floor(reserve*rate);if(amount<10)return 0
+ l.deposit34=reserve+amount;l.ledger.unshift({day:today(),amount,label:'存款利息'});l.ledger=l.ledger.slice(0,150);return amount}
 function deposit34(amount){
  const l=life(),current=l.deposit34||0
  if(g.end!=null||town().pending||!Number.isSafeInteger(amount)||!amount||(amount>0?balance()<amount:current< -amount))return

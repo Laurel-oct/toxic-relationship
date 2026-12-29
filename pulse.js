@@ -139,7 +139,7 @@ function onDay(){
  if(l.last>=g.t)return
  if(v.notice.startsWith('已出院')||v.hired===today()-1)v.notice=''
  if(l.last&&v.discharge!==today()-1)adjust25(22,6,-6)
- l.last=g.t;l.attend=false;payday()
+ l.last=g.t;l.attend=false;payday();if(typeof depositInterest34==='function')depositInterest34()
  if(v.apply&&v.apply.day<=today())v.notice='面试时间已到，请打开手机「招聘」参加面试。'
 }
 function careerStatus(){
