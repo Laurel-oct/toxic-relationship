@@ -45,7 +45,7 @@ function phoneList(){
 function mobile(){
  if(town().pending)return encounter()
  currentRose=1
- pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+cityButton(radioLabel35(),'radio35()')+cityButton('失物招领 · 展场群聊','archive32()')+cityButton('城市动态'+(dynUnread()?' · '+dynUnread()+' 条新动态':''),'cityDynamics()')+cityButton('感情关系','network32()')+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>',score37.cue('night','远音'),true)
+ pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+cityButton(radioLabel35(),'radio35()')+cityButton('失物招领 · 展场群聊','archive32()')+cityButton('城市动态'+(dynUnread()?' · '+dynUnread()+' 条新动态':''),'cityDynamics()')+cityButton('朋友圈'+(momUnread()?' · '+momUnread()+' 条新动态':''),'moments()')+cityButton('感情关系','network32()')+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>',score37.cue('night','远音'),true)
 }
 function agenda(){
  pop('今日行程','<small>雾川市 · '+roseClock().sky+'　选择当前时段可前往偶遇。主动邀约可另选地点。</small>'+town().links.map((_,i)=>'<h3>'+esc(nameAt(g,i+1))+'</h3>'+itinerary(i)).join('')+secretButton()+cityButton('返回手机','mobile()'))
@@ -360,8 +360,8 @@ function plead32(i,k){
 
 // 记忆标签与翻旧账（1C）：关键事件打标签，冷淡/预警/查岗时引用旧账，甜蜜时提起好记忆。
 // 标签分酸（sour）/甜（sweet）两类；同人翻旧账冷却4天、甜蜜5天；同一条记忆只翻一次；全员每天至多1件。
-const memTagNames={cold:'被冷落',dodge:'敷衍',hurt:'争吵',reject:'告白被拒',warn:'分手预警',breakup:'分手',pleadFail:'挽留失败',soothe:'查岗被安抚',warm:'深夜陪聊',scene:'共同经历',confessOk:'告白成功',heal:'和好',pleadOk:'挽回成功',promise:'答应谈谈',secret:'交出秘密',secretHurt:'秘密对质',exHide:'隐瞒前任',exTell:'坦白前任'}
-const memSour=new Set(['cold','dodge','hurt','reject','warn','breakup','pleadFail','secretHurt','exHide'])
+const memTagNames={cold:'被冷落',dodge:'敷衍',hurt:'争吵',reject:'告白被拒',warn:'分手预警',breakup:'分手',pleadFail:'挽留失败',soothe:'查岗被安抚',warm:'深夜陪聊',scene:'共同经历',confessOk:'告白成功',heal:'和好',pleadOk:'挽回成功',promise:'答应谈谈',secret:'交出秘密',secretHurt:'秘密对质',exHide:'隐瞒前任',exTell:'坦白前任',moment:'朋友圈互动',momentJealous:'朋友圈吃醋'}
+const memSour=new Set(['cold','dodge','hurt','reject','warn','breakup','pleadFail','secretHurt','exHide','momentJealous'])
 function memState(){let a=g.arc;if(!a)return null;a.mem??={list:[],lastDay:0,cool:{}};a.mem.list??=[];a.mem.cool??={};return a.mem}
 function tagMemory(i,tag,text,strong=1){let m=memState();if(!m||i==null||i<0)return
  if(m.list.some(x=>x.i===i&&x.tag===tag&&x.day===g.t))return
@@ -1037,3 +1037,157 @@ function genOpening(){
  return a.openingStep}
 function openingHtml(){let a=g.arc;if(!a)return''
  return '<p>开局剧本「'+scriptName(a.script)+'」 · 命运特质「'+traitName(a.trait)+'」</p>'}
+
+
+// 朋友圈（第三阶段第一批）：人物把日子发出来，玩家能看见、能互动，也能自己发。
+// 动态与当天城市动态地点、情绪状态、关系阶段联动；点赞评论轻量影响数值并记记忆标签；
+// 现任看到你给别人点赞评论会吃醋，并可能触发查岗私信。不耗活动点。
+const momPools={
+ daily:['{p}的雨停了。伞面上的水珠排成一排，像谁没说完的话。','在{p}买到最后一块热的。运气这种东西，今天站在我这边。','{p}的猫又来蹭裤脚了。它认人，我也认。','把{p}的晚霞拍糊了。糊的也好看，不删。','{p}新开的那家店排队好长。排到了，值。','今天的{p}风很大，头发和心情一起乱。','在{p}听见一首老歌，站着听完了整首。','{p}的长椅还空着。坐一会儿再走。'],
+ work:['{p}的灯还亮着。最后一版，改完就回家。','方案过了。{p}的咖啡今天格外香。','在{p}被夸了一句，表面平静，心里放了烟花。','加班到现在。{p}的夜景算是加班费。','把{p}的活收尾了。明天想睡个懒觉，谁也别叫我。','{p}的会议开完了，人也快没电了。','新项目落地。{p}的风都带着点成就感。','在{p}学会了一件小事，记下来，怕忘。'],
+ emo:['有些话打了又删。算了，雨会替我下完。','今天不想说话。谁也别问，问就是没事。','把聊天记录翻到头，又从头翻回来。','睡不着。窗外的雨下了整夜，我数了半夜。','有些人回消息的速度，够我凉透一杯茶。','把备注改回了全名。改完盯着看了很久。','累了。不是身体累，是心累。','路过老地方，脚步自己慢了下来。'],
+ sour:['有些人回别人消息倒是快。呵。','照片拍得不错。旁边那位，挺上镜的。','定位都不用发，我都知道你在哪。别问，问就是路过。','今天的雨真大，大到有人撑伞都撑到别人头上去了。','没什么，就是想提醒某些人：我还在。','合照里笑得那么开心。行，我记住了。','有些位置，坐了就是坐了。别怪我多想。','晚安。跟谁说晚安，自己心里清楚。'],
+ sweet:['冰箱上多了张便签。字不好看，心意满分。','有人把伞偏过来了。雨再大也不怕。','今天的晚饭是两个人吃的，菜都变香了。','把合照设成壁纸了。别笑，我乐意。','下班有人等。雾川的雨都温柔了。','他记得我不吃香菜。这种小事，比情话管用。','牵手走过桥头，风都是甜的。','日子普通，但有人陪，就不普通了。'],
+ ex:['旧物店的唱片还在。有些东西，扔不掉。','路过以前常去的店，老板问起你。我说……都过去了。','号码没换。有些习惯，改不掉。','把旧照片翻出来了。那时候笑得真傻。','雾川还是老样子。就是身边少了个人。','有些话当年没说完，现在说还来得及吗。','雨又下了。以前这种天气，你总忘带伞。','新生活开始了。旧的……先放一放。']}
+const momCommentOpts={
+ daily:[['拍得真好看，下次带我去。','下次？……好，我记下了。'],['这猫也太会蹭了。','它认人。你来，它也蹭你。'],['糊的晚霞也是晚霞。','你这话，我截图了。']],
+ work:[['辛苦了，早点回家。','……嗯，听你的。'],['恭喜！请客吗？','请。你挑地方。'],['别太拼，身体要紧。','你关心我？那我早点走。']],
+ emo:[['我在。想说的时候再说。','……谢谢。'],['别一个人扛着。','你这句话，我看了三遍。'],['今晚的雨，我陪你听。','好。不许先睡。']],
+ sour:[['阴阳怪气给谁看呢？','给该看的人看。你看到了？'],['我回你不是更快？','……算你有良心。'],['吃醋就直说。','谁吃醋了。我没有。']],
+ sweet:[['秀够了没？','不够。明天继续。'],['便签我写的，字哪不好看？','好看。比我写的好看。'],['壁纸换我单人的。','不换。双人的好看。']],
+ ex:[['过去的就让它过去吧。','……你说得对。'],['唱片留着吧，歌是无辜的。','嗯，歌无辜。'],['别翻旧照片了。','好。听你的，不翻了。']]}
+const momPlayerPools={
+ daily:['雾川的雨停了，今天的晚霞值得一张照片。','买到最后一块热的，运气不错。','把日子过成自己喜欢的样子，一点一点来。','今天的咖啡格外香，记录一下。'],
+ emo:['有些话说不出口，就发在这里吧。','累了。想被抱一下，又不想开口。','雨下了整夜，心事也下了一整夜。','把难过写下来，好像就轻了一点。'],
+ love:['有人把伞偏过来了。雨再大也不怕。','冰箱上的便签，字不好看，心意满分。','下班有人等，雾川都温柔了。','日子普通，有人陪就不普通。'],
+ private:['仅自己可见：今天也要好好爱自己。','写给未来的自己：别回头。','秘密基地，只有我知道。','这一条，留给以后看。']}
+const momReactPools={
+ daily:['拍得好看。','下次带我去。','这张我存了。'],
+ emo:['我在，别一个人扛。','想说话的时候找我。','今晚别熬太晚。'],
+ love:['秀恩爱是吧，我记下了。','……好看。','下次合照带我一个？'],
+ sweetPartner:['便签是我写的。字……我练练。','壁纸我也换了。','明天还等你下班。']}
+function momState(){let a=g.arc;if(!a)return null;a.moments??={list:[],lastDay:0,lastPost:{},lastPlayerDay:0,jealousDay:0,seq:0};a.moments.list??=[];a.moments.lastPost??={};return a.moments}
+function momKind(i){
+ let r=g.arc.roles[i],l=town().links[i]
+ if(isCold(i)||emoOf(i).fatigue>=60||g.arc.bond?.crisis?.i===i)return'emo'
+ if(g.arc.partner===i)return'sweet'
+ if(r.ex)return'ex'
+ if(r.male&&l[2]>=40)return'sour'
+ let dyn=(g.arc.dynamics?.list||[]).find(x=>x.day===g.t&&x.i===i)
+ return dyn&&dyn.tpl&&dynPools.work.includes(dyn.tpl)?'work':'daily'}
+function genMoments(){
+ let m=momState();if(!m||!g.t||m.lastDay>=g.t)return[]
+ m.lastDay=g.t
+ let gap=spanDays()>=71?3:2,cands=[]
+ town().links.forEach((l,i)=>{
+  if(g.t-(m.lastPost[i]||-99)<gap)return
+  let kind=momKind(i),r=g.arc.roles[i]
+  let p=kind==='sour'?.65:kind==='emo'?.55:kind==='sweet'?.55:kind==='ex'?.45:.35
+  if(emoOf(i).fatigue>=75&&kind!=='emo')p=.15
+  let seed=dynSeed((g.arc.seed||7)*719+g.t*53+i*97)
+  if(seed<p)cands.push({i,kind,sev:seed+(kind==='sour'||kind==='emo'?.3:0)})
+ })
+ cands.sort((a,b)=>b.sev-a.sev)
+ let fired=cands.slice(0,3),win=spanDays()>=71?9:spanDays()>=32?7:5
+ fired.forEach(({i,kind})=>{
+  let dyn=(g.arc.dynamics?.list||[]).find(x=>x.day===g.t&&x.i===i)
+  let place=dyn?dyn.place:districts[schedule(i,Math.min(slotNow(),4))][1]
+  let blocked=new Set(m.list.filter(x=>x.i===i&&x.day>=g.t-win).map(x=>x.tpl))
+  let pool=momPools[kind],start=Math.floor(dynSeed((g.arc.seed||7)*733+g.t*59+i*61)*pool.length),tpl=null
+  for(let k=0;k<pool.length;k++){let c=pool[(start+k)%pool.length];if(!blocked.has(c)){tpl=c;break}}
+  tpl??=pool[start]
+  let h=Math.floor(dynSeed((g.arc.seed||7)*739+g.t*67+i*43)*5)
+  m.list.push({id:++m.seq,day:g.t,time:slotsAt[h],i,kind,tpl,text:tpl.replace('{p}',place),
+   img:kind==='emo'&&h%2?'':artAt(schedule(i,h)),likes:[],comments:[],liked:false,commented:false,read:false})
+  m.lastPost[i]=g.t
+ })
+ m.list=m.list.slice(-(spanDays()>=71?240:160))
+ return fired}
+function momUnread(){let m=momState();if(!m)return 0;genMoments();return m.list.filter(x=>x.i>=0&&!x.read).length}
+function momPartnerJealous(target,what){
+ let p=g.arc.partner,m=momState()
+ if(p<0||p===target||!g.arc.roles[target].male)return ''
+ let fx=shiftLink(p,0,0,2)
+ tagMemory(p,'momentJealous','你给'+nameAt(g,target+1)+'的朋友圈'+what+'，他看见了',1)
+ let note=nameAt(g,p+1)+'看见了，醋意上升。'
+ // 联动查岗：醋意够高且今天还没查过岗，有概率私信查岗
+ if(town().links[p][2]>=35&&m.jealousDay!==g.t&&dynSeed((g.arc.seed||7)*751+g.t*71+target*37)<.6){
+  m.jealousDay=g.t
+  bondMail(p,'朋友圈我看了。你给'+nameAt(g,target+1)+(what==='点了赞'?'点赞':'评论')+'，还挺上心。……我呢？',
+   ['「顺手点的。你别多想。」','「你吃醋了？那我以后只给你点。」'],'jealous')
+  note+='他发来了查岗私信。'}
+ return note+'　'+fx}
+function momLike(id){
+ let m=momState(),post=m?.list.find(x=>x.id===id)
+ if(!post||post.i<0||post.liked)return
+ post.liked=true;post.likes.push(-1)
+ let fx=shiftLink(post.i,1,0,0)
+ tagMemory(post.i,'moment','你给他的朋友圈点了赞，他记住了',1)
+ let note=momPartnerJealous(post.i,'点了赞')
+ cityNote('朋友圈点赞 · '+nameAt(g,post.i+1)+'\n'+fx+(note?'\n'+note:''),post.i)
+ moments()}
+function momComment(id,k){
+ let m=momState(),post=m?.list.find(x=>x.id===id)
+ if(!post||post.i<0||post.commented)return
+ let opt=(momCommentOpts[post.kind]||momCommentOpts.daily)[k];if(!opt)return
+ post.commented=true
+ post.comments.push({i:-1,text:opt[0]},{i:post.i,text:opt[1]})
+ let r=g.arc.roles[post.i],fx
+ if(post.kind==='emo'){r.trust=Math.min(100,r.trust+2);fx=shiftLink(post.i,1,0,-1)+'　信任 +2'}
+ else if(k===0){r.trust=Math.min(100,r.trust+1);fx=shiftLink(post.i,2,1,0)+'　信任 +1'}
+ else if(k===1)fx=shiftLink(post.i,1,1,0)
+ else fx=shiftLink(post.i,1,0,0)
+ tagMemory(post.i,'moment','你在他的朋友圈留了言，他回复了你',1)
+ let note=momPartnerJealous(post.i,'留了言')
+ cityNote('朋友圈评论 · '+nameAt(g,post.i+1)+'\n你　'+opt[0]+'\n'+nameAt(g,post.i+1)+'　'+opt[1]+'\n'+fx+(note?'\n'+note:''),post.i)
+ moments()}
+function momPost(kind){
+ let m=momState();if(!m||m.lastPlayerDay===g.t||!momPlayerPools[kind])return
+ genMoments()
+ m.lastPlayerDay=g.t
+ let pool=momPlayerPools[kind]
+ let text=pool[Math.floor(dynSeed((g.arc.seed||7)*757+g.t*73+kind.length*29)*pool.length)]
+ let post={id:++m.seq,day:g.t,time:slotsAt[Math.min(slotNow(),4)],i:-1,kind:'player-'+kind,tpl:text,text,
+  img:kind==='private'?'':artAt(schedule(0,Math.min(slotNow(),4))),likes:[],comments:[],liked:false,commented:true,read:true}
+ m.list.push(post)
+ let notes=[]
+ if(kind!=='private'){
+  let ranked=town().links.map((l,i)=>({i,f:l[0]})).sort((a,b)=>b.f-a.f)
+  ranked.forEach(({i,f})=>{
+   if(f>=35||dynSeed((g.arc.seed||7)*761+g.t*79+i*41)<.4)post.likes.push(i)})
+  let commenters=ranked.filter(x=>post.likes.includes(x.i)).slice(0,kind==='daily'?1:2)
+  commenters.forEach(({i},idx)=>{
+   let pool2=kind==='love'&&g.arc.partner===i?momReactPools.sweetPartner:momReactPools[kind]
+   post.comments.push({i,text:pool2[Math.floor(dynSeed((g.arc.seed||7)*769+g.t*83+i*31+idx)*pool2.length)]})})
+  if(kind==='love'){
+   let p=g.arc.partner
+   if(p>=0){let r=g.arc.roles[p];r.trust=Math.min(100,r.trust+1)
+    notes.push(shiftLink(p,2,1,-2)+'　信任 +1')
+    tagMemory(p,'moment','你发了秀恩爱的朋友圈，他嘴上没说，心里高兴',2)}
+   town().links.forEach((l,i)=>{if(i!==p&&g.arc.roles[i].male&&l[0]>=40){notes.push(shiftLink(i,0,0,3))}})}
+  else if(kind==='emo'&&commenters.length){
+   let i=commenters[0].i;notes.push(shiftLink(i,1,0,0))
+   tagMemory(i,'moment','你发了难过的朋友圈，他第一时间来安慰',1)}
+ }
+ cityNote('你发了朋友圈'+(kind==='private'?'（仅自己可见）':'')+'\n'+text+(notes.length?'\n'+notes.join('\n'):''),-1)
+ moments()}
+function moments(){
+ let m=momState();genMoments()
+ let items=m.list.slice().sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))||b.id-a.id)
+ let posted=m.lastPlayerDay===g.t
+ let head='<small>雾川市 · 他们把日子发在这里，你也能发。不耗活动点。</small><h3>发一条朋友圈</h3>'+
+  (posted?'<p>今天已经发过了，明天再发。</p>':
+   [['daily','日常'],['emo','emo'],['love','秀恩爱'],['private','仅自己可见']].map(([k,label])=>cityButton(label,'momPost(\''+k+'\')')).join(''))
+ let body=items.length?items.map(post=>{
+  let mine=post.i<0,name=mine?esc(g.me||'我'):esc(nameAt(g,post.i+1))
+  let likes=post.likes.length?'<p><small>♥ '+(post.likes.map(x=>x<0?esc(g.me||'我'):esc(nameAt(g,x+1))).join('、'))+'</small></p>':''
+  let comments=post.comments.map(c=>'<p><b>'+(c.i<0?esc(g.me||'我'):esc(nameAt(g,c.i+1)))+'：</b>'+esc(c.text)+'</p>').join('')
+  let actions=mine?'':cityButton(post.liked?'已点赞':'点赞','momLike('+post.id+')',post.liked)+
+   (post.commented?'<small>已评论</small>':(momCommentOpts[post.kind]||momCommentOpts.daily).map((o,k)=>cityButton('评论：'+o[0],'momComment('+post.id+','+k+')')).join(''))
+  return '<div class="letter"><small>第 '+post.day+' 天 · '+post.time+(post.kind==='player-private'?' · 仅自己可见':'')+'</small>'+
+   '<p><b>'+name+'</b></p><p>'+esc(post.text)+'</p>'+
+   (post.img?'<img loading="lazy" src="'+post.img+'" style="width:100%;height:140px;object-fit:cover;border-radius:10px" alt="">':'')+
+   likes+comments+actions+'</div>'}).join(''):'<p>还没有动态。过一天再来看看。</p>'
+ pop('朋友圈',head+body+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
+ m.list.forEach(x=>x.read=true)
+ if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/朋友圈 · \d+ 条新动态/g,'朋友圈')})}
