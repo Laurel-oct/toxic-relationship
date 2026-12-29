@@ -15,10 +15,10 @@ function roseState(){
 }
 function roseClock(){
  let i=g.done?5:5-g.ap
- return {time:['07:30','10:00','13:30','17:30','20:00','22:30'][i],light:[0,1,1,2,3,3][i],sky:/雨|伞/.test(g.event+g.story.split('\n')[0])||g.t===29?'小雨':['晴','多云','小雨','晴','大风','晴','多云','大风','小雨','多云','晴'][(g.t+g.w)%11]}
+ return {time:['07:30','10:00','13:30','17:30','20:00','22:30'][i],light:[0,1,1,2,3,3][i],sky:/雨|伞/.test((g.event||'')+(g.story||'').split('\n')[0])||g.t===29?'小雨':['晴','多云','小雨','晴','大风','晴','多云','大风','小雨','多云','晴'][(g.t+g.w)%11]}
 }
 function storyArt(){
- let s=g.event+' '+g.story.split('\n')[0]
+ let s=(g.event||'')+' '+(g.story||'').split('\n')[0]
  let j=[/图书馆|书架|自习/,/会议|汇报|提案/,/咖啡|餐厅|菜单|小店/,/江边|河边|步道|散步/].findIndex(re=>re.test(s))
  let url=j>=0?'place'+j+'.webp':/公寓|客厅|家里/.test(s)?'wide'+roseClock().light+'.webp':/教室|选课/.test(s)?'0.jpg':/街道|打车|车站|屋檐/.test(s)?'1.jpg':/化妆间|后台/.test(s)?'2.jpg':/办公室|工位/.test(s)?'3.jpg':g.w===4?'wide'+roseClock().light+'.webp':g.w+'.jpg'
  $('back').style.backgroundImage='url('+url+')'
@@ -38,7 +38,7 @@ function lobby(){
  ${questCard()}
  ${bookButtons36()}
  <div class="chapter"><div><button class="shiftTag" onclick="career()">${assignment()} · ${shiftName()}　${(today()>1&&today()%30===1)?'本月已结算':life().pay34?.closed===today()&&life().pay34.days?'周奖 +'+money(weeklyAmount34(life().pay34.days)):life().rewarded===today()?'奖金到账':'学业与职业'}</button><button class="shiftTag" onclick="jobsBoard()">找兼职 · 接班 1 点</button><button class="shiftTag fmTag35" onclick="radio35()"><span aria-hidden="true">◉</span> <span data-fm35>${radioLabel35()}</span></button><br><small>${g.done?'今日回顾':'当前故事'}　/　${chapterLabel34()}</small>
- <h2>${esc(g.event)}</h2><p>${esc(g.done?g.log.at(-1).out:g.story.split('\n')[0])}</p>
+ <h2>${esc(g.event||'')}</h2><p>${esc(g.done?g.log.at(-1).out:(g.story||'').split('\n')[0])}</p>
  <button class="primary" onclick="render()">${g.done?'查看结果':'继续剧情'}</button>${g.end!=null?'<button class="primary" onclick="continue34()">继续当前游戏</button>':g.done?'<button onclick="next()">下一天</button>':''}<button class="line32" onclick="network32()">感情关系 · ${esc(who32(g.arc.focus))}</button>${calendarButton()}<button onclick="slots()">存档</button></div></div>
  <nav>${labels.map((l,i)=>`<button onclick="roseOpen(${i})"><svg viewBox="0 0 24 24"><path d="${rosePaths[i]}"/></svg><span>${l}</span><small>${costs[i]}</small></button>`).join('')}</nav></section>`,1)
  document.body.dataset.sky=sky

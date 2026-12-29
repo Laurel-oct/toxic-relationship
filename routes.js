@@ -105,7 +105,7 @@ function next(){
  if(g.t&&resting())return hospital()
  if(g.t&&!g.done||g.end!=null)return
  const p=g;p.t++;p.done=false;p.moves={};p.spent=[];p.ap=5;p.extra='';delete p.startValues;delete p.arc.activity
- p.cat=0;p.c=(p.t-1)%7;p.mode=p.m[0];p.trigger='';p.quote=''
+ p.cat=0;p.c=(p.t-1)%7;p.mode=p.m[0];p.trigger='';p.quote='';p.event??='';p.story??='' // 新局首日 build32 前 onDay 会读 story/event，先给默认值
  onDay();if(!p.arc.after34){followCrew32();world32()}build32();lobby()
 }
 function refresh32(){
