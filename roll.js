@@ -27,10 +27,10 @@ function pickSetting(x){
  if(x==='')return
  let n=+x
  world(Math.min(n,4))
- if(n>=4){$('custom').value=specials[n-4][0];for(let k of ['job','role'])$(k).value=pick(jobPool(k));updateAges()}
+ if(n>=4&&n<4+specials.length){$('custom').value=specials[n-4][0];for(let k of ['job','role'])$(k).value=pick(jobPool(k));updateAges()}
  syncScene()
 }
-function syncScene(){let n=w<4?w:specials.findIndex(x=>x[0]===val('custom'))+4;$('worldChoice').value=w===4&&n===3?'':String(n)}
+function syncScene(){let n=w<4?w:specials.findIndex(x=>x[0]===val('custom'))+4;$('worldChoice').value=w===4&&n===3?String(4+specials.length):String(n)}
 function wScene(p){return p.w===4&&p.t===1?(specials.find(x=>x[0]===p.world)?.[2]||setting(p)):setting(p)}
 const stages=['大一','大二','大三','大四','研一','研二','研三','博一','博二','博三','博四','博五']
 const ranges=[[18,19],[19,20],[20,21],[21,22],[22,24],[23,25],[24,26],[25,28],[26,29],[27,30],[28,31],[29,32]]
@@ -210,7 +210,6 @@ function world(i,fresh=false,sceneOnly=false){
  for(let k of ['why','types'])groups[k]=checked(k)
  }
  rememberExtras32();baseWorld(i)
- $('form').insertAdjacentHTML('afterbegin','<div class="row" style="margin:16px 0"><small>保留当前场景</small><button class="outline" onclick="rollAll(true)">随机其余档案</button></div>')
  const fields=[...$('form').querySelectorAll('input[id],select')]
  for(let el of fields){
  attachDie34(el)

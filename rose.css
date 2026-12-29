@@ -160,8 +160,6 @@ dialog .pulse25{width:100%;margin:0 0 14px;background:#ffffff05}
 .note>.way{margin:9px 0 0;padding:9px 13px;background:#553547;color:#ffd6df}
 
 .rose nav small{font-size:11px;letter-spacing:0;color:#d9b8c9;line-height:1.25}
-#foot .newbieGuide{color:#ffd8e4;border:1px solid #ffbfd266;border-radius:22px;background:#5b2d4399;padding-inline:14px;letter-spacing:1px}
-@media(max-width:600px){#foot .newbieGuide{padding-inline:7px;letter-spacing:0}}
 
 .quest1{margin:12px 0;padding:14px 16px;border:1px solid #ffbfd255;border-radius:16px;background:#221522d9;backdrop-filter:blur(14px);max-width:640px}
 .quest1 p{margin:8px 0;color:#f3dce8;line-height:1.55}

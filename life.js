@@ -56,11 +56,11 @@ function career(){
 }
 function shop(tab=0){
  let l=life(),owned=g.rose.owned
- pop(tab===2?'我的衣柜':'雾川百货',(tab===2?'':assetButtons()+cityButton('私会礼物','itemShop25()'))+'<p>余额 ¥'+balance()+'　'+esc(outfit().map(j=>goods[j][0]).join(' · '))+'</p><div class="row">'+['饰品','服装','衣柜','成长商店'].map((s,j)=>'<button aria-pressed="'+(tab===j)+'" onclick="'+(j===3?'training(true)':'shop('+j+')')+'">'+s+'</button>').join('')+'</div><small>可同时穿戴一件饰品和一套服装。换下后加成随之移除。带故事的单品首次赴约时触发。</small><div class="catalog">'+goods.map(([name,price,i,n,story],j)=>{
+ pop(tab===2?'我的衣柜':'雾川百货',(tab===2?'':assetButtons()+cityButton('私会礼物','itemShop25()'))+'<p>余额 ¥'+balance()+(tab===2?'':'　'+esc(outfit().map(j=>goods[j][0]).join(' · ')))+'</p><div class="row">'+['饰品','服装','衣柜','成长商店'].map((s,j)=>'<button aria-pressed="'+(tab===j)+'" onclick="'+(j===3?'training(true)':'shop('+j+')')+'">'+s+'</button>').join('')+'</div><small>可同时穿戴一件饰品和一套服装。换下后加成随之移除。带故事的单品首次赴约时触发。</small><div class="catalog">'+goods.map(([name,price,i,n,story],j)=>{
  let own=owned.includes(j),used=outfit().includes(j)
  if(tab===2?!own:tab!==Number(isDress25(j)))return ''
  return '<div class="note"><b>'+name+'</b><p>'+ (n?skills[i]+' +'+n:'初始款')+(story?' · 专属故事':'')+'</p>'+cityButton(used?(j?'换下':'已佩戴'):own?'穿戴':balance()<price?'余额不足 · ¥'+price:'购买并穿戴 ¥'+price,'dress('+j+','+tab+')',used&&!j||!own&&balance()<price||g.end!=null)+'</div>'
- }).join('')+'</div>')
+ }).join('')+'</div>',null,true)
 }
 function dress(j,tab){
  let l=life(),r=g.rose,[name,price]=goods[j]
@@ -84,10 +84,10 @@ function training(store=false,tab=0){
  if(resting()&&(!store||!tab))return hospital()
  currentRose=4
  let list=tab?elixirs:courses
- pop(store?'成长商店':'个人养成','<p>¥'+balance()+'　活动点 '+g.ap+'</p>'+(store?'<div class="row"><button onclick="training(true)">课程</button><button onclick="training(true,1)">丹药</button><button onclick="shop()">百货</button></div>':'')+'<small>'+(store?'课程加 4 点属性、2 点技能，丹药加 2 点属性。两者共用每日限额。':'自主练习加 3 点属性、2 点技能。满属性也能练技能。')+' 每项每天一次。括号内为基础值含职业加成。</small><div class="catalog">'+skills.map((s,i)=>{
+ pop(store?'成长商店':'个人养成','<p>'+(store?'余额 ¥'+balance():'活动点 '+g.ap)+'</p>'+(store?'<div class="row"><button onclick="training(true)">课程</button><button onclick="training(true,1)">丹药</button><button onclick="shop()">百货</button></div>':'')+'<small>'+(store?'课程加 4 点属性、2 点技能，丹药加 2 点属性。两者共用每日限额。':'自主练习加 3 点属性、2 点技能。满属性也能练技能。')+' 每项每天一次。</small><div class="catalog">'+skills.map((s,i)=>{
  let price=store?(tab?1280:680)+i*20:0,used=town().trained[i+9*Number(store)]===g.t
- return '<div class="note"><b>'+(store?list[i]:techniques[i]+'练习')+'</b><p>'+s+' '+valueAt(i)+'（'+permanent(i)+'）</p>'+cityButton(used?'今日已完成':(price?'¥'+price+' · 体力 −2':'练习 · 1 点 · 体力 −6')+' · '+s+' +'+Math.min(100-permanent(i),tab?2:store?4:3)+(tab?'':' · '+techniques[i]+' +2'),'train('+[i,store,tab]+')',g.done||used||tab&&permanent(i)>=100||(store?balance()<price:!g.ap))+'</div>'
- }).join('')+'</div>'+(store?'':cityButton('书房阅读 · 学识 +'+Math.max(0,Math.min(4,100-daily().knowledge))+' · 表达 +2 · 1 点 · 体力 −4','houseAct(2,0)',g.done||!g.ap)+cityButton('成长商店','training(true)')+cityButton('学业与职业','career()')+activityButton(2)+activityButton(0)))
+ return '<div class="note"><b>'+(store?list[i]:techniques[i]+'练习')+'</b><p>'+s+' '+valueAt(i)+(valueAt(i)!==permanent(i)?'（'+permanent(i)+'）':'')+(store?'':' · 耗 1 点')+'</p>'+cityButton(used?'今日已完成':store?'¥'+price+' · 体力 −2 · '+s+' +'+Math.min(100-permanent(i),tab?2:4)+(tab?'':' · '+techniques[i]+' +2'):'练习','train('+[i,store,tab]+')',g.done||used||tab&&permanent(i)>=100||(store?balance()<price:!g.ap))+'</div>'
+ }).join('')+'</div>'+(store?'':cityButton('自习室阅读 · 学识 +'+Math.max(0,Math.min(4,100-daily().knowledge))+' · 表达 +2 · 1 点 · 体力 −4','houseAct(2,0)',g.done||!g.ap)+cityButton('成长商店','training(true)')+cityButton('学业与职业','career()')+activityButton(2)+activityButton(0)),null,true)
 }
 function train(i,store=false,tab=0){
  let z=town(),a=i+9*Number(store),price=store?(tab?1280:680)+i*20:0
@@ -273,7 +273,7 @@ function encore32(d,i,m){
 function walletPanel34(){
  const l=life(),cash=balance(),reserve=l.deposit34||0,need=(l.flat?0:realty[1][1])+(l.car?0:motors[1][1]),gap=cash-need
  const transfer=(n,txt)=>cityButton(txt+' '+money(Math.abs(n)),'deposit34('+n+')',g.end!=null||!n||(n>0?n>cash:-n>reserve))
- return '<div class="row"><b>存款 '+money(reserve)+'</b><span>现金与存款合计 '+money(cash+reserve)+'</span></div><small>存取免费，不消耗行动点。购物仅使用钱包余额。</small><div class="bank34">'+transfer(5000,'存入')+transfer(10000,'存入')+transfer(-5000,'取出')+transfer(-reserve,'全部取出')+'</div>'+
+ return '<div class="row"><b>存款 '+money(reserve)+'</b><span>现金与存款合计 '+money(cash+reserve)+'</span></div><small>购物仅使用钱包余额。</small><div class="bank34">'+transfer(5000,'存入')+transfer(10000,'存入')+transfer(-5000,'取出')+transfer(-reserve,'全部取出')+'</div>'+
  (need?'<p>购齐入门房车还需 '+money(need)+'。'+(gap>=0?'买完钱包可剩 '+money(gap):'钱包还差 '+money(-gap))+'。</p>':'<p>已拥有住房和车辆。</p>')+
  '<div class="bank34">'+cityButton('房产','market(\'flat\')')+cityButton('车辆','market(\'car\')')+'</div>'+bonusPanel34()
 }

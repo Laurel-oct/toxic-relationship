@@ -29,7 +29,7 @@ function lobby(){
  let upgraded=life().showUpgrade&&!town().pending&&!daily().ill
  if(upgraded)delete life().showUpgrade
  try{save(0,g)}catch{alert('自动保存失败，请导出存档。')}
- const {time,light,sky}=roseClock(),labels=['地图',town().mail?'手机 · '+messages().length:'手机','人物','邀约','养成','商城','衣柜','回忆'],costs=['浏览免费 · 行动 1 点','免费','免费','打开免费 · 见面 1 点','练习 1 点','免费','免费','免费']
+ const {time,light,sky}=roseClock(),labels=['地图',town().mail?'手机 · '+messages().length:'手机','人物','邀约','养成','商城','衣柜','回忆'],costs=['行动 1 点','','','见面 1 点','练习 1 点','','','']
  screen(`<section class="rose">
  <picture><source media="(orientation:portrait)" srcset="tall${light}.webp"><img src="wide${light}.webp" alt=""></picture>
  <div class="dayline"><div><small>DAY ${String(today()).padStart(2,'0')}　星期${'一二三四五六日'[(today()-1)%7]}</small><div class="clock">${time}</div></div>
@@ -37,16 +37,16 @@ function lobby(){
  ${dayTools()}
  ${questCard()}
  ${bookButtons36()}
- <div class="chapter"><div><button class="shiftTag" onclick="career()">${assignment()} · ${shiftName()}　${(today()>1&&today()%30===1)?'本月已结算':life().pay34?.closed===today()&&life().pay34.days?'周奖 +'+money(weeklyAmount34(life().pay34.days)):life().rewarded===today()?'奖金到账':'学业与职业'}</button><button class="shiftTag" onclick="jobsBoard()">找兼职 · 接班 1 点</button><button class="shiftTag fmTag35" onclick="radio35()"><span aria-hidden="true">◉</span> <span data-fm35>${radioLabel35()}</span> · 回信免费</button><br><small>${g.done?'今日回顾':'当前故事'}　/　${chapterLabel34()}</small>
+ <div class="chapter"><div><button class="shiftTag" onclick="career()">${assignment()} · ${shiftName()}　${(today()>1&&today()%30===1)?'本月已结算':life().pay34?.closed===today()&&life().pay34.days?'周奖 +'+money(weeklyAmount34(life().pay34.days)):life().rewarded===today()?'奖金到账':'学业与职业'}</button><button class="shiftTag" onclick="jobsBoard()">找兼职 · 接班 1 点</button><button class="shiftTag fmTag35" onclick="radio35()"><span aria-hidden="true">◉</span> <span data-fm35>${radioLabel35()}</span></button><br><small>${g.done?'今日回顾':'当前故事'}　/　${chapterLabel34()}</small>
  <h2>${esc(g.event)}</h2><p>${esc(g.done?g.log.at(-1).out:g.story.split('\n')[0])}</p>
- <button class="primary" onclick="render()">${g.done?'查看结果':'继续剧情 · 主线免费'}</button>${g.end!=null?'<button class="primary" onclick="continue34()">继续当前游戏</button>':g.done?'<button onclick="next()">下一天</button>':''}<button class="line32" onclick="network32()">感情关系 · 免费 · ${esc(who32(g.arc.focus))}</button>${calendarButton()}<button onclick="slots()">存档 · 免费</button></div></div>
+ <button class="primary" onclick="render()">${g.done?'查看结果':'继续剧情'}</button>${g.end!=null?'<button class="primary" onclick="continue34()">继续当前游戏</button>':g.done?'<button onclick="next()">下一天</button>':''}<button class="line32" onclick="network32()">感情关系 · ${esc(who32(g.arc.focus))}</button>${calendarButton()}<button onclick="slots()">存档</button></div></div>
  <nav>${labels.map((l,i)=>`<button onclick="roseOpen(${i})"><svg viewBox="0 0 24 24"><path d="${rosePaths[i]}"/></svg><span>${l}</span><small>${costs[i]}</small></button>`).join('')}</nav></section>`,1)
  document.body.dataset.sky=sky
  if(town().pending)encounter();else if(daily().ill)hospital();else if(upgraded)showRelease25()
 }
 function activityButton(i){
  if(g.arc)return actionButton32(i)
- return g.spent.includes(i)?activityCard(g,i):`<button class="roseAct" onclick="roseDo(${i})" ${g.done||g.ap<cost[i]?'disabled':''}>${acts[i]}<span>${g.done?'今日已结束':g.ap<cost[i]?'活动点不足':cost[i]?'−'+cost[i]+' 点':'免费'}</span></button>`
+ return g.spent.includes(i)?activityCard(g,i):`<button class="roseAct" onclick="roseDo(${i})" ${g.done||g.ap<cost[i]?'disabled':''}>${acts[i]}<span>${g.done?'今日已结束':g.ap<cost[i]?'活动点不足':cost[i]?'−'+cost[i]+' 点':''}</span></button>`
 }
 let currentRose=0
 function roseDo(i){

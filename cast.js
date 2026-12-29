@@ -11,7 +11,7 @@ const castHints32={
 const leadTies32=['旧识重逢','暧昧未明','主动追求你','分手后重逢','刚认识']
 function resetCast32(){leadCount32=2;span32=14;extras32=[];countNPC=1}
 function castControls32(){
- let bar=(s,a,sel,fn,unit)=>'<div class="countbar"><span>'+s+'</span>'+a.map(n=>'<button type="button" aria-pressed="'+(n===sel)+'" onclick="'+fn+'('+n+')">'+n+unit+'</button>').join('')+'</div>'
+ let bar=(s,a,sel,fn,unit)=>'<div class="countbar"><span>'+s+'</span>'+a.map(n=>'<button type="button" style="white-space:nowrap" aria-pressed="'+(n===sel)+'" onclick="'+fn+'('+n+')">'+n+unit+'</button>').join('')+'</div>'
  return '<div class="row castBar">'+bar('意中人',[1,2,3],leadCount32,'setLeads32','人')+bar('篇幅',[14,28],span32,'setSpan32','回合')+'</div><div class="row">'
 }
 function setSpan32(n){span32=n;setupRoll()}
@@ -153,8 +153,8 @@ function leadPortrait33(n,review=false,live=false){
  return '<button type="button" class="leadPic33" id="'+(live?'livePic':review?'reviewPic':'formPic')+n+'" aria-label="'+title+' · 更换形象 · '+code+'" aria-haspopup="dialog" onclick="look33('+[n,review,live]+')">'+malePic(i)+'<span class="code33">'+code+'</span><span class="edit33">更换形象</span></button>'
 }
 function leadHead33(n){
- const title=leadTitle33(n),fn=n?'shuffleExtra32('+(n-1)+')':'randomMan()'
- return '<details class="leadCard33" open><summary><span>'+title+'</span><button type="button" aria-label="随机生成'+title+'档案" onclick="event.preventDefault();event.stopPropagation();'+fn+'">随机此人</button></summary><div class="leadFields33">'+leadPortrait33(n)
+ const title=leadTitle33(n)
+ return '<details class="leadCard33" open><summary><span>'+title+'</span></summary><div class="leadFields33">'+leadPortrait33(n)
 }
 function look33(n,review,live){
  const dialog=$('lookbook33'),index=live?n-1:leadIndex33(n)

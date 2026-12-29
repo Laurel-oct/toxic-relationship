@@ -114,7 +114,7 @@ function radio35(){
  const cards=q.choices.map((d,j)=>'<button onclick="guess35('+j+')"><img alt="" src="'+artAt(d)+'"><span>'+districts[d][0]+'</span><b>'+place35(d)+'</b></button>').join('')
  station35(s,radioTape35(s,'匿名来信　№ '+String(s.opened).padStart(2,'0'))+
  '<h3>'+e.title+'</h3><p class="paper35">「'+e.letter+'」</p>'+
- '<details class="hint35"><summary>辨认背景声 · 免费文字提示</summary><p>'+esc(g.arc.crew[1].name)+'把人声压低了。'+echoes35[e.d]+'</p></details>'+
+ '<details class="hint35"><summary>辨认背景声 · 文字提示</summary><p>'+esc(g.arc.crew[1].name)+'把人声压低了。'+echoes35[e.d]+'</p></details>'+
  '<h4>他在哪里录下了这段话？</h4><small>选定即揭晓。猜中 +1 枚印章，猜错不扣分。每 3 枚换 1 张点播券。</small><div class="places35">'+cards+'</div>')
 }
 function guess35(j){
@@ -153,7 +153,7 @@ function reply35(k){
  const s=radioState35(),q=s.q
  if(!clean35()||!q||q.guess<0||q.booked)return
  const e=nightStories35[q.ep],hit=q.guess===e.d,page=response35(q)
- if(k==null)return station35(s,'<div class="result35">'+(hit?'猜中了 · 印章 +1'+(s.hits%3===0?'　获得点播券 ×1':''):'你选了'+place35(q.guess)+' · 印章不变')+'</div><h3>'+e.title+' · '+place35(e.d)+'</h3>'+person35(q.i)+'<details><summary>重读原信</summary><p>'+e.letter+'</p></details><p>'+esc(page.body)+'</p><small>现在回信免费。选 A 会保留约定，次回合起赴约需 1 点，或发消息取消。</small>'+page.opts.map((o,j)=>choice32(page,j,'reply35('+j+')')).join(''))
+ if(k==null)return station35(s,'<div class="result35">'+(hit?'猜中了 · 印章 +1'+(s.hits%3===0?'　获得点播券 ×1':''):'你选了'+place35(q.guess)+' · 印章不变')+'</div><h3>'+e.title+' · '+place35(e.d)+'</h3>'+person35(q.i)+'<details><summary>重读原信</summary><p>'+e.letter+'</p></details><p>'+esc(page.body)+'</p><small>选 A 会保留约定，次回合起赴约需 1 点，或发消息取消。</small>'+page.opts.map((o,j)=>choice32(page,j,'reply35('+j+')')).join(''))
  if(!validNum(k,2))return
  if(k===0){q.booked=g.t;q.status=mate32(q.i)?1:g.arc.roles[q.i].ex?2:0}
  finish35(q,page,k,k===0?'已约好 · 下一回合起赴约':'回信已寄出',k!==0)
@@ -192,7 +192,7 @@ function date35(j=-1,k){
  const page=meeting35(q,j),last=page.opts.length-1
  if(k==null){
  const people=others.length?'<div class="cast35"><small>预演赴约方式 · 选好回应才会出发</small><div><button aria-pressed="'+(j===-1)+'" onclick="date35()">独自去</button>'+others.map(x=>'<button aria-pressed="'+(x===j)+'" onclick="date35('+x+')">带'+esc(who32(x))+'去</button>').join('')+'</div></div>':''
- const warning=g.ap<1?'今天没有行动点，可以留到明天。':daily().energy<25?'赴约可能因体力过低而住院。':'赴约消耗 1 点，取消免费。'
+ const warning=g.ap<1?'今天没有行动点，可以留到明天。':daily().energy<25?'赴约可能因体力过低而住院。':'赴约消耗 1 点。'
  return station35(s,'<h3>'+esc(page.title)+'</h3>'+person35(q.i)+people+'<p class="paper35">'+esc(page.body)+'</p><small>'+warning+' 醋意达到 8 可能引发修罗场。</small>'+page.opts.map((o,n)=>choice32(page,n,'date35('+j+','+n+')',n!==last&&g.ap<1)).join('')+cityButton('暂缓赴约 · 保留约定','modal.close()'))
  }
  if(!validNum(k,last)||k!==last&&g.ap<1)return
