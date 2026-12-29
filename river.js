@@ -36,7 +36,7 @@ function phoneList(){
 function mobile(){
  if(town().pending)return encounter()
  currentRose=1
- pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+cityButton(radioLabel35(),'radio35()')+cityButton('失物招领 · 展场群聊','archive32()')+cityButton('感情关系','network32()')+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>',score37.cue('night','远音'),true)
+ pop('手机','<section class="handset riverPhone" style="background-image:linear-gradient(#14121c44,#14121cdf),url(tall'+g.rose.wall+'.webp)"><div class="clock">'+roseClock().time+'</div>'+(g.done||life().forecast===g.t?'':cityButton(roseClock().sky+' · '+g.him+' 发来消息','forecastText()'))+cityButton(radioLabel35(),'radio35()')+cityButton('失物招领 · 展场群聊','archive32()')+cityButton('城市动态'+(dynUnread()?' · '+dynUnread()+' 条新动态':''),'cityDynamics()')+cityButton('感情关系','network32()')+phoneList()+'<div class="riverApps">'+cityButton('招聘','hiring()')+cityButton('晚安问候','nightList()')+cityButton('背包','bag()')+cityButton('医院','hospital()')+cityButton('今日行程','agenda()')+cityButton('城市地图','cityMap()')+cityButton('双人纪念册','pop(\'相册\',keepsakes())')+cityButton('成长商店','training(true)')+cityButton('兼职公告','jobsBoard()')+cityButton('钱包 ¥'+balance(),'walletCity()')+cityButton('雾川百货','roseOpen(5)')+cityButton('更换壁纸','changeWall25()')+'</div>'+activityButton(1)+activityButton(5)+'</section><details><summary>全部往来记录</summary>'+cityLog()+'</details>',score37.cue('night','远音'),true)
 }
 function agenda(){
  pop('今日行程','<small>雾川市 · '+roseClock().sky+'　选择当前时段可前往偶遇。主动邀约可另选地点。</small>'+town().links.map((_,i)=>'<h3>'+esc(nameAt(g,i+1))+'</h3>'+itinerary(i)).join('')+secretButton()+cityButton('返回手机','mobile()'))
@@ -113,4 +113,44 @@ function forecastText(k){
  recordChat(0,a[0],a[k+1],after)
  questDone(1);cityNote(sky+' · '+a[0]+'\n'+a[k+1]+'\n'+shiftLink(0,k?0:1,0,k?1:0),0)
  lobby();thread(0)
+}
+
+// 城市动态时间线（1A）：NPC 每日自主动向，玩家不操作世界也在变。只播报，不改数值。
+const dynPools={
+ work:['在{p}把一份文件改到第三版，茶凉了才想起来喝','在{p}开完长会，站在窗边看了很久的雨','在{p}替同事收了尾，功劳簿上没写自己的名字','在{p}赶进度，午饭只啃了半个饭团','在{p}被临时叫去救场，回来时袖口沾了墨','在{p}把日程表排满，又亲手划掉了一格','在{p}对着电脑发了会儿呆，屏幕停在没发出的那行字','在{p}提前交了活，却没急着走，绕去买了杯热的'],
+ social:['在{p}和旧识碰了面，聊起从前时笑得有点勉强','在{p}陪朋友挑东西，全程心不在焉地看手机','在{p}被拉去合影，站在了最边上','在{p}听人诉苦到打烊，自己的事一句没提','在{p}偶遇熟人，寒暄三句就找借口先走了','在{p}请人喝了杯东西，账单却一直没等到下文','在{p}和人争了两句，又先低头道了歉','在{p}把聚会推了，理由写得客气又疏远'],
+ spend:['在{p}买了件用不上的小东西，结账时没犹豫','在{p}逛了很久，最后只带走一束打折的花','在{p}试了又试，还是把那件外套挂了回去','在{p}订了两张票，选座时在连座上停了很久','在{p}给自己添了副耳机，旧的那副没舍得扔','在{p}把购物车清空了，又一件件加回来','在{p}买了双不合脚的鞋，说是好看就行','在{p}替人垫了钱，转账备注写了句「不用还」'],
+ solo:['在{p}一个人坐到天黑，耳机里循环同一首歌','在{p}沿着江边走了很远，鞋边全是水渍','在{p}把旧照片翻出来看，又一张张扣回去','在{p}写了半页字，划掉重写，最后只剩日期','在{p}发了条动态又删掉，什么也没留下','在{p}喂了只流浪猫，蹲到腿麻才起身','在{p}把伞忘在了长椅上，走到街口又折回去','在{p}数了数桥上的灯，数到一半忘了数到哪'],
+ mood:['在{p}盯着聊天框看了很久，最后只回了个表情','在{p}把手机调成静音，又忍不住翻过来看','在{p}路过你们去过的地方，脚步慢了半拍','在{p}听见有人喊了个相近的名字，回头太快','在{p}买了两杯喝的，走到半路才想起今天只有一个人','在{p}把对话框里的草稿删了，删之前看了三遍','在{p}站了很久，雨停了才想起来收伞','在{p}把你的备注改了，又改了回来']
+}
+function dynState(){let a=g.arc;if(!a)return null;a.dynamics??={list:[],lastDay:0,seenDay:0,recent:{}};a.dynamics.list??=[];a.dynamics.recent??={};return a.dynamics}
+function dynSeed(n){let x=Math.sin(n)*10000;return x-Math.floor(x)}
+function genDynamics(){
+ let d=dynState();if(!d||!g.t||d.lastDay>=g.t)return
+ d.lastDay=g.t
+ town().links.forEach((l,i)=>{
+  let r=g.arc.roles[i],cats=['work','work','social','spend','solo','solo']
+  if(l[2]>=40||r.need>=50)cats.push('mood','mood')
+  if(g.arc.partner===i)cats.push('mood','social')
+  if(r.ex)cats.push('mood','solo')
+  if(r.style===attach[0])cats.push('mood')
+  if(r.style===attach[1])cats.push('solo','work')
+  let base=(g.arc.seed||7)*131+g.t*17+i*101
+  let cat=cats[Math.floor(dynSeed(base)*cats.length)]
+  let pool=dynPools[cat],recent=d.recent[i]||[]
+  let idx=Math.floor(dynSeed(base+1)*pool.length),key=cat+idx,tries=0
+  while(recent.includes(key)&&tries++<pool.length){idx=(idx+1)%pool.length;key=cat+idx}
+  d.recent[i]=[...recent,key].slice(-5)
+  let h=Math.floor(dynSeed(base+2)*5),place=districts[schedule(i,h)][1]
+  d.list.push({day:g.t,i,time:slotsAt[h],place,text:pool[idx].replace('{p}',place)})
+ })
+ d.list=d.list.slice(-240)
+}
+function dynUnread(){let d=dynState();return d?d.list.filter(x=>x.day>d.seenDay).length:0}
+function cityDynamics(){
+ let d=dynState();genDynamics()
+ let items=d.list.slice().reverse()
+ let html='<small>雾川市 · 你不在场的时候，他们也在过日子。</small>'+(items.length?items.map(x=>'<div class="letter"><small>第 '+x.day+' 天 · '+x.time+' · '+esc(x.place)+'</small><p><b>'+esc(nameAt(g,x.i+1))+'</b> '+esc(x.text)+'</p></div>').join(''):'<p>还没有动态。</p>')+cityButton('返回手机','mobile()')
+ d.seenDay=g.t
+ pop('城市动态',html,score37.cue('night','远音'),true)
 }
