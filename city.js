@@ -156,14 +156,16 @@ function messages(){let z=town();return [z.mail,...(z.queue||[])].filter(Boolean
 function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
  let inbox=messages(),a=inbox[idx];if(!a||g.done&&!daily().ward||!effort(2,0,true))return
  let after=k?'对方正在输入，过了一会儿又停了。':'对方发来一个很轻的笑脸。',fx
- if(a.kind==='jealous'){after=k?'他没再回。过了很久，动态里多了一张桥头的照片。':'「查完了。」他停了停，「下次我直接问，不绕路了。」';fx=shiftLink(a.i,k?0:1,0,k?2:-3)}
+ if(a.kind==='jealous'){after=k?'他没再回。过了很久，动态里多了一张桥头的照片。':'「查完了。」他停了停，「下次我直接问，不绕路了。」';fx=shiftLink(a.i,k?0:1,0,k?2:-3);tagMemory(a.i,k?'dodge':'soothe',k?'他查岗时，你敷衍了过去':'他查岗时，你好好安抚了他',k?2:1)}
  else if(a.kind==='need'){after=k?'电话那头安静下来，呼吸慢慢匀了。':'他笑了一声，声音哑哑的。「好，那我睡了。你别先挂。」';let r=g.arc.roles[a.i];r.need=Math.max(0,Math.min(100,r.need+(k?2:-3)));r.trust=Math.max(0,Math.min(100,r.trust+(k?0:2)));fx=shiftLink(a.i,k?0:1,0,0)+'　依赖 '+(k?'+2':'−3')+(k?'':'　信任 +2')}
- else if(a.kind==='cold'){after=k?'「嗯。」这回连句号都省了。':'隔了很久，他回：「……没怎么。就是累。」';let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+(k?0:2)));fx=shiftLink(a.i,k?-1:0,0,0)+(k?'':'　信任 +2')}
+ else if(a.kind==='cold'){after=k?'「嗯。」这回连句号都省了。':'隔了很久，他回：「……没怎么。就是累。」';let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+(k?0:2)));fx=shiftLink(a.i,k?-1:0,0,0)+(k?'':'　信任 +2');if(k)tagMemory(a.i,'cold','他冷淡的时候，你没有追问',2)}
  else if(a.kind==='confess'){[after,fx]=resolveConfess(a.i,k)}
- else if(a.kind==='warn'){let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+(k?-2:3)));after=k?'他回了一个「好」，然后再没有消息。窗外的雨下了一整夜。':'「好，我等你。」他发来定位，是你们常去的那家店。「你不来，我就坐到打烊。」';fx='信任 '+(k?'−2':'+3')}
+ else if(a.kind==='warn'){let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+(k?-2:3)));after=k?'他回了一个「好」，然后再没有消息。窗外的雨下了一整夜。':'「好，我等你。」他发来定位，是你们常去的那家店。「你不来，我就坐到打烊。」';fx='信任 '+(k?'−2':'+3');tagMemory(a.i,k?'cold':'promise',k?'他说要谈谈，你让他先冷静':'他说要谈谈，你答应去找他',2)}
  else if(a.kind==='breakup'){after=k?'「没可能了。」他回得很慢。「但你问这一句，我会记很久。」':'「嗯。」他说，「你也保重。」聊天框安静下来，像雪落进水里。';fx=shiftLink(a.i,0,-4,0)}
  else if(a.kind==='cooloff'){let b=bondState();if(k){breakup32(a.i);if(b)b.cool[a.i]=g.t+7;after='「好。」他说，「三天我等到了，答案也等到了。」他把你的备注改回了全名。';fx=shiftLink(a.i,-4,-4,2)}else{let r=g.arc.roles[a.i];r.trust=Math.min(100,r.trust+4);after='「真的？」他几乎是秒回。「那我去买你爱喝的那个。等我。」';fx='信任 +4'}}
  else if(a.kind==='bondnote'){after=k?'他回了一个句号。很久以后，又撤回了。':'「不用对不起。」他说，「是我自己要等的。」';fx=shiftLink(a.i,k?0:1,0,0)}
+ else if(a.kind==='memory'){let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+[4,-3,1][k]));after=['那边静了很久。「……这句道歉，我等了很久。」他把伞往你这边偏了偏。','「记错？」他笑了一声，把聊天记录翻出来，一条一条念给你听。','「是啊，我记仇。」他盯着你，「所以你最好别再给我添新的。」'][k];fx=shiftLink(a.i,[2,-2,0][k],0,[ -2,3,1][k])+'　信任 '+['+4','−3','+1'][k]}
+ else if(a.kind==='memorySweet'){let r=g.arc.roles[a.i];r.need=Math.min(100,r.need+2);after=['「那说好了，谁都不许忘。」他把那天的照片设成了壁纸。','「想了很多遍，怎么了。」他耳尖有点红，嘴上却不认。','他也不说话了。两个人隔着屏幕，听同一场雨。'][k];fx=shiftLink(a.i,[3,2,1][k],2,0)+'　依赖 +2'}
  else fx=shiftLink(a.i,k?1:2,0,0)
  recordChat(a.i,a.line,a.options[k],after)
  cityNote(a.line+'\n你　'+a.options[k]+'\n'+fx,a.i)
