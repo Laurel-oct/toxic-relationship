@@ -366,7 +366,7 @@ function memState(){let a=g.arc;if(!a)return null;a.mem??={list:[],lastDay:0,coo
 function tagMemory(i,tag,text,strong=1){let m=memState();if(!m||i==null||i<0)return
  if(m.list.some(x=>x.i===i&&x.tag===tag&&x.day===g.t))return
  m.list.push({i,day:g.t,tag,text,strong,sour:memSour.has(tag),flipped:false});m.list=m.list.slice(-120)
- if(typeof emoShift==='function')memSour.has(tag)?emoShift(i,3+strong*2,-strong*2):emoShift(i,-2-strong*2,2+strong*2)}
+ if(typeof emoShift==='function'){let gr=g.arc?.trait==='grudge'?2:0;memSour.has(tag)?emoShift(i,3+strong*2+gr,-strong*2-gr):emoShift(i,-2-strong*2-gr,2+strong*2+gr)}}
 const memSourPools=[
  '上次你也是这样。第{d}天，{text}。我当时没说，不代表我忘了。',
  '你还记得第{d}天吗？{text}。今天又来一遍，你是真不怕我记仇。',
@@ -424,6 +424,11 @@ function webState(){let a=g.arc;if(!a)return null
   else if(isRival32(i)||isRival32(j))v=(r.male&&s.male)?-16:8
   else v=(r.male&&s.male)?-12:6 // 意中人之间情敌戒备
   if(r.ex||s.ex)v-=8
+  if(a.script==='shura'&&r.male&&s.male)v-=14
+  if(a.script==='reunion'&&(i===0||j===0))v-=10
+  if(a.script==='newcomer')v+=6
+  if(a.script==='career')v+=4
+  if(a.trait==='social')amb=Math.max(amb,8)
   v+=Math.round((dynSeed((a.seed||7)*613+i*37+j*91)-.5)*16)
   a.web.pairs[k]={v:Math.max(-100,Math.min(100,v)),amb}
  }))
@@ -703,7 +708,7 @@ function genAfter(){let p=afterState();if(!p||!g.t||p.again)return null
 function afterSummary(){let p=afterState();if(!p&&g.end!=null){g.arc.after34={turn:g.t,id:g.end,again:false,lit:[g.end],recent:[],lastNode:0,notice:''};p=afterInit(g.end)}if(!p)return
  let a=g.arc,mem=(a.mem?.list||[]).slice().sort((x,y)=>y.strong-x.strong||y.day-x.day).slice(0,5)
  pop('后日谈 · 本局总结','<p>首个结局「'+esc(ends[p.id][0])+'」之后，你又在这里生活了 '+afterDays()+' 天。</p>'+
- '<h3>关系历程</h3><p>'+(a.partner>=0?'现在与 '+esc(who32(a.partner))+' 交往中（'+esc(current32(a.partner))+'）。':'现在没有交往对象。')+'关注对象 '+esc(who32(a.focus))+' · '+esc(current32(a.focus))+'。</p>'+
+ '<p>开局剧本「'+scriptName(a.script)+'」 · 命运特质「'+traitName(a.trait)+'」</p><h3>关系历程</h3><p>'+(a.partner>=0?'现在与 '+esc(who32(a.partner))+' 交往中（'+esc(current32(a.partner))+'）。':'现在没有交往对象。')+'关注对象 '+esc(who32(a.focus))+' · '+esc(current32(a.focus))+'。</p>'+
  '<h3>本局点亮的结局</h3>'+p.lit.map(id=>'<div class="line"><b>'+esc(ends[id][0])+'</b></div>').join('')+
  (mem.length?'<h3>关键记忆</h3>'+mem.map(x=>'<div class="note"><small>第 '+x.day+' 天 · '+esc(who32(x.i))+'</small><p>'+esc(x.text)+'</p></div>').join(''):'')+
  cityButton('继续后日谈生活','modal.close()')+cityButton('结局图鉴','album()')+cityButton('结束本局，返回标题','home()'),null,true)}
@@ -930,7 +935,7 @@ const exReasonPool=['上回分开，是因为他总把「忙」当答案，你�
 const exTracePool=['有人在旧物店问起你。老板说，那人站了很久，最后买走了你以前常看的那张唱片。','便利店的夜班店员说，有个男人买了你以前常喝的那款酸奶，问你最近还来不来。','有人在你常去的桥边站了很久，抽完一根烟，把烟头摁灭在你以前坐过的位置旁边。']
 const exContactPool=['好久不见。号码没换，我就试着发了。{reason}我一直没把话说完。','是我。路过我们以前常去的那家店，老板问起你，我才发现我答不上来。','别急着删。我回雾川了。这次回来，有些话想当面说。']
 const exChatPool=['今天路过你以前上班的地方，灯还亮着。你最近……过得好吗？','翻到以前的照片了。没别的意思，就是想问问，你还留着吗？','他说他最近总梦见以前的事。「梦里你还没走。」','下雨了。以前这种天你总忘带伞，现在有人给你送吗？']
-function exTraceRun(){let s=g.arc.span;return s<=14?5:s<=32?9:s<=42?12:16}
+function exTraceRun(){let s=g.arc.span;return Math.max(3,(s<=14?5:s<=32?9:s<=42?12:16)+(g.arc.exShift||0))}
 function exState(){
  let a=g.arc;if(a.exReturn===false)return null
  if(!a.exMan){
@@ -944,7 +949,7 @@ function exAppend(e){
  let used=new Set([g.maleID??0,...(g.rivals||[]).filter(x=>x?.sex==='男').map(x=>x.id)])
  let id=Array.from({length:21},(_,k)=>k).find(k=>!used.has(k))??0
  g.npc.push([e.name,e.job,e.tone,'你的前任，想和你复合','同圈旧识','你的前任，想和你复合'])
- g.rivals.push({sex:'男',id});g.people.push([42,0,0]);town().links.push([42,18,30])
+ let exAff=g.arc.trait==='oldlove'?48:42;g.rivals.push({sex:'男',id});g.people.push([exAff,0,0]);town().links.push([exAff,18,30])
  g.arc.roles.push({kind:'前任',age:e.age,style:e.style,type:e.type,tie:'你的前任，想和你复合',origin:0,male:true,ex:true,wounds:1,trust:30,need:38,moves:0,since:0,last:-1,chapters:0,flags:{},decision:0,reunions:0})
  if(life().edu)life().edu.push(1)
  e.i=g.arc.roles.length-1;return e.i}
@@ -1006,3 +1011,29 @@ function resolveEx(mail,k){
   let b=behState();b.cold[p]=g.t+2
   return ['「碰巧？」他笑了一下，转身走了。那晚他没有回消息。','信任 −8 · 伤害 +4']}
  return ['','']}
+
+
+// 开局剧本专属事件：每个非默认剧本两段私信（第2天与第4/5天），新城初到另有前3天城市动态线索。
+const openingPools={
+ reunion:[['昨晚雨那么大，我还是绕去了我们以前常去的那家店。老板问起你，我说……你回来了。','「我回来了。这次不躲了。」','「你怎么知道我回来？」'],
+  ['旧照片我还留着。不是舍不得，是那天之后，我再没笑成那样过。','「发给我看看。我也想确认。」','「留着吧，别发了。」']],
+ newcomer:[['听说你是新来的。雾川的雨没个准头，伞别离手。……我叫什么，你慢慢会知道的。','「那先谢谢你的天气预报。」','「新来的也值得你特意发消息？」'],
+  ['楼下那家便利店的关东煮，晚上九点后半价。算是……新邻居的见面礼。','「九点见。你请客？」','「你对每个新来的都这么好？」']],
+ shura:[['你今天和他说话的时候，笑了。我数了，三次。','「你数这个干什么？」','「那你想让我对你笑几次？」'],
+  ['群里那张照片，站你旁边的人不是我。……下次，站我这边。','「站哪边，我自己选。」','「你吃醋的样子，藏不住。」']],
+ career:[['你忙你的，我不打扰。就是提醒一句：今晚降温，实验室的窗记得关。','「你连这个都替我记着？」','「忙完这阵，我请你吃饭。」'],
+  ['项目名单我看见了，你排第一个。……恭喜。等你忙完，有句话想跟你说。','「现在说不行吗？」','「那你排队吧，前面还有论文。」']]}
+const newcomerClues=['在便利店学着用自助结账，店员多送了你一颗糖','在桥头看雾川市的地图，手指停在几个地名上','在旧物店问了雨伞的价格，最后买了最便宜的那把']
+function genOpening(){
+ let a=g.arc;if(!a||!g.t||a.script==='classic'||!openingPools[a.script])return null
+ a.openingStep??=0
+ if(a.script==='newcomer'&&g.t<=3&&a.openingClue!==g.t){a.openingClue=g.t
+  let d=dynState();if(d)d.list.push({day:g.t,i:0,time:'08:10',place:'雾川市',text:newcomerClues[g.t-1],tpl:'openingClue'+g.t})}
+ let days=[2,spanDays()<=14?4:5]
+ if(a.openingStep>=2||g.t<days[a.openingStep])return null
+ if(messages().filter(m=>m.day===g.t).length>=2)return null // 与主动事件不堆叠，顺延
+ let pool=openingPools[a.script][a.openingStep];a.openingStep++
+ bondMail(0,pool[0],[pool[1],pool[2]],'opening')
+ return a.openingStep}
+function openingHtml(){let a=g.arc;if(!a)return''
+ return '<p>开局剧本「'+scriptName(a.script)+'」 · 命运特质「'+traitName(a.trait)+'」</p>'}
