@@ -415,7 +415,7 @@ function chatRender(key){
  let quote=chatQuoteId?c.msgs.find(m=>m.id===chatQuoteId):null
  let otherUnread=Math.max(0,chatUnreadTotal()-chatUnreadConv(key))
  let head='<div class="chatHead"><button class="chatBack" onclick="chatBack()" aria-label="返回">‹'+(otherUnread?'<em class="chatBackBadge">'+(otherUnread>99?'99+':otherUnread)+'</em>':'')+'</button>'+
-  '<div class="chatHeadMain">'+(group?chatGroupAvatar(key):'')+'<span class="chatHeadText"><b>'+esc(chatTitle(key))+'</b><small>'+(group?chatGroupMembers(key).map(m=>m.name).join('、'):presence.label+(c.dnd?' · 免打扰':''))+'</small></span></div>'+
+  '<div class="chatHeadMain">'+(group?chatGroupAvatar(key):'')+'<span class="chatHeadText"><b>'+esc(chatTitle(key))+'</b>'+(group?'':'<small>'+esc(presence.label)+'</small>')+'</span></div>'+
   '<button class="chatMore" onclick="chatManage(\''+key+'\')" aria-label="更多">···</button></div>'
  let foot=''
  if(c.blocked)foot='<div class="chatFoot"><div class="chatBlockedBar">你已拉黑对方。<button onclick="chatToggleBlock(\''+key+'\')">解除拉黑</button></div></div>'
@@ -429,7 +429,7 @@ function chatRender(key){
   '<div class="chatInputBar"><button class="chatVoiceBtn" onclick="chatVoicePanel(\''+key+'\')" aria-label="语音">🎙</button>'+
   '<input id="chatInput" maxlength="300" placeholder="'+(group?'发送群消息，输入 @ 选择成员':'发送消息')+'" aria-label="聊天输入" oninput="chatInputChanged(\''+key+'\',this)" onkeydown="if(event.key===\'Enter\')chatSendFromInput(\''+key+'\')">'+
   '<button class="chatEmojiBtn" onclick="chatEmojiPanel(\''+key+'\')" aria-label="表情">☺</button>'+
-  '<button class="chatPlusBtn" onclick="chatMorePanel(\''+key+'\')" aria-label="更多功能">＋</button>'+
+  '<button class="chatPlusBtn" id="chatPlusBtn" onclick="chatMorePanel(\''+key+'\')" aria-label="更多功能">＋</button>'+
   '<button class="chatSendBtn" id="chatSendBtn" hidden onclick="chatSendFromInput(\''+key+'\')">发送</button></div></div>'
  let notice=group?'<div class="chatNotice">群公告 · '+(key==='grp'?'雾川夜话：有话好好说，别让醋意替你打字。':key==='friend'?'朋友日常群：吃饭、吐槽、互相捞人。':'工作群：排班、会议与交付都在这里确认。')+'</div>':''
  let html='<div class="wxPage chatPage" data-wx-tab="chat">'+head+notice+'<div class="chatBody" id="chatBody">'+(body||'<p class="wxEmpty">还没有消息。打个招呼吧。</p>')+'</div>'+foot+'</div>'
@@ -474,6 +474,7 @@ function chatClaimMoney(key,id,action){
   chatQueueReply(key,i,nameAt(g,i+1),[action==='claim'?'收了就好。别跟我客气。':'退回来干什么……行，我记下了。'],{len:8})}}
 function chatInputChanged(key,el){
  let btn=document.getElementById('chatSendBtn');if(btn)btn.hidden=!el.value.trim()
+ let plus=document.getElementById('chatPlusBtn');if(plus)plus.hidden=!!el.value.trim()
  let box=document.getElementById('chatAtPicker');if(!box)return
  if(!chatIsGroup(key)){box.innerHTML='';return}
  let m=el.value.match(/@([^\s@]*)$/)
@@ -611,7 +612,7 @@ function chatListHtml(){
  let row=e=>'<button class="wxConv'+(e.pin?' pinned':'')+'" onclick="if(Date.now()<chatSuppressClick)return;'+e.fn+'"'+
   (e.key!=='night'?' oncontextmenu="chatManage(\''+e.key+'\');return false" onpointerdown="chatConvPress(\''+e.key+'\',event)" onpointerup="chatReleaseMsg()" onpointercancel="chatReleaseMsg()" title="长按管理会话"':'')+'>'+
   (e.i!=null?'<span class="wxConvAvatar">'+portraitAt(e.i)+'</span>':chatGroupAvatar(e.key,e.avatar))+
-  '<span class="wxConvMain"><b>'+esc(e.title)+(e.dnd?' <small class="chatPinTag">免打扰</small>':'')+'</b><small>'+esc(e.sub)+'</small></span>'+
+  '<span class="wxConvMain"><b>'+esc(e.title)+(e.dnd?' <span class="chatPinTag" title="消息免打扰">免打扰</span>':'')+'</b><small>'+esc(e.sub)+'</small></span>'+
   '<span class="wxConvSide"><small>'+esc(e.key==='night'?'':e.time||'')+'</small>'+wxBadge(e.unread)+'</span></button>'
  return '<div class="chatSearchBar"><input id="chatListSearch" placeholder="搜索" value="'+esc(chatSearchQ)+
   '" oninput="chatListSearch(this.value)"></div><div id="chatConvList">'+
