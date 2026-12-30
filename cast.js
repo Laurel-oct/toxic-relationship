@@ -209,7 +209,7 @@ function look33(n,review,live){
  const used=occupied('男',i,index,live),active=i===current
  return '<button type="button" aria-pressed="'+active+'" '+(used?'disabled ':'')+'onclick="applyLook33('+[n,i,review,live]+')">'+malePic(i)+'<span>'+faceCode33(i)+(used?' · 已占用':active?' · 已选':'')+'</span></button>'
  }).join('')
- dialog.innerHTML='<div class="row"><h2 id="lookTitle33">'+title+'</h2><button class="close" aria-label="取消更换" onclick="closeLook33()">×</button></div><div class="faces">'+tiles+'</div>'
+ dialog.innerHTML='<div class="row"><h2 id="lookTitle33">'+title+'</h2><button class="close" aria-label="取消更换" onclick="closeLook33()">×</button></div><p class="faceCount81">共 '+maleCount+' 张形象，向下滑动查看全部；灰色为已被占用。</p><div class="faces">'+tiles+'</div>'
  if(dialog.showModal)dialog.showModal()
  else dialog.setAttribute('open','')
  dialog.scrollTop=0

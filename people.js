@@ -88,7 +88,7 @@ function rivalPicker(j,edit,k){
  const x=edit?rival(g,j):drafts[j]
  const sex=['男','女'][k]||x?.sex
  const tabs=['男','女'].map((s,i)=>'<button aria-pressed="'+(sex===s)+'" onclick="rivalPicker('+j+','+edit+','+i+')">'+s+'</button>').join('')
- pop((edit?esc(nameAt(g,j+2)):'嫉妒对象 '+ 'ABC'[j])+' · 选择形象','<div class="countbar">'+(edit?'':tabs)+'</div>'+(sex?'<div class="faces">'+Array.from({length:sex==='女'?femaleCount:maleCount},(_,id)=>'<button '+(occupied(sex,id,j,edit)?'disabled title="已被选用" ':'')+'aria-pressed="'+(x?.sex===sex&&x.id===id)+'" onclick="applyRival('+j+','+edit+','+Number(sex==='女')+','+id+')">'+(sex==='男'?malePic:pic)(id)+rivalCode({sex,id})+'</button>').join('')+'</div>':'<p>请先选择性别</p>'))
+ pop((edit?esc(nameAt(g,j+2)):'嫉妒对象 '+ 'ABC'[j])+' · 选择形象','<div class="countbar">'+(edit?'':tabs)+'</div>'+(sex?'<p class="faceCount81">共 '+(sex==='女'?femaleCount:maleCount)+' 张形象，向下滑动查看全部；灰色为已被占用。</p><div class="faces">'+Array.from({length:sex==='女'?femaleCount:maleCount},(_,id)=>{const used=occupied(sex,id,j,edit),cur=x?.sex===sex&&x.id===id;return '<button '+(used?'disabled title="已被选用" ':'')+'aria-pressed="'+cur+'" onclick="applyRival('+j+','+edit+','+Number(sex==='女')+','+id+')">'+(sex==='男'?malePic:pic)(id)+rivalCode({sex,id})+(used?' · 已占用':cur?' · 已选':'')+'</button>'}).join('')+'</div>':'<p>请先选择性别</p>'))
 }
 function applyRival(j,edit,k,id){
  const x={sex:['男','女'][k],id}

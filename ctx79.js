@@ -108,9 +108,11 @@ function ctx79Quick(key){
   let i=+String(key).slice(1)
   let pending=(typeof messages==='function'?messages():[]).find(m=>m.i===i)
   if(pending&&Array.isArray(pending.options)&&pending.options.length)return pending.options}
- let cat=ctx79Category(key),ent=ctx79Entities(key)
+ let cat=ctx79Category(key),ent=ctx79Entities(key),{last}=ctx79LastOther(key)
  let sent=new Set((c.msgs||[]).filter(m=>m.from==='me').map(m=>String(m.text||'').trim()))
  let pool=[...(CTX79_POOL[cat]||CTX79_POOL.generic)]
+ if(cat==='generic'&&last?.text){let snip=String(last.text).replace(/[「」]/g,'').slice(0,14)
+  pool.unshift('你刚说「'+snip+'」——展开讲讲，我听着呢。','所以'+ent.time+'在'+ent.place+'，就这么定了？','这事你只跟我说，还是谁都告诉了？')}
  // 群聊针对最后话题：补一条点名发言人的
  if(chatIsGroup(key)&&ent.name&&ent.name!=='你')
   pool.push(ent.name+'说得对，我站这边。','@'+ent.name+' 我跟上，算我一个。')
@@ -120,13 +122,11 @@ function ctx79Quick(key){
    if(!sent.has(x.trim())&&!items.includes(x))items.push(x)
    if(items.length>=6)break}}
  // 确定性洗牌（同上下文稳定）+ 每次调用轮换窗口
- let{last}=ctx79LastOther(key)
  let seedBase=(last?.id||0)*131+(c.msgs||[]).length*17+key.length*7
  let shuffled=items.map((x,k)=>[x,((seedBase+k*2654435761)>>>0)%100000])
   .sort((a,b)=>a[1]-b[1]).map(x=>x[0])
- let sig=key+'|'+(last?.id||0)+'|'+sent.size+'|'+cat
- let cache=c.quick79&&typeof c.quick79==='object'?c.quick79:{}
- let rot=cache.sig===sig?(cache.rot||0)+1:0
+ let sig=key+'|'+(last?.id||0)+'|'+sent.size+'|'+cat+'|'+(c.msgs||[]).length
+ let rot=((last?.id||0)*3+sent.size*2+(c.msgs||[]).length)%7
  let out=[]
  for(let k=0;k<Math.min(4,shuffled.length);k++)out.push(shuffled[(rot*2+k)%shuffled.length])
  c.quick79={sig,rot,items:out,cat}
@@ -143,6 +143,7 @@ chatQuickSend=function(key,k){
   let i=+String(key).slice(1)
   let pending=(typeof messages==='function'?messages():[]).find(m=>m.i===i)
   if(pending){chatSend(key,q,{answerK:k});return}}
+ if(c)c.quick79=null
  chatSend(key,q)};
 // ---------- V79 追加：暧昧/心动/嫉妒对象拉扯层 ----------
 // 乙女文游尺度：成年、暗示不露骨、女本位主控撩人占上风；朋友家人同事保持正常。
@@ -174,7 +175,8 @@ chatQuickReplies=function(key){
  let sent=new Set((c?.msgs||[]).filter(x=>x.from==='me').map(x=>String(x.text||'').trim()))
  let flirt=[...new Set(CTX79_FLIRT[stage].map(t=>ctx79Fill(t,ent)))].filter(x=>!sent.has(x.trim()))
  let rot=c?.quick79?.rot||0,out=[]
- for(let k=0;k<Math.min(2,flirt.length);k++)out.push(flirt[(rot*2+k)%flirt.length])
+ let flirtN=c?.quick79?.cat==='generic'?3:2
+ for(let k=0;k<Math.min(flirtN,flirt.length);k++)out.push(flirt[(rot*2+k)%flirt.length])
  for(let x of base){if(out.length>=4)break;if(!out.includes(x))out.push(x)}
  for(let k=2;out.length<4&&k<flirt.length+2;k++){let x=flirt[(rot*2+k)%flirt.length];if(!out.includes(x))out.push(x)}
  if(c?.quick79)c.quick79.items=out
