@@ -329,7 +329,8 @@ function chatNarration(m){
  if(!m||m.type!=='text'||m.from==='me'||m.recalled)return m
  let t=String(m.text||'').trim()
  let face=t.match(/(?:发来|回了|回一个|发了).{0,6}(笑脸|微笑|笑|哭|生气|害羞|开心|委屈)|^(?:对方)?(?:笑了笑|笑了一下|哭了|生气了)[。！]?$/)
- if(face){let k=face[1]||t;let e=/哭|委屈/.test(k)?'🥺':/生气/.test(k)?'😤':/害羞/.test(k)?'🥺':/开心/.test(k)?'😄':'🙂';return {...m,type:'sticker',text:e}}
+ if(face){let k=face[1]||t;let e=/哭|委屈/.test(k)?'🥺':/生气/.test(k)?'😤':/害羞/.test(k)?'🥺':/开心/.test(k)?'😄':'🙂'
+  let q=t.match(/[：:]\s*「([^」]+)」/);return {...m,type:'sticker',text:e,followText:q?q[1]:''}} // V79: 笑脸旁白变表情包，后面的话独立成气泡
  if(/(?:发来|发了|传来).{0,8}(照片|图片|截图|自拍|合照)/.test(t)){let cap=t.split(/[：:]/).slice(1).join('：').replace(/。$/,'');return {...m,type:'image',text:cap||'照片',src:(typeof ART_RAIN!=='undefined'?ART_RAIN:'')}}
  if(/(?:发来|发了).{0,6}语音/.test(t)){let d=t.match(/(\d+)\s*秒/);return {...m,type:'voice',dur:d?+d[1]:5,text:''}}
  if(/正在输入.{0,8}停了|已读不回|沉默了很久|没有回复|一直没回/.test(t)&&t.length<40)return {...m,type:'sys',text:'已读'}
@@ -351,6 +352,16 @@ function chatAvatarHtml(key,m){
  if(typeof m.from==='number')return '<span class="chatAvatarImg">'+portraitAt(m.from)+'</span>'
  return wxPersonAvatar(m.name||'雾')}
 function chatMsgHtml(key,m,cont=false){
+ m=chatNarration(m) // V79: 「他回了个笑脸」等旁白渲染成表情包/图片/语音气泡
+ if(m.type==='sticker'&&m.followText&&!cont){
+  return chatMsgHtml(key,{...m,followText:''},true)+chatMsgHtml(key,{...m,id:m.id+'f',type:'text',text:m.followText,followText:''},false)}
+ // V79: 旧档群聊一条气泡逗号拼接多位成员发言（句末标点+逗号），拆成各自独立气泡轮换发言人
+ if(chatIsGroup(key)&&m.type==='text'&&m.from!=='me'&&/[？。！]，/.test(String(m.text||''))){
+  let segs=String(m.text).split(/(?<=[？。！])，/).map(x=>x.trim()).filter(Boolean)
+  if(segs.length>1){
+   let members=chatGroupMembers(key),start=Math.max(0,members.findIndex(x=>x.name===m.name))
+   return segs.map((text,k)=>{let mb=members[(start+k)%members.length]||{name:m.name}
+    return chatMsgHtml(key,{...m,id:m.id+'c'+k,from:mb.i!=null?mb.i:mb.name,name:mb.name,text},false)}).join('')}}
  // 群聊一条里塞了多位成员发言时，拆成各自独立气泡（带昵称头像）
  if(chatIsGroup(key)&&m.type==='text'&&m.from!=='me'&&String(m.text||'').includes('\n')){
   let members=chatGroupMembers(key),lines=String(m.text).split('\n').map(x=>x.trim()).filter(Boolean)
