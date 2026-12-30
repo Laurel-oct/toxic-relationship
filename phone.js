@@ -98,7 +98,7 @@ function phoneCollectNotifications(){
  return out.sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))).slice(0,24)
 }
 function phoneNotifHtml(n,idx,banner=false){
- let avatar=n.i>=0?portraitAt(n.i):'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+phoneIcons[n.app]+'</svg>'
+ let avatar=n.groupKey&&typeof chatGroupAvatar==='function'?chatGroupAvatar(n.groupKey):n.i>=0?portraitAt(n.i):'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+phoneIcons[n.app]+'</svg>'
  return '<button class="phoneNotif" onclick="phoneOpenNotif('+(banner?'1':'0')+','+idx+')" aria-label="'+esc(n.appName)+'通知：'+esc(n.title)+'"><span class="phoneNotifAvatar">'+avatar+'</span><span class="phoneNotifMain"><b>'+esc(n.title)+'</b><small>'+esc(n.appName)+' · '+esc(n.summary)+'</small></span><span class="phoneNotifTime">'+(n.day===g.t?esc(n.time):'第'+n.day+'天')+'</span></button>'
 }
 function phoneMarkNotificationsSeen(list=phoneCollectNotifications()){

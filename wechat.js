@@ -9,10 +9,32 @@ function wxAvatar(name,cls=''){return '<span class="wxAvatar '+cls+'" aria-hidde
 // 主控头像与创建形象/档案同源：g.faceID -> pic()，旧档缺失或越界时用默认形象 0，不用姓氏字块。
 function protagonistAvatar(cls=''){let id=Number.isInteger(g?.faceID)&&g.faceID>=0&&g.faceID<22?g.faceID:0;return '<span class="wxAvatar mine protagonistAvatar '+cls+'" role="img" aria-label="'+esc(g?.me||'我')+'的头像">'+pic(id,'width:100%;height:100%;display:block;border-radius:inherit')+'</span>'}
 function wxBadge(n){return n?'<em class="wxUnread">'+(n>99?'99+':n)+'</em>':''}
+const wxIconPaths={chat:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z"/>',
+contacts:'<circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5M17 4.5h4M17 8h4M17 11.5h3"/>',
+discover:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+me:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1-3.8 4-5.7 7.5-5.7s6.5 1.9 7.5 5.7"/>',
+newFriend:'<circle cx="10" cy="8" r="3.6"/><path d="M3.5 20c.8-3.4 3.4-5 6.5-5 1.8 0 3.4.6 4.6 1.7M18 14v7M14.5 17.5h7"/>',
+group:'<circle cx="9" cy="9" r="3.2"/><path d="M2.8 19.5c.7-3 3-4.5 6.2-4.5s5.5 1.5 6.2 4.5M15.5 6.4a3.2 3.2 0 0 1 0 5.9M17.8 15.4c1.9.6 3.1 1.9 3.6 4.1"/>',
+tag:'<path d="M3.5 12.5v-9h9L21 12l-8.5 8.5z"/><circle cx="8" cy="8" r="1.6"/>',
+official:'<path d="M5 3.5h11L20 7v13.5H5z"/><path d="M8.5 10h7M8.5 14h7"/>',
+service:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+moments:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><path d="M12 3.5v5M20.4 9l-4.6 1.6M17.6 19.6l-3.5-3.4M6.4 19.6l3.5-3.4M3.6 9l4.6 1.6"/>',
+city:'<path d="M4 20.5V9l6-4v15.5M10 20.5V12l6-3v11.5M16 20.5h4.5M2.5 20.5h19M7 9h.01M7 13h.01M13 14h.01"/>',
+radio:'<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+nearby:'<path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/>',
+game:'<rect x="3" y="7.5" width="18" height="10" rx="5"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="16" cy="11" r=".6"/><circle cx="18.2" cy="14" r=".6"/>',
+night:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+pay:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>',
+fav:'<path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
+settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'}
+function wxIcon(name,cls=''){return '<span class="wxRowIcon '+cls+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(wxIconPaths[name]||wxIconPaths.chat)+'</svg></span>'}
+function wxFaceId(name){let h=0;for(const ch of String(name||''))h=(h*31+ch.codePointAt(0))>>>0;return h%22}
+function wxPersonAvatar(name,cls=''){return '<span class="wxAvatar person '+cls+'" role="img" aria-label="'+esc(name||'')+'的头像">'+pic(wxFaceId(name),'width:100%;height:100%;display:block;border-radius:inherit')+'</span>'}
 function wxNav(tab){
  let chat=messages().length+grpUnread()+lifeGroupUnread('friend')+lifeGroupUnread('work')
  let disc=momUnread()
- const item=(id,label,n)=>'<button class="'+(tab===id?'on':'')+'" onclick="wechatHome(\''+id+'\')" aria-pressed="'+(tab===id)+'"><span>'+label+'</span>'+wxBadge(n)+'</button>'
+ const item=(id,label,n)=>'<button class="'+(tab===id?'on':'')+'" onclick="wechatHome(\''+id+'\')" aria-pressed="'+(tab===id)+'"><span class="wxTabIcon">'+wxIcon(id)+wxBadge(n)+'</span><span class="wxTabLabel">'+label+'</span></button>'
  return '<nav class="wxTabbar" aria-label="微信导航">'+item('chat','微信',chat)+item('contacts','通讯录',0)+item('discover','发现',disc)+item('me','我',0)+'</nav>'}
 function wxShell(tab,html){return '<div class="wxPage" data-wx-tab="'+tab+'">'+html+wxNav(tab)+'</div>'}
 function wxTimeLabel(day,time){return day===g.t?time:'第'+day+'天'}
@@ -248,49 +270,52 @@ function wxContactFilter(q){
 function wechatHome(tab='chat'){
  genWechatPrivate()
  if(tab==='contacts'){
-  let crew=(g.arc.crew||[]).map(c=>'<button class="wxConv" onclick="chatRender(\'friend\')">'+wxAvatar(c.name)+'<span class="wxConvMain"><b>'+esc(c.name)+'</b><small>'+esc(c.role)+' · 朋友日常群</small></span></button>').join('')
-  let work=coworkers25.map(c=>'<button class="wxConv" onclick="chatRender(\'work\')">'+wxAvatar(c[0])+'<span class="wxConvMain"><b>'+esc(c[0])+'</b><small>'+esc(c[1])+' · 同事</small></span></button>').join('')
+  let crew=(g.arc.crew||[]).map(c=>'<button class="wxConv" onclick="chatRender(\'friend\')">'+wxPersonAvatar(c.name)+'<span class="wxConvMain"><b>'+esc(c.name)+'</b><small>'+esc(c.role)+'</small></span></button>').join('')
+  let work=coworkers25.map(c=>'<button class="wxConv" onclick="chatRender(\'work\')">'+wxPersonAvatar(c[0])+'<span class="wxConvMain"><b>'+esc(c[0])+'</b><small>'+esc(c[1])+'</small></span></button>').join('')
   let star=town().links.map((l,i)=>({l,i})).filter(x=>x.l.aff>=70||g.partner===x.i)
-   .map(x=>'<button class="wxConv" onclick="chatRender(\'p'+x.i+'\')"><span class="wxConvAvatar">'+portraitAt(x.i)+'</span><span class="wxConvMain"><b>'+esc(nameAt(g,x.i+1))+'</b><small>'+esc(g.arc.roles[x.i]?.kind||'')+' · 星标朋友</small></span></button>').join('')
-  let menu=[['新','新的朋友','好友申请与待回复私聊',"wechatHome('chat')"],
-   ['群','群聊','雾川群聊 · 朋友群 · 同事群',"chatRender('grp')"],
-   ['签','标签','感情关系与人物联系',"network32()"],
-   ['城','公众号','城市动态与公开消息',"cityDynamics()"],
-   ['服','服务号','银行、快递与正式通知',"phoneOpenApp('sms')"]]
-   .map(x=>'<button class="wxConv" onclick="'+x[3]+'">'+wxAvatar(x[0])+'<span class="wxConvMain"><b>'+x[1]+'</b><small>'+x[2]+'</small></span><span class="wxChevron">›</span></button>').join('')
-  pop('微信 · 通讯录',wxShell('contacts',
-   '<div class="wxListHead"><b>通讯录</b><button onclick="wechatHome(\'chat\')" aria-label="添加朋友">＋</button></div>'+
+   .map(x=>'<button class="wxConv" onclick="chatRender(\'p'+x.i+'\')"><span class="wxConvAvatar">'+portraitAt(x.i)+'</span><span class="wxConvMain"><b>'+esc(nameAt(g,x.i+1))+'</b><small>'+esc(g.arc.roles[x.i]?.kind||'')+'</small></span></button>').join('')
+  let menu=[['newFriend','新的朋友',"wechatHome('chat')"],
+   ['group','群聊',"chatRender('grp')"],
+   ['tag','标签',"network32()"],
+   ['official','公众号',"cityDynamics()"],
+   ['service','服务号',"phoneOpenApp('sms')"]]
+   .map(x=>'<button class="wxConv wxMenuRow" onclick="'+x[2]+'">'+wxIcon(x[0])+'<span class="wxConvMain"><b>'+x[1]+'</b></span><span class="wxChevron">›</span></button>').join('')
+  pop('通讯录',wxShell('contacts',
    '<div class="chatSearchBar"><input placeholder="搜索" oninput="wxContactFilter(this.value)"></div>'+
-   '<div class="wxContactsWrap"><div id="wxContactsBody"><div class="wxConvList">'+menu+'</div>'+
-   (star?'<h3>星标朋友</h3><div class="wxConvList">'+star+'</div>':'')+
-   '<h3>主要人物</h3>'+phoneList()+'<h3>朋友</h3><div class="wxConvList">'+crew+'</div><h3>同事</h3><div class="wxConvList">'+work+'</div></div>'+
+   '<div class="wxContactsWrap"><div id="wxContactsBody"><div class="wxConvList wxFlatList">'+menu+'</div>'+
+   '<h3 class="wxSectionHead">星标朋友</h3>'+(star?'<div class="wxConvList wxFlatList">'+star+'</div>':'<p class="wxSectionEmpty">好感够高的人会出现在这里</p>')+
+   '<h3 class="wxSectionHead">主要人物</h3>'+phoneList()+'<h3 class="wxSectionHead">朋友</h3><div class="wxConvList">'+crew+'</div><h3>同事</h3><div class="wxConvList">'+work+'</div></div>'+
    '<nav class="wxAlpha" aria-label="字母索引">'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>'<span>'+c+'</span>').join('')+'</nav></div>'),
    score37.cue('night','远音'),true);return}
  if(tab==='discover'){
-  let row=(icon,title,sub,fn,side='')=>'<button class="wxConv" onclick="'+fn+'">'+wxAvatar(icon)+'<span class="wxConvMain"><b>'+title+'</b><small>'+sub+'</small></span><span class="wxConvSide">'+side+'</span><span class="wxChevron">›</span></button>'
-  pop('微信 · 发现',wxShell('discover',
-   '<div class="wxListHead"><b>发现</b></div><div class="wxConvList">'+
-   row('圈','朋友圈','看看他们把日子发成了什么样','moments()',wxBadge(momUnread()))+
-   row('城','城市动态','你不在场的时候，他们也在过日子','cityDynamics()',wxBadge(dynUnread()))+
-   row('台','午夜电台','听一听 · '+esc(radioLabel35()),'radio35()')+
-   row('搜','搜一搜','搜索会话与聊天记录',"wechatHome('chat')")+
-   row('近','附近','地图与常去的地方','cityMap()')+
-   row('游','成长小游戏','训练、技能与日常提升','training()')+
-   row('晚','晚安问候','睡前跟在意的人说一句晚安','nightList()')+'</div>'),
+  let row=(icon,title,fn,side='')=>'<button class="wxConv wxMenuRow" onclick="'+fn+'">'+wxIcon(icon)+'<span class="wxConvMain"><b>'+title+'</b></span><span class="wxRowSide">'+side+'</span><span class="wxChevron">›</span></button>'
+  pop('发现',wxShell('discover',
+   '<div class="wxConvList wxFlatList">'+
+   row('moments','朋友圈','moments()',wxBadge(momUnread()))+
+   '</div><div class="wxConvList wxFlatList">'+
+   row('city','城市动态','cityDynamics()',wxBadge(dynUnread()))+
+   row('radio','午夜电台','radio35()','<small>'+esc(radioLabel35())+'</small>')+
+   row('search','搜一搜',"wechatHome('chat')")+
+   row('nearby','附近','cityMap()')+
+   '</div><div class="wxConvList wxFlatList">'+
+   row('game','成长小游戏','training()')+
+   row('night','晚安问候','nightList()')+'</div>'),
    score37.cue('night','远音'),true);return}
  if(tab==='me'){
   let unread=typeof chatUnreadTotal==='function'?chatUnreadTotal():0
-  let row=(icon,title,sub,fn,side='')=>'<button class="wxConv" onclick="'+fn+'">'+wxAvatar(icon)+'<span class="wxConvMain"><b>'+title+'</b><small>'+sub+'</small></span><span class="wxConvSide">'+side+'</span><span class="wxChevron">›</span></button>'
-  pop('微信 · 我',wxShell('me',
+  let row=(icon,title,fn,side='')=>'<button class="wxConv wxMenuRow" onclick="'+fn+'">'+wxIcon(icon)+'<span class="wxConvMain"><b>'+title+'</b></span><span class="wxRowSide">'+side+'</span><span class="wxChevron">›</span></button>'
+  pop('我',wxShell('me',
    '<div class="wxMeCard">'+protagonistAvatar('big')+'<div><b>'+esc(g.me||'我')+'</b><small>'+esc(g.job||'')+' · '+esc(g.world||'雾川')+'</small><small>微信号：wuchuan_'+esc(String(g.me||'me'))+'</small>'+
    '<span class="wxStatusPill">＋ 状态 · '+(g.partner>=0?'恋爱中':'想被人好好惦记')+'</span></div></div>'+
    (unread?'<button class="wxNewMsg" onclick="wechatHome(\'chat\')">你有 '+unread+' 条新消息 ›</button>':'')+
-   '<div class="wxConvList">'+
-   row('付','支付与服务','钱包余额 <span data-balance>'+money(balance())+'</span> · 存款与利息','walletCity()')+
-   row('藏','收藏','纪念品与往来记录','keepsakes()')+
-   row('圈','朋友圈','我的动态与他们的日常','moments()',wxBadge(momUnread()))+
-   row('晚','晚安问候','每人每天一次','nightList()')+
-   row('设','设置','壁纸、通知与回复节奏',"phoneOpenApp('settings')")+'</div>'),
+   '<div class="wxConvList wxFlatList">'+
+   row('pay','支付与服务','walletCity()','<small data-balance>'+money(balance())+'</small>')+
+   '</div><div class="wxConvList wxFlatList">'+
+   row('fav','收藏','keepsakes()')+
+   row('moments','朋友圈','moments()',wxBadge(momUnread()))+
+   row('night','晚安问候','nightList()')+
+   '</div><div class="wxConvList wxFlatList">'+
+   row('settings','设置',"phoneOpenApp('settings')")+'</div>'),
    score37.cue('night','远音'),true);return}
  pop('微信',wxShell('chat',wxConversationList()),score37.cue('night','远音'),true)}
 
