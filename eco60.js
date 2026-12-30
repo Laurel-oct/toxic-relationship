@@ -74,8 +74,12 @@ function ecoMails(){let out=[]
  if(life().student)out.push({id:'admit',cat:'录取',title:'青梧大学录取通知',body:'欢迎来到青梧大学，导师陈知微在文澜楼 306 等你。',act:"career()"})
  ;(life().ledger||[]).filter(x=>x.amount>0).slice(0,3).forEach((x,j)=>out.push({id:'pay-'+x.day+'-'+j,cat:'工作',title:x.label+' +¥'+x.amount,body:'第 '+x.day+' 天到账，账单与钱包同源。',act:"walletCity()"}))
  return out}
-function ecoMail(){let s=eco60(),list=ecoMails()
- pop('邮箱',list.map(m=>'<button class="phoneMailCard" onclick="ecoOpenMail(\''+m.id+'\',\''+m.act+'\')"><small>'+m.cat+(s.mailRead.includes(m.id)?' · 已读':' · 未读')+'</small><b>'+esc(m.title)+'</b><p>'+esc(m.body)+'</p></button>').join('')||'<div class="phoneEmpty">收件箱是空的。</div>',null,true)}
+let ecoMailCat='全部'
+function ecoMail(cat){if(cat)ecoMailCat=cat;let s=eco60(),all=ecoMails(),cats=['全部','录取','工作','招聘']
+ let norm=m=>m.cat.includes('录取')?'录取':m.cat.includes('招聘')?'招聘':'工作'
+ let list=ecoMailCat==='全部'?all:all.filter(m=>norm(m)===ecoMailCat)
+ pop('邮箱','<div class="ecoTabs">'+cats.map(c=>'<button aria-pressed="'+(ecoMailCat===c)+'" onclick="ecoMail(\''+c+'\')">'+c+' '+all.filter(m=>c==='全部'||norm(m)===c).length+'</button>').join('')+'</div>'+
+ (list.map(m=>'<button class="phoneMailCard" onclick="ecoOpenMail(\''+m.id+'\',\''+m.act+'\')"><small>'+norm(m)+(s.mailRead.includes(m.id)?' · 已读':' · 未读')+'</small><b>'+esc(m.title)+'</b><p>'+esc(m.body)+'</p></button>').join('')||'<div class="phoneEmpty">这一类暂时没有邮件。</div>'),null,true)}
 function ecoOpenMail(id,act){let s=eco60();if(!s.mailRead.includes(id))s.mailRead.push(id);ecoSave();eval(act)}
 function ecoSettings(){let s=eco60(),p=phoneState().prefs
  let seg=(label,opts,cur,fn)=>'<div class="phoneSettingRow"><div><b>'+label+'</b></div><div class="phoneSegment">'+opts.map(o=>'<button aria-pressed="'+(cur===o)+'" onclick="'+fn+'(\''+o+'\')">'+o+'</button>').join('')+'</div></div>'
