@@ -79,7 +79,7 @@ function migrate29(p,l){
  l.edition=29
 }
 function educationPreview29(){
- return '<h3 class="line">初始学业经验</h3><div class="record26">'+life().edu.map((d,i)=>'<div><span>'+esc(nameAt(g,i))+'</span><b>'+degrees29[d]+' · '+degreeXP29[d]+'</b></div>').join('')+'</div><small>在读按当前学段计算。未识别到学历时默认本科，可返回修改。</small>'
+ return '<h3 class="line">初始学业经验</h3><div class="record26"><div><span>'+esc(nameAt(g,0))+'</span><b>'+degrees29[life().edu[0]]+' · '+degreeXP29[life().edu[0]]+'</b></div></div><small>学历只记录主控，在读按当前学段计算。其他人没有学历字段，学生身份按年龄对应学段运行（本科 18–22、硕士 23–26、博士 26–32）。</small>'
 }
 const teamDegree29=[0,1,0,1,0,0]
 const partTimeXP26=5

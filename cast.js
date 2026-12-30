@@ -44,11 +44,11 @@ function setLeads32(n){
 }
 function rememberExtras32(){
  for(let k=0;k<extras32.length;k++)if($('extraName'+k)){
-  for(const key of ['Name','Age','Job','Tone','Style','Tie','Type','Degree'])extras32[k][key]=val('extra'+key+k)
+  for(const key of ['Name','Age','Job','Tone','Style','Tie','Type'])extras32[k][key]=val('extra'+key+k)
  }
 }
 function newExtra32(k){
- const x={sex:'男',Name:fullName('him'),Age:w===0?23+k:roll25(22,34),Job:w===0?(k?'研三 · 建筑系':'研一 · 新闻系'):pick(jobPool('role')),Tone:pick(words(pools.nature)),Style:attach[k?2:0],Tie:k?leadTies32[3]:leadTies32[1],Type:types[k?1:6],Degree:degreeOptions29[0]}
+ const x={sex:'男',Name:fullName('him'),Age:w===0?23+k:roll25(22,34),Job:w===0?(k?'建筑系学生':'新闻系学生'):pick(jobPool('role')),Tone:pick(words(pools.nature)),Style:attach[k?2:0],Tie:k?leadTies32[3]:leadTies32[1],Type:types[k?1:6]}
  x.id=pick(Array.from({length:maleCount},(_,i)=>i).filter(i=>!occupied('男',i,countNPC+k,false)))
  return x
 }
@@ -65,7 +65,7 @@ function drawExtras32(){
  let x=extras32[k]??=newExtra32(k)
  if(occupied('男',x.id,countNPC+k,false))x.id=Array.from({length:maleCount},(_,i)=>i).find(i=>!occupied('男',i,countNPC+k,false))
  const f=(a,s,opt)=>field('extra'+a+k,s,x[a],opt)
- html+=leadHead33(k+1)+f('Name','姓名')+f('Age','年龄 · 18–50')+f('Job','身份')+f('Degree','学历 / 在读学段',degreeOptions29)+f('Tone','表面性格')+f('Style','依恋模式',attach.slice(0,3))+f('Tie','与你的关系',leadTies32)+f('Type','行为方向',types)+'</div></details>'
+ html+=leadHead33(k+1)+f('Name','姓名')+f('Age','年龄 · 18–50')+f('Job','身份')+f('Tone','表面性格')+f('Style','依恋模式',attach.slice(0,3))+f('Tie','与你的关系',leadTies32)+f('Type','行为方向',types)+'</div></details>'
  }
  $('extra32').innerHTML=html
  $('extra32').querySelectorAll('input[id],select[id]').forEach(attachDie34)
@@ -78,7 +78,7 @@ function ensureRivals32(stored={}){
  if(drafts[j]?.id==null||occupied(sex,drafts[j].id,j,false))drafts[j]={sex,id}
  if(!val('n'+j+'0')||val('n'+j+'0')==='许知夏'&&sex==='男')$('n'+j+'0').value=fullName('n'+j+'0')
  if(!$('target32'+j))$('rival'+j).insertAdjacentHTML('afterend','<div class="grid target32"><label>牵涉哪位心动对象<select id="target32'+j+'"></select></label><label>年龄 · 18–50<input type="number" min="18" max="50" id="rAge32'+j+'" value="'+esc(stored['rAge32'+j]||(w===0?21:24+j))+'"></label><label>依恋模式<select id="rStyle32'+j+'">'+attach.slice(0,3).map((t,n)=>'<option '+((stored['rStyle32'+j]||attach[(j+2)%3])===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label></div>')
- if(w===0&&/同学|大学生/.test(val('n'+j+'1'))&&+val('rAge32'+j)>22)$('rAge32'+j).value=21
+ if(/学生|同学|在读/.test(val('n'+j+'1'))){let[lo,hi]=limits(val('n'+j+'1'));if(hi&&(+val('rAge32'+j)<lo||+val('rAge32'+j)>hi))$('rAge32'+j).value=Math.min(Math.max(+val('rAge32'+j)||lo,lo),hi)}
  let a=$('target32'+j),old=Number(stored[a.id]||a.value||0)
  a.innerHTML=Array.from({length:leadCount32},(_,i)=>'<option value="'+i+'" '+(i===old?'selected':'')+'>心动对象'+'一二三'[i]+'</option>').join('')
  for(const key of ['target32','rAge32','rStyle32'])attachDie34($(key+j))
@@ -111,7 +111,7 @@ function validCast32(){
  return true
 }
 function cast32(p){
- p.schoolChoices=Array.from({length:countNPC+2},(_,i)=>val('edu'+i))
+ p.schoolChoices=[val('edu0'),...Array(countNPC+1).fill('')]
  let roles=[{kind:'心动对象一',age:+p.hage,style:p.ha,type:p.m[0],tie:p.rel,origin:0}]
  for(let j=0;j<countNPC;j++){
  let origin=+val('target32'+j)
@@ -119,7 +119,7 @@ function cast32(p){
  }
  extras32.slice(0,leadCount32-1).forEach((x,k)=>{
  p.npc.push([x.Name,x.Job,x.Tone,x.Tie,'同圈旧识',x.Tie])
- p.rivals.push({sex:'男',id:x.id});p.schoolChoices.push(x.Degree)
+ p.rivals.push({sex:'男',id:x.id});p.schoolChoices.push('')
  roles.push({kind:'心动对象'+'二三'[k],age:+x.Age,style:x.Style,type:types.indexOf(x.Type),tie:x.Tie,origin:0})
  })
  preparePeople(p);town(p)
