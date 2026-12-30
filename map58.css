@@ -42,3 +42,12 @@
 
 .map58Foot{display:block;padding:10px 2px 26px;line-height:1.6}
 .map58HubScene{min-height:34vh;margin-bottom:12px}
+
+@media (orientation:portrait),(max-width:760px){
+ .map58Scene{min-height:0;display:flex;flex-direction:column;gap:8px;padding:120px 10px 12px;background-position:top center;background-size:100% 120px;background-repeat:no-repeat;background-color:#2a1218}
+ .map58HubScene{padding:100px 10px 10px;background-size:100% 100px}
+ .map58Tag{position:static;transform:none;max-width:none;width:100%;box-sizing:border-box;padding:10px 12px}
+ .map58Tag b{font-size:15px}.map58Tag small{font-size:12.5px;white-space:normal}
+ .map58Dest{padding:10px 12px;margin:8px 0}.map58Dest h3{font-size:17px}.map58Dest p{margin:4px 0}
+ .map58City{min-height:42vh}.map58Pin{max-width:38vw;overflow:hidden;text-overflow:ellipsis}
+}
