@@ -90,3 +90,108 @@
 .momActions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
 .momActions button{border:1px solid #8e4a6340;border-radius:999px;background:#fff;color:#6e2434;padding:6px 13px;font-size:13.5px;cursor:pointer}
 .momActions button:disabled{opacity:.55}
+
+/* V44 竖屏聊天排版：主控形象头像、气泡收缩、操作条按需出现、安全区 */
+.protagonistAvatar{overflow:hidden;padding:0!important;background:#f3d9e2!important}
+.protagonistAvatar .fpic{width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:inherit;background-size:cover}
+.chatPage{box-sizing:border-box;max-width:100%;overflow-x:hidden}
+.chatHead{top:-14px;margin:-14px -14px 6px;padding:calc(10px + env(safe-area-inset-top,0px)) 8px 9px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;box-sizing:border-box}
+.chatBack,.chatMore{width:44px;height:44px;padding:0;display:grid;place-items:center}
+body .phoneAppContent .chatRow.mine{background:transparent!important;color:inherit!important;padding:0!important;border-radius:0!important}
+.chatRow{width:100%;box-sizing:border-box;background:transparent}
+.chatCol{max-width:72%;min-width:0;align-items:flex-start}
+.chatRow.mine .chatCol{align-items:flex-end}
+.chatBubble{width:fit-content;max-width:100%;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chatBubble:focus-visible{outline:2px solid #c98a9b;outline-offset:2px}
+body .phoneAppContent .chatBubble.mine{background:linear-gradient(150deg,#f6c9d9,#e8a0bf)!important;color:#4e1e28!important}
+.chatMeta{display:block;line-height:1.3}
+.chatActions{display:flex;gap:6px;margin-top:5px}
+.chatActions[hidden]{display:none!important}
+body .phoneAppContent .chatActions button{border:1px solid #8e4a6340!important;border-radius:999px!important;background:#fff!important;color:#6e2434!important;padding:5px 12px!important;font-size:12.5px;line-height:1.35;box-shadow:0 2px 8px #3a162014}
+.chatQuick{max-width:100%;box-sizing:border-box;flex-wrap:wrap;overflow-x:hidden;bottom:64px}
+.chatQuick button{max-width:100%;white-space:normal;text-align:left}
+.chatQuoteBar{bottom:64px;box-sizing:border-box;max-width:100%}
+.chatInputBar{bottom:-28px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;box-sizing:border-box;max-width:calc(100% + 28px);padding:8px 8px calc(9px + env(safe-area-inset-bottom,0px))}
+.chatInputBar input{width:100%;min-width:0;padding:9px 12px}
+body .phoneAppContent .chatVoiceBtn{padding:8px 10px!important;white-space:nowrap}
+body .phoneAppContent .chatPlusBtn{width:40px;height:40px;padding:0!important;display:grid;place-items:center}
+body .phoneAppContent .chatSendBtn{padding:9px 14px!important;white-space:nowrap}
+.momCoverMe .protagonistAvatar{width:62px;height:62px;border-radius:17px;box-shadow:0 6px 18px #14111455}
+.momItem .protagonistAvatar{width:44px;height:44px;border-radius:9px;flex:none}
+.wxMeCard .protagonistAvatar{flex:none}
+@media (max-width:430px){
+ .chatCol{max-width:72%}
+ .chatRow .wxAvatar,.chatAvatarImg{width:38px;height:38px}
+ .chatBubble{padding:8px 11px}
+ .chatInputBar{gap:5px;padding-left:7px;padding-right:7px}
+ body .phoneAppContent .chatSendBtn{padding:9px 12px!important}
+}
+
+/* V44 微信布局靠拢：同色调黑粉酒红 */
+.chatPage{height:calc(100% + 28px);min-height:0!important;display:flex;flex-direction:column;overflow:hidden}
+.chatHead{flex:none;position:relative}
+.chatBack{position:relative}
+.chatBackBadge{position:absolute;top:2px;right:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#c94f5e;color:#fff;font-size:11px;font-style:normal;line-height:18px;text-align:center}
+.chatNotice{flex:none;margin:4px 2px 6px;padding:7px 10px;border-radius:8px;background:rgba(253,238,244,.92);color:#6e2434;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatBody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 2px 14px;border-radius:14px;
+ background-image:linear-gradient(rgba(255,246,249,.88),rgba(243,217,226,.9)),url('art.jpg');background-size:cover;background-position:center}
+.chatFoot{flex:none;position:relative;z-index:6;background:rgba(255,246,249,.96);padding-top:4px}
+.chatQuick{position:static;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:4px 0;scrollbar-width:none}
+.chatQuick button{flex:none}
+.chatQuoteBar{position:static;margin:4px 0}
+.chatInputBar{position:static;margin:4px -14px -14px}
+.chatInputBar input{border-radius:8px;background:#fff}
+.chatVoiceBtn,.chatEmojiBtn{flex:none;width:40px;height:40px;border-radius:50%;padding:0;background:#fff;color:#6e2434;border:1px solid #e8c7d2;font-size:18px}
+.chatPlusBtn{border-radius:50%}
+.chatSendBtn[hidden]{display:none!important}
+#chatMorePanel,#chatAtPicker{position:relative;z-index:7}
+#chatMorePanel:empty,#chatAtPicker:empty{display:none}
+.chatMoreGrid,.chatSearchPanel,.chatMoneyPanel,.chatEmojiGrid,.chatVoicePanel,.chatAtList{max-height:42vh;overflow-y:auto;margin:4px 0;padding:10px;border-radius:14px;background:#fff6f9;border:1px solid #e8c7d2;box-shadow:0 -8px 24px rgba(78,30,40,.18)}
+.chatMoreGrid button{white-space:normal;word-break:keep-all;line-height:1.35}
+.chatAtList{display:flex;flex-direction:column;gap:4px}
+.chatAtList>small{color:#8e4a63}
+.chatAtList button{display:flex;justify-content:space-between;padding:9px 10px;border:0;border-radius:9px;background:#fff;color:#2a1218;text-align:left}
+.chatEmojiGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.chatEmojiGrid button{border:0;background:transparent;font-size:34px;padding:6px}
+.chatVoicePanel{display:flex;flex-direction:column;gap:9px}
+.chatHoldVoice{height:52px;border:1px dashed #8e4a63;border-radius:12px;background:#fdeef4;color:#6e2434;font-weight:700;touch-action:none}
+.chatVoiceDurs{display:flex;gap:8px}.chatVoiceDurs button{flex:1;padding:9px;border:1px solid #e8c7d2;border-radius:999px;background:#fff;color:#6e2434}
+.chatRow{gap:7px;margin:9px 0}
+.chatRow.cont{margin-top:3px}
+.chatAvatar,.protagonistAvatar{border-radius:7px!important}
+.chatBubble{position:relative;border-radius:7px!important;padding:9px 11px;box-shadow:0 1px 2px rgba(42,18,24,.08)}
+.chatRow:not(.mine) .chatBubble::before{content:"";position:absolute;left:-5px;top:13px;border:5px solid transparent;border-right-color:#fff;border-left:0}
+.chatRow.mine .chatBubble::before{content:"";position:absolute;right:-5px;top:13px;border:5px solid transparent;border-left-color:#e8a0bf;border-right:0}
+.chatBubble.sticker{background:transparent!important;box-shadow:none;padding:0}
+.chatBubble.sticker::before{display:none}
+.chatSticker{font-size:72px;line-height:1.05}
+.chatQuote{background:#eee7ea;color:#5b4750;border-left:3px solid #c9a7b4;border-radius:6px}
+.chatTime{width:fit-content;margin:12px auto;padding:3px 10px;border-radius:999px;background:rgba(78,30,40,.22);color:#fff;font-size:11px}
+.wxListHead{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px;color:#2a1218}
+.wxListHead b{font-size:22px}
+.wxListHead button{width:36px;height:36px;border:0;border-radius:50%;background:#fdeef4;color:#6e2434;font-size:24px;line-height:1}
+.chatSearchBar{margin:0 0 8px}
+.chatSearchBar input{width:100%;box-sizing:border-box;border:0;border-radius:8px;background:#f3e3ea;padding:10px 12px;text-align:center;color:#2a1218}
+.wxConvWrap{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:stretch;background:#fff;border-bottom:1px solid #f0dde5}
+.wxConvWrap.pinned{background:#fdeef4}
+.wxConvWrap .wxConv{border-bottom:0;background:transparent;min-width:0}
+.wxConvWrap.pinned .wxConv{background:#fdeef4}
+.chatConvManage{position:static;width:36px;border:0;background:transparent;color:#8e4a63;font-size:18px}
+.wxConvSide{min-width:52px;text-align:right}
+.wxConvSide small{white-space:nowrap}
+.wxGroupAvatar{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;width:46px;height:46px;padding:2px;box-sizing:border-box;border-radius:7px;background:#e8c7d2;overflow:hidden;flex:none}
+.wxGroupCell{display:block;overflow:hidden;border-radius:2px;background:#6e2434;color:#fff6f9;font-size:10px;text-align:center;line-height:14px}
+.wxGroupCell .portrait,.wxGroupCell img{width:100%;height:100%;object-fit:cover;display:block}
+.chatPinned{margin-bottom:8px;border-radius:12px;overflow:hidden;background:#fdeef4}
+.chatPinned summary{padding:9px 12px;color:#6e2434;font-size:13px;cursor:pointer}
+.wxChevron{align-self:center;color:#b98a9a;font-size:22px;padding-right:4px}
+.wxContactsWrap{position:relative;padding-right:18px}
+.wxAlpha{position:absolute;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:1px;color:#8e4a63;font-size:10px;line-height:1.25}
+.wxStatusPill{display:inline-block;margin-top:7px;padding:4px 10px;border:1px solid #e8c7d2;border-radius:999px;background:#fff;color:#6e2434;font-size:12px}
+.wxNewMsg{width:100%;margin:8px 0;padding:10px 12px;border:0;border-radius:10px;background:#fdeef4;color:#6e2434;text-align:left}
+.momGrey{background:#f3e9ed;border-radius:7px;padding:7px 9px;margin-top:7px}
+.momActions{display:flex;flex-direction:column;gap:0;margin-top:6px;border-top:1px solid #e3cfd8}
+.momActions button{width:100%;padding:8px 2px;border:0;border-bottom:1px solid #e3cfd8;background:transparent;color:#6e2434;text-align:left;border-radius:0;white-space:normal}
+.momActions button:last-child{border-bottom:0}
+.wxPage{padding-bottom:92px}
+@media(max-width:430px){.chatInputBar{grid-template-columns:auto minmax(0,1fr) auto auto auto}.chatVoiceBtn,.chatEmojiBtn{width:36px;height:36px}}

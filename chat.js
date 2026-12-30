@@ -135,7 +135,14 @@ function chatStyleKey(i){let st=g.arc.roles[i]?.style;return st==='焦虑型'?'a
 function chatReplyLines(i,intent,text){
  let l=town().links[i],partner=g.arc.partner===i,cold=isCold(i)
  let pool=(chatPools[intent]||chatPools.chat)[chatStyleKey(i)]
- let line=pool[Math.floor(chatSeed(i,intent.length,text.length,chatConv(chatKeyPrivate(i)).msgs.length)*pool.length)]
+ let c=chatConv(chatKeyPrivate(i)),recent=(c.lastReplyLines||[])
+ let choices=pool.filter(x=>!recent.includes(x));if(!choices.length)choices=pool
+ let line=choices[Math.floor(chatSeed(i,intent.length,text.length,c.msgs.length)*choices.length)]
+ if(/在哪|哪里|位置/.test(text))line='我在'+districts[schedule(i,Math.min(slotNow(),4))][1]+'。你问这个，是想来找我？'
+ else if(/几点|什么时候|多久/.test(text))line='等我忙完这一阵就回你，不会让你等太久。'
+ else if(/和谁|跟谁|她是谁|他是谁/.test(text))line='普通朋友。你这么在意，我是不是可以多想一点？'
+ else if(/吃饭|火锅|咖啡/.test(text))line='吃。你挑地方，我准时到。'
+ c.lastReplyLines=[...(recent||[]),line].slice(-4)
  let lines=[line]
  if(cold)lines=[intent==='apology'?'……嗯。':'嗯。']
  else if(partner&&intent==='flirt')lines.push('只许对我说。')
@@ -189,7 +196,7 @@ function chatProcess(id){
  if(p.stage==='recall'){
   let m=c.msgs.find(x=>x.id===p.msgId)
   if(m&&m.status!=='recalled'){m.status='recalled';m.recalledText=m.text;m.text=''
-   chatPush(p.conv,{from:'system',type:'system',text:(p.name||'对方')+' 撤回了一条消息',readByMe:chatCurrentKey===p.conv})}
+   }
   if(p.followup)chatPush(p.conv,{from:p.from,name:p.name,text:p.followup,readByMe:chatCurrentKey===p.conv})
   chatAfterUpdate(p.conv,true);phoneSave();return}
  if(p.stage==='friendAccept'){
@@ -231,7 +238,7 @@ function chatQueueReply(key,from,name,lines,opts={}){
  let readNoReply=!!opts.readNoReply
  chatSchedule({id:++s.seq,conv:key,stage:'read',due:chatNow()+readMs,replyDue:chatNow()+total,
   from,name,lines,fxIntent:opts.fxIntent,answerMail:opts.answerMail,answerK:opts.answerK,
-  claimMsgId:opts.claimMsgId,claimAction:opts.claimAction,typingName:name,
+  claimMsgId:opts.claimMsgId,claimAction:opts.claimAction,sourceMsgId:opts.sourceMsgId,typingName:name,
   readNoReply,chase:readNoReply&&chatSeed(c.msgs.length,99)<.6,chaseMs:total*2+3000,
   chaseText:style==='焦虑型'?'你怎么不回我了？是我说错话了吗。':'？'})
  return total}
@@ -254,10 +261,13 @@ function chatSend(key,text,opts={}){
  let pending=messages().find(m=>m.i===i)
  if(pending&&opts.type==null){
   let k=opts.answerK!=null?opts.answerK:chatPickOption(pending.options,intent,text)
-  chatQueueReply(key,i,nameAt(g,i+1),[],{len:text.length,answerMail:true,answerK:k});return true}
+  chatQueueReply(key,i,nameAt(g,i+1),[],{len:text.length,answerMail:true,answerK:k,sourceMsgId:msg.id});return true}
  let angry=intent==='refuse'||isCold(i)
  let readNoReply=(isCold(i)&&intent!=='apology')||(angry&&chatSeed(c.msgs.length,i)<.35)
- let lines=chatReplyLines(i,intent,text)
+ let lines=opts.type==='image'?['照片收到了。你拍的这个角度……我存下了。','下次当面给我看，别只发照片。']
+  :opts.type==='voice'?['听完了。你的声音比文字诚实。','我回听了两遍。没事，就是想确认你还好。']
+  :opts.type==='sticker'?['这表情包……你是在撒娇？','收到了。回你一个拥抱，线下兑现。']
+  :chatReplyLines(i,intent,text)
  // 偶发语音/图片/转账/撤回，让消息类型真实出现
  let seed=chatSeed(c.msgs.length,i,5)
  if(intent==='care'&&seed<.4)lines=[{type:'voice',text:'我没事，你别担心。倒是你，早点休息。',dur:4+Math.floor(seed*20)},...lines.slice(1)]
@@ -267,8 +277,8 @@ function chatSend(key,text,opts={}){
  if(opts.type==='transfer'||opts.type==='redpacket'){
   let claim=chatSeed(c.msgs.length,i,9)<.75?'claim':'return'
   lines=[claim==='claim'?'收到了。……你这是哄我？':'钱退你。我要的不是这个。']
-  chatQueueReply(key,i,nameAt(g,i+1),lines,{len:10,fxIntent:intent,claimMsgId:msg.id,claimAction:claim});return true}
- chatQueueReply(key,i,nameAt(g,i+1),lines,{len:text.length,fxIntent:intent,angry,readNoReply})
+  chatQueueReply(key,i,nameAt(g,i+1),lines,{len:10,fxIntent:intent,claimMsgId:msg.id,claimAction:claim,sourceMsgId:msg.id});return true}
+ chatQueueReply(key,i,nameAt(g,i+1),lines,{len:text.length,fxIntent:intent,angry,readNoReply,sourceMsgId:msg.id})
  return true}
 function chatPickOption(options,intent,text){
  let exact=options.indexOf(text);if(exact>=0)return exact
@@ -293,10 +303,17 @@ function chatGroupReply(key,text,myMsg){
  ranked.slice(0,repliers.length?1:2).forEach(m=>repliers.push(m))
  repliers.slice(0,3).forEach((m,k)=>{
   let line=pool[Math.floor(chatSeed(c.msgs.length,k,m.name.length)*pool.length)]
+  if(k===0&&at===m){
+   if(/在哪|哪里|位置/.test(text))line='我在市中心，离你们不远。发定位我过去。'
+   else if(/吃|火锅|饭|咖啡|奶茶/.test(text))line='吃，我到。你们先点，我带饮料。'
+   else if(/几点|什么时候|多久/.test(text))line='我这边忙完就到，不会迟到太久。'
+   else if(/来吗|去吗|一起|聚会|周末/.test(text))line='去。刚才不是说了有空吗，算我一个。'
+   else if(/？|\?/.test(text))line='在呢。你问的这个，我听你的安排。'
+   else line='在呢，刚看到。你们继续，我跟上了。'}
   let lines=[line]
   if(k===0&&intent==='invite')lines.push('定位发群里，我带饮料。')
   if(k===0&&chatSeed(c.msgs.length,31)<.18)lines=[{text:'其实我刚才想说……',recallAfter:1500,followup:'没事，当我没说。'},line]
-  chatQueueReply(key,m.i!=null?m.i:m.name,m.name,lines,{len:text.length,claimMsgId:k===0&&(myMsg.type==='transfer'||myMsg.type==='redpacket')?myMsg.id:null,claimAction:'claim'})})
+  chatQueueReply(key,m.i!=null?m.i:m.name,m.name,lines,{len:text.length,sourceMsgId:myMsg.id,claimMsgId:k===0&&(myMsg.type==='transfer'||myMsg.type==='redpacket')?myMsg.id:null,claimAction:'claim'})})
  // 群聊轻量数值：每天前3次
  if(c.fxDay!==g.t){c.fxDay=g.t;c.fxCount=0}
  if(c.fxCount<3){c.fxCount++
@@ -312,14 +329,15 @@ function chatPreview(m){
  if(m.status==='recalled')return (m.from==='me'?'你':m.name)+'撤回了一条消息'
  if(m.type==='voice')return '[语音] '+(m.dur||3)+'″'
  if(m.type==='image')return '[图片]'
+ if(m.type==='sticker')return '[表情]'
  if(m.type==='transfer')return '[转账] ¥'+m.amt
  if(m.type==='redpacket')return '[红包] '+(m.text||'恭喜发财')
  return m.text||''}
 function chatAvatarHtml(key,m){
- if(m.from==='me')return wxAvatar(g.me||'我','mine')
+ if(m.from==='me')return protagonistAvatar()
  if(typeof m.from==='number')return '<span class="chatAvatarImg">'+portraitAt(m.from)+'</span>'
  return wxAvatar(m.name||'雾')}
-function chatMsgHtml(key,m){
+function chatMsgHtml(key,m,cont=false){
  if(m.type==='system')return '<div class="chatSys">'+esc(m.text)+'</div>'
  if(m.status==='recalled')return '<div class="chatSys">'+esc(m.from==='me'?'你':m.name)+' 撤回了一条消息'+(m.from!=='me'?' <button class="chatInlineBtn" onclick="chatAskRecall(\''+key+'\')">追问</button>':'')+'</div>'
  let mine=m.from==='me',group=chatIsGroup(key)
@@ -331,15 +349,38 @@ function chatMsgHtml(key,m){
   let st={pending:mine?'待对方领取':'待领取',claimed:'已领取',returned:'已退回',expired:'已过期'}[m.status]||m.status
   inner+='<div class="chatMoney '+(m.type==='redpacket'?'packet':'')+'"><b>'+(m.type==='redpacket'?'红包':'¥ 转账')+' ¥'+m.amt+'</b><small>'+esc(m.text||'')+'</small><small>'+st+'</small>'+
    (!mine&&m.status==='pending'?'<span class="chatMoneyBtns"><button onclick="chatClaimMoney(\''+key+'\','+m.id+',\'claim\')">领取</button><button onclick="chatClaimMoney(\''+key+'\','+m.id+',\'return\')">退回</button></span>':'')+'</div>'}
+ else if(m.type==='sticker')inner+='<div class="chatSticker">'+esc(m.text)+'</div>'
  else inner+='<p>'+esc(m.text).replace(/@([^\s@]+)/g,'<span class="chatAt">@$1</span>')+'</p>'
- let meta=mine?'<small class="chatMeta">'+(m.status==='read'?'已读':m.status==='pending'?'待领取':'已发送')+
-   ' <button class="chatInlineBtn" onclick="chatQuoteMsg(\''+key+'\','+m.id+')">引用</button>'+
-   (m.type==='text'?' <button class="chatInlineBtn" onclick="chatRecallMine(\''+key+'\','+m.id+')">撤回</button>':'')+'</small>'
-  :'<small class="chatMeta"><button class="chatInlineBtn" onclick="chatQuoteMsg(\''+key+'\','+m.id+')">引用</button></small>'
- return '<div class="chatRow '+(mine?'mine':'')+'">'+(mine?'':chatAvatarHtml(key,m))+
+ let meta=mine?'<small class="chatMeta">'+(m.status==='read'?'已读':m.status==='pending'?'待领取':'已发送')+'</small>':''
+ let actions='<div class="chatActions" id="chatActions-'+m.id+'" hidden>'+
+  '<button onclick="chatQuoteMsg(\''+key+'\','+m.id+')">引用</button>'+
+  '<button onclick="chatCopyMsg(\''+key+'\','+m.id+')">复制</button>'+
+  (mine&&m.type==='text'?'<button onclick="chatRecallMine(\''+key+'\','+m.id+')">撤回</button>':'')+'</div>'
+ return '<div class="chatRow '+(mine?'mine':'')+(cont?' cont':'')+'">'+(mine?'':chatAvatarHtml(key,m))+
   '<div class="chatCol">'+(group&&!mine?'<small class="chatName">'+esc(m.name)+'</small>':'')+
-  '<div class="chatBubble '+(mine?'mine':'')+'">'+inner+'</div>'+meta+'</div>'+
+   '<div class="chatBubble '+(mine?'mine':'')+(m.type==='sticker'?' sticker':'')+'" tabindex="0" role="button" aria-label="消息操作" '+
+  'onclick="chatToggleMsgActions('+m.id+',event)" oncontextmenu="return chatToggleMsgActions('+m.id+',event)" '+
+  'onpointerdown="chatPressMsg('+m.id+',event)" onpointerup="chatReleaseMsg()" onpointercancel="chatReleaseMsg()" '+
+  'onkeydown="if(event.key===\'Enter\'||event.key===\' \')chatToggleMsgActions('+m.id+',event)">'+inner+'</div>'+actions+meta+'</div>'+
   (mine?chatAvatarHtml(key,m):'')+'</div>'}
+let chatPressTimer=null,chatSuppressClick=0
+function chatToggleMsgActions(id,event){
+ if(Date.now()<chatSuppressClick)return
+ if(event?.target?.closest?.('button,details,a,input,textarea,select'))return true
+ event?.preventDefault?.();event?.stopPropagation?.()
+ document.querySelectorAll('.chatActions').forEach(el=>{if(el.id!=='chatActions-'+id)el.hidden=true})
+ let el=document.getElementById('chatActions-'+id);if(el)el.hidden=!el.hidden
+ return false}
+function chatPressMsg(id,event){
+ if(event.pointerType==='mouse'&&event.button!==0)return
+ clearTimeout(chatPressTimer)
+ chatPressTimer=setTimeout(()=>{chatToggleMsgActions(id,null);chatSuppressClick=Date.now()+700},520)}
+function chatReleaseMsg(){clearTimeout(chatPressTimer)}
+function chatCopyMsg(key,id){
+ let m=chatConv(key)?.msgs.find(x=>x.id===id);if(!m)return
+ let text=m.type==='text'||m.type==='voice'?m.text:chatPreview(m)
+ let done=()=>{let el=document.getElementById('chatActions-'+id);if(el)el.hidden=true}
+ if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text||'').then(done).catch(done);else done()}
 function chatQuickReplies(key){
  if(chatIsGroup(key)){
   let presets=key==='grp'?['大家晚上好，今天都过得怎么样？','今晚谁有空？一起吃火锅，我请客。','有点累。想听你们说说话。']
@@ -362,30 +403,36 @@ function chatRender(key){
  let typing=c.typingUntil>chatNow()
  let msgs=c.msgs.filter(m=>timeVisible(m.day,m.time)).slice(-80)
  let lastDay=null,body=''
+ let prev=null
  msgs.forEach(m=>{
-  if(m.day!==lastDay){lastDay=m.day;body+='<div class="chatTime">'+(m.day===g.t?m.time:'第 '+m.day+' 天 '+m.time)+'</div>'}
-  body+=chatMsgHtml(key,m)})
+  if(m.type==='system'&&/撤回了一条消息/.test(m.text)&&prev?.status==='recalled')return
+  if(m.day!==lastDay){lastDay=m.day;body+='<div class="chatTime">'+(m.day===g.t?m.time:'第 '+m.day+' 天 '+m.time)+'</div>';prev=null}
+  body+=chatMsgHtml(key,m,!!prev&&prev.from===m.from&&prev.day===m.day&&prev.type!=='system')
+  if(m.type!=='system')prev=m})
  if(typing)body+='<div class="chatRow">'+(group?wxAvatar(c.typingName):chatAvatarHtml(key,{from:i,name:c.typingName}))+
   '<div class="chatCol">'+(group?'<small class="chatName">'+esc(c.typingName)+'</small>':'')+
   '<div class="chatBubble chatTyping"><i></i><i></i><i></i></div></div></div>'
  let quote=chatQuoteId?c.msgs.find(m=>m.id===chatQuoteId):null
- let head='<div class="chatHead"><button class="chatBack" onclick="chatBack()" aria-label="返回">‹</button>'+
+ let otherUnread=Math.max(0,chatUnreadTotal()-chatUnreadConv(key))
+ let head='<div class="chatHead"><button class="chatBack" onclick="chatBack()" aria-label="返回">‹'+(otherUnread?'<em class="chatBackBadge">'+(otherUnread>99?'99+':otherUnread)+'</em>':'')+'</button>'+
   '<div class="chatHeadMain"><b>'+esc(chatTitle(key))+'</b><small>'+(group?chatGroupMembers(key).map(m=>m.name).join('、'):presence.label+(c.dnd?' · 免打扰':''))+'</small></div>'+
   '<button class="chatMore" onclick="chatManage(\''+key+'\')" aria-label="更多">···</button></div>'
  let foot=''
- if(c.blocked)foot='<div class="chatBlockedBar">你已拉黑对方。<button onclick="chatToggleBlock(\''+key+'\')">解除拉黑</button></div>'
- else if(c.friend!=='friend')foot='<div class="chatBlockedBar">'+(c.friend==='pendingOut'?'好友申请已发送，等待对方通过。':'你们还不是好友。')+
-   (c.friend!=='pendingOut'?'<button onclick="chatReAdd(\''+key+'\')">发送好友申请</button>':'')+'</div>'
- else foot='<div class="chatQuick">'+chatQuickReplies(key).map((q,k)=>
+ if(c.blocked)foot='<div class="chatFoot"><div class="chatBlockedBar">你已拉黑对方。<button onclick="chatToggleBlock(\''+key+'\')">解除拉黑</button></div></div>'
+ else if(c.friend!=='friend')foot='<div class="chatFoot"><div class="chatBlockedBar">'+(c.friend==='pendingOut'?'好友申请已发送，等待对方通过。':'你们还不是好友。')+
+   (c.friend!=='pendingOut'?'<button onclick="chatReAdd(\''+key+'\')">发送好友申请</button>':'')+'</div></div>'
+ else foot='<div class="chatFoot"><div id="chatMorePanel"></div><div id="chatAtPicker"></div>'+
+  '<div class="chatQuick">'+chatQuickReplies(key).map((q,k)=>
    '<button onclick="chatQuickSend(\''+key+'\','+k+')">'+esc(q)+'</button>').join('')+'</div>'+
   (quote?'<div class="chatQuoteBar">引用 '+esc(quote.name)+'：'+esc(quote.type==='text'?quote.text:'['+chatTypeLabel(quote.type)+']')+
    '<button onclick="chatClearQuote(\''+key+'\')">×</button></div>':'')+
-  '<div class="chatInputBar"><button class="chatVoiceBtn" onclick="chatSendVoice(\''+key+'\')" aria-label="发送语音">语音</button>'+
-  '<input id="chatInput" maxlength="300" placeholder="'+(group?'发送群消息':'发送消息')+'" aria-label="聊天输入" onkeydown="if(event.key===\'Enter\')chatSendFromInput(\''+key+'\')">'+
+  '<div class="chatInputBar"><button class="chatVoiceBtn" onclick="chatVoicePanel(\''+key+'\')" aria-label="语音">🎙</button>'+
+  '<input id="chatInput" maxlength="300" placeholder="'+(group?'发送群消息，输入 @ 选择成员':'发送消息')+'" aria-label="聊天输入" oninput="chatInputChanged(\''+key+'\',this)" onkeydown="if(event.key===\'Enter\')chatSendFromInput(\''+key+'\')">'+
+  '<button class="chatEmojiBtn" onclick="chatEmojiPanel(\''+key+'\')" aria-label="表情">☺</button>'+
   '<button class="chatPlusBtn" onclick="chatMorePanel(\''+key+'\')" aria-label="更多功能">＋</button>'+
-  '<button class="chatSendBtn" onclick="chatSendFromInput(\''+key+'\')">发送</button></div>'+
-  '<div id="chatMorePanel"></div>'
- let html='<div class="wxPage chatPage" data-wx-tab="chat">'+head+'<div class="chatBody" id="chatBody">'+(body||'<p class="wxEmpty">还没有消息。打个招呼吧。</p>')+'</div>'+foot+'</div>'
+  '<button class="chatSendBtn" id="chatSendBtn" hidden onclick="chatSendFromInput(\''+key+'\')">发送</button></div></div>'
+ let notice=group?'<div class="chatNotice">群公告 · '+(key==='grp'?'雾川夜话：有话好好说，别让醋意替你打字。':key==='friend'?'朋友日常群：吃饭、吐槽、互相捞人。':'工作群：排班、会议与交付都在这里确认。')+'</div>':''
+ let html='<div class="wxPage chatPage" data-wx-tab="chat">'+head+notice+'<div class="chatBody" id="chatBody">'+(body||'<p class="wxEmpty">还没有消息。打个招呼吧。</p>')+'</div>'+foot+'</div>'
  pop(chatTitle(key),html,score37.cue('night','远音'),true)
  let el=document.getElementById('chatBody');if(el)el.scrollTop=el.scrollHeight
  let content=document.getElementById('phoneAppContent');if(content)content.scrollTop=content.scrollHeight
@@ -407,7 +454,7 @@ function chatRecallMine(key,id){
  let c=chatConv(key),m=c.msgs.find(x=>x.id===id);if(!m||m.from!=='me'||m.status==='recalled')return
  let wasRead=m.status==='read'
  m.status='recalled';m.recalledText=m.text;m.text=''
- chatPush(key,{from:'system',type:'system',text:'你撤回了一条消息',readByMe:true})
+ let s=chatState();s.pending=s.pending.filter(x=>{if(x.sourceMsgId===id){clearTimeout(chatTimers[x.id]);delete chatTimers[x.id];return false}return true})
  chatRender(key);phoneSave()
  if(!chatIsGroup(key)&&wasRead&&chatSeed(id,3)<.7){
   let i=+key.slice(1)
@@ -425,9 +472,37 @@ function chatClaimMoney(key,id,action){
  chatRender(key);phoneSave();
  if(!chatIsGroup(key)){let i=+key.slice(1)
   chatQueueReply(key,i,nameAt(g,i+1),[action==='claim'?'收了就好。别跟我客气。':'退回来干什么……行，我记下了。'],{len:8})}}
-function chatSendVoice(key){
+function chatInputChanged(key,el){
+ let btn=document.getElementById('chatSendBtn');if(btn)btn.hidden=!el.value.trim()
+ let box=document.getElementById('chatAtPicker');if(!box)return
+ if(!chatIsGroup(key)){box.innerHTML='';return}
+ let m=el.value.match(/@([^\s@]*)$/)
+ if(!m){box.innerHTML='';return}
+ let members=chatGroupMembers(key).filter(x=>x.name.includes(m[1]))
+ box.innerHTML=members.length?'<div class="chatAtList"><small>选择要 @ 的成员</small>'+members.map(x=>'<button onclick="chatPickAt(\''+key+'\',\''+esc(x.name)+'\')">'+esc(x.name)+'<small>'+esc(x.role||'')+'</small></button>').join('')+'</div>':''}
+function chatPickAt(key,name){
+ let el=document.getElementById('chatInput');if(!el)return
+ el.value=el.value.replace(/@[^\s@]*$/,'@'+name+' ');el.focus();chatInputChanged(key,el)}
+function chatEmojiPanel(key){
+ let el=document.getElementById('chatMorePanel');if(!el)return
+ el.innerHTML='<div class="chatEmojiGrid">'+['🥺','😊','😭','🥰','😳','🫂','🌙','🍵','💗','🙈'].map(e=>'<button onclick="chatSendSticker(\''+key+'\',\''+e+'\')">'+e+'</button>').join('')+'</div>'}
+function chatSendSticker(key,e){chatSend(key,e,{type:'sticker'})}
+let chatVoiceStart=0
+function chatVoicePanel(key){
+ let el=document.getElementById('chatMorePanel');if(!el)return
+ el.innerHTML='<div class="chatVoicePanel"><b>语音消息</b><small>按住说话，松开发送；也可以选时长模拟发送。</small>'+
+  '<button class="chatHoldVoice" onpointerdown="chatVoiceDown(event)" onpointerup="chatVoiceUp(\''+key+'\',event)" onpointercancel="chatVoiceCancel()">按住 说话</button>'+
+  '<div class="chatVoiceDurs">'+[3,5,10,15].map(d=>'<button onclick="chatSendVoiceDur(\''+key+'\','+d+')">'+d+'″</button>').join('')+'</div></div>'}
+function chatVoiceDown(e){e.preventDefault();chatVoiceStart=Date.now();e.currentTarget.textContent='松开 发送'}
+function chatVoiceCancel(){chatVoiceStart=0}
+function chatVoiceUp(key,e){
+ if(!chatVoiceStart)return
+ let dur=Math.max(1,Math.min(30,Math.round((Date.now()-chatVoiceStart)/1000)));chatVoiceStart=0
+ if(dur<1)return
+ chatSendVoiceDur(key,dur)}
+function chatSendVoiceDur(key,dur){
  let el=document.getElementById('chatInput'),text=el?.value.trim()||'听得见吗？我想听听你的声音。'
- chatSend(key,text,{type:'voice',dur:Math.max(2,Math.min(30,Math.ceil(text.length/3)))})}
+ chatSend(key,text,{type:'voice',dur})}
 function chatMorePanel(key){
  let el=document.getElementById('chatMorePanel');if(!el)return
  el.innerHTML='<div class="chatMoreGrid">'+
@@ -524,45 +599,56 @@ function chatConvEntries(){
   entries=entries.filter(e=>e.title.includes(q)||e.sub.includes(q)||
    (e.key!=='night'&&chatSearch(e.key,q).length))}
  return entries}
+function chatGroupAvatar(key,label){
+ if(!chatIsGroup(key))return wxAvatar(label)
+ let members=chatGroupMembers(key).slice(0,9)
+ return '<span class="wxGroupAvatar">'+members.map(m=>m.i!=null?'<span class="wxGroupCell">'+portraitAt(m.i)+'</span>':'<span class="wxGroupCell text">'+esc(m.name[0])+'</span>').join('')+'</span>'}
 function chatListHtml(){
  let entries=chatConvEntries()
- return '<div class="chatSearchBar"><input id="chatListSearch" placeholder="搜索会话 / 聊天记录" value="'+esc(chatSearchQ)+
-  '" oninput="chatListSearch(this.value)"></div>'+
-  '<div class="wxConvList" id="chatConvList">'+entries.map(e=>
-  '<div class="wxConvWrap"><button class="wxConv" onclick="'+e.fn+'">'+
-  (e.i!=null?'<span class="wxConvAvatar">'+portraitAt(e.i)+'</span>':wxAvatar(e.avatar))+
+ let row=e=>'<div class="wxConvWrap'+(e.pin?' pinned':'')+'"><button class="wxConv" onclick="'+e.fn+'">'+
+  (e.i!=null?'<span class="wxConvAvatar">'+portraitAt(e.i)+'</span>':chatGroupAvatar(e.key,e.avatar))+
   '<span class="wxConvMain"><b>'+esc(e.title)+(e.pin?' <small class="chatPinTag">置顶</small>':'')+(e.dnd?' <small class="chatPinTag">免打扰</small>':'')+'</b><small>'+esc(e.sub)+'</small></span>'+
   '<span class="wxConvSide"><small>'+esc(e.time||'')+'</small>'+wxBadge(e.unread)+'</span></button>'+
-  (e.key!=='night'?'<button class="chatConvManage" onclick="chatManage(\''+e.key+'\')" aria-label="会话设置">···</button>':'')+
-  '</div>').join('')+'</div>'}
+  (e.key!=='night'?'<button class="chatConvManage" onclick="chatManage(\''+e.key+'\')" aria-label="会话设置">···</button>':'<span></span>')+'</div>'
+ let pinned=entries.filter(e=>e.pin),rest=entries.filter(e=>!e.pin)
+ return '<div class="wxListHead"><b>微信</b><button onclick="wechatHome(\'contacts\')" aria-label="添加朋友">＋</button></div>'+
+  '<div class="chatSearchBar"><input id="chatListSearch" placeholder="搜索" value="'+esc(chatSearchQ)+
+  '" oninput="chatListSearch(this.value)"></div><div id="chatConvList">'+
+  (pinned.length?'<details class="chatPinned" open><summary>置顶聊天 · '+pinned.length+'</summary><div class="wxConvList">'+pinned.map(row).join('')+'</div></details>':'')+
+  '<div class="wxConvList">'+rest.map(row).join('')+'</div></div>'}
 function chatListSearch(q){
  chatSearchQ=q.trim()
  let el=document.getElementById('chatConvList')
  if(el){let tmp=document.createElement('div');tmp.innerHTML=chatListHtml()
   el.replaceWith(tmp.querySelector('#chatConvList'))}}
 
+function momRelative(day,time){
+ let mins=t=>{let m=String(t||'').match(/(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:0}
+ if(day===g.t){let d=Math.max(0,mins(roseClock().time)-mins(time));return d<2?'刚刚':d<60?d+'分钟前':Math.floor(d/60)+'小时前'}
+ if(day===g.t-1)return '昨天 '+time
+ return (g.t-day)+'天前'}
 // ---------- 朋友圈排版对齐参考图（封面/双图/灰色点赞评论区） ----------
 function chatMoments(){
  let m=momState();genMoments()
  let items=m.list.filter(x=>timeVisible(x.day,x.time)).sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))||b.id-a.id)
  let posted=m.lastPlayerDay===g.t
- let cover='<div class="momCover"><img src="art.jpg" alt=""><div class="momCoverMe"><span>我的朋友圈</span>'+wxAvatar(g.me||'我','big')+'</div></div>'
+ let cover='<div class="momCover"><img src="art.jpg" alt=""><div class="momCoverMe"><span>我的朋友圈</span>'+protagonistAvatar('big')+'</div></div>'
  let head=cover+'<div class="momPostBar"><span>'+(posted?'今天已经发过了，明天再发。':'发一条朋友圈')+'</span>'+
   (posted?'':[['daily','日常'],['emo','emo'],['love','秀恩爱'],['private','仅自己可见']].map(([k,label])=>'<button onclick="momPost(\''+k+'\')">'+label+'</button>').join(''))+'</div>'
  let body=items.length?items.map(post=>{
   let mine=post.i<0,name=mine?esc(g.me||'我'):esc(nameAt(g,post.i+1))
   let dyn=(g.arc.dynamics?.list||[]).find(x=>x.day===post.day&&x.i===post.i)
   let place=dyn?dyn.place:districts[schedule(Math.max(post.i,0),Math.min(slotNow(),4))][1]
-  let rel=post.day===g.t?post.time:'第 '+post.day+' 天'
+  let rel=momRelative(post.day,post.time)
   let imgs=post.img?'<div class="momImgs"><img loading="lazy" src="'+post.img+'" alt=""><img loading="lazy" src="'+artAt((schedule(Math.max(post.i,0),Math.min(slotNow(),4))+3)%9)+'" alt=""></div>':''
   let likes=post.likes.length?'<div class="momLikes">♥ '+post.likes.map(x=>x<0?esc(g.me||'我'):esc(nameAt(g,x+1))).join('、')+'</div>':''
   let comments=post.comments.map(c=>'<p><b>'+(c.i<0?esc(g.me||'我'):esc(nameAt(g,c.i+1)))+'：</b>'+esc(c.text)+'</p>').join('')
   let actions=mine?'':'<div class="momActions"><button onclick="momLike('+post.id+')" '+(post.liked?'disabled':'')+'>'+(post.liked?'已点赞':'点赞')+'</button>'+
    (post.commented?'<small>已评论</small>':(momCommentOpts[post.kind]||momCommentOpts.daily).map((o,k)=>'<button onclick="momComment('+post.id+','+k+')">评论：'+esc(o[0])+'</button>').join(''))+'</div>'
-  return '<article class="momItem">'+(mine?wxAvatar(g.me||'我','mine'):'<span class="chatAvatarImg">'+portraitAt(post.i)+'</span>')+
+  return '<article class="momItem">'+(mine?protagonistAvatar():'<span class="chatAvatarImg">'+portraitAt(post.i)+'</span>')+
    '<div class="momMain"><b class="momName">'+name+'</b><p>'+esc(post.text)+'</p>'+imgs+
    '<div class="momMeta"><small>'+rel+' · '+esc(place)+(post.kind==='player-private'?' · 仅自己可见':'')+'</small><span>···</span></div>'+
-   ((likes||comments)?'<div class="momGrey">'+likes+comments+'</div>':'')+actions+'</div></article>'}).join('')
+   ((likes||comments||actions)?'<div class="momGrey">'+likes+comments+actions+'</div>':'')+'</div></article>'}).join('')
   :'<p class="wxEmpty">还没有动态。过一天再来看看。</p>'
  m.list.forEach(x=>{if(timeVisible(x.day,x.time))x.read=true})
  pop('朋友圈',wxShell('discover',head+body),score37.cue('night','远音'),true)

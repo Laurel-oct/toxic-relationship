@@ -28,6 +28,7 @@ function life(p=g){
 }
 function post(amount,label){
  let l=life();town().cash+=amount;l.ledger.unshift({day:today(),amount,label});l.ledger=l.ledger.slice(0,150)
+ if(typeof document!=='undefined')document.querySelectorAll('[data-balance],.wallet34 strong').forEach(el=>el.textContent=money(balance()))
 }
 function assignment(){
  if(daily().out)return "招聘中心"
