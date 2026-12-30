@@ -169,6 +169,9 @@ function answerCity(k,idx=0,chat=false){let z=town();if(z.pending)return
  else if(a.kind==='warn'){let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+(k?-2:3)));after=k?'他回了一个「好」，然后再没有消息。窗外的雨下了一整夜。':'「好，我等你。」他发来定位，是你们常去的那家店。「你不来，我就坐到打烊。」';fx='信任 '+(k?'−2':'+3');tagMemory(a.i,k?'cold':'promise',k?'他说要谈谈，你让他先冷静':'他说要谈谈，你答应去找他',2)}
  else if(a.kind==='breakup'){after=k?'「没可能了。」他回得很慢。「但你问这一句，我会记很久。」':'「嗯。」他说，「你也保重。」聊天框安静下来，像雪落进水里。';fx=shiftLink(a.i,0,-4,0)}
  else if(a.kind==='cooloff'){let b=bondState();if(k){breakup32(a.i);if(b)b.cool[a.i]=g.t+7;after='「好。」他说，「三天我等到了，答案也等到了。」他把你的备注改回了全名。';fx=shiftLink(a.i,-4,-4,2)}else{let r=g.arc.roles[a.i];r.trust=Math.min(100,r.trust+4);after='「真的？」他几乎是秒回。「那我去买你爱喝的那个。等我。」';fx='信任 +4'}}
+ else if(a.kind==='wxJealous'){after=k?'他没再回。过了很久，朋友圈多了一张桥头的照片。':'「查完了。」他停了停，「下次我直接问，不绕路了。」';fx=shiftLink(a.i,k?0:1,0,k?2:-3);tagMemory(a.i,k?'dodge':'soothe',k?'他在微信里查岗，你敷衍了过去':'他在微信里查岗，你好好安抚了他',k?2:1)}
+ else if(a.kind==='wxCrush'){after=k?'他回了个笑脸：「那我当你答应了。」':'那边安静了几秒：「好，我等你。」';fx=shiftLink(a.i,k?1:2,k?0:1,0);tagMemory(a.i,'wxCrush','他在微信里主动找你，你接住了话头',1)}
+ else if(a.kind==='wxCare'){after=k?'「嗯。」他回得很轻，「早点睡。」':'他发来一句晚安，时间正好和你的一样。';fx=shiftLink(a.i,k?1:2,0,k?0:-1);tagMemory(a.i,'wxCare','他在微信里惦记你，你回了他',1)}
  else if(a.kind==='bondnote'){after=k?'他回了一个句号。很久以后，又撤回了。':'「不用对不起。」他说，「是我自己要等的。」';fx=shiftLink(a.i,k?0:1,0,0)}
  else if(a.kind==='memory'){let r=g.arc.roles[a.i];r.trust=Math.max(0,Math.min(100,r.trust+[4,-3,1][k]));after=['那边静了很久。「……这句道歉，我等了很久。」他把伞往你这边偏了偏。','「记错？」他笑了一声，把聊天记录翻出来，一条一条念给你听。','「是啊，我记仇。」他盯着你，「所以你最好别再给我添新的。」'][k];fx=shiftLink(a.i,[2,-2,0][k],0,[ -2,3,1][k])+'　信任 '+['+4','−3','+1'][k]}
  else if(a.kind==='opening'){after=k?'他回了个句号，隔了很久又补了一句：「行，我记住了。」':'那边安静了几秒，然后是压不住的笑意：「好。那说定了。」';fx=shiftLink(a.i,k?1:2,k?0:1,k?1:0)}

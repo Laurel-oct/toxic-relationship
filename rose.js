@@ -42,7 +42,7 @@ function lobby(){
  <button class="primary" onclick="render()">${g.done?'查看结果':'继续剧情'}</button>${g.end!=null?'<button class="primary" onclick="continue34()">进入后日谈 · 继续生活</button> <button onclick="afterSummary()">结束本局 · 看总结</button>':g.done?'<button onclick="next()">下一天</button>':''}${g.arc.after34&&g.end==null?'<button onclick="afterSummary()">后日谈 · 本局总结</button>':''}${g.arc.after34?.notice?'<p class="questDoneLine">'+esc(g.arc.after34.notice)+'</p>':''}<button class="line32" onclick="network32()">感情关系 · ${esc(who32(g.arc.focus))}</button>${calendarButton()}<button onclick="slots()">存档</button></div></div>
  <nav>${labels.map((l,i)=>`<button onclick="roseOpen(${i})"><svg viewBox="0 0 24 24"><path d="${rosePaths[i]}"/></svg><span>${l}</span><small>${costs[i]}</small></button>`).join('')}</nav></section>`,1)
  document.body.dataset.sky=sky
- if(town().pending)encounter();else if(daily().ill)hospital();else if(typeof callState==='function'&&callState()?.pending&&callState().shownDay!==g.t)incomingCall();else if(upgraded)showRelease25()
+ if(town().pending)encounter();else if(daily().ill)hospital();else if(typeof callState==='function'&&callState()?.pending&&callVisible(callState().pending)&&callState().shownDay!==g.t)incomingCall();else if(upgraded)showRelease25()
 }
 function activityButton(i){
  if(g.arc)return actionButton32(i)

@@ -35,9 +35,9 @@ function assignment(){
  return l.student?'青梧大学':/烘焙|面包|甜点/.test(g.job)?'烘焙工作室':/演员|歌手|设计|摄影|插画|模特|舞|编剧|艺术|导演|乐手|作家|创作|主播/.test(g.job)?'个人工作室':'公司'
 }
 function balance(){let l=life();return l.opening+town().cash}
-function walletCity(){
+function walletCity(msg=''){
  let l=life()
- pop('钱包 · '+money(balance()),walletPanel34()+wages25()+cityButton('查看学业与职业','career()')+cityButton('返回手机','mobile()')+l.ledger.map(x=>'<div class="line">第 '+x.day+' 天　'+esc(x.label)+'　'+(x.amount>0?'+':'−')+'¥'+Math.abs(x.amount)+'</div>').join(''))
+ pop('钱包 · '+money(balance()),(msg?'<div class="note" role="alert">'+esc(msg)+'</div>':'')+walletPanel34()+wages25()+cityButton('查看学业与职业','career()')+cityButton('返回手机','mobile()')+l.ledger.map(x=>'<div class="line">第 '+x.day+' 天　'+esc(x.label)+'　'+(x.amount>0?'+':'−')+'¥'+Math.abs(x.amount)+'</div>').join(''))
 }
 function permanent(i){return Math.min(100,town().base[i]+bonus(g.job,i)+town().gain[i])}
 function outfit(){return [g.rose?.wear||0,life().costume].filter(x=>x>=0)}
@@ -273,11 +273,11 @@ function encore32(d,i,m){
 function walletPanel34(){
  const l=life(),cash=balance(),reserve=l.deposit34||0,need=(l.flat?0:realty[1][1])+(l.car?0:motors[1][1]),gap=cash-need
  const transfer=(n,txt)=>cityButton(txt+' '+money(Math.abs(n)),'deposit34('+n+')',g.end!=null||!n||(n>0?n>cash:-n>reserve))
- let span=g.arc?.span||32,rate=span>=71?.002:span>=32?.0015:.001,expect=Math.floor(reserve*rate),recent=l.ledger.filter(x=>x.label==='存款利息').slice(0,3)
- return '<div class="row"><b>存款 '+money(reserve)+'</b><span>现金与存款合计 '+money(cash+reserve)+'</span></div><small>购物仅使用钱包余额。日利率 '+(rate*100).toFixed(2)+'%（14回合0.10%、32回合0.15%、71回合0.20%），预计每日利息 '+money(expect)+(expect<10&&reserve>0?'（满 ¥10 才到账）':'')+'，每日结算一次并滚入存款。</small>'+
+ let span=g.arc?.span||32,rate=span>=71?.002:span>=32?.0015:.001,expect=reserve*rate,recent=l.ledger.filter(x=>x.label==='存款利息').slice(0,5)
+ return '<div class="row"><b>存款 '+money(reserve)+'</b><span>现金与存款合计 '+money(cash+reserve)+'</span></div><small>购物仅使用钱包余额。日利率 '+(rate*100).toFixed(2)+'%（14回合0.10%、32回合0.15%、71回合0.20%），预计每日利息 约¥'+expect.toFixed(2)+(expect<10&&reserve>0?'（满 ¥10 才到账，未满部分不累计）':'')+'，每日结算一次并滚入存款。</small>'+
  '<div class="row"><input id="depositAmt40" type="number" inputmode="numeric" min="1" step="1" placeholder="输入金额" aria-label="存取金额" style="flex:1;min-width:120px">'+cityButton('存入','depositCustom40(1)',g.end!=null)+cityButton('取出','depositCustom40(-1)',g.end!=null||!reserve)+'</div>'+
  '<div class="bank34">'+transfer(5000,'存入')+transfer(10000,'存入')+transfer(-5000,'取出')+transfer(-reserve,'全部取出')+'</div>'+
- (recent.length?'<small>最近利息：'+recent.map(x=>'第 '+x.day+' 天 +'+money(x.amount)).join(' · ')+'</small>':'')+
+ '<h3>最近利息记录</h3>'+(recent.length?recent.map(x=>'<div class="line">第 '+x.day+' 天　存款利息　+'+money(x.amount)+'</div>').join(''):'<p><small>还没有利息到账。存入存款后，每日结算一次，满 ¥10 滚入存款。</small></p>')+
  (need?'<p>购齐入门房车还需 '+money(need)+'。'+(gap>=0?'买完钱包可剩 '+money(gap):'钱包还差 '+money(-gap))+'。</p>':'<p>已拥有住房和车辆。</p>')+
  '<div class="bank34">'+cityButton('房产','market(\'flat\')')+cityButton('车辆','market(\'car\')')+'</div>'+bonusPanel34()
 }
@@ -285,12 +285,20 @@ function depositInterest34(){let l=life(),reserve=l.deposit34||0;if(reserve<=0||
  l.interestDay=g.t;let span=g.arc?.span||32,rate=span>=71?.002:span>=32?.0015:.001
  let amount=Math.floor(reserve*rate);if(amount<10)return 0
  l.deposit34=reserve+amount;l.ledger.unshift({day:today(),amount,label:'存款利息'});l.ledger=l.ledger.slice(0,150);return amount}
-function depositCustom40(sign){let el=document.getElementById('depositAmt40'),amt=Math.floor(Number(el?.value));if(!Number.isSafeInteger(amt)||amt<=0)return;deposit34(sign*amt)}
+function depositCustom40(sign){let el=document.getElementById('depositAmt40'),raw=String(el?.value||'').trim(),amt=Number(raw)
+ if(!raw||!Number.isFinite(amt))return walletCity('请输入要'+(sign>0?'存入':'取出')+'的金额。')
+ if(amt<=0)return walletCity('金额要大于 0，不能填负数或 0。')
+ if(!Number.isSafeInteger(Math.floor(amt))||amt!==Math.floor(amt))return walletCity('金额请填整数元。')
+ deposit34(sign*amt)}
 function deposit34(amount){
  const l=life(),current=l.deposit34||0
- if(g.end!=null||town().pending||!Number.isSafeInteger(amount)||!amount||(amount>0?balance()<amount:current< -amount))return
+ if(g.end!=null)return walletCity('本局已经结束，不能再存取款。')
+ if(town().pending)return walletCity('现在有事情要先处理，处理完再来存取款。')
+ if(!Number.isSafeInteger(amount)||!amount)return walletCity('金额不对，请填大于 0 的整数。')
+ if(amount>0&&balance()<amount)return walletCity('钱包余额只有 '+money(balance())+'，不够存入 '+money(amount)+'。')
+ if(amount<0&&current< -amount)return walletCity('存款只有 '+money(current)+'，不够取出 '+money(-amount)+'。')
  l.deposit34=current+amount
  post(-amount,amount>0?'转入存款':'取回存款')
- lobby();walletCity()
+ lobby();walletCity(amount>0?'已存入 '+money(amount)+'，每日计息。':'已取出 '+money(-amount)+' 到钱包。')
 }
 
