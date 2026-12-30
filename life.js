@@ -38,7 +38,7 @@ function assignment(){
 function balance(){let l=life();return l.opening+town().cash}
 function walletCity(msg=''){
  let l=life()
- pop('钱包 · '+money(balance()),(msg?'<div class="note" role="alert">'+esc(msg)+'</div>':'')+walletPanel34()+wages25()+cityButton('查看学业与职业','career()')+cityButton('返回手机','mobile()')+l.ledger.map(x=>'<div class="line">第 '+x.day+' 天　'+esc(x.label)+'　'+(x.amount>0?'+':'−')+'¥'+Math.abs(x.amount)+'</div>').join(''))
+ pop('钱包 · '+money(balance()),(msg?'<div class="note" role="alert">'+esc(msg)+'</div>':'')+walletPanel34()+wages25()+cityButton('投资理财','invest70()')+cityButton('我的副业 / 创业','biz70()')+cityButton('查看学业与职业','career()')+cityButton('返回手机','mobile()')+l.ledger.map(x=>'<div class="line">第 '+x.day+' 天　'+esc(x.label)+'　'+(x.amount>0?'+':'−')+'¥'+Math.abs(x.amount)+'</div>').join(''))
 }
 function permanent(i){return Math.min(100,town().base[i]+bonus(g.job,i)+town().gain[i])}
 function outfit(){return [g.rose?.wear||0,life().costume].filter(x=>x>=0)}
@@ -53,7 +53,7 @@ function career(){
  if(daily().out)return hiring()
  let l=life()
  pop(assignment(),schoolPanel31()+'<p>'+esc(g.job)+' · '+jobTitle()+'　'+incomeLine30()+'</p><small>周一至周五在大厅或本页打卡，上课和工位出勤各需 1 行动点，对应经验 +5。兼职不算出勤。</small>'+bonusPanel34()+careerStatus()+
-  promotionView()+careerDrills()+personalMenu()+'<h3>职业技能</h3><div class="nine">'+techniques.map((s,j)=>'<span>'+s+' '+l.points[j]+'</span>').join('')+'</div><p>'+assetName('flat')+'　/　'+assetName('car')+'</p>'+assetButtons()+calendarButton()+cityButton('查看钱包','walletCity()')+cityButton('查看兼职','jobsBoard()')+cityButton('返回地图','cityMap()'),score37.cue(l.student?'spring':'city',l.student?'':'午后'))
+  promotionView()+careerDrills()+personalMenu()+'<h3>职业技能</h3><div class="nine">'+techniques.map((s,j)=>'<span>'+s+' '+l.points[j]+'</span>').join('')+'</div><p>'+assetName('flat')+'　/　'+assetName('car')+'</p>'+assetButtons()+calendarButton()+cityButton('我的副业 / 创业','biz70()')+cityButton('查看钱包','walletCity()')+cityButton('查看兼职','jobsBoard()')+cityButton('返回地图','cityMap()'),score37.cue(l.student?'spring':'city',l.student?'':'午后'))
 }
 function shop(tab=0){
  let l=life(),owned=g.rose.owned
