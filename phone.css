@@ -7,9 +7,14 @@ body.phone-open{overflow:hidden}
 .phoneDevice:after{content:"";position:absolute;left:-3px;top:132px;width:3px;height:58px;border-radius:3px;background:#55555c;box-shadow:0 72px 0 #55555c}
 .phoneScreen{position:relative;height:100%;overflow:hidden;border-radius:37px;background:#111;color:#fff;display:flex;flex-direction:column;isolation:isolate}
 .phoneWallpaper{position:absolute;inset:0;background-position:56% 28%;background-size:cover;background-repeat:no-repeat;z-index:-2}
-.phoneWallpaper:after{content:"";position:absolute;inset:0;background:linear-gradient(#09061138,transparent 34%,#0b081155 78%,#0b0811a8)}
-.phoneStatus{position:relative;z-index:5;flex:none;height:calc(38px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 24px 0;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:650;letter-spacing:.02em;text-shadow:0 1px 5px #0009;pointer-events:none}
-.phoneStatus .phoneIsland{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top,0px));width:104px;height:28px;transform:translateX(-50%);border-radius:999px;background:#000;box-shadow:inset 0 0 0 1px #ffffff14}
+.phoneWallpaper:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 26px,#ffffff10 26px 27px,transparent 27px 54px);opacity:.5}
+.phoneWallpaper:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,#ffd9e22e,transparent 55%),linear-gradient(#160a1426,transparent 30%,#1c0d1a4d 72%,#120812b8),radial-gradient(90% 90% at 50% 45%,transparent 55%,#0a0510a6)}
+.phoneWallpaper[data-wallpaper="dark"]:after{background:radial-gradient(120% 70% at 50% 0%,#ffb3c833,transparent 55%),linear-gradient(#160a141f,transparent 34%,#12081299)}
+.phoneWallpaper[data-wallpaper="rain"]:after{background:radial-gradient(120% 70% at 50% 0%,#cfe4ff2b,transparent 55%),linear-gradient(#0a101c30,transparent 32%,#0a0f1ab8)}
+.phoneStatus{position:relative;z-index:5;flex:none;height:calc(38px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 24px 0;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 6px #000a;pointer-events:none}
+.phoneStatus .phoneIsland{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top,0px));width:104px;height:28px;transform:translateX(-50%);border-radius:999px;background:#000;box-shadow:inset 0 0 0 1px #ffffff14,0 2px 10px #0006}
+.phoneStatus .phoneIsland:after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#3d5a80,#0a1220 70%)}
+.phoneNet{font-size:12px;font-weight:750;letter-spacing:.04em}
 .phoneStatusIcons{display:flex;align-items:center;gap:6px}
 .phoneSignal{display:flex;align-items:flex-end;gap:2px;height:12px}
 .phoneSignal i{display:block;width:3px;border-radius:2px;background:#fff}
@@ -21,45 +26,68 @@ body.phone-open{overflow:hidden}
 .phoneBatteryFill{height:100%;border-radius:2px;background:#fff}
 .phoneView{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column}
 .phoneHomeBar{position:relative;z-index:8;flex:none;height:calc(24px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:grid;place-items:center;background:transparent;border:0;cursor:pointer}
-.phoneHomeBar span{display:block;width:134px;height:5px;border-radius:999px;background:#ffffffd9;box-shadow:0 1px 5px #0008}
-.phonePower{position:absolute;z-index:9;right:12px;top:calc(48px + env(safe-area-inset-top,0px));width:38px;height:38px;border-radius:50%;border:1px solid #ffffff33;background:#00000038;color:#fff;display:grid;place-items:center;backdrop-filter:blur(12px);cursor:pointer}
+.phoneHomeBar span{display:block;width:140px;height:5px;border-radius:999px;background:#ffffffee;box-shadow:0 1px 6px #0009}
+.phonePower{position:absolute;z-index:9;right:12px;top:calc(48px + env(safe-area-inset-top,0px));width:38px;height:38px;border-radius:50%;border:1px solid #ffffff40;background:linear-gradient(150deg,#ffffff2e,#72233740);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px #0006,inset 0 1px 0 #ffffff4d;backdrop-filter:blur(16px) saturate(1.3);cursor:pointer;transition:transform .15s}
+.phonePower:active{transform:scale(.92)}
 .phonePower svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* 锁屏 */
-.phoneLock{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:42px 18px 8px;overflow:hidden}
-.phoneLockDate{font-size:17px;font-weight:600;text-shadow:0 2px 10px #000a}
-.phoneLockTime{font-size:82px;line-height:1.02;font-weight:750;letter-spacing:-.04em;text-shadow:0 4px 24px #000a}
-.phoneLockWeather{margin-top:4px;font-size:16px;font-weight:600;text-shadow:0 2px 10px #000a}
-.phoneLockNotifs{width:100%;margin-top:auto;display:flex;flex-direction:column;gap:8px;max-height:42%;overflow-y:auto;scrollbar-width:none}
+.phoneLock{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:34px 18px 8px;overflow:hidden}
+.phoneLockGlyph{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff38;background:#ffffff1f;box-shadow:inset 0 1px 0 #ffffff40,0 8px 20px #0005;backdrop-filter:blur(14px)}
+.phoneLockGlyph svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.phoneLockDate{margin-top:14px;font-family:Georgia,"Songti SC","STSong",serif;font-style:italic;font-size:18px;font-weight:600;letter-spacing:.06em;text-shadow:0 2px 12px #000b}
+.phoneLockTime{font-size:88px;line-height:1.04;font-weight:720;letter-spacing:-.035em;text-shadow:0 6px 30px #000b}
+.phoneLockWeather{margin-top:8px;display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border:1px solid #ffffff33;border-radius:999px;background:#ffffff22;box-shadow:inset 0 1px 0 #ffffff38,0 8px 20px #0004;backdrop-filter:blur(16px) saturate(1.3);font-size:15px;font-weight:650;text-shadow:0 1px 6px #0008}
+.phoneLockWeather svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.phoneLockNotifs{width:100%;margin-top:auto;display:flex;flex-direction:column;gap:9px;max-height:42%;overflow-y:auto;scrollbar-width:none;padding:2px}
 .phoneLockNotifs::-webkit-scrollbar{display:none}
-.phoneNotif{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:11px 12px;border:1px solid #ffffff2e;border-radius:22px;background:#f4f1f3b8;color:#171217;box-shadow:0 10px 28px #0005;backdrop-filter:blur(20px) saturate(1.25);cursor:pointer}
-.phoneNotif:active{transform:scale(.985)}
-.phoneNotifAvatar{width:42px;height:42px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#722337;color:#fff;font-weight:700}
+.phoneNotif{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:11px;align-items:center;text-align:left;padding:12px 13px;border:1px solid #ffffff59;border-radius:24px;background:linear-gradient(150deg,#fffafcd9,#f7eef2c4);color:#241419;box-shadow:0 14px 34px #0006,inset 0 1px 0 #ffffffb3;backdrop-filter:blur(24px) saturate(1.35);cursor:pointer;transition:transform .15s}
+.phoneNotif:active{transform:scale(.982)}
+.phoneNotifAvatar{width:44px;height:44px;border-radius:13px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(150deg,#9d3550,#722337);color:#fff;font-weight:700;box-shadow:inset 0 1px 0 #ffffff45,0 5px 12px #72233740}
 .phoneNotifAvatar img,.phoneNotifAvatar span{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
 .phoneNotifMain{min-width:0}
 .phoneNotifMain b,.phoneNotifMain small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.phoneNotifMain b{font-size:15px;color:#171217}
-.phoneNotifMain small{margin-top:2px;font-size:13px;color:#4d454c}
-.phoneNotifTime{font-size:12px;color:#6d626a;align-self:start;padding-top:2px}
-.phoneUnlock{margin-top:14px;border:0;background:transparent;color:#fff;font-size:15px;font-weight:650;text-shadow:0 2px 10px #000;cursor:pointer;padding:8px 18px}
-.phoneUnlock:before{content:"";display:block;width:34px;height:5px;margin:0 auto 8px;border-radius:99px;background:#fff;animation:phoneUnlockHint 1.7s ease-in-out infinite}
+.phoneNotifMain b{font-size:15px;color:#1d1116}
+.phoneNotifMain small{margin-top:2px;font-size:13px;color:#4d3a44}
+.phoneNotifTime{font-size:12px;color:#8a7480;align-self:start;padding-top:3px;font-weight:600}
+.phoneUnlock{margin-top:12px;border:0;background:transparent;color:#fff;font-size:15px;font-weight:650;letter-spacing:.04em;text-shadow:0 2px 10px #000;cursor:pointer;padding:8px 18px}
+.phoneUnlock:before{content:"";display:block;width:36px;height:5px;margin:0 auto 9px;border-radius:99px;background:#fff;box-shadow:0 1px 6px #0008;animation:phoneUnlockHint 1.7s ease-in-out infinite}
 @keyframes phoneUnlockHint{50%{transform:translateY(-5px);opacity:.55}}
-.phoneLockEmpty{width:100%;box-sizing:border-box;padding:14px;border-radius:22px;background:#ffffff2b;border:1px solid #ffffff2e;text-align:center;backdrop-filter:blur(18px);font-size:14px}
+.phoneLockEmpty{width:100%;box-sizing:border-box;padding:15px;border-radius:24px;background:#ffffff26;border:1px solid #ffffff38;box-shadow:inset 0 1px 0 #ffffff30;backdrop-filter:blur(18px);text-align:center;font-size:14px;text-shadow:0 1px 6px #0008}
 /* 桌面 */
-.phoneDesktop{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 18px 8px;overflow:hidden}
-.phoneWidget{flex:none;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:16px 18px;border:1px solid #ffffff2c;border-radius:26px;background:linear-gradient(135deg,#ffffff30,#ffffff12);box-shadow:0 14px 34px #0005;backdrop-filter:blur(20px) saturate(1.2)}
-.phoneWidget small{display:block;color:#ffffffc9;font-size:13px;font-weight:600}
-.phoneWidget strong{display:block;font-size:42px;line-height:1.05;letter-spacing:-.03em}
-.phoneWidgetWeather{text-align:right;font-size:15px;font-weight:650;line-height:1.45}
-.phoneWidgetWeather span{display:block;font-size:28px}
-.phoneApps{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:20px 14px;padding:24px 2px 18px}
+.phoneDesktop{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 19px 10px;overflow:hidden}
+.phoneWidget{position:relative;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:17px 19px;border:1px solid #ffffff40;border-radius:29px;background:linear-gradient(140deg,#fff4f840,#ffffff14 55%,#72233726);box-shadow:0 18px 40px #0007,inset 0 1px 0 #ffffff59;backdrop-filter:blur(24px) saturate(1.45)}
+.phoneWidget:after{content:"";position:absolute;inset:6px;border:1px dashed #ffffff40;border-radius:23px;pointer-events:none}
+.phoneWidgetMain{min-width:0}
+.phoneWidgetDate{display:block;font-family:Georgia,"Songti SC","STSong",serif;font-style:italic;color:#ffe9ef;font-size:13.5px;font-weight:600;letter-spacing:.05em;text-shadow:0 1px 6px #0009;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phoneWidget strong{display:block;font-size:45px;line-height:1.06;font-weight:720;letter-spacing:-.03em;text-shadow:0 3px 16px #0009}
+.phoneWidgetEvent{display:block;color:#ffffffd9;font-size:13px;font-weight:600;text-shadow:0 1px 6px #0009;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phoneWidgetSide{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.phoneWidgetWeather{display:flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #ffffff33;border-radius:999px;background:#ffffff21;box-shadow:inset 0 1px 0 #ffffff38;backdrop-filter:blur(14px);font-weight:700;text-shadow:0 1px 6px #0008}
+.phoneWidgetWeather svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.phoneWidgetWeather span{font-size:21px;line-height:1}
+.phoneWidgetWeather small{font-size:12.5px;color:#ffffffd9}
+.phoneAp{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:#ffe9ef;text-shadow:0 1px 6px #0009}
+.phoneApDots{display:inline-flex;gap:5px}
+.phoneApDots i{width:8px;height:8px;border-radius:50%;background:#ffffff38;box-shadow:inset 0 1px 2px #0006}
+.phoneApDots i.on{background:radial-gradient(circle at 32% 30%,#fff,#f6c8d8 55%,#e58aa5);box-shadow:0 1px 5px #0007}
+.phoneApps{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:23px 13px;padding:26px 2px 16px}
 .phoneApps::-webkit-scrollbar{display:none}
-.phoneAppIcon{position:relative;border:0;background:transparent;color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font:600 12px/1.15 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;text-shadow:0 1px 6px #000c}
-.phoneIconBox{position:relative;width:60px;height:60px;border-radius:15px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px 0 #ffffff55,0 8px 18px #0006}
-.phoneIconBox svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.phoneBadge{position:absolute;right:-7px;top:-7px;min-width:21px;height:21px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#ff3b30;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:750;box-shadow:0 2px 8px #0006}
-.phoneDock{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:12px 14px 10px;border:1px solid #ffffff24;border-radius:30px;background:#ffffff2b;box-shadow:0 14px 34px #0005;backdrop-filter:blur(22px) saturate(1.25)}
-.phoneDock .phoneAppIcon>span:last-child{display:none}
-.phoneDock .phoneIconBox{width:58px;height:58px}
+.phoneAppIcon{position:relative;border:0;background:transparent;color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;font:600 12px/1.15 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.phoneAppLabel{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000d,0 2px 10px #000a}
+.phoneIconBox{position:relative;width:62px;height:62px;border-radius:16px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px 0 #ffffff66,inset 0 -10px 18px #00000014,inset 0 0 0 1px #ffffff2e,0 10px 22px #0007;transition:transform .14s ease,filter .14s ease}
+.phoneIconGloss{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(115% 80% at 28% 0%,#ffffff59,transparent 52%),linear-gradient(#ffffff14,transparent 45%);pointer-events:none}
+.phoneAppIcon:active .phoneIconBox{transform:scale(.9);filter:brightness(.92)}
+.phoneIconBox svg{position:relative;width:35px;height:35px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #0003)}
+.phoneIconBox svg .f{fill:currentColor;stroke:none}
+.phoneIconBox svg .soft{fill:#ffffff73;stroke:none}
+.phoneIconBox svg .softLine{fill:none;stroke:#ffffffb3;stroke-width:1.9}
+.phoneBadge{position:absolute;z-index:2;right:-8px;top:-8px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border:2px solid #fff8f9;border-radius:999px;background:linear-gradient(#ff5f57,#f0281e);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:750;line-height:1;box-shadow:0 4px 12px #0008}
+.phonePageDots{flex:none;display:flex;justify-content:center;padding:2px 0 9px}
+.phonePageDots i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0009}
+.phoneDock{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;padding:13px 15px 12px;border:1px solid #ffffff38;border-radius:33px;background:linear-gradient(150deg,#fff4f838,#ffffff1c);box-shadow:0 18px 40px #0007,inset 0 1px 0 #ffffff4d;backdrop-filter:blur(26px) saturate(1.5)}
+.phoneDock .phoneAppLabel{display:none}
+.phoneDock .phoneIconBox{width:59px;height:59px}
+.phoneBanners .phoneNotif{box-shadow:0 18px 44px #0008,inset 0 1px 0 #ffffffb3}
 /* App 容器 */
 .phoneAppView{flex:1;min-height:0;display:flex;flex-direction:column;background:#f5f5f7;color:#161116}
 .phoneAppTop{position:relative;z-index:4;flex:none;min-height:54px;display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;padding:2px 8px;border-bottom:1px solid #00000014;background:#f8f7f9e8;backdrop-filter:blur(18px)}
@@ -123,6 +151,30 @@ body.phone-open .statToast{z-index:130}
 /* 来电与手机壳协调 */
 body.phone-open dialog#modal:has(.iphoneCall){width:min(430px,calc(100dvh * .4615),94vw);height:min(100dvh,calc(100vw * 2.1667));max-width:94vw;max-height:100dvh;margin:auto;border-radius:46px;overflow:hidden}
 body.phone-open .iphoneCall{min-height:100%;box-sizing:border-box}
+
+/* 手机内文字对比度：旧 App 内容原为深底浅字，装入浅色手机壳后统一深色层级（作用域限定手机内） */
+body .phoneAppView{color-scheme:light}
+body .phoneAppContent{color:#241419}
+body .phoneAppContent :is(h2,h3,b,strong,summary,label){color:#241419}
+body .phoneAppContent :is(p,li,dt,dd,td,th){color:#352a33}
+body .phoneAppContent small{color:#6f5c66}
+body .phoneAppContent :is(input,textarea,select){color:#241419;background-color:#fff}
+body .phoneAppContent :is(input,textarea)::placeholder{color:#9a8791}
+body .phoneAppContent .way :is(b,strong,small){color:inherit}
+body .phoneAppContent .phoneCalendarHero :is(b,strong,small,p){color:#fff}
+body .phoneAppContent .phoneCalendarHero small,body .phoneAppContent .phoneCalendarHero p{color:#ffffffd9}
+body .phoneAppContent .atlas :is(b,strong,small){color:#fff}
+body .phoneNotifList .phoneNotifMain b{color:#1d1116}
+body .phoneNotifList .phoneNotifMain small{color:#4d3a44}
+/* 桌面退出/锁屏条 */
+.phoneDesktopBar{flex:none;display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}
+.phoneExitBtn,.phoneLockBtn{border:1px solid #ffffff38;border-radius:999px;background:#ffffff24;color:#fff;padding:6px 14px;font-size:13.5px;font-weight:650;text-shadow:0 1px 6px #0009;box-shadow:inset 0 1px 0 #ffffff38,0 6px 16px #0004;backdrop-filter:blur(16px) saturate(1.3);cursor:pointer;transition:transform .14s}
+.phoneExitBtn:active,.phoneLockBtn:active{transform:scale(.94)}
+/* 主页封面守卫：phone.css 最后加载，竖屏重申封面铺满/焦点/遮罩透明中段，防旧缓存遮罩盖住两张脸 */
+@media(orientation:portrait){
+ body #back.titleArt,body #back.coverArt{background-size:cover!important;background-position:56% 28%!important;background-repeat:no-repeat!important;background-color:#100b14!important}
+ body #back.titleArt+#veil{background:linear-gradient(#0906112e,transparent 18%,transparent 46%,#100b1438 68%,#0b0811a8 90%,#0b0811c2)!important}
+}
 @media(orientation:portrait){
  .phoneOverlay{background:#000}
  .phoneOverlay:before{display:none}
@@ -137,14 +189,25 @@ body.phone-open .iphoneCall{min-height:100%;box-sizing:border-box}
  .phoneScreen{border-radius:32px}
  .phoneStatus{height:32px}
  .phoneStatus .phoneIsland{width:82px;height:22px;top:5px}
- .phoneLock{padding-top:18px}
- .phoneLockTime{font-size:58px}
+ .phoneLock{padding-top:14px}
+ .phoneLockGlyph{width:28px;height:28px}
+ .phoneLockDate{margin-top:8px;font-size:15px}
+ .phoneLockTime{font-size:56px}
  .phoneDesktop{padding-top:8px}
- .phoneWidget{padding:10px 14px}
+ .phoneWidget{padding:10px 15px;border-radius:24px}
  .phoneWidget strong{font-size:30px}
- .phoneApps{gap:14px 10px;padding-top:16px}
- .phoneIconBox{width:50px;height:50px;border-radius:13px}
- .phoneDock .phoneIconBox{width:48px;height:48px}
+ .phoneApps{gap:15px 10px;padding-top:17px}
+ .phoneIconBox{width:51px;height:51px;border-radius:13px}
+ .phoneIconBox svg{width:29px;height:29px}
+ .phoneDock{padding:10px 12px;border-radius:27px}
+ .phoneDock .phoneIconBox{width:49px;height:49px}
+}
+@media(orientation:portrait) and (max-width:374px){
+ .phoneDesktop{padding-left:15px;padding-right:15px}
+ .phoneIconBox{width:57px;height:57px;border-radius:15px}
+ .phoneDock .phoneIconBox{width:54px;height:54px}
+ .phoneWidget strong{font-size:39px}
+ .phoneLockTime{font-size:76px}
 }
 @media(prefers-reduced-motion:reduce){
  .phoneUnlock:before,.phoneBanners .phoneNotif{animation:none}
