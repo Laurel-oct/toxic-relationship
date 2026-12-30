@@ -324,12 +324,25 @@ function chatGroupReply(key,text,myMsg){
 
 // ---------- 渲染 ----------
 function chatTypeLabel(t){return{text:'文字',voice:'语音',image:'图片',transfer:'转账',redpacket:'红包',system:'系统'}[t]||t}
-function chatPreview(m){
+
+function chatNarration(m){
+ if(!m||m.type!=='text'||m.from==='me'||m.recalled)return m
+ let t=String(m.text||'').trim()
+ let face=t.match(/(?:发来|回了|回一个|发了).{0,6}(笑脸|微笑|笑|哭|生气|害羞|开心|委屈)|^(?:对方)?(?:笑了笑|笑了一下|哭了|生气了)[。！]?$/)
+ if(face){let k=face[1]||t;let e=/哭|委屈/.test(k)?'🥺':/生气/.test(k)?'😤':/害羞/.test(k)?'🥺':/开心/.test(k)?'😄':'🙂';return {...m,type:'sticker',text:e}}
+ if(/(?:发来|发了|传来).{0,8}(照片|图片|截图|自拍|合照)/.test(t)){let cap=t.split(/[：:]/).slice(1).join('：').replace(/。$/,'');return {...m,type:'image',text:cap||'照片',src:(typeof ART_RAIN!=='undefined'?ART_RAIN:'')}}
+ if(/(?:发来|发了).{0,6}语音/.test(t)){let d=t.match(/(\d+)\s*秒/);return {...m,type:'voice',dur:d?+d[1]:5,text:''}}
+ if(/正在输入.{0,8}停了|已读不回|沉默了很久|没有回复|一直没回/.test(t)&&t.length<40)return {...m,type:'sys',text:'已读'}
+ let money=t.match(/(?:发来|转了|转给你).{0,6}(红包|转账).{0,4}(\d+(?:\.\d+)?)?/)
+ if(money)return {...m,type:money[1]==='红包'?'redpacket':'transfer',amount:money[2]?+money[2]:0,text:money[1],state:'pending'}
+ return m
+}
+function chatPreview(m){m=chatNarration(m);
  if(!m)return''
  if(m.status==='recalled')return (m.from==='me'?'你':m.name)+'撤回了一条消息'
  if(m.type==='voice')return '[语音] '+(m.dur||3)+'″'
  if(m.type==='image')return '[图片]'
- if(m.type==='sticker')return '[表情]'
+ if(m.type==='sticker')return '[表情]';if(m.type==='sys')return '已读'
  if(m.type==='transfer')return '[转账] ¥'+m.amt
  if(m.type==='redpacket')return '[红包] '+(m.text||'恭喜发财')
  return m.text||''}
@@ -587,20 +600,20 @@ function chatConvEntries(){
   entries.push({key,pin:c.pin?1:0,dnd:c.dnd,title:chatGroupTitle(key),
    sub:last?(last.from==='me'?'我':last.name)+'：'+chatPreview(last):'群里还安静着',
    unread:chatUnreadConv(key),fn:"chatRender('"+key+"')",avatar:key==='grp'?'群':key==='friend'?'友':'工',
-   day:last?.day||0,time:last?.time||''})})
+   day:last?.day||0,time:!last?'':last.day===g.t?last.time:last.day===g.t-1?'昨天':'第'+last.day+'天'})})
  town().links.forEach((l,i)=>{
   let key=chatKeyPrivate(i),c=chatConv(key);if(c.deleted)return
   let last=chatLast(key),pending=messages().some(m=>m.i===i)
   entries.push({key,i,pin:c.pin?1:0,dnd:c.dnd,blocked:c.blocked,title:wxDisplayName(key),searchText:nameAt(g,i+1),
    sub:c.blocked?'已拉黑':last?chatPreview(last):chatPresence(i).label+' · '+districts[schedule(i,Math.min(slotNow(),4))][1],
-   unread:chatUnreadConv(key),fn:'thread('+i+')',day:last?.day||0,time:pending?'待回复':last?.time||''})})
+   unread:chatUnreadConv(key),fn:'thread('+i+')',day:last?.day||0,time:pending?'待回复':!last?'':last.day===g.t?last.time:last.day===g.t-1?'昨天':'第'+last.day+'天'})})
  Object.entries(chatState().convs).forEach(([key,c])=>{
   if(!key.startsWith('fx:')||c.deleted||typeof FIXED_NPC==='undefined')return
   let npc=FIXED_NPC[key.slice(3)];if(!npc)return
   let last=chatLast(key);if(!last)return
   entries.push({key,fxCode:npc.code,pin:c.pin?1:0,dnd:c.dnd,blocked:c.blocked,title:wxDisplayName(key),searchText:npc.name,
    sub:c.blocked?'已拉黑':chatPreview(last),unread:chatUnreadConv(key),
-   fn:"chatRender('"+key+"')",day:last.day,time:last.time})})
+   fn:"chatRender('"+key+"')",day:last.day,time:last.day===g.t?last.time:last.day===g.t-1?'昨天':'第'+last.day+'天'})})
  entries.sort((a,b)=>b.pin-a.pin||b.day-a.day||String(b.time).localeCompare(String(a.time)))
  if(chatSearchQ){
   let q=chatSearchQ

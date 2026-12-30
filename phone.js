@@ -65,7 +65,7 @@ function phoneStatusBar(){
  let c=roseClock(),b=phoneBattery()
  return '<div class="phoneStatus"><span>'+c.time+'</span><span class="phoneIsland"></span><span class="phoneStatusIcons"><span class="phoneNet">5G</span><span class="phoneSignal"><i></i><i></i><i></i><i></i></span>'+
  '<svg class="phoneWifi" viewBox="0 0 24 18" aria-hidden="true"><path d="M3 7a13 13 0 0 1 18 0M6.5 11a8 8 0 0 1 11 0"/><circle cx="12" cy="15" r="1" fill="#fff" stroke="none"/></svg>'+
- '<span class="phoneBattery">'+b+'%<span class="phoneBatteryBox"><span class="phoneBatteryFill" style="width:'+b+'%"></span></span></span></span></div>'
+ '<span class="phoneBattery">'+b+'%<span class="phoneBatteryBox"><span class="phoneBatteryFill" style="width:'+b+'%"></span></span></span><button class="phonePowerBtn" onclick="phoneClose()" aria-label="退出手机" title="退出手机"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg></button></span></div>'
 }
 function phoneBadge(id){
  try{

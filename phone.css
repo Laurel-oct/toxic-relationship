@@ -380,3 +380,10 @@ body .phoneAppContent .phoneSwitch[aria-pressed="true"]{background:#8E2434!impor
 /* V42 微信底栏始终贴手机底部：短页也贴底，内容区独立滚动 */
 .wxPage{display:flex;flex-direction:column;min-height:calc(100% + 28px)}
 .wxTabbar{margin-top:auto}
+
+.phoneStatus{padding-right:12px}
+.phonePowerBtn{pointer-events:auto;flex:none;width:30px;height:30px;margin-left:2px;border-radius:50%;border:1px solid #ffffff55;background:linear-gradient(150deg,#8E2434,#4E1E28);color:#FFF6F9;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px #0007,inset 0 1px 0 #ffffff55}
+.phonePowerBtn:active{transform:scale(.92)}
+.phonePowerBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.phoneAppTop{box-sizing:border-box;padding-left:10px;padding-right:10px}
+.phoneAppTop .phoneNavBtn{flex:none}
