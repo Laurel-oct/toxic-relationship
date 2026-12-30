@@ -367,8 +367,8 @@ callCenter=function(tab='recent',filter='all'){
  let body=''
  if(tab==='recent'){
   let rows=[]
-  history.forEach(h=>rows.push({day:h.day,time:h.time,name:nameAt(g,h.i+1),sub:(h.dir==='呼出'?'↗ 呼出':'↙ 呼入')+' · 雾川 · '+callKindLabel[h.kind],fn:'iosCallDetail('+h.i+')',missed:false,av:'<span class="iosAvatar">'+portraitAt(h.i)+'</span>'}))
-  missedList.forEach(({m,k})=>rows.push({day:m.day,time:m.time,name:nameAt(g,m.i+1),sub:'↙ 未接来电 · 雾川 · '+callKindLabel[m.kind],fn:'dialCall('+m.i+','+k+')',missed:true,av:'<span class="iosAvatar">'+portraitAt(m.i)+'</span>'}))
+  history.forEach(h=>rows.push({day:h.day,time:h.time,name:h.i>=0?nameAt(g,h.i+1):'未知号码',sub:(/拨出|呼出/.test(h.dir)?'↗ ':'↙ ')+h.dir+' · 雾川 · '+(callKindLabel[h.kind]||'通话'),fn:h.i>=0?'iosCallDetail('+h.i+')':"callCenter('vm')",missed:/未接|拒接|挂断/.test(h.dir),av:h.i>=0?'<span class="iosAvatar">'+portraitAt(h.i)+'</span>':iosSilhouette()}))
+  missedList.forEach(({m,k})=>rows.push({day:m.day,time:m.time,name:m.i>=0?nameAt(g,m.i+1):(m.name||'未知号码'),sub:'↙ 未接来电 · 雾川 · '+(callKindLabel[m.kind]||'来电'),fn:m.i>=0?'dialCall('+m.i+','+k+')':"callCenter('vm')",missed:true,av:m.i>=0?'<span class="iosAvatar">'+portraitAt(m.i)+'</span>':iosSilhouette()}))
   rows.sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time)))
   if(filter==='missed')rows=rows.filter(r=>r.missed)
   body='<div class="iosSeg"><button class="'+(filter==='all'?'on':'')+'" onclick="callCenter(\'recent\',\'all\')">所有通话</button><button class="'+(filter==='missed'?'on':'')+'" onclick="callCenter(\'recent\',\'missed\')">未接来电</button></div>'+
@@ -394,7 +394,7 @@ callCenter=function(tab='recent',filter='all'){
 function iosCallDetail(i){
  let name=nameAt(g,i+1)
  pop(name,'<div class="iosPage iosCallDetail"><span class="iosAvatar huge">'+portraitAt(i)+'</span><h2>'+esc(name)+'</h2><p class="wxHint">雾川 · '+contactNumber(i)+'</p>'+
- '<div class="iosFourBtns"><button onclick="chatRender(\'p'+i+'\')"><span>💬</span>消息</button><button onclick="dialCall('+i+')"><span>📞</span>电话</button><button onclick="dialCall('+i+')"><span>🎥</span>视频</button><button onclick="phoneOpenApp(\'mail\')"><span>✉</span>邮件</button></div>'+
+ '<div class="iosFourBtns"><button onclick="chatRender(\'p'+i+'\')"><span>💬</span>消息</button><button onclick="dialCall('+i+')"><span>📞</span>电话</button><button onclick="videoCall('+i+')"><span>🎥</span>视频</button><button onclick="phoneOpenApp(\'mail\')"><span>✉</span>邮件</button></div>'+
  '<div class="iosNoteCard"><b>备注</b><p>'+esc(wxRemark('p'+i)||'暂无备注，可在微信通讯录资料页修改。')+'</p></div>'+
  cityButton('在微信里查看资料',"wxContactProfile('p"+i+"')")+
  cityButton('屏蔽此联系人',"chatToggleBlock('p"+i+"')")+

@@ -91,7 +91,7 @@ const G53_TALK={
 const G53_REPLY={
  dept:['收到，我来跟进。','这事私下说，别截图外传。','我作证，排班确实有问题。','拼单算我一个。','辛苦了，夜宵我包。'],
  party:['来！我带饮料。','投票我投火锅。','接龙+1。','照片发群里，我要存。','迟到请奶茶，说好了。'],
- family:['带伞了，你们放心。','吃的收到了，今晚就做。','周末视频，我准时上线。','我过得挺好，你们也注意身体。','想你们了，忙完这阵回家。'],
+ family:['到家了说一声，妈妈惦记。','吃饭了没？冰箱里别剩饭。','累了就歇，别硬撑。','周末视频，家里包饺子。','钱够不够花？不够跟家里说。'],
  exgroup:['都过去了，吃饭要紧。','老朋友了，别拘着。','这话我接不住，换个话题。','周末见，老地方。'],
  mentor:['收到，老师。','我今晚改完发群里。','汇报顺序记下了。','谢谢老师提醒。'],
  custom:['来了，听你们的。','+1。','有事喊我。','哈哈哈继续。']};
@@ -183,8 +183,22 @@ function g53Release(ev){
     g53Push(ev.key,l.member,l.text,slot,extra)})}
  }catch(e){}
  ev.done=true}
+function g53SeedHistory(){
+ // 空群（尤其家人群）补历史消息，进群不空荡；只补一次，已读不计未读
+ g53Defs().forEach(d=>{
+  let meta=g53Meta(d.key),c=chatConv(d.key)
+  if(meta.seeded55||meta.left||meta.removed)return
+  meta.seeded55=true
+  if(c.msgs.some(m=>timeVisible(m.day,m.time))||!d.members.length)return
+  let talks=G53_TALK[d.kind]||G53_TALK.custom
+  let lines=[...(talks[0]?.[0]||[]),...(talks[1]?.[0]||[])].slice(0,5)
+  lines.forEach((text,k)=>{
+   let member=d.members[k%d.members.length]
+   chatPush(d.key,{day:Math.max(1,g.t-1),time:g.t===1?'07:30':k<3?'20:00':'22:30',
+    from:member.i!=null?member.i:member.name,name:member.name,text,readByMe:true,seed55:true})})})}
 function g53Tick(){
  if(!g?.arc||!g.t)return[]
+ try{g53SeedHistory()}catch{}
  g53GenDay()
  let s=g53State();if(!s)return[]
  let now=g.done?5:slotNow(),fired=[]
@@ -460,13 +474,13 @@ function g53CreatePage(){
  let cands=[]
  g.arc.roles.forEach((r,i)=>cands.push(g53Main(i)))
  Object.keys(FIXED_NPC).forEach(code=>cands.push(g53Fixed(code)))
- pop('发起群聊',wxShell('chat',
+ pop('发起群聊',wxShell('chat','<div class="g53CreatePage">'+
   '<p><input id="g53NewTitle" maxlength="20" placeholder="群名称，如：周末干饭小分队" style="width:100%"></p>'+
   '<p class="wxHint">勾选至少一位成员，你是群主。</p><div class="wxConvList wxFlatList">'+
   cands.map((m,k)=>'<label class="wxConv g53Pick"><input type="checkbox" class="g53PickBox" value="'+k+'">'+
    (m.i!=null?'<span class="wxConvAvatar">'+portraitAt(m.i)+'</span>':wxPersonAvatar(m.name))+
    '<span class="wxConvMain"><b>'+esc(m.name)+'</b><small>'+esc(m.role||'')+'</small></span></label>').join('')+
-  '</div>'+cityButton('创建群聊','g53DoCreate()')+cityButton('返回',"wechatHome('chat')")),
+  '</div>'+cityButton('创建群聊','g53DoCreate()')+cityButton('返回',"wechatHome('chat')")+'</div>'),
   score37.cue('night','远音'),true);
  window._g53Cands=cands}
 function g53DoCreate(){
@@ -513,6 +527,14 @@ chatGroupReply=function(key,text,myMsg){
   .slice(0,repliers.length?1:2).forEach(m=>repliers.push(m))
  repliers.slice(0,3).forEach((m,k)=>{
   let line=g53Pick(pool,c.msgs.length*3+k*17+m.name.length,recent)
+  if(d.kind==='family'){
+   if(/到家|回家|路上|出发|快到了/.test(text))line=m.name==='妈妈'?'路上小心，到家了在群里说一声。':m.name==='爸爸'?'慢点开/走，别赶时间，安全第一。':'到家先喝口热水，路上冷。'
+   else if(/吃饭|吃了|饺子|做饭|饿/.test(text))line=m.name==='妈妈'?'吃了就好。寄的吃的记得放冰箱，别放过期。':m.name==='爸爸'?'多吃点，别光吃外卖。':'小姨新学了道菜，回来做给你吃。'
+   else if(/累|加班|工作|忙|压力/.test(text))line=m.name==='妈妈'?'累了就歇一歇，工作做不完的。':m.name==='爸爸'?'别硬撑，身体是自己的。':'忙完这阵回家，小姨给你炖汤。'
+   else if(/视频|想你们|想家/.test(text))line=m.name==='妈妈'?'周末视频，妈妈给你看家里包的饺子。':m.name==='爸爸'?'想家就回来，房间一直给你留着。':'小姨也在，视频的时候喊我。'
+   else if(/雨|伞|冷|天气/.test(text))line=m.name==='妈妈'?'带伞没有？雾川下雨路滑，慢点走。':'多穿点，别感冒了。'
+   else if(/钱|工资|房租/.test(text))line=m.name==='爸爸'?'钱够不够花？不够跟家里说，别自己扛。':'你自己拿主意，家里只管惦记。'
+   else if(k>0)line=m.name==='爸爸'?'你妈说得对，听她的。':'对对对，就这么办。'}
   if(k===0&&at===m)line=g53Pick(['在呢，你说。','刚看到，听你的。','我在，展开说说。'],k+text.length,recent)
   if(k>0)line=g53Pick(['对对对，我也这么想。','同意楼上，+1。','哈哈哈你们继续，我看热闹。','别光说，定下来啊。'],k*13+c.msgs.length,recent)
   if(/红包/.test(text)&&k===0)line='红包？发一个我看看，手气这块我没输过。'
