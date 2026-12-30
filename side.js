@@ -133,6 +133,6 @@ function clue(i){
 }
 function activityCard(p,i){return '<div class="note">'+acts[i]+amounts32(p.arc.activity?.[i]||[])+'<p>'+esc(clue(i))+'</p></div>'}
 function showRelease25(){
- try{save('release',68)}catch{}
- pop('V68 · 朋友圈与继续游戏修复','<p>朋友圈点「··」、点赞、取消、评论、删评、删帖改为单条局部更新，不再跳回顶部。继续游戏只显示主控 × 对象 · DAYxx。剧本化开局、成就继承、120 回合与无尽沙盒照常。主页五钮、封面原图、大厅图都没有动。</p>')
+ try{save('release',69)}catch{}
+ pop('V69 · 探秘任务板','<p>大厅新增「今日探秘」任务卡与任务板：每位主要人物一条秘密线（线索→碎片→真相），任务写清去哪、找谁、怎么做、奖励，点任务直达私聊、地图、朋友圈、群聊与档案。每天只推荐 3 个，可跳过不强制；前 3 天有新手引导串联核心系统。主页五钮、封面原图、大厅图都没有动。</p>')
 }

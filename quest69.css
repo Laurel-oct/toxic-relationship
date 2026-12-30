@@ -1,0 +1,17 @@
+/* V69 探秘任务板：黑粉酒红同色调，横竖美观 */
+.rose>.quest69Open{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(33,27,34,.8);border:1px dashed rgba(232,160,191,.55);color:#f6dabe;border-radius:14px;padding:8px 12px;min-height:44px}
+.rose>.quest69Open small{display:block;color:#d8b7c4;font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+@media(orientation:landscape){.rose>.quest69Open{grid-area:quest;align-self:center;font-size:var(--base44,14px)}}
+@media(orientation:portrait){.rose>.quest69Open{font-size:14px}}
+.q69row{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;border:1px dashed rgba(232,160,191,.4);border-radius:14px;padding:10px 12px;margin:8px 0;background:rgba(42,18,24,.5)}
+.q69row.done{opacity:.75;border-color:rgba(201,79,94,.6)}
+.q69main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.q69main b{color:#f3d9e2}
+.q69main small{color:#d8b7c4;line-height:1.55}
+.q69btns{display:flex;flex-direction:column;gap:6px;flex:none}
+.q69btns button{border:1px dashed rgba(232,160,191,.55);border-radius:999px;background:rgba(42,18,24,.65);color:#f3d9e2;padding:6px 14px;white-space:nowrap;cursor:pointer}
+.q69btns .q69claim{background:#722337;border-color:#e8a0bf;color:#fff6f9}
+.q69btns .q69skip{opacity:.75;font-size:12px;padding:4px 10px}
+.q69done{color:#e8a0bf;white-space:nowrap;padding:6px 4px}
+.q69msg{color:#e8a0bf}
+@media(max-width:640px){.q69row{flex-direction:column}.q69btns{flex-direction:row;flex-wrap:wrap}}
