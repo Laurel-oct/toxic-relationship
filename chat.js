@@ -562,7 +562,7 @@ function chatSearch(key,q){
  return c.msgs.filter(m=>m.type!=='system'&&(String(m.text||'').includes(q)||String(m.name||'').includes(q)||String(m.day)===q.replace(/第|天/g,''))).slice(-30)}
 function chatManage(key){
  let c=chatConv(key),group=chatIsGroup(key)
- let row=(label,fn,on)=>'<button class="wxConv" onclick="'+fn+'"><span class="wxConvMain"><b>'+label+'</b></span><span>'+(on?'已开':'')+'</span></button>'
+ let row=(label,fn,on)=>'<button class="wxConv wxToggleRow" onclick="'+fn+'"><span class="wxConvMain"><b>'+label+'</b></span><span>'+(on?'已开':'')+'</span></button>'
  pop('会话设置','<div class="wxPage" data-wx-tab="chat"><div class="wxConvList">'+
   row(c.pin?'取消置顶':'置顶聊天',"chatTogglePin('"+key+"')",c.pin)+
   row(c.dnd?'关闭免打扰':'消息免打扰',"chatToggleDnd('"+key+"')",c.dnd)+

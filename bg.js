@@ -399,7 +399,7 @@ function bgSetStatus(st){
  wechatHome('me')}
 function bgStatusPicker(){
  pop('我的状态','<div class="wxPage" data-wx-tab="me"><p class="wxHint">状态以你自己为中心，想换就换。</p><div class="wxConvList wxFlatList">'+
-  BG_STATUSES.map(st=>'<button class="wxConv wxMenuRow" onclick="bgSetStatus(\''+st+'\')"><span class="wxConvMain"><b>'+st+'</b></span>'+(bgStatus()===st?'<span class="wxChevron">✓</span>':'')+'</button>').join('')+
+  BG_STATUSES.map(st=>'<button class="wxConv wxStatusRow" onclick="bgSetStatus(\''+st+'\')"><span class="wxConvMain"><b>'+st+'</b></span>'+(bgStatus()===st?'<span class="wxStatusCheck">✓</span>':'')+'</button>').join('')+
   '</div>'+cityButton('返回','wechatHome(\'me\')')+'</div>',score37.cue('night','远音'),true)}
 // ---------- 导师毕业后保留：私聊寒暄 + 去青梧大学看老师 ----------
 const bgOrigMentorFavor=typeof mentorFavor32==='function'?mentorFavor32:null;
@@ -482,7 +482,7 @@ function wxContactProfile(key){
   (disp!==orig?'<small>昵称：'+esc(orig)+'</small><br>':'')+
   '<small>微信号：'+esc(wxIdFor(key))+'</small><br><small>地区：雾川</small>'+
   (r.tags?'<br><small>标签：'+esc(r.tags)+'</small>':'')+(r.star?'<br><small>☆ 星标朋友</small>':'')+'</div></div>'+
-  '<div class="wxConvList wxFlatList"><button class="wxConv wxMenuRow" onclick="moments()"><span class="wxConvMain"><b>朋友圈</b></span><span style="display:flex;gap:6px">'+thumbs+'</span><span class="wxChevron">›</span></button></div>'+
+  '<div class="wxConvList wxFlatList"><button class="wxConv wxMomentsRow" onclick="moments()"><span class="wxConvMain"><b>朋友圈</b></span><span style="display:flex;gap:6px">'+thumbs+'</span><span class="wxChevron">›</span></button></div>'+
   cityButton('发消息',"chatRender('"+key+"')")+
   cityButton('音视频通话',p?"wxCallFixed('"+p.code+"')":'dialCall('+key.slice(1)+')')+
   cityButton('返回通讯录',"wechatHome('contacts')")+'</div>',score37.cue('night','远音'),true)}

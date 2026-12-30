@@ -387,3 +387,79 @@ body .phoneAppContent .phoneSwitch[aria-pressed="true"]{background:#8E2434!impor
 .phonePowerBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .phoneAppTop{box-sizing:border-box;padding-left:10px;padding-right:10px}
 .phoneAppTop .phoneNavBtn{flex:none}
+
+/* V50 手机系统美化：状态栏一条基线、电源键正圆居中、桌面/锁屏/横幅/App顶栏统一精致化 */
+.phoneStatus{height:calc(44px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;align-items:center;line-height:1}
+.phoneStatusTime{display:flex;align-items:center;height:26px;font-size:15px;font-weight:700;letter-spacing:.02em}
+.phoneStatus .phoneIsland{top:calc(50% + env(safe-area-inset-top,0px)/2);width:108px;height:30px;transform:translate(-50%,-50%)}
+.phoneStatusIcons{display:flex;align-items:center;gap:7px;height:26px}
+.phoneNet{display:flex;align-items:center;height:26px;line-height:1}
+.phoneSignal{align-items:center;height:26px}
+.phoneSignal i{align-self:center}
+.phoneSignal i:nth-child(1){height:5px}.phoneSignal i:nth-child(2){height:7px}.phoneSignal i:nth-child(3){height:10px}.phoneSignal i:nth-child(4){height:13px}
+.phoneWifi{display:block;width:17px;height:13px;flex:none}
+.phoneBattery{display:flex;align-items:center;gap:5px;height:26px;line-height:1}
+.phoneBatteryBox{flex:none;width:26px;height:13px}
+.phonePowerBtn{box-sizing:border-box;flex:none;width:26px;height:26px;aspect-ratio:1/1;margin:0 0 0 1px;padding:0;border-radius:50%;display:grid;place-items:center;line-height:0;background:linear-gradient(150deg,#8E2434,#4E1E28);border:1px solid #F3D9E266;box-shadow:0 3px 10px #14111480,inset 0 1px 0 #FDEEF455}
+.phonePowerBtn svg{display:block;width:14px;height:14px;margin:0}
+.phoneDesktop{padding:12px 18px 10px}
+.phoneWidget{padding:18px 20px;border-radius:28px;background:linear-gradient(140deg,#2A2229e0,#4E1E28c9 58%,#2A1218e0);border-color:#F3D9E24d;box-shadow:0 16px 38px #14111499,inset 0 1px 0 #FDEEF44d;backdrop-filter:blur(26px) saturate(1.4)}
+.phoneWidget:after{inset:5px;border:1px dashed #F3D9E238;border-radius:23px}
+.phoneWidgetSide{padding-right:34px}
+.phoneWidgetLock{position:absolute;z-index:2;top:12px;right:12px;box-sizing:border-box;width:28px;height:28px;aspect-ratio:1/1;padding:0;border-radius:50%;border:1px solid #F3D9E24d;background:#1C151880;color:#F6C9D9;display:grid;place-items:center;cursor:pointer;line-height:0;box-shadow:inset 0 1px 0 #FDEEF43d}
+.phoneWidgetLock:active{transform:scale(.92)}
+.phoneWidgetLock svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.phoneWidgetWeather{padding:6px 12px}
+.phoneAp{justify-content:flex-end}
+.phoneApps{gap:20px 12px;padding:24px 8px 20px;scroll-padding-bottom:20px}
+.phoneAppIcon{gap:6px;padding:0;box-sizing:border-box}
+.phoneIconBox,.phoneDock .phoneIconBox{width:58px;height:58px;border-radius:16px}
+.phoneIconBox svg{width:34px;height:34px}
+.phoneAppLabel{font-size:12px;line-height:1.2;text-shadow:0 1px 3px #141114,0 2px 10px #141114cc}
+.phonePageDots{padding:0 0 10px}
+.phoneDock{gap:12px;padding:14px 16px 13px;border-radius:30px;background:linear-gradient(150deg,#2A2229d9,#4E1E28b3);border-color:#F3D9E240;box-shadow:0 16px 38px #14111499,inset 0 1px 0 #FDEEF44d;backdrop-filter:blur(28px) saturate(1.45)}
+.phoneLock{padding:30px 18px 10px}
+.phoneLockGlyph{width:36px;height:36px;background:#2A121899;border-color:#F3D9E24d}
+.phoneLockDate{margin-top:16px}
+.phoneLockWeather{background:#2A121880;border-color:#F3D9E24d}
+.phoneNotif{border-radius:22px;padding:12px 14px;box-shadow:0 12px 30px #14111466,inset 0 1px 0 #ffffffcc}
+.phoneNotifAvatar{border-radius:12px}
+.phoneLockEmpty{border-radius:22px;background:#2A121880;border-color:#F3D9E240}
+.phoneBanners{top:calc(8px + env(safe-area-inset-top,0px));width:min(410px,calc(100vw - 24px))}
+.phoneAppTop{min-height:52px;padding:2px 10px;background:#FDEEF4f2;border-bottom:1px solid #8E4A6322;box-shadow:0 1px 0 #FFF6F980}
+.phoneAppTop h2{font-size:17px;letter-spacing:.01em}
+.phoneNavBtn{box-sizing:border-box;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;line-height:1}
+.phoneMoreMenu{border-radius:16px;border:1px solid #F3D9E2;box-shadow:0 16px 40px #2A12184d}
+@media(orientation:portrait){
+ .phoneStatus{padding-left:20px;padding-right:16px}
+ .phoneDesktop{padding-left:18px;padding-right:18px}
+}
+@media(orientation:portrait) and (max-width:374px){
+ .phoneStatus{padding-left:16px;padding-right:12px}
+ .phoneStatus .phoneIsland{width:92px}
+ .phoneStatusIcons{gap:5px}
+ .phoneDesktop{padding-left:14px;padding-right:14px}
+ .phoneIconBox,.phoneDock .phoneIconBox{width:54px;height:54px;border-radius:15px}
+ .phoneApps{gap:17px 10px;padding:20px 6px 18px}
+ .phoneWidget{padding:15px 16px}
+ .phoneWidgetSide{padding-right:32px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .phoneStatus{height:36px;padding-left:18px;padding-right:14px}
+ .phoneStatus .phoneIsland{width:84px;height:23px}
+ .phonePowerBtn{width:24px;height:24px}
+ .phoneDesktop{padding:8px 16px 8px}
+ .phoneWidget{padding:11px 16px;border-radius:24px}
+ .phoneApps{gap:14px 10px;padding:16px 8px 14px}
+ .phoneIconBox,.phoneDock .phoneIconBox{width:50px;height:50px;border-radius:14px}
+ .phoneDock{padding:10px 14px;border-radius:26px}
+}
+
+/* V50 状态列表：状态名完整显示不截断，勾选右侧 */
+body .phoneAppContent button.wxStatusRow,body .phoneAppContent button.wxToggleRow{grid-template-columns:minmax(0,1fr) 28px;height:48px;min-height:48px;padding:8px 16px}
+body .phoneAppContent button.wxMomentsRow{grid-template-columns:minmax(0,1fr) auto 16px;height:54px;min-height:54px;padding:8px 14px}
+.wxStatusRow .wxConvMain b,.wxToggleRow .wxConvMain b,.wxMomentsRow .wxConvMain b{white-space:nowrap;overflow:visible;text-overflow:clip}
+.wxStatusCheck{justify-self:end;color:#8E2434;font-size:17px;font-weight:800}
+.wxStatusPill{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:100%}
+.phoneSettingRow b,.phoneSettingRow small{white-space:normal;overflow:visible;text-overflow:clip}
+.phoneSettingRow input{min-width:0}
