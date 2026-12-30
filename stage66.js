@@ -1,4 +1,4 @@
-// V66 第五阶段第一批：成就与周目继承 + 120天长线/无尽沙盒。
+// V66 第五阶段第一批：成就与周目继承 + 120天长线（V71 起删无尽沙盒，与后日谈重复）。
 // 成就跨周目存独立键 tr-ach66（read('ach66')），不进单局存档；判定只读现有状态，不改各系统结算。
 function ach66Store(){
  let s=null;try{s=read('ach66')}catch{}
@@ -113,8 +113,8 @@ function ach66CreateHtml(){
    return '<button type="button" style="white-space:nowrap;width:auto;min-width:64px;padding:0 12px" aria-pressed="'+(inherit66===k)+'" '+(dis?'disabled':'')+' onclick="setInherit66(\''+k+'\')">'+n+(cost?' · '+cost+'点':'')+'</button>'
   }).join('')+'</div><small>'+esc((INHERIT66.find(x=>x[0]===inherit66)||INHERIT66[0])[3])+'</small>'+
   '<div class="row castBar" style="flex-wrap:wrap"><span>更长模式</span>'+
-  [[120,'120回合长线'],[9999,'无尽沙盒']].map(([n,t])=>'<button type="button" style="white-space:nowrap;width:auto;padding:0 12px" aria-pressed="'+(typeof span32!=='undefined'&&span32===n)+'" onclick="setSpan32('+n+')">'+t+'</button>').join('')+
-  '</div><small>120 回合长线：主线节点更稀疏，好感涨得更慢。无尽沙盒：没有终场，像后日谈一样无限推进日子，随时可看本局总结。旧 14/32/71 不变。</small></div>'
+  [[120,'120回合长线']].map(([n,t])=>'<button type="button" style="white-space:nowrap;width:auto;padding:0 12px" aria-pressed="'+(typeof span32!=='undefined'&&span32===n)+'" onclick="setSpan32('+n+')">'+t+'</button>').join('')+
+  '</div><small>120 回合长线：主线节点更稀疏，好感涨得更慢。旧 14/32/71 不变；结局后可进后日谈无限延续生活。</small></div>'
 }
 function ach66ApplyInherit(){
  if(!g?.arc||g.arc.inheritApplied)return
