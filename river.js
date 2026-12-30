@@ -1049,7 +1049,15 @@ const momPools={
  emo:['有些话打了又删。算了，雨会替我下完。','今天不想说话。谁也别问，问就是没事。','把聊天记录翻到头，又从头翻回来。','睡不着。窗外的雨下了整夜，我数了半夜。','有些人回消息的速度，够我凉透一杯茶。','把备注改回了全名。改完盯着看了很久。','累了。不是身体累，是心累。','路过老地方，脚步自己慢了下来。'],
  sour:['有些人回别人消息倒是快。呵。','照片拍得不错。旁边那位，挺上镜的。','定位都不用发，我都知道你在哪。别问，问就是路过。','今天的雨真大，大到有人撑伞都撑到别人头上去了。','没什么，就是想提醒某些人：我还在。','合照里笑得那么开心。行，我记住了。','有些位置，坐了就是坐了。别怪我多想。','晚安。跟谁说晚安，自己心里清楚。'],
  sweet:['冰箱上多了张便签。字不好看，心意满分。','有人把伞偏过来了。雨再大也不怕。','今天的晚饭是两个人吃的，菜都变香了。','把合照设成壁纸了。别笑，我乐意。','下班有人等。雾川的雨都温柔了。','他记得我不吃香菜。这种小事，比情话管用。','牵手走过桥头，风都是甜的。','日子普通，但有人陪，就不普通了。'],
- ex:['旧物店的唱片还在。有些东西，扔不掉。','路过以前常去的店，老板问起你。我说……都过去了。','号码没换。有些习惯，改不掉。','把旧照片翻出来了。那时候笑得真傻。','雾川还是老样子。就是身边少了个人。','有些话当年没说完，现在说还来得及吗。','雨又下了。以前这种天气，你总忘带伞。','新生活开始了。旧的……先放一放。']}
+ ex:['旧物店的唱片还在。有些东西，扔不掉。','路过以前常去的店，老板问起你。我说……都过去了。','号码没换。有些习惯，改不掉。','把旧照片翻出来了。那时候笑得真傻。','雾川还是老样子。就是身边少了个人。','有些话当年没说完，现在说还来得及吗。','雨又下了。以前这种天气，你总忘带伞。','新生活开始了。旧的……先放一放。'],
+ food:['{p}这家面馆，排队一小时也值。','深夜放毒：刚出锅的饺子，醋多放。','奶茶第二杯半价，有人拼单吗？','自己做的饭，卖相一般，味道绝了。','{p}的咖啡拉花，今天超常发挥。','火锅局组起来了，毛肚管够。'],
+ travel:['{p}的风是自由的味道。','说走就走，票买了，人出发了。','九宫格装不下今天的晚霞。','在{p}迷路了，但风景很好。','旅行教会我的事：慢慢来。'],
+ fit:['今日打卡，汗没白流。','跑完五公里，雾川的夜真好看。','健身房的镜子，今天对我友好。','拉伸完，整个人都松了。'],
+ book:['读完一本好书，心里亮堂堂的。','{p}的书店，待一下午不想走。','这句划线了，分享给你们。','读书使人清醒，咖啡使人续命。'],
+ goods:['新入的好物，颜值和实力都在线。','这支口红，酒红色，显白一绝。','耳机换新了，世界安静了。','香水到了，前调是雨后的玫瑰。'],
+ lyric:['“雨会停，心会晴。”今晚循环这首。','分享一首歌，适合雾川的夜。','歌词写得太准了，像在说我。','耳机里的人，唱出了我的心事。'],
+ article:['转发：雾川雨季出行指南，收藏了。','这篇文章写得好，关于如何好好告别。','分享一篇长文，慢慢看。','城市夜跑路线整理，亲测有效。'],
+ selfie:['今天状态不错，自拍一张。','新发型，怎么样？','{p}的光线太好了，不拍浪费。','素颜出门，舒服最重要。']}
 const momCommentOpts={
  daily:[['拍得真好看，下次带我去。','下次？……好，我记下了。'],['这猫也太会蹭了。','它认人。你来，它也蹭你。'],['糊的晚霞也是晚霞。','你这话，我截图了。']],
  work:[['辛苦了，早点回家。','……嗯，听你的。'],['恭喜！请客吗？','请。你挑地方。'],['别太拼，身体要紧。','你关心我？那我早点走。']],
@@ -1061,7 +1069,11 @@ const momPlayerPools={
  daily:['雾川的雨停了，今天的晚霞值得一张照片。','买到最后一块热的，运气不错。','把日子过成自己喜欢的样子，一点一点来。','今天的咖啡格外香，记录一下。'],
  emo:['有些话说不出口，就发在这里吧。','累了。想被抱一下，又不想开口。','雨下了整夜，心事也下了一整夜。','把难过写下来，好像就轻了一点。'],
  love:['有人把伞偏过来了。雨再大也不怕。','冰箱上的便签，字不好看，心意满分。','下班有人等，雾川都温柔了。','日子普通，有人陪就不普通。'],
- private:['仅自己可见：今天也要好好爱自己。','写给未来的自己：别回头。','秘密基地，只有我知道。','这一条，留给以后看。']}
+ private:['仅自己可见：今天也要好好爱自己。','写给未来的自己：别回头。','秘密基地，只有我知道。','这一条，留给以后看。'],
+ food:['今天的饭做得很成功，记录一下。','奶茶第二杯半价，快乐翻倍。','深夜放毒，饺子出锅了。'],
+ travel:['说走就走，雾川的风是自由的。','九宫格装不下今天的晚霞。','在路上，心里亮堂堂的。'],
+ fit:['今日打卡，汗没白流。','跑完步，整个人都松了。','健身使人清醒。'],
+ book:['读完一本好书，分享一句划线。','书店待一下午，不想走。','读书使人清醒，咖啡使人续命。']}
 const momReactPools={
  daily:['拍得好看。','下次带我去。','这张我存了。'],
  emo:['我在，别一个人扛。','想说话的时候找我。','今晚别熬太晚。'],
@@ -1079,30 +1091,32 @@ function momKind(i){
 function genMoments(){
  let m=momState();if(!m||!g.t||m.lastDay>=g.t)return[]
  m.lastDay=g.t
- let gap=spanDays()>=71?3:2,cands=[]
+ let win=spanDays()>=71?9:spanDays()>=32?7:5,fired=[]
  town().links.forEach((l,i)=>{
-  if(g.t-(m.lastPost[i]||-99)<gap)return
-  let kind=momKind(i),r=g.arc.roles[i]
-  let p=kind==='sour'?.65:kind==='emo'?.55:kind==='sweet'?.55:kind==='ex'?.45:.35
-  if(emoOf(i).fatigue>=75&&kind!=='emo')p=.15
   let seed=dynSeed((g.arc.seed||7)*719+g.t*53+i*97)
-  if(seed<p)cands.push({i,kind,sev:seed+(kind==='sour'||kind==='emo'?.3:0)})
- })
- cands.sort((a,b)=>b.sev-a.sev)
- let fired=cands.slice(0,3),win=spanDays()>=71?9:spanDays()>=32?7:5
- fired.forEach(({i,kind})=>{
-  let dyn=(g.arc.dynamics?.list||[]).find(x=>x.day===g.t&&x.i===i)
-  let place=dyn?dyn.place:districts[schedule(i,Math.min(slotNow(),4))][1]
-  let blocked=new Set(m.list.filter(x=>x.i===i&&x.day>=g.t-win).map(x=>x.tpl))
-  let pool=momPools[kind],start=Math.floor(dynSeed((g.arc.seed||7)*733+g.t*59+i*61)*pool.length),tpl=null
-  for(let k=0;k<pool.length;k++){let c=pool[(start+k)%pool.length];if(!blocked.has(c)){tpl=c;break}}
-  tpl??=pool[start]
-  let h=Math.floor(dynSeed((g.arc.seed||7)*739+g.t*67+i*43)*5)
-  m.list.push({id:++m.seq,day:g.t,time:slotsAt[h],i,kind,tpl,text:(tpl||'').replace('{p}',place),
-   img:kind==='emo'&&h%2?'':artAt(schedule(i,h)),likes:[],comments:[],liked:false,commented:false,read:false})
-  m.lastPost[i]=g.t
- })
- m.list=m.list.slice(-(spanDays()>=71?240:160))
+  let count=seed<.15?0:seed<.55?1:seed<.85?2:3
+  if(emoOf(i).fatigue>=80)count=Math.min(count,1)
+  for(let k=0;k<count;k++){
+   let baseKind=momKind(i)
+   let types=['daily','food','travel','fit','book','goods','lyric','article','selfie','work']
+   let kind=k===0&&['sour','emo','sweet','ex'].includes(baseKind)?baseKind
+    :types[Math.floor(dynSeed((g.arc.seed||7)*727+g.t*59+i*61+k*37)*types.length)]
+   let dyn=(g.arc.dynamics?.list||[]).find(x=>x.day===g.t&&x.i===i)
+   let place=dyn?dyn.place:districts[schedule(i,Math.min(slotNow(),4))][1]
+   let blocked=new Set(m.list.filter(x=>x.i===i&&x.day>=g.t-win).map(x=>x.tpl))
+   let pool=momPools[kind]||momPools.daily
+   let start=Math.floor(dynSeed((g.arc.seed||7)*733+g.t*59+i*61+k*41)*pool.length),tpl=null
+   for(let j=0;j<pool.length;j++){let c=pool[(start+j)%pool.length];if(!blocked.has(c)){tpl=c;break}}
+   tpl??=pool[start]
+   let slot=[0,1,3,4,2][(i+k)%5]
+   let imgCount=kind==='travel'?9:kind==='food'?2:kind==='article'||kind==='lyric'?0:1
+   let imgs=Array.from({length:imgCount},(_,j)=>artAt((schedule(i,slot)+j)%9))
+   m.list.push({id:++m.seq,day:g.t,time:slotsAt[slot],i,kind,tpl,text:(tpl||'').replace('{p}',place),
+    img:imgs[0]||'',imgs,place,music:kind==='lyric'?'雾川夜曲 · 分享':kind==='article'?'':'',
+    article:kind==='article'?(tpl||'').replace('转发：','').replace('分享一篇长文，慢慢看。','如何好好告别 · 长文'):'',
+    likes:[],comments:[],liked:false,commented:false,read:false})
+   m.lastPost[i]=g.t;fired.push({i,kind})}})
+ m.list=m.list.slice(-400)
  return fired}
 function momUnread(){let m=momState();if(!m)return 0;genMoments();return m.list.filter(x=>(x.i>=0||x.authorCode)&&!x.read&&timeVisible(x.day,x.time)).length}
 function momPartnerJealous(target,what){
@@ -1151,7 +1165,7 @@ function momComment(id,k){
  cityNote('朋友圈评论 · '+nameAt(g,post.i+1)+'\n你　'+opt[0]+'\n'+nameAt(g,post.i+1)+'　'+opt[1]+'\n'+fx+(note?'\n'+note:''),post.i)
  moments()}
 function momPost(kind){
- let m=momState();if(!m||m.lastPlayerDay===g.t||!momPlayerPools[kind])return
+ let m=momState();if(!m||!momPlayerPools[kind])return
  genMoments()
  m.lastPlayerDay=g.t
  let pool=momPlayerPools[kind]

@@ -119,7 +119,7 @@ function mom51Item(p,compact=false){
   '<button class="momAvatarBtn" onclick="momProfile(\''+ak+'\')" aria-label="'+esc(mom51Name(ak))+'的朋友圈主页">'+mom51Avatar(ak)+'</button>'+
   '<div class="momMain"><button class="momNameBtn momName" onclick="momProfile(\''+ak+'\')">'+esc(mom51Name(ak))+'</button>'+
   '<p>'+esc(p.text)+'</p>'+mom51Imgs(p)+
-  (p.music?'<div class="momMusic51">♪ '+esc(p.music)+'</div>':'')+
+  (p.music?'<div class="momMusic51">♪ '+esc(p.music)+'</div>':'')+(p.article?'<div class="momMusic51">📰 '+esc(p.article)+'</div>':'')+
   '<div class="momMeta"><small>'+momRelative(p.day,p.time)+(place?' · '+esc(place):'')+'</small>'+visTag+actions+
   '<button class="momMore51" onclick="mom51ToggleMore('+p.id+')" aria-label="赞和评论">··</button></div>'+
   ((likesHtml||commentsHtml||(!compact&&mom51CommentOpen===p.id))?'<div class="momGrey">'+likesHtml+commentsHtml+
@@ -195,7 +195,7 @@ function momCompose(){
  let imgPool=[0,1,2,3,4,5,6,7,8].map(i=>artAt(i))
  pop('发动态','<div class="wxPage" data-wx-tab="discover">'+
   '<textarea id="momDraftText" maxlength="240" rows="4" placeholder="这一刻的想法…" style="width:100%;box-sizing:border-box"></textarea>'+
-  '<div class="momPostBar">'+[['daily','日常'],['emo','emo'],['love','秀恩爱']].map(([k,l])=>
+  '<div class="momPostBar">'+[['daily','日常'],['food','吃喝'],['travel','旅行'],['fit','健身'],['book','读书'],['emo','emo'],['love','秀恩爱']].map(([k,l])=>
    '<button onclick="mom51FillDraft(\''+k+'\')">'+l+'文案</button>').join('')+'</div>'+
   '<h3>选图（最多九张）</h3><div class="momPickImgs" id="momPickImgs">'+imgPool.map((src,k)=>
    '<button onclick="mom51ToggleImg('+k+')" aria-label="选图 '+(k+1)+'"><img src="'+src+'" alt=""></button>').join('')+'</div>'+
