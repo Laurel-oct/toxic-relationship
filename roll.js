@@ -61,8 +61,8 @@ function sceneDesc(i){
 }
 function bgPickerHTML(){
  const names=sceneNames()
- return '<div class="bgPreview" id="bgPreview" style="'+sceneStyle('自订')+'"><div class="bgPreviewText"><b id="bgPreviewName">选择背景</b><small id="bgPreviewDesc">从 25 种预设背景中挑选，或自订。点下方小图，上方图片随之变化。</small></div></div>'
- +'<div class="bgRow" id="bgRow" aria-label="预设背景场景">'+names.map((name,i)=>'<button type="button" class="bgTile" data-scene="'+i+'" aria-pressed="false" aria-label="背景 · '+name+'" onclick="pickSetting('+i+')"><span class="bgThumb" style="'+sceneStyle(name)+'"></span><span class="bgName">'+name+'</span></button>').join('')+'</div>'
+ return '<div class="bgPreview" id="bgPreview" style="'+sceneStyle(names[0])+'"><div class="bgPreviewText"><b id="bgPreviewName">'+names[0]+'</b><small id="bgPreviewDesc">'+sceneDesc(0)+' 点下方小图，上方图片随之变化。</small></div></div>'
+ +'<div class="bgRow" id="bgRow" aria-label="预设背景场景">'+names.map((name,i)=>'<button type="button" class="bgTile'+(i===0?' sel':'')+'" data-scene="'+i+'" aria-pressed="'+(i===0)+'" aria-label="背景 · '+name+'" onclick="pickSetting('+i+')"><span class="bgThumb" style="'+sceneStyle(name)+'"></span><span class="bgName">'+name+'</span></button>').join('')+'</div>'
 }
 function syncBgPicker(eff){
  const row=$('bgRow');if(!row)return

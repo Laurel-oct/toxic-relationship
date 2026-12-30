@@ -351,6 +351,13 @@ function chatAvatarHtml(key,m){
  if(typeof m.from==='number')return '<span class="chatAvatarImg">'+portraitAt(m.from)+'</span>'
  return wxPersonAvatar(m.name||'雾')}
 function chatMsgHtml(key,m,cont=false){
+ // 群聊一条里塞了多位成员发言时，拆成各自独立气泡（带昵称头像）
+ if(chatIsGroup(key)&&m.type==='text'&&m.from!=='me'&&String(m.text||'').includes('\n')){
+  let members=chatGroupMembers(key),lines=String(m.text).split('\n').map(x=>x.trim()).filter(Boolean)
+  let parts=lines.map(line=>{let hit=members.find(x=>line.startsWith(x.name+'：')||line.startsWith(x.name+':'))
+   return hit?{member:hit,text:line.slice(hit.name.length+1).trim()}:null})
+  if(parts.length>1&&parts.every(Boolean))return parts.map((pt,k)=>chatMsgHtml(key,
+   {...m,id:m.id+'s'+k,from:pt.member.i!=null?pt.member.i:pt.member.name,name:pt.member.name,text:pt.text},false)).join('')}
  if(m.type==='system')return '<div class="chatSys">'+esc(m.text)+'</div>'
  if(m.status==='recalled')return '<div class="chatSys">'+esc(m.from==='me'?'你':m.name)+' 撤回了一条消息'+(m.from!=='me'?' <button class="chatInlineBtn" onclick="chatAskRecall(\''+key+'\')">追问</button>':'')+'</div>'
  let mine=m.from==='me',group=chatIsGroup(key)
@@ -420,7 +427,7 @@ function chatRender(key){
  msgs.forEach(m=>{
   if(m.type==='system'&&/撤回了一条消息/.test(m.text)&&prev?.status==='recalled')return
   if(m.day!==lastDay){lastDay=m.day;body+='<div class="chatTime">'+(m.day===g.t?m.time:'第 '+m.day+' 天 '+m.time)+'</div>';prev=null}
-  body+=chatMsgHtml(key,m,!!prev&&prev.from===m.from&&prev.day===m.day&&prev.type!=='system')
+  body+=chatMsgHtml(key,m,false)
   if(m.type!=='system')prev=m})
  if(typing)body+='<div class="chatRow">'+(group?wxPersonAvatar(c.typingName):chatAvatarHtml(key,{from:i,name:c.typingName}))+
   '<div class="chatCol">'+(group?'<small class="chatName">'+esc(wxRemarkByName(c.typingName))+'</small>':'')+
