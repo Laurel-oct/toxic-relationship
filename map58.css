@@ -1,0 +1,41 @@
+/* V58 地图：城市全景钉点 + 详情卡 + 场景活动标识，黑粉酒红同色调 */
+.map58Wrap{display:flex;gap:14px;align-items:stretch}
+.map58City{position:relative;flex:1 1 auto;min-height:56vh;border-radius:18px;overflow:hidden;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px #f3d9e233,0 14px 34px #0008}
+.map58River{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 0 6px #e8a0bf88)}
+.map58Pin{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:4px;padding:4px 9px 4px 5px;border-radius:999px;border:1px dashed #f3d9e288;background:#1c1518d9;color:#fff6f9;font-size:13px;white-space:nowrap;cursor:pointer;box-shadow:0 6px 16px #0009;z-index:2}
+.map58Pin .map58Dot{color:#e8a0bf;font-size:15px;line-height:1}
+.map58Pin:hover,.map58Pin:focus-visible{border-color:#e8a0bf;z-index:3}
+.map58Pin.on{background:#722337ee;border-style:solid;border-color:#f3d9e2}
+.map58Home{position:absolute;transform:translate(-50%,-50%);padding:3px 9px;border-radius:999px;background:#f3d9e2;color:#4e1e28;font-size:12px;font-weight:600;white-space:nowrap;z-index:1}
+.map58Card{flex:0 0 300px;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;background:linear-gradient(160deg,#2a1218,#1c1518);border:1px dashed #8e4a6388;color:#fff6f9}
+.map58Card img{width:100%;height:150px;object-fit:cover;border-radius:12px}
+.map58Card h3{margin:0;font-size:22px}
+.map58Card small{color:#f3d9e2cc;line-height:1.5}
+.map58Card p{margin:0;line-height:1.65}
+.map58Card .way{margin-top:auto}
+.map58Top{margin:6px 0 10px}
+.map58Scene{position:relative;min-height:58vh;border-radius:18px;overflow:hidden;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px #f3d9e233,0 14px 34px #0008}
+.map58SceneName{position:absolute;left:14px;top:12px;padding:5px 12px;border-radius:999px;background:#1c1518cc;color:#fff6f9;border:1px dashed #e8a0bf88;font-size:14px;z-index:2}
+.map58Tag{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:2px;max-width:230px;padding:8px 12px;border-radius:14px;border:1px dashed #f3d9e299;background:#fff6f9e8;color:#4e1e28;text-align:left;cursor:pointer;box-shadow:0 8px 20px #0007;z-index:2}
+.map58Tag b{font-size:15px}
+.map58Tag small{font-size:12px;line-height:1.45;color:#722337}
+.map58Tag.alt{background:#2a1218e0;color:#fff6f9}
+.map58Tag.alt small{color:#f3d9e2}
+.map58Tag:hover:not(:disabled),.map58Tag:focus-visible{border-color:#c94f5e;z-index:3}
+.map58Tag:disabled{opacity:.55;cursor:not-allowed}
+.map58Bar{display:flex;gap:10px;flex-wrap:wrap}
+.map58Dest{padding:12px 14px;margin:10px 0;border-radius:16px;border:1px dashed #8e4a6366;background:#fff6f914}
+.map58Dest h3{margin:0 0 4px}
+.map58Dest p{margin:6px 0;line-height:1.6}
+@media (orientation:portrait),(max-width:760px){
+ .map58Wrap{flex-direction:column}
+ .map58City{min-height:46vh}
+ .map58Card{flex:none}
+ .map58Card img{height:170px}
+ .map58Scene{min-height:52vh}
+ .map58Tag{max-width:44vw;padding:7px 9px}
+ .map58Tag b{font-size:13px}
+ .map58Tag small{font-size:11px}
+ .map58Pin{font-size:12px;padding:3px 7px 3px 4px}
+}
+@media (prefers-reduced-motion:reduce){.map58Pin,.map58Tag{transition:none}}
