@@ -25,6 +25,7 @@ const phoneIcons={
  agenda:'<rect x="5.2" y="4.4" width="13.6" height="16.6" rx="2.6" class="f"/><rect x="9" y="2.8" width="6" height="3.6" rx="1.6" style="fill:#F6C9D9;stroke:none"/><path d="m8.2 11 1.4 1.4 2.4-2.6M8.2 16.4l1.4 1.4 2.4-2.6" style="stroke:#C94F5E" stroke-width="1.9"/><path d="M14 11.2h2.4M14 16.6h2.4" style="stroke:#C98A9B" stroke-width="1.9"/>',
  bag:'<path d="M9.2 6.6V5a2.8 2.8 0 0 1 5.6 0v1.6" stroke-width="2.2"/><path class="f" d="M6.8 6.2h10.4a2.6 2.6 0 0 1 2.6 2.6v9.6a2.6 2.6 0 0 1-2.6 2.6H6.8a2.6 2.6 0 0 1-2.6-2.6V8.8a2.6 2.6 0 0 1 2.6-2.6z"/><path d="M4.2 11.4h15.6" style="stroke:#E1C1A0" stroke-width="2"/><rect x="9" y="14" width="6" height="4.6" rx="1.6" style="fill:#FFF8F0;stroke:none"/><circle cx="12" cy="16.3" r=".9" style="fill:#8A5A44;stroke:none"/>',
  hospital:'<circle cx="12" cy="12" r="8.6" class="f"/><path d="M10.2 6.8h3.6v3.4h3.4v3.6h-3.4v3.4h-3.6v-3.4H6.8v-3.6h3.4z" style="fill:#C94F5E;stroke:none"/>',
+ music:'<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.8" class="f"/><circle cx="16.5" cy="15" r="2.8" class="f"/>',
  shop:'<path d="M8.6 9.4V7a3.4 3.4 0 0 1 6.8 0v2.4" style="stroke:#fff" stroke-width="2.2"/><path class="f" d="M4.6 8.6h14.8l-1.2 10.2a2.4 2.4 0 0 1-2.4 2.1H8.2a2.4 2.4 0 0 1-2.4-2.1z"/><path d="M12 15.2c-1.9-1.2-2.6-2.1-2.6-3.2 0-.8.6-1.4 1.4-1.4.5 0 1 .3 1.2.8.2-.5.7-.8 1.2-.8.8 0 1.4.6 1.4 1.4 0 1.1-.7 2-2.6 3.2z" style="fill:#E8A0BF;stroke:none"/><ellipse cx="9.4" cy="5.2" rx="2.5" ry="1.6" transform="rotate(-24 9.4 5.2)" style="fill:#F6C9D9;stroke:none"/><ellipse cx="14.6" cy="5.2" rx="2.5" ry="1.6" transform="rotate(24 14.6 5.2)" style="fill:#F6C9D9;stroke:none"/><circle cx="12" cy="5.6" r="1.25" style="fill:#E8A0BF;stroke:none"/>',
  training:'<path class="f" d="m12 3.2 2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.2l-5.2 2.9 1.2-5.8-4.4-4 5.9-.7z"/><path d="M19.4 15.8l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7zM4.6 3.6l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z" style="fill:#FFF8F0;stroke:none"/>',
  night:'<path class="f" d="M20.2 15.4A8.6 8.6 0 1 1 8.6 3.8a7.1 7.1 0 0 0 11.6 11.6z"/><path d="M17.8 3.6l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6zM20.6 9.2l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z" style="fill:#E1C1A0;stroke:none"/>'
@@ -34,7 +35,7 @@ const phoneAppDefs=[
  ['album','相册','#8E4A63,#4E1E28'],['memo','备忘录','#6E2434,#4E1E28'],['calendar','日历','#8E4A63,#6E2434'],['mail','邮箱','#4E1E28,#1C1518'],
  ['wallet','钱包','#2A1218,#1C1518'],['map','地图','#6E2434,#2A1218'],['jobs','招聘','#8E4A63,#4E1E28'],['settings','设置','#4E1E28,#1C1518'],
  ['radio','午夜电台','#2A1218,#1C1518'],['network','感情关系','#8E4A63,#6E2434'],['agenda','今日行程','#6E2434,#4E1E28'],['bag','背包','#4E1E28,#2A1218'],
- ['hospital','医院','#8E4A63,#4E1E28'],['shop','雾川百货','#8E4A63,#2A1218'],['training','成长商店','#6E2434,#2A1218']
+ ['music','音乐','#6E2434,#4E1E28'],['hospital','医院','#8E4A63,#4E1E28'],['shop','雾川百货','#8E4A63,#2A1218'],['training','成长商店','#6E2434,#2A1218']
 ]
 function phoneState(){
  if(!g?.arc)return null
