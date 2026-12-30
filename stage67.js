@@ -31,7 +31,7 @@ const SCRIPTS67={
   ['两个邀约','一个约你看展，一个约你吃饭，地点在同一条街。',[['都去，时间错开','看展时心不在焉，吃饭时手机震个不停。',2,0,'scene'],['选先约的那个','另一个回了句「好」，然后一整晚没消息。',3,1,'scene'],['都推掉，自己逛','两个人在街角撞见彼此，你在对面奶茶店看得清清楚楚。',1,2,'dodge']]],
   ['他们的赌','你无意听见：他们早就认识，还赌过谁先让你心动。',[['当面对质','两个人同时沉默。先开口的说：「赌是真的，心动也是。」',2,3,'scene'],['装作不知道，暗中观察','越观察越心惊：他们连你的喜好都共享。',0,0,'dodge'],['拉黑两个','三天后，两个人轮流出现在你楼下。',-2,1,'cold']]],
   ['修罗场','朋友局上两个人一左一右给你夹菜，桌上安静得可怕。',[['把菜分给朋友们','笑声打破僵局，两个人对视一眼，都笑了。',3,2,'scene'],['吃左边那份','右边那位放下筷子，提前离席。',3,-1,'scene'],['起身离席','两个人同时追出来，在门口互相让路。',0,1,'cold']]],
-  ['选择','他们说：你选谁，另一个就退出，绝不纠缠。',[['选意中人','另一个笑着祝福，转身时肩膀垮了下去。',6,4,'sweet'],['谁都不选','「我的人生不是奖品。」两个人愣住，然后都笑了。',4,5,'scene'],['「再给我点时间」','「好。」异口同声。这次没人赌。',2,2,'dodge']]]]}
+  ['选择','他们说：你选谁，另一个就退出，绝不纠缠。',[['选心动对象','另一个笑着祝福，转身时肩膀垮了下去。',6,4,'sweet'],['谁都不选','「我的人生不是奖品。」两个人愣住，然后都笑了。',4,5,'scene'],['「再给我点时间」','「好。」异口同声。这次没人赌。',2,2,'dodge']]]]}
 }
 const FREE67=[
  ['life','家里','周末大扫除翻出旧照片，日子在细节里发光。'],['work','公司','项目顺利收尾，同事请你喝奶茶。'],
@@ -195,6 +195,7 @@ function roll67Script(){let ids=Object.keys(SCRIPTS67);setScript67Id(ids[Math.fl
 function roll67Person(who){
  if(who==='me'){roll67Face();roll67Fields(['me','age','job','look','face','inner','att','past','other'])}
  else if(who==='him'){roll67Fields(['him','hage','role','nature','ha','call','nick'])}
+ else if(String(who).startsWith('extra')){let j=+String(who).slice(5);roll67Fields(['extraName'+j,'extraAge'+j,'extraJob'+j,'extraTone'+j])}
  else{let j=+who;for(let z=0;z<6;z++)roll67Fields(['n'+j+z]);roll67Fields(['rAge32'+j,'rStyle32'+j])}
  try{updateAges();syncPortraits()}catch{}
 }
@@ -204,15 +205,23 @@ function roll67All(){
  try{rollGroup('types');rollGroup('why')}catch{}
  let n=document.getElementById('rollNote');if(n)n.textContent='已一键随机全部人物与剧本背景。单格骰子只改该格，人物总随机只改该人物。'
 }
-function roll67BarHtml(){
- let b=(t,fn)=>'<button type="button" style="white-space:nowrap;width:auto;padding:0 12px" onclick="'+fn+'">🎲 '+t+'</button>'
- return '<div class="ach66create"><b>随机</b><small>每格旁的骰子只改该格；人物总随机只改该人物；全局一键随机全部人物、背景与剧本。</small>'+
- '<div class="row castBar" style="flex-wrap:wrap">'+b('主控总随机',"roll67Person('me')")+b('意中人总随机',"roll67Person('him')")+
- [0,1,2].map(j=>b('嫉妒对象'+'ABC'[j]+'总随机','roll67Person('+j+')')).join('')+
- b('随机形象','roll67Face()')+b('随机背景','roll67Bg()')+b('随机剧本','roll67Script()')+
- '<button type="button" class="primary" style="white-space:nowrap;width:auto;padding:0 16px" onclick="roll67All()">🎲 全局一键随机全部</button></div></div>'
+// V72 作者拍板：删独立「随机」大面板，骰子移到各区块标题最右端；每格小骰子保留，全局随机只留底部「随机生成档案」。
+function roll72Inject(){
+ document.querySelectorAll('h2,h3,summary,.s67create>b').forEach(h=>{
+  if(h.querySelector('.die72'))return
+  let t=h.textContent.trim(),fn=null,label=''
+  if(t.startsWith('你的角色')){fn="roll67Person('me')";label='主控全部'}
+  else if(t.startsWith('心动对象一')){fn="roll67Person('him')";label='心动对象一全部'}
+  else if(t.startsWith('心动对象二')){fn="roll67Person('extra0')";label='心动对象二全部'}
+  else if(t.startsWith('心动对象三')){fn="roll67Person('extra1')";label='心动对象三全部'}
+  else if(/^[ABC]$/.test(t)){fn='roll67Person('+'ABC'.indexOf(t)+')';label='嫉妒对象'+t+'全部'}
+  else if(t.startsWith('选择你们的世界')){fn='roll67Bg()';label='背景'}
+  else if(t.startsWith('剧情剧本')){fn='roll67Script()';label='剧本'}
+  else if(t.startsWith('选择女主形象')){fn='roll67Face()';label='形象'}
+  if(!fn)return
+  h.style.display='flex';h.style.alignItems='center';h.style.justifyContent='space-between';h.style.gap='12px'
+  h.insertAdjacentHTML('beforeend','<button type="button" class="die72" title="随机'+label+'" aria-label="随机'+label+'" style="flex:none;width:34px;height:34px;padding:0;border-radius:50%;font-size:17px;line-height:1;cursor:pointer" onclick="event.preventDefault();event.stopPropagation();'+fn+'">🎲</button>')
+ })
 }
-if(typeof castControls32==='function'){
- const s67OrigCast2=castControls32
- castControls32=function(){return s67OrigCast2()+roll67BarHtml()}
-}
+if(typeof setupRoll==='function'){const roll72OrigSetup=setupRoll;setupRoll=function(){let r=roll72OrigSetup();try{roll72Inject()}catch{}return r}}
+if(typeof baseWorld==='function'){const roll72OrigBase=baseWorld;baseWorld=function(i){let r=roll72OrigBase(i);try{roll72Inject()}catch{}return r}}

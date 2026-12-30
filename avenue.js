@@ -152,7 +152,7 @@ function quietButton(c,i,showName=false){
  return cityButton((showName?nameAt(g,i+1):c?'私人车库':'邀请到家')+' · '+(why||'私会 1 点'),'privatePass('+[c,i]+')',!!why)
 }
 function guestList(c){
- pop(c?'私人车库':'邀请到家','<p>选定回应后扣 1 点，离开不消耗活动点。与其他人私会仍可能被意中人发现。</p>'+town().links.map((_,i)=>guestOK(i)?quietButton(c,i,true):'').join('')+cityButton('返回','myPlace()'))
+ pop(c?'私人车库':'邀请到家','<p>选定回应后扣 1 点，离开不消耗活动点。与其他人私会仍可能被心动对象发现。</p>'+town().links.map((_,i)=>guestOK(i)?quietButton(c,i,true):'').join('')+cityButton('返回','myPlace()'))
 }
 const clubs=[
  ['中央 · 云顶酒店','在三十九层的落地窗前，整座城的灯像倒映在水里。',[

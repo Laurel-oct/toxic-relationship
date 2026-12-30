@@ -1,5 +1,5 @@
 // 微信合并批：消息/朋友圈/群聊/晚安问候合入微信；朋友群+同事群贴合主控生活；
-// 嫉妒对象与意中人可主动私聊；系统短信独立成 App。普通浏览不扣活动点。
+// 嫉妒对象与心动对象可主动私聊；系统短信独立成 App。普通浏览不扣活动点。
 function wxState(){let a=g.arc;if(!a)return null
  a.wechat??={};let w=a.wechat
  w.lifeGroups??={};w.sms??={list:[],lastDay:0,seq:0};w.sms.list??=[]
@@ -140,7 +140,7 @@ function lifeGroupSpeak(kind,preset,custom){
  lifeGroupChat(kind)}
 function lifeGroupSpeakCustom(kind){let el=document.getElementById('lifeGrpInput');if(el)lifeGroupSpeak(kind,null,el.value)}
 
-// 嫉妒对象 / 意中人主动私聊：阈值 + 冷却 + 每日上限，回复走 answerCity 结算。
+// 嫉妒对象 / 心动对象主动私聊：阈值 + 冷却 + 每日上限，回复走 answerCity 结算。
 const wxPrivatePools={
  jealous:[
   ['你今天和谁在一起？我路过的时候，看见你笑了。','「路过？你在哪条路上路过的？」','「普通朋友。你先别急。」'],
