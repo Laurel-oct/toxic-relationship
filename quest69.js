@@ -39,7 +39,11 @@ function quest69SecretTasks(){
    }
   })
  })
- return out.sort((a,b)=>b.score-a.score)
+ // 去重：同一人多条秘密只显示一行（可领奖优先，其次当前段最低）
+ let byPerson={}
+ out.forEach(t=>{let cur=byPerson[t.i]
+  if(!cur||(t.claimable&&!cur.claimable)||(t.claimable===cur.claimable&&t.stage<cur.stage))byPerson[t.i]=t})
+ return Object.values(byPerson).sort((a,b)=>b.score-a.score)
 }
 function quest69MainTasks(){
  let out=[],st=quest69State()
