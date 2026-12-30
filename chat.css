@@ -355,3 +355,25 @@ body .phoneAppContent .momDelC{border:0!important;background:transparent!importa
 .wxProfile51{color:#2A1218}
 .wxProfile51 h3{color:#2A1218}
 .wxProfile51 small{color:#77606C}
+/* V53 多人群聊 */
+.g53CreateBar{padding:8px 12px 0}
+.g53CreateBar button{border:1px solid #E8C9D4;background:#FFF6F9;color:#8E2434;border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer}
+.g53Manage h3{margin:4px 0 8px;color:#2A1218}
+.g53Manage h4{margin:14px 0 6px;color:#6E2434;font-size:15px}
+.g53Notice{background:#F7E8EE;border:1px dashed #C98AA0;border-radius:12px;padding:10px 12px;color:#4E1E28;font-size:14px;line-height:1.6}
+.g53Record{padding:8px 2px;border-bottom:1px solid #F0DDE5;color:#2A1218;font-size:14px}
+.g53Record small{display:block;color:#8E4A63;margin-top:2px}
+.g53Vote b{display:block;margin-bottom:6px}
+.g53VoteOpt{display:flex;justify-content:space-between;gap:12px;width:100%;margin:4px 0;padding:8px 10px;border:1px solid #E8C9D4;border-radius:10px;background:#FFF6F9;color:#2A1218;cursor:pointer;text-align:left}
+.g53VoteOpt small{color:#8E4A63;white-space:nowrap}
+.g53VoteOpt:disabled{opacity:.75;cursor:default}
+.g53ShotBtn{display:flex;flex-direction:column;gap:6px;border:0;background:transparent;color:#2A1218;text-align:left;cursor:pointer;padding:0;font-size:14px}
+.g53ShotThumb{display:block;width:150px;height:96px;border-radius:10px;background:linear-gradient(150deg,#2A1218,#6E2434);color:#F3D9E2;display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:2px}
+.g53ShotBtn small{color:#8E4A63}
+.g53ShotHead{font-weight:700;color:#6E2434}
+.g53ShotRow{display:flex;gap:10px;padding:8px 10px;margin:6px 0;background:#F7E8EE;border-radius:12px;color:#2A1218;font-size:14px;line-height:1.6}
+.g53ShotRow b{color:#8E2434;white-space:nowrap}
+.g53Profile{text-align:center;padding:18px 8px;color:#2A1218}
+.g53Profile .wxAvatar{width:72px;height:72px;margin:0 auto}
+.g53Pick{align-items:center;cursor:pointer}
+.g53Pick input{width:18px;height:18px;accent-color:#8E2434;flex:none}
