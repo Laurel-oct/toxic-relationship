@@ -1,4 +1,4 @@
-// V66 第五阶段第一批：成就与周目继承 + 120天长线（V71 起删无尽沙盒，与后日谈重复）。
+// V66 成就 + 120天长线。V75 作者拍板删周目继承（像外挂），只留成就；已继承存档不回滚。
 // 成就跨周目存独立键 tr-ach66（read('ach66')），不进单局存档；判定只读现有状态，不改各系统结算。
 function ach66Store(){
  let s=null;try{s=read('ach66')}catch{}
@@ -106,39 +106,18 @@ const INHERIT66=[
 let inherit66='none'
 function setInherit66(k){inherit66=k;if(typeof setupRoll==='function')setupRoll()}
 function ach66CreateHtml(){
- let p=ach66Points()
- return '<div class="ach66create"><b>周目继承</b><small>继承点 '+p.left+'（已点亮结局 ×2 + 已解锁成就，共 '+p.earned+'，已用 '+p.spent+'）。新开局只能选一项，确认开始时扣除。</small>'+
-  '<div class="row castBar" style="flex-wrap:wrap">'+INHERIT66.map(([k,n,cost,d])=>{
-   let dis=cost>p.left
-   return '<button type="button" style="white-space:nowrap;width:auto;min-width:64px;padding:0 12px" aria-pressed="'+(inherit66===k)+'" '+(dis?'disabled':'')+' onclick="setInherit66(\''+k+'\')">'+n+(cost?' · '+cost+'点':'')+'</button>'
-  }).join('')+'</div><small>'+esc((INHERIT66.find(x=>x[0]===inherit66)||INHERIT66[0])[3])+'</small>'+
-  '<div class="row castBar" style="flex-wrap:wrap"><span>更长模式</span>'+
+ return '<div class="ach66create"><div class="row castBar" style="flex-wrap:wrap"><span>更长模式</span>'+
   [[120,'120回合长线']].map(([n,t])=>'<button type="button" style="white-space:nowrap;width:auto;padding:0 12px" aria-pressed="'+(typeof span32!=='undefined'&&span32===n)+'" onclick="setSpan32('+n+')">'+t+'</button>').join('')+
   '</div><small>120 回合长线：主线节点更稀疏，好感涨得更慢。旧 14/32/71 不变；结局后可进后日谈无限延续生活。</small></div>'
 }
-function ach66ApplyInherit(){
- if(!g?.arc||g.arc.inheritApplied)return
- g.arc.inheritApplied=inherit66
- if(inherit66==='none')return
- let opt=INHERIT66.find(x=>x[0]===inherit66);if(!opt)return
- let p=ach66Points();if(opt[2]>p.left)return
- let s=ach66Store();s.spent=(s.spent||0)+opt[2];s.runs=(s.runs||0)+1;ach66Save(s)
- try{
-  if(inherit66==='attr'&&typeof town==='function')town().base=town().base.map(v=>Math.min(100,v+3))
-  if(inherit66==='skill'&&typeof life==='function')life().points=life().points.map(v=>v+5)
-  if(inherit66==='cash'&&typeof post==='function')post(30000,'周目继承 · 初始资金')
-  if(inherit66==='rep'&&typeof s64State==='function'){let r=s64State();if(r){r.career=Math.min(100,(r.career||0)+15);r.social=Math.min(100,(r.social||0)+15)}}
-  if(inherit66==='keep'){g.arc.keepsake='上一周目的纪念品';if(typeof daily==='function')daily().mood=Math.min(100,(daily().mood||80)+10)}
-  if(typeof cityNote==='function')cityNote('周目继承生效：'+opt[1]+'（'+opt[3]+'）。')
- }catch{}
-}
+function ach66ApplyInherit(){/* V75 已删周目继承：旧档已生效加成保留，不再结算 */}
 function ach66Page(){
  ach66Check()
- let s=ach66Store(),m=ach66Metrics(),p=ach66Points()
+ let s=ach66Store(),m=ach66Metrics()
  let cats=[...new Set(ACH66.map(a=>a[1]))]
- let html='<p>已解锁 <b>'+Object.keys(s.unlocked).length+' / '+ACH66.length+'</b> · 继承点 <b>'+p.left+'</b>（结局 ×2 + 成就，共 '+p.earned+'，已用 '+p.spent+'）</p>'+
+ let html='<p>已解锁 <b>'+Object.keys(s.unlocked).length+' / '+ACH66.length+'</b></p>'+
   '<progress aria-label="成就进度" max="'+ACH66.length+'" value="'+Object.keys(s.unlocked).length+'" class="ach66all" style="width:100%"></progress>'+
-  '<small>成就跨周目保留，不进单局存档。新开局在创建页选一项继承：属性、技能、资金、声望或纪念品。</small>'
+  '<small>成就跨周目保留，不进单局存档，只记录不加成。</small>'
  for(let cat of cats){
   html+='<h3>'+cat+'</h3><div class="ach66grid">'+ACH66.filter(a=>a[1]===cat).map(([id,,name,desc,key,target])=>{
    let on=!!s.unlocked[id],cur=Math.min(m[key]||0,target)
@@ -146,9 +125,9 @@ function ach66Page(){
     '<progress aria-label="'+esc(name)+'进度" max="'+target+'" value="'+cur+'"></progress><small>'+cur.toLocaleString()+' / '+target.toLocaleString()+(on?' · 已解锁':'')+'</small></article>'
   }).join('')+'</div>'
  }
- pop('成就 · 周目继承',html,null,true)
+ pop('成就',html,null,true)
 }
-// 挂载：创建页继承/长线、档案与图鉴入口、大厅判定、开局继承结算
+// 挂载：创建页长线、档案与图鉴入口、大厅判定
 if(typeof castControls32==='function'){
  const ach66OrigCast=castControls32
  castControls32=function(){return ach66OrigCast()+ach66CreateHtml()}
@@ -159,13 +138,13 @@ pop=function(t,h,music,bare){
   if(typeof h==='string'){
    if(t==='主控档案'&&!h.includes('ach66Page')){
     let s=ach66Store()
-    let card='<div class="s64card"><b>成就</b><span class="s64word">'+Object.keys(s.unlocked).length+' / '+ACH66.length+'</span><small>继承点 '+ach66Points().left+' · 跨周目保留</small></div>'+
-     cityButton('成就 · 周目继承','ach66Page()')+
+    let card='<div class="s64card"><b>成就</b><span class="s64word">'+Object.keys(s.unlocked).length+' / '+ACH66.length+'</span><small>跨周目保留</small></div>'+
+     cityButton('成就','ach66Page()')+
      (g?.arc?.keepsake?'<small>纪念品：'+esc(g.arc.keepsake)+'</small>':'')
     h=card+h
    }
    if(t==='结局图鉴'&&!h.includes('ach66Page'))
-    h=cityButton('成就 · 周目继承','ach66Page()')+h
+    h=cityButton('成就','ach66Page()')+h
   }
  }catch{}
  return ach66OrigPop(t,h,music,bare)
