@@ -336,7 +336,7 @@ function chatPreview(m){
 function chatAvatarHtml(key,m){
  if(m.from==='me')return protagonistAvatar()
  if(typeof m.from==='number')return '<span class="chatAvatarImg">'+portraitAt(m.from)+'</span>'
- return wxAvatar(m.name||'雾')}
+ return wxPersonAvatar(m.name||'雾')}
 function chatMsgHtml(key,m,cont=false){
  if(m.type==='system')return '<div class="chatSys">'+esc(m.text)+'</div>'
  if(m.status==='recalled')return '<div class="chatSys">'+esc(m.from==='me'?'你':m.name)+' 撤回了一条消息'+(m.from!=='me'?' <button class="chatInlineBtn" onclick="chatAskRecall(\''+key+'\')">追问</button>':'')+'</div>'
@@ -409,13 +409,13 @@ function chatRender(key){
   if(m.day!==lastDay){lastDay=m.day;body+='<div class="chatTime">'+(m.day===g.t?m.time:'第 '+m.day+' 天 '+m.time)+'</div>';prev=null}
   body+=chatMsgHtml(key,m,!!prev&&prev.from===m.from&&prev.day===m.day&&prev.type!=='system')
   if(m.type!=='system')prev=m})
- if(typing)body+='<div class="chatRow">'+(group?wxAvatar(c.typingName):chatAvatarHtml(key,{from:i,name:c.typingName}))+
+ if(typing)body+='<div class="chatRow">'+(group?wxPersonAvatar(c.typingName):chatAvatarHtml(key,{from:i,name:c.typingName}))+
   '<div class="chatCol">'+(group?'<small class="chatName">'+esc(c.typingName)+'</small>':'')+
   '<div class="chatBubble chatTyping"><i></i><i></i><i></i></div></div></div>'
  let quote=chatQuoteId?c.msgs.find(m=>m.id===chatQuoteId):null
  let otherUnread=Math.max(0,chatUnreadTotal()-chatUnreadConv(key))
  let head='<div class="chatHead"><button class="chatBack" onclick="chatBack()" aria-label="返回">‹'+(otherUnread?'<em class="chatBackBadge">'+(otherUnread>99?'99+':otherUnread)+'</em>':'')+'</button>'+
-  '<div class="chatHeadMain"><b>'+esc(chatTitle(key))+'</b><small>'+(group?chatGroupMembers(key).map(m=>m.name).join('、'):presence.label+(c.dnd?' · 免打扰':''))+'</small></div>'+
+  '<div class="chatHeadMain">'+(group?chatGroupAvatar(key):'')+'<span class="chatHeadText"><b>'+esc(chatTitle(key))+'</b><small>'+(group?chatGroupMembers(key).map(m=>m.name).join('、'):presence.label+(c.dnd?' · 免打扰':''))+'</small></span></div>'+
   '<button class="chatMore" onclick="chatManage(\''+key+'\')" aria-label="更多">···</button></div>'
  let foot=''
  if(c.blocked)foot='<div class="chatFoot"><div class="chatBlockedBar">你已拉黑对方。<button onclick="chatToggleBlock(\''+key+'\')">解除拉黑</button></div></div>'
@@ -601,21 +601,25 @@ function chatConvEntries(){
  return entries}
 function chatGroupAvatar(key,label){
  if(!chatIsGroup(key))return wxAvatar(label)
- let members=chatGroupMembers(key).slice(0,9)
- return '<span class="wxGroupAvatar">'+members.map(m=>m.i!=null?'<span class="wxGroupCell">'+portraitAt(m.i)+'</span>':'<span class="wxGroupCell text">'+esc(m.name[0])+'</span>').join('')+'</span>'}
+ let members=[{me:true,name:g.me||'我'},...chatGroupMembers(key)].slice(0,9)
+ let n=members.length,layout=n<=2?'n2':n===3?'n3':n===4?'n4':'n9'
+ let cell=m=>'<span class="wxGroupCell">'+(m.me?pic(Number.isInteger(g?.faceID)&&g.faceID>=0&&g.faceID<22?g.faceID:0,'width:100%;height:100%;display:block')
+   :m.i!=null?portraitAt(m.i):pic(wxFaceId(m.name),'width:100%;height:100%;display:block'))+'</span>'
+ return '<span class="wxGroupAvatar '+layout+'" role="img" aria-label="'+esc(chatGroupTitle(key))+'群头像">'+members.map(cell).join('')+'</span>'}
 function chatListHtml(){
  let entries=chatConvEntries()
- let row=e=>'<div class="wxConvWrap'+(e.pin?' pinned':'')+'"><button class="wxConv" onclick="'+e.fn+'">'+
+ let row=e=>'<button class="wxConv'+(e.pin?' pinned':'')+'" onclick="if(Date.now()<chatSuppressClick)return;'+e.fn+'"'+
+  (e.key!=='night'?' oncontextmenu="chatManage(\''+e.key+'\');return false" onpointerdown="chatConvPress(\''+e.key+'\',event)" onpointerup="chatReleaseMsg()" onpointercancel="chatReleaseMsg()" title="长按管理会话"':'')+'>'+
   (e.i!=null?'<span class="wxConvAvatar">'+portraitAt(e.i)+'</span>':chatGroupAvatar(e.key,e.avatar))+
-  '<span class="wxConvMain"><b>'+esc(e.title)+(e.pin?' <small class="chatPinTag">置顶</small>':'')+(e.dnd?' <small class="chatPinTag">免打扰</small>':'')+'</b><small>'+esc(e.sub)+'</small></span>'+
-  '<span class="wxConvSide"><small>'+esc(e.time||'')+'</small>'+wxBadge(e.unread)+'</span></button>'+
-  (e.key!=='night'?'<button class="chatConvManage" onclick="chatManage(\''+e.key+'\')" aria-label="会话设置">···</button>':'<span></span>')+'</div>'
- let pinned=entries.filter(e=>e.pin),rest=entries.filter(e=>!e.pin)
- return '<div class="wxListHead"><b>微信</b><button onclick="wechatHome(\'contacts\')" aria-label="添加朋友">＋</button></div>'+
-  '<div class="chatSearchBar"><input id="chatListSearch" placeholder="搜索" value="'+esc(chatSearchQ)+
+  '<span class="wxConvMain"><b>'+esc(e.title)+(e.dnd?' <small class="chatPinTag">免打扰</small>':'')+'</b><small>'+esc(e.sub)+'</small></span>'+
+  '<span class="wxConvSide"><small>'+esc(e.key==='night'?'':e.time||'')+'</small>'+wxBadge(e.unread)+'</span></button>'
+ return '<div class="chatSearchBar"><input id="chatListSearch" placeholder="搜索" value="'+esc(chatSearchQ)+
   '" oninput="chatListSearch(this.value)"></div><div id="chatConvList">'+
-  (pinned.length?'<details class="chatPinned" open><summary>置顶聊天 · '+pinned.length+'</summary><div class="wxConvList">'+pinned.map(row).join('')+'</div></details>':'')+
-  '<div class="wxConvList">'+rest.map(row).join('')+'</div></div>'}
+  '<div class="wxConvList wxFlatList">'+entries.map(row).join('')+'</div></div>'}
+function chatConvPress(key,event){
+ if(event.pointerType==='mouse'&&event.button!==0)return
+ clearTimeout(chatPressTimer)
+ chatPressTimer=setTimeout(()=>{chatSuppressClick=Date.now()+700;chatManage(key)},560)}
 function chatListSearch(q){
  chatSearchQ=q.trim()
  let el=document.getElementById('chatConvList')
@@ -644,7 +648,8 @@ function chatMoments(){
   let likes=post.likes.length?'<div class="momLikes">♥ '+post.likes.map(x=>x<0?esc(g.me||'我'):esc(nameAt(g,x+1))).join('、')+'</div>':''
   let comments=post.comments.map(c=>'<p><b>'+(c.i<0?esc(g.me||'我'):esc(nameAt(g,c.i+1)))+'：</b>'+esc(c.text)+'</p>').join('')
   let actions=mine?'':'<div class="momActions"><button onclick="momLike('+post.id+')" '+(post.liked?'disabled':'')+'>'+(post.liked?'已点赞':'点赞')+'</button>'+
-   (post.commented?'<small>已评论</small>':(momCommentOpts[post.kind]||momCommentOpts.daily).map((o,k)=>'<button onclick="momComment('+post.id+','+k+')">评论：'+esc(o[0])+'</button>').join(''))+'</div>'
+   (post.commented?'<small>已评论</small>':(momCommentOpts[post.kind]||momCommentOpts.daily).map((o,k)=>'<button onclick="momComment('+post.id+','+k+')">评论：'+esc(o[0])+'</button>').join(''))+
+   '<span class="momCommentRow"><input id="momCommentInput-'+post.id+'" maxlength="120" placeholder="写评论…" aria-label="写评论" onkeydown="if(event.key===\'Enter\')momFreeComment('+post.id+')"><button onclick="momFreeComment('+post.id+')">发送</button></span></div>'
   return '<article class="momItem">'+(mine?protagonistAvatar():'<span class="chatAvatarImg">'+portraitAt(post.i)+'</span>')+
    '<div class="momMain"><b class="momName">'+name+'</b><p>'+esc(post.text)+'</p>'+imgs+
    '<div class="momMeta"><small>'+rel+' · '+esc(place)+(post.kind==='player-private'?' · 仅自己可见':'')+'</small><span>···</span></div>'+
@@ -654,13 +659,27 @@ function chatMoments(){
  pop('朋友圈',wxShell('discover',head+body),score37.cue('night','远音'),true)
  if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/朋友圈 · \d+ 条新动态/g,'朋友圈')})}
 
+function momFreeComment(id){
+ let el=document.getElementById('momCommentInput-'+id),text=el?.value.trim();if(!text)return
+ let m=momState(),post=m?.list.find(x=>x.id===id);if(!post)return
+ if(post.i<0){post.comments.push({i:-1,text});moments();return}
+ if(post.commented){post.comments.push({i:-1,text});moments();return}
+ post.commented=true
+ let replies=['你来了。','这句我收下了。','嗯，听你的。','下次当面说。']
+ let reply=replies[Math.abs(id+text.length)%replies.length]
+ post.comments.push({i:-1,text},{i:post.i,text:reply})
+ let fx=shiftLink(post.i,1,0,0)
+ tagMemory(post.i,'moment','你在他的朋友圈留了言，他回复了你',1)
+ let note=momPartnerJealous(post.i,'留了言')
+ cityNote('朋友圈评论 · '+nameAt(g,post.i+1)+'\n你　'+text+'\n'+nameAt(g,post.i+1)+'　'+reply+'\n'+fx+(note?'\n'+note:''),post.i)
+ moments()}
 // ---------- 接管旧入口 ----------
 const chatOrigWxUnread=wxUnread,chatOrigPhoneCollect=phoneCollectNotifications,chatOrigPhoneShowBanners=phoneShowBanners
 wxUnread=function(){try{return chatUnreadTotal()+momUnread()}catch{return chatOrigWxUnread()}}
 wxNav=function(tab){
  let chat=0,disc=0
  try{chat=chatUnreadTotal();disc=momUnread()}catch{}
- const item=(id,label,n)=>'<button class="'+(tab===id?'on':'')+'" onclick="wechatHome(\''+id+'\')" aria-pressed="'+(tab===id)+'"><span>'+label+'</span>'+wxBadge(n)+'</button>'
+ const item=(id,label,n)=>'<button class="'+(tab===id?'on':'')+'" onclick="wechatHome(\''+id+'\')" aria-pressed="'+(tab===id)+'"><span class="wxTabIcon">'+wxIcon(id)+wxBadge(n)+'</span><span class="wxTabLabel">'+label+'</span></button>'
  return '<nav class="wxTabbar" aria-label="微信导航">'+item('chat','微信',chat)+item('contacts','通讯录',0)+item('discover','发现',disc)+item('me','我',0)+'</nav>'}
 wxConversationList=function(){return chatListHtml()}
 thread=function(i){
@@ -678,7 +697,7 @@ phoneCollectNotifications=function(){
    c.msgs.filter(m=>m.from!=='me'&&m.type!=='system'&&!m.readByMe&&!m.legacy&&timeVisible(m.day,m.time)).slice(-4).forEach(m=>{
     out.push({key:'chat43:'+m.id,app:'wechat',appName:'微信',i:typeof m.from==='number'?m.from:-1,
      title:chatIsGroup(key)?chatGroupTitle(key):m.name,summary:chatPreview(m),day:m.day,time:m.time,
-     route:chatIsGroup(key)?(key==='grp'?'group':'lifeGroup'):'thread',arg:chatIsGroup(key)?key:+key.slice(1),dnd:c.dnd})})})
+     groupKey:chatIsGroup(key)?key:null,route:chatIsGroup(key)?(key==='grp'?'group':'lifeGroup'):'thread',arg:chatIsGroup(key)?key:+key.slice(1),dnd:c.dnd})})})
  }catch{}
  return out.sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))).slice(0,24)}
 phoneShowBanners=function(list){
