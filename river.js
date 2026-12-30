@@ -1104,7 +1104,7 @@ function genMoments(){
  })
  m.list=m.list.slice(-(spanDays()>=71?240:160))
  return fired}
-function momUnread(){let m=momState();if(!m)return 0;genMoments();return m.list.filter(x=>x.i>=0&&!x.read&&timeVisible(x.day,x.time)).length}
+function momUnread(){let m=momState();if(!m)return 0;genMoments();return m.list.filter(x=>(x.i>=0||x.authorCode)&&!x.read&&timeVisible(x.day,x.time)).length}
 function momPartnerJealous(target,what){
  let p=g.arc.partner,m=momState()
  if(p<0||p===target||!g.arc.roles[target].male)return ''
@@ -1120,6 +1120,10 @@ function momPartnerJealous(target,what){
  return note+'　'+fx}
 function momLike(id){
  let m=momState(),post=m?.list.find(x=>x.id===id)
+ if(post&&post.authorCode){if(post.liked)return;post.liked=true;post.likes.push(-1)
+  let crew=(g.arc.crew||[]).find(x=>typeof fixedNpcByName==='function'&&fixedNpcByName(x.name)?.code===post.authorCode)
+  if(crew)crew.f=Math.min(100,(crew.f||0)+1)
+  cityNote('朋友圈点赞 · '+FIXED_NPC[post.authorCode].name,-1);moments();return}
  if(!post||post.i<0||post.liked)return
  post.liked=true;post.likes.push(-1)
  let fx=shiftLink(post.i,1,0,0)
@@ -1129,6 +1133,10 @@ function momLike(id){
  moments()}
 function momComment(id,k){
  let m=momState(),post=m?.list.find(x=>x.id===id)
+ if(post&&post.authorCode){if(post.commented)return;post.commented=true
+  let opt=(momCommentOpts[post.kind]||momCommentOpts.daily)[k];if(!opt)return
+  post.comments.push({i:-1,text:opt[0]},{i:-3,authorCode:post.authorCode,text:'你来了。回头细聊，我请咖啡。'})
+  cityNote('朋友圈评论 · '+FIXED_NPC[post.authorCode].name,-1);moments();return}
  if(!post||post.i<0||post.commented)return
  let opt=(momCommentOpts[post.kind]||momCommentOpts.daily)[k];if(!opt)return
  post.commented=true

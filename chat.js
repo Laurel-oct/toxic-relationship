@@ -594,6 +594,13 @@ function chatConvEntries(){
   entries.push({key,i,pin:c.pin?1:0,dnd:c.dnd,blocked:c.blocked,title:nameAt(g,i+1),
    sub:c.blocked?'已拉黑':last?chatPreview(last):chatPresence(i).label+' · '+districts[schedule(i,Math.min(slotNow(),4))][1],
    unread:chatUnreadConv(key),fn:'thread('+i+')',day:last?.day||0,time:pending?'待回复':last?.time||''})})
+ Object.entries(chatState().convs).forEach(([key,c])=>{
+  if(!key.startsWith('fx:')||c.deleted||typeof FIXED_NPC==='undefined')return
+  let npc=FIXED_NPC[key.slice(3)];if(!npc)return
+  let last=chatLast(key);if(!last)return
+  entries.push({key,fxCode:npc.code,pin:c.pin?1:0,dnd:c.dnd,blocked:c.blocked,title:npc.name,
+   sub:c.blocked?'已拉黑':chatPreview(last),unread:chatUnreadConv(key),
+   fn:"chatRender('"+key+"')",day:last.day,time:last.time})})
  entries.sort((a,b)=>b.pin-a.pin||b.day-a.day||String(b.time).localeCompare(String(a.time)))
  if(chatSearchQ){
   let q=chatSearchQ
@@ -611,7 +618,7 @@ function chatListHtml(){
  let entries=chatConvEntries()
  let row=e=>'<button class="wxConv'+(e.pin?' pinned':'')+'" onclick="if(Date.now()<chatSuppressClick)return;'+e.fn+'"'+
   (e.key!=='night'?' oncontextmenu="chatManage(\''+e.key+'\');return false" onpointerdown="chatConvPress(\''+e.key+'\',event)" onpointerup="chatReleaseMsg()" onpointercancel="chatReleaseMsg()" title="长按管理会话"':'')+'>'+
-  (e.i!=null?'<span class="wxConvAvatar">'+portraitAt(e.i)+'</span>':chatGroupAvatar(e.key,e.avatar))+
+  (e.fxCode?wxPersonAvatar(FIXED_NPC[e.fxCode].name):e.i!=null?'<span class="wxConvAvatar">'+portraitAt(e.i)+'</span>':chatGroupAvatar(e.key,e.avatar))+
   '<span class="wxConvMain"><b>'+esc(e.title)+(e.dnd?' <span class="chatPinTag" title="消息免打扰">免打扰</span>':'')+'</b><small>'+esc(e.sub)+'</small></span>'+
   '<span class="wxConvSide"><small>'+esc(e.key==='night'?'':e.time||'')+'</small>'+wxBadge(e.unread)+'</span></button>'
  return '<div class="chatSearchBar"><input id="chatListSearch" placeholder="搜索" value="'+esc(chatSearchQ)+
@@ -641,17 +648,17 @@ function chatMoments(){
  let head=cover+'<div class="momPostBar"><span>'+(posted?'今天已经发过了，明天再发。':'发一条朋友圈')+'</span>'+
   (posted?'':[['daily','日常'],['emo','emo'],['love','秀恩爱'],['private','仅自己可见']].map(([k,label])=>'<button onclick="momPost(\''+k+'\')">'+label+'</button>').join(''))+'</div>'
  let body=items.length?items.map(post=>{
-  let mine=post.i<0,name=mine?esc(g.me||'我'):esc(nameAt(g,post.i+1))
+  let mine=post.i<0&&!post.authorCode,name=post.authorCode?esc(FIXED_NPC[post.authorCode].name):mine?esc(g.me||'我'):esc(nameAt(g,post.i+1))
   let dyn=(g.arc.dynamics?.list||[]).find(x=>x.day===post.day&&x.i===post.i)
-  let place=dyn?dyn.place:districts[schedule(Math.max(post.i,0),Math.min(slotNow(),4))][1]
+  let place=post.place||(dyn?dyn.place:districts[schedule(Math.max(post.i,0),Math.min(slotNow(),4))][1])
   let rel=momRelative(post.day,post.time)
   let imgs=post.img?'<div class="momImgs"><img loading="lazy" src="'+post.img+'" alt=""><img loading="lazy" src="'+artAt((schedule(Math.max(post.i,0),Math.min(slotNow(),4))+3)%9)+'" alt=""></div>':''
   let likes=post.likes.length?'<div class="momLikes">♥ '+post.likes.map(x=>x<0?esc(g.me||'我'):esc(nameAt(g,x+1))).join('、')+'</div>':''
-  let comments=post.comments.map(c=>'<p><b>'+(c.i<0?esc(g.me||'我'):esc(nameAt(g,c.i+1)))+'：</b>'+esc(c.text)+'</p>').join('')
+  let comments=post.comments.map(c=>'<p><b>'+(c.authorCode?esc(FIXED_NPC[c.authorCode].name):c.i<0?esc(g.me||'我'):esc(nameAt(g,c.i+1)))+'：</b>'+esc(c.text)+'</p>').join('')
   let actions=mine?'':'<div class="momActions"><button onclick="momLike('+post.id+')" '+(post.liked?'disabled':'')+'>'+(post.liked?'已点赞':'点赞')+'</button>'+
    (post.commented?'<small>已评论</small>':(momCommentOpts[post.kind]||momCommentOpts.daily).map((o,k)=>'<button onclick="momComment('+post.id+','+k+')">评论：'+esc(o[0])+'</button>').join(''))+
    '<span class="momCommentRow"><input id="momCommentInput-'+post.id+'" maxlength="120" placeholder="写评论…" aria-label="写评论" onkeydown="if(event.key===\'Enter\')momFreeComment('+post.id+')"><button onclick="momFreeComment('+post.id+')">发送</button></span></div>'
-  return '<article class="momItem">'+(mine?protagonistAvatar():'<span class="chatAvatarImg">'+portraitAt(post.i)+'</span>')+
+  return '<article class="momItem">'+(post.authorCode?wxPersonAvatar(FIXED_NPC[post.authorCode].name):mine?protagonistAvatar():'<span class="chatAvatarImg">'+portraitAt(post.i)+'</span>')+
    '<div class="momMain"><b class="momName">'+name+'</b><p>'+esc(post.text)+'</p>'+imgs+
    '<div class="momMeta"><small>'+rel+' · '+esc(place)+(post.kind==='player-private'?' · 仅自己可见':'')+'</small><span>···</span></div>'+
    ((likes||comments||actions)?'<div class="momGrey">'+likes+comments+actions+'</div>':'')+'</div></article>'}).join('')
@@ -663,6 +670,11 @@ function chatMoments(){
 function momFreeComment(id){
  let el=document.getElementById('momCommentInput-'+id),text=el?.value.trim();if(!text)return
  let m=momState(),post=m?.list.find(x=>x.id===id);if(!post)return
+ if(post.authorCode){post.comments.push({i:-1,text})
+  if(!post.commented){post.commented=true;post.comments.push({i:-3,authorCode:post.authorCode,text:'你来了。回头细聊，我请咖啡。'})
+   let crew=(g.arc.crew||[]).find(x=>typeof fixedNpcByName==='function'&&fixedNpcByName(x.name)?.code===post.authorCode)
+   if(crew)crew.f=Math.min(100,(crew.f||0)+1)}
+  moments();return}
  if(post.i<0){post.comments.push({i:-1,text});moments();return}
  if(post.commented){post.comments.push({i:-1,text});moments();return}
  post.commented=true
@@ -694,7 +706,7 @@ phoneCollectNotifications=function(){
  let out=chatOrigPhoneCollect()
  try{chatSyncLegacy()
   Object.entries(chatState().convs).forEach(([key,c])=>{
-   if(c.deleted)return
+   if(c.deleted||key.startsWith('fx:'))return
    c.msgs.filter(m=>m.from!=='me'&&m.type!=='system'&&!m.readByMe&&!m.legacy&&timeVisible(m.day,m.time)).slice(-4).forEach(m=>{
     out.push({key:'chat43:'+m.id,app:'wechat',appName:'微信',i:typeof m.from==='number'?m.from:-1,
      title:chatIsGroup(key)?chatGroupTitle(key):m.name,summary:chatPreview(m),day:m.day,time:m.time,
