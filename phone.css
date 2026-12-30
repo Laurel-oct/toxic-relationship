@@ -326,3 +326,45 @@ body .phoneAppContent .phoneSwitch[aria-pressed="true"]{background:#8E2434!impor
 .phoneSegment{background:#F3D9E2}
 .phoneSegment button[aria-pressed="true"]{background:#FFF6F9!important;color:#6E2434!important}
 .phoneCalendarHero{background:linear-gradient(140deg,#6E2434,#2A1218)}
+
+/* 微信合并批：粉白底 + 酒红强调，与游戏主色调一致 */
+.wxPage{padding-bottom:76px}
+.wxHint{color:#776a73;font-size:13.5px;margin:2px 2px 12px}
+.wxEmpty{color:#776a73;text-align:center;padding:28px 12px}
+.wxConvList{display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#fff;box-shadow:0 2px 12px #3a16200d}
+.wxConv{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:11px;align-items:center;width:100%;padding:10px 12px;border:0;border-bottom:1px solid #0000000d;border-radius:0;background:#fff;color:#21181f;text-align:left;cursor:pointer}
+.wxConv:last-child{border-bottom:0}
+.wxConv:active{background:#fdf2f5}
+.wxAvatar{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(150deg,#9d3550,#722337);color:#fff6f9;font-size:19px;font-weight:700;box-shadow:inset 0 1px 0 #ffffff45}
+.wxAvatar.mine{background:linear-gradient(150deg,#c98a9b,#8e4a63)}
+.wxAvatar.big{width:62px;height:62px;font-size:26px;border-radius:17px}
+.wxConvAvatar{width:48px;height:48px;border-radius:13px;overflow:hidden;display:block}
+.wxConvAvatar img,.wxConvAvatar span{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+.wxConvMain{min-width:0}
+.wxConvMain b,.wxConvMain small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wxConvMain b{font-size:16px;color:#21181f}
+.wxConvMain small{margin-top:2px;font-size:13px;color:#8a7480}
+.wxConvSide{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.wxConvSide small{font-size:12px;color:#a08b96}
+.wxUnread{min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#c94f5e;color:#fff;font-size:12px;font-style:normal;font-weight:700;display:inline-grid;place-items:center;box-shadow:0 2px 6px #c94f5e55}
+.wxTabbar{position:sticky;bottom:-28px;margin:16px -14px -28px;padding:9px 10px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:linear-gradient(180deg,#fffafcf2,#f7eef2f7);border-top:1px solid #7223371f;backdrop-filter:blur(18px);z-index:4}
+.wxTabbar button{position:relative;border:0;background:transparent;color:#8a7480;font-size:14px;font-weight:650;padding:8px 2px;border-radius:13px;cursor:pointer}
+.wxTabbar button.on{color:#722337;background:#72233714}
+.wxTabbar .wxUnread{position:absolute;top:1px;right:calc(50% - 26px)}
+.wxGroupHead{padding:13px 14px;border-radius:16px;background:linear-gradient(150deg,#fff,#fdf2f5);border:1px solid #72233714;box-shadow:0 2px 12px #3a16200d}
+.wxGroupHead b{display:block;font-size:17px;color:#4e1e28}
+.wxGroupHead small{display:block;color:#776a73;margin-top:3px;line-height:1.5}
+.wxBubbleRow{display:flex;gap:9px;align-items:flex-start;margin:12px 0}
+.wxBubbleRow .wxAvatar{width:38px;height:38px;font-size:15px;border-radius:11px;flex:none}
+.wxBubbleRow small{color:#a08b96;font-size:12px}
+.wxBubble{margin:3px 0 0;padding:9px 12px;border-radius:4px 15px 15px 15px;background:#fff;color:#2b2028;box-shadow:0 2px 8px #3a16200d;max-width:78vw}
+.wxBubbleRow.mine{justify-content:flex-end;text-align:right}
+.wxBubble.mine{background:linear-gradient(150deg,#f6c9d9,#e8a0bf);color:#4e1e28;border-radius:15px 4px 15px 15px;text-align:left}
+.wxInputRow{display:flex;gap:8px}
+.wxInputRow input{flex:1;min-width:0}
+.wxMeCard{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:linear-gradient(150deg,#fff,#fdf2f5);border:1px solid #72233714;box-shadow:0 2px 12px #3a16200d;margin-bottom:6px}
+.wxMeCard b{display:block;font-size:19px;color:#4e1e28}
+.wxMeCard small{display:block;color:#776a73;margin-top:2px}
+.wxSmsCard{padding:16px;border-radius:18px;background:#fff;border:1px solid #0000000d;box-shadow:0 2px 12px #3a16200d}
+.wxSmsCard h3{margin-top:6px}
+.phoneAppContent .mine{background:linear-gradient(150deg,#f6c9d9,#e8a0bf)!important;color:#4e1e28!important}

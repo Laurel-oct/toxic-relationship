@@ -4,6 +4,8 @@ let phoneOpen=false,phoneView='desktop',phoneStack=[],phoneCurrent=null,phoneCur
 let phoneNotifList=[],phoneBannerList=[],phoneBannerTimers=[],phoneInLobby=false,phoneMapPreloaded=false
 const phoneOrigPop=pop,phoneOrigCloseModal=closeModal,phoneOrigMobile=mobile,phoneOrigHome=home,phoneOrigLobby=lobby,phoneOrigScreen=screen,phoneOrigEncounter=encounter
 const phoneIcons={
+ wechat:'<path class="f" d="M9.2 4.2c-3.9 0-7 2.7-7 6 0 1.9 1 3.5 2.6 4.6L4 17.6l2.9-1.5c.7.2 1.5.3 2.3.3.5 0 1 0 1.5-.1-.2-.6-.3-1.2-.3-1.8 0-3.4 3.2-6.1 7.1-6.1.3 0 .7 0 1 .1C17.7 5.9 13.8 4.2 9.2 4.2z"/><circle cx="6.8" cy="9.4" r="1" style="fill:#722337;stroke:none"/><circle cx="11.6" cy="9.4" r="1" style="fill:#722337;stroke:none"/><path d="M17.6 10.2c-3.1 0-5.6 2.1-5.6 4.7 0 1.5.8 2.8 2.1 3.6l-.6 2.2 2.3-1.2c.6.2 1.2.3 1.8.3 3.1 0 5.6-2.1 5.6-4.7s-2.5-4.9-5.6-4.9z" style="fill:#F3D9E2;stroke:none"/><circle cx="15.7" cy="14.2" r=".85" style="fill:#722337;stroke:none"/><circle cx="19.5" cy="14.2" r=".85" style="fill:#722337;stroke:none"/>',
+ sms:'<rect x="3.4" y="5" width="17.2" height="14" rx="3" class="f"/><path d="m4.6 7.2 7.4 5.4 7.4-5.4" style="stroke:#C94F5E" stroke-width="2"/><path d="M7 16.4h6" style="stroke:#C98A9B" stroke-width="1.8"/>',
  messages:'<path class="f" d="M4 5.2A2.2 2.2 0 0 1 6.2 3h11.6A2.2 2.2 0 0 1 20 5.2v8.6a2.2 2.2 0 0 1-2.2 2.2h-6.7L6 20.4V16H6.2A2.2 2.2 0 0 1 4 13.8z"/><circle cx="8.4" cy="9.5" r="1.35" style="fill:#E8A0BF;stroke:none"/><circle cx="12" cy="9.5" r="1.35" style="fill:#E8A0BF;stroke:none"/><circle cx="15.6" cy="9.5" r="1.35" style="fill:#E8A0BF;stroke:none"/>',
  phone:'<path class="f" d="M7.2 3h2.9l1.9 4.9-2.4 1.7a12.6 12.6 0 0 0 5 5l1.7-2.4 4.9 1.9v2.9a2.1 2.1 0 0 1-2.2 2.1A17.4 17.4 0 0 1 5.1 5.2 2.1 2.1 0 0 1 7.2 3z"/><path class="softLine" d="M15.5 3.8a6.8 6.8 0 0 1 4.7 4.7M15.5 6.7a3.9 3.9 0 0 1 1.8 1.8"/>',
  moments:'<ellipse cx="12" cy="6.8" rx="3" ry="4.4" style="fill:#E8A0BF;stroke:none" opacity=".94"/><ellipse cx="12" cy="6.8" rx="3" ry="4.4" transform="rotate(72 12 12)" style="fill:#E8A0BF;stroke:none" opacity=".94"/><ellipse cx="12" cy="6.8" rx="3" ry="4.4" transform="rotate(144 12 12)" style="fill:#F3D9E2;stroke:none" opacity=".94"/><ellipse cx="12" cy="6.8" rx="3" ry="4.4" transform="rotate(216 12 12)" style="fill:#C98A9B;stroke:none" opacity=".94"/><ellipse cx="12" cy="6.8" rx="3" ry="4.4" transform="rotate(288 12 12)" style="fill:#8E4A63;stroke:none" opacity=".94"/><circle cx="12" cy="12" r="2.7" style="fill:#FFF6F9;stroke:none"/><circle cx="12" cy="12" r="1.25" style="fill:#C94F5E;stroke:none"/>',
@@ -28,12 +30,11 @@ const phoneIcons={
  night:'<path class="f" d="M20.2 15.4A8.6 8.6 0 1 1 8.6 3.8a7.1 7.1 0 0 0 11.6 11.6z"/><path d="M17.8 3.6l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6zM20.6 9.2l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z" style="fill:#E1C1A0;stroke:none"/>'
 }
 const phoneAppDefs=[
- ['messages','消息','#6E2434,#2A1218'],['phone','电话','#8E4A63,#4E1E28'],['moments','朋友圈','#8E4A63,#2A1218'],['group','群聊','#4E1E28,#1C1518'],
- ['contacts','通讯录','#6E2434,#1C1518'],['city','城市动态','#4E1E28,#2A1218'],['album','相册','#8E4A63,#4E1E28'],['memo','备忘录','#6E2434,#4E1E28'],
- ['calendar','日历','#8E4A63,#6E2434'],['mail','邮箱','#4E1E28,#1C1518'],['wallet','钱包','#2A1218,#1C1518'],['map','地图','#6E2434,#2A1218'],
- ['jobs','招聘','#8E4A63,#4E1E28'],['settings','设置','#4E1E28,#1C1518'],['radio','午夜电台','#2A1218,#1C1518'],['network','感情关系','#8E4A63,#6E2434'],
- ['agenda','今日行程','#6E2434,#4E1E28'],['bag','背包','#4E1E28,#2A1218'],['hospital','医院','#8E4A63,#4E1E28'],['shop','雾川百货','#8E4A63,#2A1218'],
- ['training','成长商店','#6E2434,#2A1218'],['night','晚安问候','#2A1218,#1C1518']
+ ['wechat','微信','#8E4A63,#4E1E28'],['phone','电话','#8E4A63,#4E1E28'],['sms','短信','#6E2434,#2A1218'],['city','城市动态','#4E1E28,#2A1218'],
+ ['album','相册','#8E4A63,#4E1E28'],['memo','备忘录','#6E2434,#4E1E28'],['calendar','日历','#8E4A63,#6E2434'],['mail','邮箱','#4E1E28,#1C1518'],
+ ['wallet','钱包','#2A1218,#1C1518'],['map','地图','#6E2434,#2A1218'],['jobs','招聘','#8E4A63,#4E1E28'],['settings','设置','#4E1E28,#1C1518'],
+ ['radio','午夜电台','#2A1218,#1C1518'],['network','感情关系','#8E4A63,#6E2434'],['agenda','今日行程','#6E2434,#4E1E28'],['bag','背包','#4E1E28,#2A1218'],
+ ['hospital','医院','#8E4A63,#4E1E28'],['shop','雾川百货','#8E4A63,#2A1218'],['training','成长商店','#6E2434,#2A1218']
 ]
 function phoneState(){
  if(!g?.arc)return null
@@ -68,10 +69,9 @@ function phoneStatusBar(){
 }
 function phoneBadge(id){
  try{
-  if(id==='messages')return messages().length
+  if(id==='wechat'||id==='messages'||id==='moments'||id==='group')return wxUnread()
+  if(id==='sms')return smsUnread()
   if(id==='phone')return callUnread()
-  if(id==='moments')return momUnread()
-  if(id==='group')return grpUnread()
   if(id==='city')return dynUnread()
   if(id==='mail')return daily().notice?1:0
  }catch{}
@@ -84,14 +84,16 @@ function phoneIcon(id,label,color){
 function phoneCollectNotifications(){
  if(!g?.arc)return []
  let out=[],add=x=>out.push(x)
- try{messages().forEach((m,k)=>add({key:'msg:'+m.i+':'+m.day+':'+phoneHash(m.line),app:'messages',appName:'消息',i:m.i,title:nameAt(g,m.i+1),summary:m.line,day:m.day,time:'待回复',route:'thread',arg:m.i}))}catch{}
+ try{genWechatPrivate();messages().forEach((m,k)=>add({key:'msg:'+m.i+':'+m.day+':'+phoneHash(m.line),app:'wechat',appName:'微信',i:m.i,title:nameAt(g,m.i+1),summary:m.line,day:m.day,time:'待回复',route:'thread',arg:m.i}))}catch{}
  try{let s=callState();genCalls()
-  if(s?.pending)add({key:'call:pending:'+s.pending.day+':'+s.pending.i+':'+s.pending.kind,app:'phone',appName:'电话',i:s.pending.i,title:nameAt(g,s.pending.i+1),summary:callKindLabel[s.pending.kind]+' · 正在呼叫你',day:s.pending.day,time:roseClock().time,route:'incoming'})
-  ;(s?.missed||[]).slice(0,6).forEach((m,k)=>add({key:'call:missed:'+m.day+':'+m.i+':'+m.kind+':'+k,app:'phone',appName:'电话',i:m.i,title:nameAt(g,m.i+1),summary:'未接来电 · '+callKindLabel[m.kind],day:m.day,time:m.time,route:'calls'}))
+  if(s?.pending&&timeVisible(s.pending.day,s.pending.time))add({key:'call:pending:'+s.pending.day+':'+s.pending.i+':'+s.pending.kind,app:'phone',appName:'电话',i:s.pending.i,title:nameAt(g,s.pending.i+1),summary:callKindLabel[s.pending.kind]+' · 正在呼叫你',day:s.pending.day,time:roseClock().time,route:'incoming'})
+  ;(s?.missed||[]).filter(m=>timeVisible(m.day,m.time)).slice(0,6).forEach((m,k)=>add({key:'call:missed:'+m.day+':'+m.i+':'+m.kind+':'+k,app:'phone',appName:'电话',i:m.i,title:nameAt(g,m.i+1),summary:'未接来电 · '+callKindLabel[m.kind],day:m.day,time:m.time,route:'calls'}))
  }catch{}
- try{genMoments();(g.arc.moments?.list||[]).filter(x=>x.i>=0&&!x.read&&timeVisible(x.day,x.time)).slice(-8).forEach(x=>add({key:'mom:'+x.id,app:'moments',appName:'朋友圈',i:x.i,title:nameAt(g,x.i+1),summary:x.text,day:x.day,time:x.time,route:'moments'}))}catch{}
- try{genGroup();(g.arc.group?.list||[]).filter(x=>x.i>=0&&!x.read&&timeVisible(x.day,x.time)).slice(-8).forEach(x=>add({key:'grp:'+x.id,app:'group',appName:'群聊',i:x.i,title:'雾川群聊',summary:nameAt(g,x.i+1)+'：'+x.text,day:x.day,time:x.time,route:'group'}))}catch{}
+ try{genMoments();(g.arc.moments?.list||[]).filter(x=>x.i>=0&&!x.read&&timeVisible(x.day,x.time)).slice(-8).forEach(x=>add({key:'mom:'+x.id,app:'wechat',appName:'微信 · 朋友圈',i:x.i,title:nameAt(g,x.i+1),summary:x.text,day:x.day,time:x.time,route:'moments'}))}catch{}
+ try{genGroup();(g.arc.group?.list||[]).filter(x=>x.i>=0&&!x.read&&timeVisible(x.day,x.time)).slice(-8).forEach(x=>add({key:'grp:'+x.id,app:'wechat',appName:'微信 · 群聊',i:x.i,title:'雾川群聊',summary:nameAt(g,x.i+1)+'：'+x.text,day:x.day,time:x.time,route:'group'}))}catch{}
+ try{['friend','work'].forEach(kind=>{genLifeGroup(kind);let meta=lifeGroupMeta(kind);(wxState().lifeGroups[kind]?.list||[]).filter(x=>x.name&&!x.read&&timeVisible(x.day,x.time)).slice(-4).forEach(x=>add({key:'life:'+kind+':'+x.day+':'+x.id,app:'wechat',appName:'微信 · '+meta.title,i:-1,title:meta.title,summary:x.name+'：'+x.text,day:x.day,time:x.time,route:'lifeGroup',arg:kind}))})}catch{}
  try{genDynamics();let d=dynState();(d?.list||[]).filter(x=>timeVisible(x.day,x.time)&&(x.day>d.seenDay||(x.day===d.seenDay&&slotsAt.indexOf(x.time)>(d.seenSlot??5)))).slice(-8).forEach(x=>add({key:'dyn:'+x.day+':'+x.i+':'+x.time+':'+phoneHash(x.text),app:'city',appName:'城市动态',i:x.i,title:nameAt(g,x.i+1),summary:x.place+' · '+x.text,day:x.day,time:x.time,route:'city'}))}catch{}
+ try{genSms();(wxState().sms.list||[]).filter(x=>!x.read&&timeVisible(x.day,x.time)).slice(-6).forEach(x=>add({key:'sms:'+x.id,app:'sms',appName:'短信',i:-1,title:x.from,summary:x.title+' · '+x.body,day:x.day,time:x.time,route:'sms',arg:x.id}))}catch{}
  try{if(daily().notice)add({key:'mail:'+today()+':'+phoneHash(daily().notice),app:'mail',appName:'邮箱',i:-1,title:'系统通知',summary:daily().notice,day:today(),time:roseClock().time,route:'mail'})}catch{}
  return out.sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))).slice(0,24)
 }
@@ -143,7 +145,7 @@ function phoneOpenNotif(banner,idx){
  if(!phoneOpen)phoneOpenShell(true)
  phoneCurrentAppId=n.app
  phoneStack=[];phoneCurrent=null
- const routes={thread:()=>thread(n.arg),incoming:incomingCall,calls:callCenter,moments:moments,group:groupChat,city:cityDynamics,mail:phoneMail}
+ const routes={thread:()=>thread(n.arg),incoming:incomingCall,calls:callCenter,moments:moments,group:groupChat,city:cityDynamics,mail:phoneMail,sms:()=>smsDetail(n.arg),lifeGroup:()=>lifeGroupChat(n.arg)}
  ;(routes[n.route]||phoneHome)()
 }
 function phoneEnsureDom(){
@@ -161,7 +163,7 @@ function phoneRender(){
   '<div class="phoneLockNotifs">'+(phoneNotifList.length?phoneNotifList.slice(0,8).map((n,i)=>phoneNotifHtml(n,i)).join(''):'<div class="phoneLockEmpty">没有新通知。雨声很轻，日子照常。</div>')+'</div>'+
   '<button class="phoneUnlock" onclick="phoneUnlock()">上滑解锁</button></div>'
  }else if(phoneView==='desktop'){
-  let dock=['messages','phone','moments','contacts'].map(id=>phoneAppDefs.find(x=>x[0]===id))
+  let dock=['wechat','phone','sms','city'].map(id=>phoneAppDefs.find(x=>x[0]===id))
   let apDots=Array.from({length:5},(_,i)=>'<i class="'+(i<g.ap?'on':'')+'"></i>').join('')
   body='<div class="phoneDesktop"><div class="phoneDesktopBar"><button class="phoneExitBtn" onclick="phoneClose()" aria-label="退出手机">‹ 退出手机</button><button class="phoneLockBtn" onclick="phoneLock()" aria-label="锁屏">锁屏</button></div><section class="phoneWidget"><div class="phoneWidgetMain"><small class="phoneWidgetDate">第 '+today()+' 天 · '+phoneWeekday()+'</small><strong>'+c.time+'</strong><small class="phoneWidgetEvent">'+esc(g.event||'雾川日常')+'</small></div><div class="phoneWidgetSide"><div class="phoneWidgetWeather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.2 4.2 0 1 1 .7-8.3A5.4 5.4 0 0 1 18.2 11 3.6 3.6 0 0 1 17.4 18z"/><path d="M8.5 20.2l-.7 1.6M12.4 20.2l-.7 1.6M16.3 20.2l-.7 1.6"/></svg><span>'+phoneTemp()+'°</span><small>'+esc(c.sky)+'</small></div><div class="phoneAp" aria-label="活动点 '+g.ap+' / 5"><span>活动点</span><span class="phoneApDots">'+apDots+'</span></div></div></section>'+
   '<div class="phoneApps">'+phoneAppDefs.map(x=>phoneIcon(...x)).join('')+'</div><div class="phonePageDots" aria-hidden="true"><i class="on"></i></div><nav class="phoneDock" aria-label="常用应用">'+dock.map(x=>phoneIcon(...x)).join('')+'</nav></div>'
@@ -293,7 +295,8 @@ function phoneOpenApp(id){
  phoneCurrentAppId=id
  document.querySelector('.phoneMoreMenu')?.remove()
  const routes={
-  messages:phoneMessages,phone:callCenter,moments:moments,group:groupChat,contacts:phoneContacts,city:cityDynamics,
+  wechat:()=>wechatHome('chat'),sms:smsHome,
+  messages:()=>wechatHome('chat'),phone:callCenter,moments:moments,group:groupChat,contacts:()=>wechatHome('contacts'),city:cityDynamics,
   album:()=>pop('相册',keepsakes(),score37.cue('night','远音'),true),memo:phoneMemo,calendar:phoneCalendar,mail:phoneMail,
   wallet:walletCity,map:()=>cityMap(),jobs:phoneJobs,settings:phoneSettings,radio:radio35,network:network32,
   agenda:agenda,bag:bag,hospital:hospital,shop:()=>shop(),training:()=>training(true),night:nightList

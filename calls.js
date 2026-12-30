@@ -203,7 +203,7 @@ const callPools={
    '风声里挂的电话，像一句没说完的话。')]
 }
 const callKindLabel={need:'深夜来电',jealous:'查岗来电',night:'晚安电话',ex:'前任来电',cold:'试探来电',dial:'通话'}
-function callState(){let a=g.arc;if(!a)return null;a.calls??={lastDay:0,cool:{},recent:{},pending:null,missed:[],shownDay:0};a.calls.cool??={};a.calls.recent??={};a.calls.missed??=[];return a.calls}
+function callState(){let a=g.arc;if(!a)return null;a.calls??={lastDay:0,cool:{},recent:{},pending:null,missed:[],shownDay:0,history:[]};a.calls.cool??={};a.calls.recent??={};a.calls.missed??=[];a.calls.history??=[];return a.calls}
 function callPick(kind,i){let s=callState(),pool=callPools[kind],blocked=new Set(s.recent[kind+i]||[])
  let base=(g.arc.seed||7)*1049+g.t*131+i*37+kind.length*17
  for(let k=0;k<pool.length;k++){let idx=(Math.floor(dynSeed(base)*pool.length)+k)%pool.length
@@ -232,10 +232,13 @@ function genCalls(){
  let c=cands[0]
  if(dynSeed((g.arc.seed||7)*1061+g.t*137+c.i*41)>.85)return null // 不是每天必打
  ;(s.cool[c.i]??={})[c.kind]=g.t
- s.pending={i:c.i,kind:c.kind,day:g.t,time:c.kind==='night'?'22:30':c.kind==='jealous'?'20:00':'23:47',set:callPick(c.kind,c.i),stage:0,dir:'in',fx:[0,0,0,0,0]}
+ s.pending={i:c.i,kind:c.kind,day:g.t,time:c.kind==='jealous'||c.kind==='cold'?'17:30':'20:00',set:callPick(c.kind,c.i),stage:0,dir:'in',fx:[0,0,0,0,0]}
  cityNote(callKindLabel[c.kind]+' · '+nameAt(g,c.i+1)+' 打来电话',c.i)
  return s.pending}
-function callUnread(){let s=callState();if(!s)return 0;genCalls();return (s.pending?1:0)+s.missed.length}
+function callVisible(m){return m&&timeVisible(m.day,m.time)}
+function callUnread(){let s=callState();if(!s)return 0;genCalls();return (callVisible(s.pending)?1:0)+s.missed.filter(callVisible).length}
+function callRecord(i,kind,dir,day,time){let s=callState();if(!s)return;s.history.unshift({i,kind,dir,day:day??g.t,time:time||roseClock().time});s.history=s.history.slice(0,40)}
+function contactNumber(i){return '138'+String(1000+i*137).slice(-4)+' '+String(2000+i*733).slice(-4)}
 function callFx(i,fx){let notes=[]
  if(fx[0]||fx[1]||fx[2])notes.push(shiftLink(i,fx[0],fx[1],fx[2]))
  let r=g.arc.roles[i]
@@ -284,7 +287,7 @@ function callChoose(k){let s=callState(),p=s?.active;if(!p)return
   cityButton(p.stage>=2?'说完最后一句':'继续聊','callTalk(callState().active)')+'</div>'+
   '<div class="hangWrap"><button class="hangBtn" aria-label="挂断电话" onclick="hangCall(true)">'+callPhoneSvg+'</button><small>挂断</small></div></section>',score37.cue('night','远音'),true)}
 function finishCall(p,set){
- let s=callState();s.active=null;if(s.pending===p)s.pending=null
+ let s=callState();s.active=null;if(s.pending===p)s.pending=null;callRecord(p.i,p.kind,p.dir==='out'?'拨出':'已接',p.day,p.time)
  let notes=callFx(p.i,p.fx)
  tagMemory(p.i,'call','第 '+p.day+' 天'+callKindLabel[p.kind]+'，你们聊了很久',p.kind==='ex'||p.kind==='need'?2:1)
  recordChat(p.i,set.o,'（通话）',set.e)
@@ -297,7 +300,7 @@ function hangCall(mid){
  s.active=null;if(s.pending===p)s.pending=null
  let notes=callFx(p.i,[-1,0,2,0,2])
  tagMemory(p.i,'callHang',mid?'通话说到一半，你挂了他的电话':'他打来电话，你直接挂断了',2)
- s.missed.unshift({i:p.i,kind:p.kind,day:p.day,time:p.time});s.missed=s.missed.slice(0,20)
+ s.missed.unshift({i:p.i,kind:p.kind,day:p.day,time:p.time});s.missed=s.missed.slice(0,20);callRecord(p.i,p.kind,'已挂断',p.day,p.time)
  cityNote('挂断电话 · '+nameAt(g,p.i+1)+(notes.length?'\n'+notes.join('　'):''),p.i)
  lobby()
  pop('已挂断','<p>忙音响起。那边大概还握着手机，站了很久。</p>'+(notes.length?'<p>'+esc(notes.join('　'))+'</p>':'')+
@@ -305,16 +308,27 @@ function hangCall(mid){
 function laterCall(){
  let s=callState(),p=s?.pending;if(!p)return
  s.pending=null
- s.missed.unshift({i:p.i,kind:p.kind,day:p.day,time:p.time});s.missed=s.missed.slice(0,20)
+ s.missed.unshift({i:p.i,kind:p.kind,day:p.day,time:p.time});s.missed=s.missed.slice(0,20);callRecord(p.i,p.kind,'未接',p.day,p.time)
  cityNote('稍后回拨 · '+nameAt(g,p.i+1)+' 的来电进了未接列表',p.i)
  mobile()}
 function callCenter(){
  let s=callState();genCalls()
- let head=s.pending?'<h3>正在呼入</h3><div class="letter"><small>第 '+s.pending.day+' 天 · '+s.pending.time+' · '+callKindLabel[s.pending.kind]+'</small><p><b>'+esc(nameAt(g,s.pending.i+1))+'</b> 打来电话</p>'+cityButton('接听','answerCall()')+cityButton('挂断','hangCall()')+'</div>':''
- let missed=s.missed.length?s.missed.map((m,k)=>'<div class="letter"><small>第 '+m.day+' 天 · '+m.time+' · '+callKindLabel[m.kind]+'</small><p><b>'+esc(nameAt(g,m.i+1))+'</b> 未接来电</p>'+cityButton('回拨','dialCall('+m.i+','+k+')')+'</div>').join(''):'<p>没有未接来电。</p>'
- let dial='<h3>拨打电话</h3>'+town().links.map((_,i)=>cityButton('打给 '+nameAt(g,i+1)+' · 体力 −2','dialCall('+i+')',!canRing(i))).join('')
- pop('来电与未接','<small>主动来电每天至多一通；接听、回拨、主动拨打都不耗活动点，通话耗体力 2。</small>'+head+'<h3>未接来电</h3>'+missed+dial+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
- if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/来电 · \d+ 条未接/g,'来电')})}
+ let pending=callVisible(s.pending)?s.pending:null
+ let head=pending?'<h3>正在呼入</h3><div class="letter"><small>第 '+pending.day+' 天 · '+pending.time+' · '+callKindLabel[pending.kind]+'</small><p><b>'+esc(nameAt(g,pending.i+1))+'</b> 打来电话</p>'+cityButton('接听','answerCall()')+cityButton('挂断','hangCall()')+'</div>':''
+ let missedList=s.missed.map((m,k)=>({m,k})).filter(x=>callVisible(x.m))
+ let missed=missedList.length?missedList.map(({m,k})=>'<div class="letter"><small>第 '+m.day+' 天 · '+m.time+' · '+callKindLabel[m.kind]+'</small><p><b>'+esc(nameAt(g,m.i+1))+'</b> 未接来电</p>'+cityButton('回拨','dialCall('+m.i+','+k+')')+'</div>').join(''):'<p>没有未接来电。</p>'
+ let history=(s.history||[]).filter(callVisible)
+ let recent=history.length?history.slice(0,12).map(h=>'<div class="line">第 '+h.day+' 天 '+h.time+'　<b>'+esc(nameAt(g,h.i+1))+'</b>　'+esc(h.dir)+' · '+callKindLabel[h.kind]+'</div>').join(''):'<p>还没有通话记录。拨打或接听后会记在这里。</p>'
+ let dial='<h3>拨号盘</h3><p class="wxInputRow"><input id="dialInput" inputmode="tel" maxlength="16" placeholder="输入号码，如 '+contactNumber(0)+'" aria-label="拨号盘号码"><button onclick="dialByNumber()">拨打</button></p>'+
+  '<div class="row">'+'123456789*0#'.split('').map(d=>'<button onclick="dialKey(\''+d+'\')" aria-label="按键 '+d+'">'+d+'</button>').join('')+'<button onclick="dialKey(\'del\')" aria-label="删除一位">⌫</button></div>'
+ let contacts='<h3>联系人拨打</h3>'+town().links.map((_,i)=>cityButton('打给 '+nameAt(g,i+1)+' · '+contactNumber(i)+' · 体力 −2','dialCall('+i+')',!canRing(i))).join('')
+ pop('电话','<small>最近通话、未接来电、拨号盘与联系人拨打都在这里。主动来电每天至多一通；接听、回拨、主动拨打都不耗活动点，通话耗体力 2。电话与微信私聊分开。</small>'+head+'<h3>最近通话</h3>'+recent+'<h3>未接来电</h3>'+missed+dial+contacts+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
+ if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/来电 · \d+ 条未接/g,'电话')})}
+function dialKey(k){let el=document.getElementById('dialInput');if(!el)return;el.value=k==='del'?el.value.slice(0,-1):(el.value+k).slice(0,16);el.focus()}
+function dialByNumber(){let el=document.getElementById('dialInput'),num=String(el?.value||'').replace(/\D/g,'')
+ let i=town().links.findIndex((_,j)=>contactNumber(j).replace(/\D/g,'')===num)
+ if(i<0){pop('电话','<p>号码 '+esc(el?.value||'')+' 不在通讯录里。游戏内只能拨打联系人号码，联系人页有每个人的号码。</p>'+cityButton('返回电话','callCenter()'),score37.cue('night','远音'),true);return}
+ dialCall(i)}
 function dialKind(i){let r=g.arc.roles[i],l=town().links[i]
  if(r.ex)return'ex';if(isCold(i))return'cold';if(g.arc.partner===i)return'night'
  if(l[2]>=50)return'jealous';if(r.need>=60)return'need';return'dial'}
@@ -328,7 +342,7 @@ function dialCall(i,missedIdx){
  let z=town();(z.calls??={})[i]=today()
  if(missedIdx!=null&&s.missed[missedIdx]?.i===i)s.missed.splice(missedIdx,1)
  if(noAnswer){
-  cityNote('拨打 · '+nameAt(g,i+1)+' 无人接听',i)
+  callRecord(i,kind,'无人接听');cityNote('拨打 · '+nameAt(g,i+1)+' 无人接听',i)
   lobby()
   pop('无人接听','<p>铃声响到自动挂断。那边大概看见了，只是还没想好怎么接。</p>'+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
   return}
