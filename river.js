@@ -1189,8 +1189,8 @@ function moments(){
    '<p><b>'+name+'</b></p><p>'+esc(post.text)+'</p>'+
    (post.img?'<img loading="lazy" src="'+post.img+'" style="width:100%;height:140px;object-fit:cover;border-radius:10px" alt="">':'')+
    likes+comments+actions+'</div>'}).join(''):'<p>还没有动态。过一天再来看看。</p>'
- pop('朋友圈',head+body+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
  m.list.forEach(x=>{if(timeVisible(x.day,x.time))x.read=true})
+ pop('朋友圈',head+body+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
  if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/朋友圈 · \d+ 条新动态/g,'朋友圈')})}
 
 // 群聊沉浸（第三阶段第二批）：主要人物的「雾川群聊」，与展场配角群分开。
@@ -1327,6 +1327,6 @@ function groupChat(){
   [['hi','打招呼'],['food','约饭'],['love','秀恩爱'],['emo','求安慰']].map(([k,label])=>cityButton(label,'grpSpeak(\''+k+'\')')).join('')+
   '<p><input id="grpInput" maxlength="120" placeholder="自己打字，@名字他必回" style="width:70%"> '+
   '<button onclick="grpSpeakCustom()">发送</button></p>'
- pop('群聊',head+body+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
  s.list.forEach(x=>{if(timeVisible(x.day,x.time))x.read=true})
+ pop('群聊',head+body+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
  if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/群聊 · \d+ 条新动态/g,'群聊')})}

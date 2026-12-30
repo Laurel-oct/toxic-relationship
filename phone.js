@@ -1,6 +1,6 @@
 // 沉浸式手机批次 1：手机外壳、锁屏、桌面、App 容器、通知中心与横幅。
 // 现有功能继续走原函数结算；手机打开时，pop() 改渲染到手机 App 容器内。
-let phoneOpen=false,phoneView='desktop',phoneStack=[],phoneCurrent=null,phoneCurrentAppId=null
+let phoneOpen=false,phoneView='desktop',phoneStack=[],phoneCurrent=null,phoneCurrentAppId=null,phoneSuppressPush=false
 let phoneNotifList=[],phoneBannerList=[],phoneBannerTimers=[],phoneInLobby=false,phoneMapPreloaded=false
 const phoneOrigPop=pop,phoneOrigCloseModal=closeModal,phoneOrigMobile=mobile,phoneOrigHome=home,phoneOrigLobby=lobby,phoneOrigScreen=screen,phoneOrigEncounter=encounter
 const phoneIcons={
@@ -79,7 +79,7 @@ function phoneBadge(id){
 }
 function phoneIcon(id,label,color){
  let n=phoneBadge(id)
- return '<button class="phoneAppIcon" data-app="'+id+'" onclick="phoneOpenApp(\''+id+'\')" aria-label="打开'+label+(n?'，'+n+' 条未读':'')+'"><span class="phoneIconBox" style="background:linear-gradient(150deg,'+color+');color:#FFF6F9"><span class="phoneIconGloss"></span><svg viewBox="0 0 24 24" aria-hidden="true">'+phoneIcons[id]+'</svg>'+(n?'<span class="phoneBadge">'+(n>99?'99+':n)+'</span>':'')+'</span><span class="phoneAppLabel">'+label+'</span></button>'
+ return '<button class="phoneAppIcon" data-app="'+id+'" onclick="phoneOpenApp(\''+id+'\')" aria-label="打开'+label+(n?'，'+n+' 条未读':'')+'"><span class="phoneIconWrap"><span class="phoneIconBox" style="background:linear-gradient(150deg,'+color+');color:#FFF6F9"><span class="phoneIconGloss"></span><svg viewBox="0 0 24 24" aria-hidden="true">'+phoneIcons[id]+'</svg></span>'+(n?'<span class="phoneBadge">'+(n>99?'99+':n)+'</span>':'')+'</span><span class="phoneAppLabel">'+label+'</span></button>'
 }
 function phoneCollectNotifications(){
  if(!g?.arc)return []
@@ -145,6 +145,10 @@ function phoneOpenNotif(banner,idx){
  if(!phoneOpen)phoneOpenShell(true)
  phoneCurrentAppId=n.app
  phoneStack=[];phoneCurrent=null
+ // 通知直达微信会话时先垫一层会话列表，返回先回列表再回桌面
+ if(['thread','group','lifeGroup'].includes(n.route))wechatHome('chat')
+ else if(n.route==='moments')wechatHome('discover')
+ else if(n.route==='sms')smsHome()
  const routes={thread:()=>thread(n.arg),incoming:incomingCall,calls:callCenter,moments:moments,group:groupChat,city:cityDynamics,mail:phoneMail,sms:()=>smsDetail(n.arg),lifeGroup:()=>lifeGroupChat(n.arg)}
  ;(routes[n.route]||phoneHome)()
 }
@@ -220,7 +224,11 @@ function phoneHome(){
 }
 function phoneBack(){
  if(phoneView!=='app')return phoneClose()
- if(phoneStack.length){phoneCurrent=phoneStack.pop();phoneCurrentAppId=phoneCurrent.appId;phoneRender()}
+ if(phoneStack.length){
+  let prev=phoneStack.pop()
+  // 微信页签页返回时重新渲染，未读角标不拿旧页面快照
+  if(prev.wxTab&&typeof wechatHome==='function'){phoneSuppressPush=true;phoneCurrent=prev;phoneCurrentAppId='wechat';wechatHome(prev.wxTab);return}
+  phoneCurrent=prev;phoneCurrentAppId=phoneCurrent.appId;phoneRender()}
  else phoneHome()
 }
 function phoneMore(){
@@ -232,12 +240,13 @@ function phoneMore(){
 }
 function phoneRenderApp(title,html,appId=phoneCurrentAppId){
  html=String(html).replaceAll('onclick="modal.close()"','onclick="phoneClose()"')
- if(phoneView==='app'&&phoneCurrent&&phoneCurrent.title!==title){
+ if(phoneView==='app'&&phoneCurrent&&phoneCurrent.title!==title&&!phoneSuppressPush){
   let content=document.getElementById('phoneAppContent')
   phoneStack.push({...phoneCurrent,scroll:content?.scrollTop||0})
  }
+ phoneSuppressPush=false
  phoneView='app';phoneCurrentAppId=appId||phoneCurrentAppId
- phoneCurrent={title,html,scroll:0,appId:phoneCurrentAppId}
+ phoneCurrent={title,html,scroll:0,appId:phoneCurrentAppId,wxTab:(html.match(/data-wx-tab="(\w+)"/)||[])[1]||null}
  phoneRender()
 }
 function phoneNotifications(){
