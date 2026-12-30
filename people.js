@@ -56,7 +56,14 @@ function syncPortraits(){
  document.querySelectorAll('#faceChoice button').forEach((b,i)=>{
  b.disabled=occupied('女',i,-1,false);b.title=b.disabled?'已被选用':''
  })
+ const mp=document.getElementById('mePic80');if(mp)mp.outerHTML=mePic80()
 }
+// V80：女主形象移到「你的角色」区做左侧头像框，与心动对象同款，点击更换
+function mePic80(){
+ const code='F'+String(faceID+1).padStart(2,'0')
+ return '<button type="button" class="leadPic33" id="mePic80" aria-label="你的角色 · 更换形象 · '+code+'" aria-haspopup="dialog" onclick="openMeFace80()">'+pic(faceID)+'<span class="code33">'+code+'</span><span class="edit33">更换形象</span></button>'
+}
+function openMeFace80(){pop('更换女主形象',faces())}
 let drafts=[]
 function rival(p,j){
  const x=p.rivals?.[j]
@@ -68,7 +75,9 @@ function rivalPic(x,size=72){
 function rivalCode(x){return x.sex+' · '+(x.sex==='男'?'M':'F')+String(x.id+1).padStart(2,'0')}
 function draftView(j){
  const x=drafts[j],selected=Number.isInteger(x?.id)
- $('rival'+j).innerHTML='<div class="row"><strong>性别</strong><div class="countbar">'+['男','女'].map((s,k)=>'<button type="button" aria-pressed="'+(x?.sex===s)+'" onclick="setSex('+j+','+k+')">'+s+'</button>').join('')+'</div></div>'+(x?'<button class="outline" type="button" style="width:100%;margin:10px 0" onclick="rivalPicker('+j+',false)">'+(selected?rivalPic(x,96)+rivalCode(x)+'　更换形象':'选择形象 · 必选')+'</button>':'<small>点击性别，亲自挑选形象</small>')
+ // V80：嫉妒对象头像框与心动对象一模一样（左头像框编号角标+更换形象），性别放字段行
+ $('rival'+j).innerHTML=selected?'<button type="button" class="leadPic33" aria-label="嫉妒对象 '+'ABC'[j]+' · 更换形象 · '+rivalCode(x)+'" aria-haspopup="dialog" onclick="rivalPicker('+j+',false)">'+(x.sex==='男'?malePic:pic)(x.id)+'<span class="code33">'+rivalCode(x).split(' · ')[1]+'</span><span class="edit33">更换形象</span></button>':'<button type="button" class="leadPic33 rivalEmpty80" aria-label="嫉妒对象 '+'ABC'[j]+' · 选择形象" onclick="rivalPicker('+j+',false)"><span class="edit33">选择形象 · 必选</span></button>'
+ const sx=$('rivalSex'+j);if(sx)sx.innerHTML='<span class="sexLabel80">性别</span><div class="countbar">'+['男','女'].map((s,k)=>'<button type="button" aria-pressed="'+(x?.sex===s)+'" onclick="setSex('+j+','+k+')">'+s+'</button>').join('')+'</div>'
 }
 function setSex(j,k){
  const sex=['男','女'][k]

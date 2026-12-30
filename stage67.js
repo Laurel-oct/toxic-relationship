@@ -189,7 +189,7 @@ function mom67ScrollRestore(s){
 }
 // V68：朋友圈已改单条局部更新（moments51.js mom51RefreshPost），旧整页保滚动包装移除，避免恢复逻辑干扰
 function roll67Fields(list){for(let k of list){try{if(document.getElementById(k))rollOne(k)}catch{}}}
-function roll67Face(){let bs=[...document.querySelectorAll('#faceChoice button')];if(bs.length)bs[Math.floor(Math.random()*bs.length)].click()}
+function roll67Face(){let ids=Array.from({length:femaleCount},(_,i)=>i).filter(i=>i!==faceID&&!occupied('女',i,-1,false));if(ids.length)setFace(ids[Math.floor(Math.random()*ids.length)],false)}
 function roll67Bg(){try{pickSetting(Math.floor(Math.random()*25))}catch{}}
 function roll67Script(){let ids=Object.keys(SCRIPTS67);setScript67Id(ids[Math.floor(Math.random()*ids.length)])}
 function roll67Person(who){
@@ -214,10 +214,9 @@ function roll72Inject(){
   else if(t.startsWith('心动对象一')){fn="roll67Person('him')";label='心动对象一全部'}
   else if(t.startsWith('心动对象二')){fn="roll67Person('extra0')";label='心动对象二全部'}
   else if(t.startsWith('心动对象三')){fn="roll67Person('extra1')";label='心动对象三全部'}
-  else if(/^[ABC]$/.test(t)){fn='roll67Person('+'ABC'.indexOf(t)+')';label='嫉妒对象'+t+'全部'}
+  else if(/^嫉妒对象\s*([ABC])$/.test(t)){let L=t.match(/([ABC])$/)[1];fn='roll67Person('+'ABC'.indexOf(L)+')';label='嫉妒对象'+L+'全部'}
   else if(t.startsWith('选择你们的世界')){fn='roll67Bg()';label='背景'}
   else if(t.startsWith('剧情剧本')){fn='roll67Script()';label='剧本'}
-  else if(t.startsWith('选择女主形象')){fn='roll67Face()';label='形象'}
   if(!fn)return
   h.style.display='flex';h.style.alignItems='center';h.style.justifyContent='space-between';h.style.gap='12px'
   h.insertAdjacentHTML('beforeend','<button type="button" class="die72" title="随机'+label+'" aria-label="随机'+label+'" style="flex:none;width:34px;height:34px;padding:0;border-radius:50%;font-size:17px;line-height:1;cursor:pointer" onclick="event.preventDefault();event.stopPropagation();'+fn+'">🎲</button>')
