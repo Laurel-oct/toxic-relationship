@@ -137,7 +137,7 @@ function ach66Page(){
  let s=ach66Store(),m=ach66Metrics(),p=ach66Points()
  let cats=[...new Set(ACH66.map(a=>a[1]))]
  let html='<p>已解锁 <b>'+Object.keys(s.unlocked).length+' / '+ACH66.length+'</b> · 继承点 <b>'+p.left+'</b>（结局 ×2 + 成就，共 '+p.earned+'，已用 '+p.spent+'）</p>'+
-  '<progress aria-label="成就进度" max="'+ACH66.length+'" value="'+Object.keys(s.unlocked).length+'" style="width:100%"></progress>'+
+  '<progress aria-label="成就进度" max="'+ACH66.length+'" value="'+Object.keys(s.unlocked).length+'" class="ach66all" style="width:100%"></progress>'+
   '<small>成就跨周目保留，不进单局存档。新开局在创建页选一项继承：属性、技能、资金、声望或纪念品。</small>'
  for(let cat of cats){
   html+='<h3>'+cat+'</h3><div class="ach66grid">'+ACH66.filter(a=>a[1]===cat).map(([id,,name,desc,key,target])=>{
@@ -162,10 +162,10 @@ pop=function(t,h,music,bare){
     let card='<div class="s64card"><b>成就</b><span class="s64word">'+Object.keys(s.unlocked).length+' / '+ACH66.length+'</span><small>继承点 '+ach66Points().left+' · 跨周目保留</small></div>'+
      cityButton('成就 · 周目继承','ach66Page()')+
      (g?.arc?.keepsake?'<small>纪念品：'+esc(g.arc.keepsake)+'</small>':'')
-    h=h.replace('<h3>我的情绪</h3>',card+'<h3>我的情绪</h3>')
+    h=card+h
    }
    if(t==='结局图鉴'&&!h.includes('ach66Page'))
-    h=h.replace('</section>',cityButton('成就 · 周目继承','ach66Page()')+'</section>')
+    h=cityButton('成就 · 周目继承','ach66Page()')+h
   }
  }catch{}
  return ach66OrigPop(t,h,music,bare)
