@@ -63,7 +63,7 @@ function phoneWallpaperStyle(){
 }
 function phoneStatusBar(){
  let c=roseClock(),b=phoneBattery()
- return '<div class="phoneStatus"><span>'+c.time+'</span><span class="phoneIsland"></span><span class="phoneStatusIcons"><span class="phoneNet">5G</span><span class="phoneSignal"><i></i><i></i><i></i><i></i></span>'+
+ return '<div class="phoneStatus"><span class="phoneStatusTime">'+c.time+'</span><span class="phoneIsland"></span><span class="phoneStatusIcons"><span class="phoneNet">5G</span><span class="phoneSignal"><i></i><i></i><i></i><i></i></span>'+
  '<svg class="phoneWifi" viewBox="0 0 24 18" aria-hidden="true"><path d="M3 7a13 13 0 0 1 18 0M6.5 11a8 8 0 0 1 11 0"/><circle cx="12" cy="15" r="1" fill="#fff" stroke="none"/></svg>'+
  '<span class="phoneBattery">'+b+'%<span class="phoneBatteryBox"><span class="phoneBatteryFill" style="width:'+b+'%"></span></span></span><button class="phonePowerBtn" onclick="phoneClose()" aria-label="退出手机" title="退出手机"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg></button></span></div>'
 }
@@ -169,7 +169,7 @@ function phoneRender(){
  }else if(phoneView==='desktop'){
   let dock=['wechat','phone','sms','city'].map(id=>phoneAppDefs.find(x=>x[0]===id))
   let apDots=Array.from({length:5},(_,i)=>'<i class="'+(i<g.ap?'on':'')+'"></i>').join('')
-  body='<div class="phoneDesktop"><div class="phoneDesktopBar"><button class="phoneExitBtn" onclick="phoneClose()" aria-label="退出手机">‹ 退出手机</button><button class="phoneLockBtn" onclick="phoneLock()" aria-label="锁屏">锁屏</button></div><section class="phoneWidget"><div class="phoneWidgetMain"><small class="phoneWidgetDate">第 '+today()+' 天 · '+phoneWeekday()+'</small><strong>'+c.time+'</strong><small class="phoneWidgetEvent">'+esc(g.event||'雾川日常')+'</small></div><div class="phoneWidgetSide"><div class="phoneWidgetWeather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.2 4.2 0 1 1 .7-8.3A5.4 5.4 0 0 1 18.2 11 3.6 3.6 0 0 1 17.4 18z"/><path d="M8.5 20.2l-.7 1.6M12.4 20.2l-.7 1.6M16.3 20.2l-.7 1.6"/></svg><span>'+phoneTemp()+'°</span><small>'+esc(c.sky)+'</small></div><div class="phoneAp" aria-label="活动点 '+g.ap+' / 5"><span>活动点</span><span class="phoneApDots">'+apDots+'</span></div></div></section>'+
+  body='<div class="phoneDesktop"><section class="phoneWidget"><button class="phoneWidgetLock" onclick="phoneLock()" aria-label="锁屏" title="锁屏"><svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></button><div class="phoneWidgetMain"><small class="phoneWidgetDate">第 '+today()+' 天 · '+phoneWeekday()+'</small><strong>'+c.time+'</strong><small class="phoneWidgetEvent">'+esc(g.event||'雾川日常')+'</small></div><div class="phoneWidgetSide"><div class="phoneWidgetWeather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.2 4.2 0 1 1 .7-8.3A5.4 5.4 0 0 1 18.2 11 3.6 3.6 0 0 1 17.4 18z"/><path d="M8.5 20.2l-.7 1.6M12.4 20.2l-.7 1.6M16.3 20.2l-.7 1.6"/></svg><span>'+phoneTemp()+'°</span><small>'+esc(c.sky)+'</small></div><div class="phoneAp" aria-label="活动点 '+g.ap+' / 5"><span>活动点</span><span class="phoneApDots">'+apDots+'</span></div></div></section>'+
   '<div class="phoneApps">'+phoneAppDefs.map(x=>phoneIcon(...x)).join('')+'</div><div class="phonePageDots" aria-hidden="true"><i class="on"></i></div><nav class="phoneDock" aria-label="常用应用">'+dock.map(x=>phoneIcon(...x)).join('')+'</nav></div>'
  }else{
   let wxTabTop=['微信','通讯录','发现','我'].includes(phoneCurrent?.title)&&(phoneCurrent?.html||'').includes('wxTabbar')&&!(phoneCurrent?.html||'').includes('chatPage')
@@ -179,7 +179,6 @@ function phoneRender(){
   '<div class="phoneAppContent" id="phoneAppContent">'+(phoneCurrent?.html||'')+'</div></div>'
  }
  el.innerHTML='<div class="phoneDevice"><div class="phoneScreen"><div class="phoneWallpaper" data-wallpaper="'+(phoneState()?.prefs.wallpaper||'cover')+'" style="'+phoneWallpaperStyle()+'"></div>'+phoneStatusBar()+
- (phoneView==='lock'?'<button class="phoneLockExit" onclick="phoneClose()" aria-label="退出手机">‹ 退出手机</button>':'')+
  '<div class="phoneView">'+body+'</div><button class="phoneHomeBar" id="phoneHomeBar" onclick="phoneHome()" aria-label="'+(phoneView==='desktop'?'退出手机':phoneView==='lock'?'解锁':'回到桌面')+'"><span></span></button></div></div>'
  if(phoneView==='lock'){
   let lock=document.getElementById('phoneLock'),y=null
@@ -294,7 +293,7 @@ function phoneSettings(){
  let p=phoneState().prefs
  let seg=(key,opts)=>'<div class="phoneSegment">'+opts.map(([v,label])=>'<button aria-pressed="'+(p[key]===v)+'" onclick="phoneSetPref(\''+key+'\',\''+v+'\')">'+label+'</button>').join('')+'</div>'
  let sw=key=>'<button class="phoneSwitch" aria-pressed="'+!!p[key]+'" onclick="phoneSetPref(\''+key+'\','+(!p[key])+')" aria-label="切换"><span></span></button>'
- phoneRenderApp('设置','<h3>个人资料</h3><div class="phoneSettingGroup">'+'<div class="phoneSettingRow"><div><b>微信名</b><small>可中文/表情，不改真实姓名</small></div><input id="wxMyNameInput" maxlength="24" value="'+esc(myWxName())+'"></div>'+'<div class="phoneSettingRow"><div><b>微信号</b><small>字母数字下划线 6–20 位</small></div><input id="wxMyIdInput" maxlength="20" value="'+esc(myWxId())+'"></div>'+cityButton('保存微信资料','wxSaveMyProfile()')+'</div><h3>外观</h3><div class="phoneSettingGroup"><div class="phoneSettingRow"><div><b>壁纸</b><small>封面原图、雨夜壁纸或暗红渐变</small></div>'+seg('wallpaper',[['cover','封面'],['rain','雨夜'],['dark','暗红']])+'</div></div>'+
+ phoneRenderApp('设置','<h3>个人资料</h3><div class="phoneSettingGroup">'+'<div class="phoneSettingRow"><div><b>微信名</b><small>可中文/表情，不改真实姓名</small></div><input id="wxMyNameInput" maxlength="24" value="'+esc(myWxName())+'"></div>'+'<div class="phoneSettingRow"><div><b>微信号</b><small>字母数字下划线 6–20 位</small></div><input id="wxMyIdInput" maxlength="20" value="'+esc(myWxId())+'"></div>'+'<small id="wxProfileMsg" role="alert"></small>'+cityButton('保存微信资料','wxSaveMyProfile()')+'</div><h3>外观</h3><div class="phoneSettingGroup"><div class="phoneSettingRow"><div><b>壁纸</b><small>封面原图、雨夜壁纸或暗红渐变</small></div>'+seg('wallpaper',[['cover','封面'],['rain','雨夜'],['dark','暗红']])+'</div></div>'+
  '<h3>通知</h3><div class="phoneSettingGroup"><div class="phoneSettingRow"><div><b>通知横幅</b><small>新消息、来电与动态提醒</small></div>'+sw('notify')+'</div><div class="phoneSettingRow"><div><b>免打扰</b><small>不弹横幅，仍进入通知中心</small></div>'+sw('dnd')+'</div></div>'+
  '<h3>聊天节奏</h3><div class="phoneSettingGroup"><div class="phoneSettingRow"><div><b>回复等待</b><small>为后续私聊/群聊现实化预留</small></div>'+seg('pace',[['immersive','沉浸'],['standard','标准'],['fast','速通']])+'</div></div>'+
  cityButton('游戏设置','settings()')+cityButton('通知中心','phoneNotifications()')+cityButton('锁屏','phoneLock()')+cityButton('退出手机','phoneClose()'),'settings')
