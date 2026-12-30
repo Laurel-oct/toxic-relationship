@@ -195,6 +195,7 @@ function roll67Script(){let ids=Object.keys(SCRIPTS67);setScript67Id(ids[Math.fl
 function roll67Person(who){
  if(who==='me'){roll67Face();roll67Fields(['me','age','job','look','face','inner','att','past','other'])}
  else if(who==='him'){roll67Fields(['him','hage','role','nature','ha','call','nick'])}
+ else if(String(who).startsWith('extra')){let j=+String(who).slice(5);roll67Fields(['extraName'+j,'extraAge'+j,'extraJob'+j,'extraTone'+j])}
  else{let j=+who;for(let z=0;z<6;z++)roll67Fields(['n'+j+z]);roll67Fields(['rAge32'+j,'rStyle32'+j])}
  try{updateAges();syncPortraits()}catch{}
 }
@@ -204,15 +205,23 @@ function roll67All(){
  try{rollGroup('types');rollGroup('why')}catch{}
  let n=document.getElementById('rollNote');if(n)n.textContent='已一键随机全部人物与剧本背景。单格骰子只改该格，人物总随机只改该人物。'
 }
-function roll67BarHtml(){
- let b=(t,fn)=>'<button type="button" style="white-space:nowrap;width:auto;padding:0 12px" onclick="'+fn+'">🎲 '+t+'</button>'
- return '<div class="ach66create"><b>随机</b><small>每格旁的骰子只改该格；人物总随机只改该人物；全局一键随机全部人物、背景与剧本。</small>'+
- '<div class="row castBar" style="flex-wrap:wrap">'+b('主控总随机',"roll67Person('me')")+b('意中人总随机',"roll67Person('him')")+
- [0,1,2].map(j=>b('嫉妒对象'+'ABC'[j]+'总随机','roll67Person('+j+')')).join('')+
- b('随机形象','roll67Face()')+b('随机背景','roll67Bg()')+b('随机剧本','roll67Script()')+
- '<button type="button" class="primary" style="white-space:nowrap;width:auto;padding:0 16px" onclick="roll67All()">🎲 全局一键随机全部</button></div></div>'
+// V72 作者拍板：删独立「随机」大面板，骰子移到各区块标题最右端；每格小骰子保留，全局随机只留底部「随机生成档案」。
+function roll72Inject(){
+ document.querySelectorAll('h2,h3,summary,.s67create>b').forEach(h=>{
+  if(h.querySelector('.die72'))return
+  let t=h.textContent.trim(),fn=null,label=''
+  if(t.startsWith('你的角色')){fn="roll67Person('me')";label='主控全部'}
+  else if(t.startsWith('意中人一')){fn="roll67Person('him')";label='意中人一全部'}
+  else if(t.startsWith('意中人二')){fn="roll67Person('extra0')";label='意中人二全部'}
+  else if(t.startsWith('意中人三')){fn="roll67Person('extra1')";label='意中人三全部'}
+  else if(/^[ABC]$/.test(t)){fn='roll67Person('+'ABC'.indexOf(t)+')';label='嫉妒对象'+t+'全部'}
+  else if(t.startsWith('选择你们的世界')){fn='roll67Bg()';label='背景'}
+  else if(t.startsWith('剧情剧本')){fn='roll67Script()';label='剧本'}
+  else if(t.startsWith('选择女主形象')){fn='roll67Face()';label='形象'}
+  if(!fn)return
+  h.style.display='flex';h.style.alignItems='center';h.style.justifyContent='space-between';h.style.gap='12px'
+  h.insertAdjacentHTML('beforeend','<button type="button" class="die72" title="随机'+label+'" aria-label="随机'+label+'" style="flex:none;width:34px;height:34px;padding:0;border-radius:50%;font-size:17px;line-height:1;cursor:pointer" onclick="event.preventDefault();event.stopPropagation();'+fn+'">🎲</button>')
+ })
 }
-if(typeof castControls32==='function'){
- const s67OrigCast2=castControls32
- castControls32=function(){return s67OrigCast2()+roll67BarHtml()}
-}
+if(typeof setupRoll==='function'){const roll72OrigSetup=setupRoll;setupRoll=function(){let r=roll72OrigSetup();try{roll72Inject()}catch{}return r}}
+if(typeof baseWorld==='function'){const roll72OrigBase=baseWorld;baseWorld=function(i){let r=roll72OrigBase(i);try{roll72Inject()}catch{}return r}}
