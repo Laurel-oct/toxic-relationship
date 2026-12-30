@@ -270,10 +270,10 @@ function wxContactFilter(q){
 function wechatHome(tab='chat'){
  genWechatPrivate()
  if(tab==='contacts'){
-  let crew=(g.arc.crew||[]).map(c=>'<button class="wxConv" onclick="chatRender(\'friend\')">'+wxPersonAvatar(c.name)+'<span class="wxConvMain"><b>'+esc(c.name)+'</b><small>'+esc(c.role)+'</small></span></button>').join('')
-  let work=coworkers25.map(c=>'<button class="wxConv" onclick="chatRender(\'work\')">'+wxPersonAvatar(c[0])+'<span class="wxConvMain"><b>'+esc(c[0])+'</b><small>'+esc(c[1])+'</small></span></button>').join('')
+  let crew=(g.arc.crew||[]).map(c=>'<button class="wxConv" onclick="chatRender(\'friend\')">'+wxPersonAvatar(c.name)+'<span class="wxConvMain"><b>'+esc(c.name)+'</b></span></button>').join('')
+  let work=coworkers25.map(c=>'<button class="wxConv" onclick="chatRender(\'work\')">'+wxPersonAvatar(c[0])+'<span class="wxConvMain"><b>'+esc(c[0])+'</b></span></button>').join('')
   let star=town().links.map((l,i)=>({l,i})).filter(x=>x.l.aff>=70||g.partner===x.i)
-   .map(x=>'<button class="wxConv" onclick="chatRender(\'p'+x.i+'\')"><span class="wxConvAvatar">'+portraitAt(x.i)+'</span><span class="wxConvMain"><b>'+esc(nameAt(g,x.i+1))+'</b><small>'+esc(g.arc.roles[x.i]?.kind||'')+'</small></span></button>').join('')
+   .map(x=>'<button class="wxConv" onclick="chatRender(\'p'+x.i+'\')"><span class="wxConvAvatar">'+portraitAt(x.i)+'</span><span class="wxConvMain"><b>'+esc(nameAt(g,x.i+1))+'</b></span></button>').join('')
   let menu=[['newFriend','新的朋友',"wechatHome('chat')"],
    ['group','群聊',"chatRender('grp')"],
    ['tag','标签',"network32()"],
@@ -284,8 +284,8 @@ function wechatHome(tab='chat'){
    '<div class="chatSearchBar"><input placeholder="搜索" oninput="wxContactFilter(this.value)"></div>'+
    '<div class="wxContactsWrap"><div id="wxContactsBody"><div class="wxConvList wxFlatList">'+menu+'</div>'+
    '<h3 class="wxSectionHead">星标朋友</h3>'+(star?'<div class="wxConvList wxFlatList">'+star+'</div>':'<p class="wxSectionEmpty">好感够高的人会出现在这里</p>')+
-   '<h3 class="wxSectionHead">主要人物</h3>'+phoneList()+'<h3 class="wxSectionHead">朋友</h3><div class="wxConvList">'+crew+'</div><h3>同事</h3><div class="wxConvList">'+work+'</div></div>'+
-   '<nav class="wxAlpha" aria-label="字母索引">'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>'<span>'+c+'</span>').join('')+'</nav></div>'),
+   '<h3 class="wxSectionHead">主要人物</h3>'+phoneList()+'<h3 class="wxSectionHead">朋友</h3><div class="wxConvList">'+crew+'</div><h3 class="wxSectionHead">同事</h3><div class="wxConvList">'+work+'</div></div>'+
+   '<nav class="wxAlpha" aria-label="字母索引"><span title="星标朋友">☆</span>'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>'<span>'+c+'</span>').join('')+'</nav></div>'),
    score37.cue('night','远音'),true);return}
  if(tab==='discover'){
   let row=(icon,title,fn,side='')=>'<button class="wxConv wxMenuRow" onclick="'+fn+'">'+wxIcon(icon)+'<span class="wxConvMain"><b>'+title+'</b></span><span class="wxRowSide">'+side+'</span><span class="wxChevron">›</span></button>'
