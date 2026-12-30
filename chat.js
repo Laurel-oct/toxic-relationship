@@ -605,7 +605,7 @@ function chatGroupAvatar(key,label){
  let members=[{me:true,name:g.me||'我'},...chatGroupMembers(key)].slice(0,9)
  let n=members.length,layout=n<=2?'n2':n===3?'n3':n===4?'n4':'n9'
  let cell=m=>'<span class="wxGroupCell">'+(m.me?pic(Number.isInteger(g?.faceID)&&g.faceID>=0&&g.faceID<22?g.faceID:0,'width:100%;height:100%;display:block')
-   :m.i!=null?portraitAt(m.i):pic(wxFaceId(m.name),'width:100%;height:100%;display:block'))+'</span>'
+   :m.i!=null?portraitAt(m.i):(typeof fixedNpcByName==='function'&&fixedNpcByName(m.name)?fixedNpcImg(m.name):pic(wxFaceId(m.name),'width:100%;height:100%;display:block')))+'</span>'
  return '<span class="wxGroupAvatar '+layout+'" role="img" aria-label="'+esc(chatGroupTitle(key))+'群头像">'+members.map(cell).join('')+'</span>'}
 function chatListHtml(){
  let entries=chatConvEntries()
