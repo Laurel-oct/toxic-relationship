@@ -477,13 +477,13 @@ function wxContactProfile(key){
  let posts=(momState()?.list||[]).filter(x=>p?x.authorCode===p.code:x.i===+key.slice(1)).slice(-3)
  let thumbs=posts.length?posts.map(x=>x.img?'<img src="'+x.img+'" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:8px">':'<span style="width:54px;height:54px;border-radius:8px;background:#f3d9e2;display:inline-flex;align-items:center;justify-content:center;padding:4px;font-size:11px">'+esc(x.text.slice(0,12))+'</span>').join('')
   :'<small>暂无朋友圈动态</small>'
- pop(disp,'<div class="wxPage" data-wx-tab="contacts">'+
+ pop(disp,'<div class="wxPage wxProfile51" data-wx-tab="contacts">'+
   '<div style="display:flex;justify-content:flex-end"><button class="chatMore" onclick="wxEditRemark(\''+key+'\')" aria-label="编辑备注与标签">···</button></div>'+
   '<div style="display:flex;gap:14px;align-items:center">'+avatar+'<div><h3 style="margin:0;font-size:22px">'+esc(disp)+'</h3>'+
   (disp!==orig?'<small>昵称：'+esc(orig)+'</small><br>':'')+
   '<small>微信号：'+esc(wxIdFor(key))+'</small><br><small>地区：雾川</small>'+
   (r.tags?'<br><small>标签：'+esc(r.tags)+'</small>':'')+(r.star?'<br><small>☆ 星标朋友</small>':'')+'</div></div>'+
-  '<div class="wxConvList wxFlatList"><button class="wxConv wxMomentsRow" onclick="moments()"><span class="wxConvMain"><b>朋友圈</b></span><span style="display:flex;gap:6px">'+thumbs+'</span><span class="wxChevron">›</span></button></div>'+
+  '<div class="wxConvList wxFlatList"><button class="wxConv wxMomentsRow" onclick="momProfile(\''+key+'\')"><span class="wxConvMain"><b>朋友圈</b></span><span style="display:flex;gap:6px">'+thumbs+'</span><span class="wxChevron">›</span></button></div>'+
   cityButton('发消息',"chatRender('"+key+"')")+(key==='fx:TE01'?(life().graduated?cityButton('去青梧大学看老师 · 1 点','visitMentor48()',g.done||g.ap<1):cityButton('联系导师 · 论文与汇报','mentor31()')):'')+
   cityButton('音视频通话',p?"wxCallFixed('"+p.code+"')":'dialCall('+key.slice(1)+')')+
   cityButton('返回通讯录',"wechatHome('contacts')")+'</div>',score37.cue('night','远音'),true)}

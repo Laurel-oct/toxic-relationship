@@ -310,3 +310,45 @@ body .phoneAppContent button.wxConv.wxMenuRow{height:54px;min-height:54px}
 .chatInputBar{box-sizing:border-box;padding-left:10px;padding-right:10px}
 .chatVoiceBtn{flex:0 0 36px}
 .chatSticker{font-size:64px;line-height:1.1}
+
+/* V51 朋友圈完整版 + 复测修复 */
+.momCover{margin:-28px -14px 6px}
+.momCover>img{height:auto;max-height:320px;object-fit:contain;object-position:center;background:#FDEEF4}
+.momCoverMe{position:static;justify-content:flex-end;padding:8px 16px 0;align-items:center}
+.momCoverMe span{color:#6E2434;text-shadow:none;padding-bottom:0}
+.momCoverMe .protagonistAvatar,.momCoverMe .wxAvatar,.momCoverMe .chatAvatarImg{width:56px;height:56px;border-radius:14px;flex:none}
+.momCoverOther>img{height:200px;object-fit:cover}
+.momNameBtn{border:0!important;background:transparent!important;padding:0!important;color:#6E2434!important;font:inherit;font-weight:700;cursor:pointer;box-shadow:none!important}
+.momAvatarBtn{border:0!important;background:transparent!important;padding:0!important;flex:none;cursor:pointer;box-shadow:none!important}
+.momImgs51{display:grid;gap:5px;max-width:330px;margin:8px 0}
+.momImgs51.n1{grid-template-columns:minmax(0,240px)}
+.momImgs51.n1 img{width:100%;height:180px;object-fit:cover;border-radius:8px;display:block}
+.momImgs51.n2,.momImgs51.n4{grid-template-columns:1fr 1fr}
+.momImgs51.n9{grid-template-columns:repeat(3,1fr)}
+.momImgs51.n2 img,.momImgs51.n4 img,.momImgs51.n9 img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
+.momMusic51{margin:6px 0;padding:9px 12px;border-radius:8px;background:#F3E9ED;color:#6E2434;font-size:13.5px}
+.momMore51{border:0!important;background:#F3E9ED!important;color:#6E2434!important;border-radius:6px!important;padding:1px 9px!important;font-weight:800;box-shadow:none!important}
+.momActions51{display:flex;gap:14px;padding:4px 0 7px;border-bottom:1px solid #E3CFD8;margin-bottom:6px}
+body .phoneAppContent .momActions51 button{border:0!important;background:transparent!important;color:#6E2434!important;padding:2px 0!important;font-size:13.5px;box-shadow:none!important}
+.momComment51{margin:3px 0;font-size:14px;color:#2A1218}
+.momComment51 b{color:#6E2434}
+body .phoneAppContent .momDelC{border:0!important;background:transparent!important;color:#B98A9B!important;padding:0 0 0 8px!important;font-size:12px;box-shadow:none!important}
+.momVisTag{color:#8E4A63;margin-left:auto;margin-right:8px}
+.momHighlight{background:#FDEEF4;border-radius:12px}
+.momProfileHead{padding:2px 2px 10px;border-bottom:1px solid #F0DDE5;margin-bottom:4px}
+.momSig{margin:4px 0;color:#2A1218;font-size:15px}
+.momProfileHead small{color:#8E4A63}
+.momComposeBtn{background:#8E2434!important;color:#FFF6F9!important;border-color:#8E2434!important}
+.momPickImgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.momPickImgs button{border:2px solid transparent!important;padding:0!important;border-radius:8px!important;overflow:hidden;background:transparent!important;box-shadow:none!important}
+.momPickImgs button.on{border-color:#8E2434!important}
+.momPickImgs img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.momPostBar button.on{background:#8E2434!important;color:#FFF6F9!important}
+.momVisList{display:flex;flex-wrap:wrap;gap:8px 14px;margin:8px 0}
+.momVisList label{font-size:14px;color:#2A1218}
+.iosMyCard .protagonistAvatar{width:56px!important;height:56px!important;border-radius:50%!important;overflow:hidden;flex:none}
+.iosMyCard .protagonistAvatar img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%!important}
+.iosCallTabs{position:sticky;bottom:0;z-index:6;background:#FFF6F9;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.wxProfile51{color:#2A1218}
+.wxProfile51 h3{color:#2A1218}
+.wxProfile51 small{color:#77606C}
