@@ -49,6 +49,8 @@ const sceneArt={
  '当代美术馆':[ART_RAIN,'#33262e','#a03a4a','center 35%'],'自订':[ART_RAIN,'#2b2438','#6b5a8a','center 45%']}
 const sceneNames=()=>[...worlds.slice(0,4),...specials.map(a=>a[0]),'自订']
 function sceneStyle(name){
+ const art56=typeof BG_ART56!=='undefined'&&BG_ART56[name]
+ if(art56)return 'background-image:linear-gradient(180deg,transparent 55%,#100b14cc),url('+art56+');background-size:cover;background-position:center'
  const [img,c1,c2,pos]=sceneArt[name]||sceneArt['自订'],a=c1.trim(),b=c2.trim()
  return img?'background-image:linear-gradient(155deg,'+a+'d9,'+b+'8c),url('+img+');background-size:cover;background-position:'+pos
  :'background-image:radial-gradient(circle at 78% 18%,'+b+'cc,transparent 55%),linear-gradient(155deg,'+a+','+b+');background-size:cover;background-position:'+pos
