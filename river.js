@@ -407,7 +407,7 @@ function memListHtml(i){let m=g.arc?.mem,chains=(typeof chainHtml==='function'?c
 
 // 关系网（1D）：主要人物两两独立关系。亲近 v（-100~100，负为敌意）+ 暧昧 amb（0~60 硬封顶）。
 // 作者尺度：NPC 之间只到暧昧不真谈——暧昧封顶、不进入恋爱、不抢可攻略人物；与玩家交往中者演化更克制。
-// 初始按身份：嫉妒对象对牵涉的意中人天然敌意、意中人之间情敌戒备、女性朋友偏亲近。
+// 初始按身份：嫉妒对象对牵涉的心动对象天然敌意、心动对象之间情敌戒备、女性朋友偏亲近。
 // 每日小幅漂移 + 事件影响（同框偶遇、玩家亲近某人、醋意指向）；同框条目进城市动态，暧昧联动醋意。
 const webPools={
  close:['和{b}在{p}碰了面，聊了很久，临走还替对方把伞撑到了街口','和{b}在{p}分了一份夜宵，账是抢着付的','在{p}替{b}留了个靠窗的位子，自己的咖啡都凉了','和{b}在{p}笑出了声，旁边的人都回头看'],
@@ -421,9 +421,9 @@ function webState(){let a=g.arc;if(!a)return null
  a.roles.forEach((r,i)=>a.roles.forEach((s,j)=>{if(j<=i)return;let k=i+'-'+j
   if(a.web.pairs[k])return
   let v=0,amb=0
-  if(isRival32(i)&&r.origin===j||isRival32(j)&&s.origin===i)v=r.male&&s.male?-38:-22 // 嫉妒对象 vs 牵涉的意中人
+  if(isRival32(i)&&r.origin===j||isRival32(j)&&s.origin===i)v=r.male&&s.male?-38:-22 // 嫉妒对象 vs 牵涉的心动对象
   else if(isRival32(i)||isRival32(j))v=(r.male&&s.male)?-16:8
-  else v=(r.male&&s.male)?-12:6 // 意中人之间情敌戒备
+  else v=(r.male&&s.male)?-12:6 // 心动对象之间情敌戒备
   if(r.ex||s.ex)v-=8
   if(a.script==='shura'&&r.male&&s.male)v-=14
   if(a.script==='reunion'&&(i===0||j===0))v-=10

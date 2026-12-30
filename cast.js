@@ -1,10 +1,10 @@
-// 各人保留原有的城市联系人序号。0 为第一位意中人，随后是嫉妒对象、其他意中人。
+// 各人保留原有的城市联系人序号。0 为第一位心动对象，随后是嫉妒对象、其他心动对象。
 let leadCount32=2,span32=32,extras32=[],npcConfess32=true,npcBreakup32=true,npcEx32=true,script32='classic',trait32='random'
 // 开局剧本与命运特质（第二阶段收尾）：每个剧本真实改初始数值/关系网/前任时点/专属私信；
 // 特质每局随机或自选一个，都有收益面与代价面，不做强度分级。旧存档默认 classic + 无特质。
 const openingScripts={
  classic:{name:'雾川日常',desc:'现有开局，数值按你填的关系现阶段生成。'},
- reunion:{name:'雨夜重逢',desc:'与意中人旧识重逢：好感信任高，但旧伤也在，前任来得更早。'},
+ reunion:{name:'雨夜重逢',desc:'与心动对象旧识重逢：好感信任高，但旧伤也在，前任来得更早。'},
  newcomer:{name:'新城初到',desc:'陌生人开局：数值低、醋意低，城市动态线索多，前任来得晚。'},
  shura:{name:'修罗场开局',desc:'多人好感均衡、醋意高，关系网一开始就剑拔弩张。'},
  career:{name:'事业优先',desc:'学业职业经验高、信任稳，但感情慢热，前任来得晚。'}}
@@ -35,7 +35,7 @@ function castControls32(){
  let tog=(s,sel,k)=>'<div class="countbar"><span>'+s+'</span>'+[[1,'开'],[0,'关']].map(([v,t])=>'<button type="button" style="white-space:nowrap" aria-pressed="'+(sel===!!v)+'" onclick="setBond32('+k+','+v+')">'+t+'</button>').join('')+'</div>'
  let pick=(label,obj,sel,fn)=>'<div class="countbar" style="flex-wrap:wrap"><span>'+label+'</span>'+Object.entries(obj).map(([k,v])=>'<button type="button" style="white-space:nowrap;width:auto;min-width:64px;padding:0 12px" aria-pressed="'+(k===sel)+'" onclick="'+fn+'(\''+k+'\')">'+v.name+'</button>').join('')+'</div>'
  let traitPick='<div class="countbar" style="flex-wrap:wrap"><span>命运特质</span>'+[['random','随机'],...Object.entries(fateTraits).map(([k,v])=>[k,v.name]),['none','无特质']].map(([k,t])=>'<button type="button" style="white-space:nowrap;width:auto;min-width:64px;padding:0 12px" aria-pressed="'+(k===trait32)+'" onclick="setTrait32(\''+k+'\')">'+t+'</button>').join('')+'</div>'
- return '<div class="row castBar">'+bar('意中人',[1,2,3],leadCount32,'setLeads32','人')+bar('篇幅',[14,32,71],span32,'setSpan32','回合')+'</div><small>14 回合速通：适合快速看结局、刷图鉴。32 回合标准（推荐）：拉扯与和好都有空间。71 回合沉浸：一个夏天的长度，关系会完整走过交往、危机与前任。长档好感涨得更慢，事件间隔更宽。</small><div class="row castBar" style="flex-wrap:wrap">'+pick('开局剧本',openingScripts,script32,'setScript32')+'</div><small>'+openingScripts[script32].name+'：'+openingScripts[script32].desc+'</small><div class="row castBar" style="flex-wrap:wrap">'+traitPick+'</div><small>'+(trait32==='random'?'命运特质：开局随机抽一个，档案里能看到。':trait32==='none'?'命运特质：本局无特质。':'命运特质 · '+fateTraits[trait32].name+'：'+fateTraits[trait32].desc)+'</small><div class="row castBar">'+tog('允许主动告白',npcConfess32,0)+tog('允许主动分手',npcBreakup32,1)+tog('允许前任回归',npcEx32,2)+'</div><div class="row">'
+ return '<div class="ach66create"><div class="row castBar">'+bar('心动对象',[1,2,3],leadCount32,'setLeads32','人')+'</div><div class="row castBar">'+bar('嫉妒对象',[1,2,3],countNPC,'setCount','人')+'</div></div><div class="row castBar">'+bar('篇幅',[14,32,71],span32,'setSpan32','回合')+'</div><small>14 回合速通：适合快速看结局、刷图鉴。32 回合标准（推荐）：拉扯与和好都有空间。71 回合沉浸：一个夏天的长度，关系会完整走过交往、危机与前任。长档好感涨得更慢，事件间隔更宽。</small><div class="row castBar" style="flex-wrap:wrap">'+pick('开局剧本',openingScripts,script32,'setScript32')+'</div><small>'+openingScripts[script32].name+'：'+openingScripts[script32].desc+'</small><div class="row castBar" style="flex-wrap:wrap">'+traitPick+'</div><small>'+(trait32==='random'?'命运特质：开局随机抽一个，档案里能看到。':trait32==='none'?'命运特质：本局无特质。':'命运特质 · '+fateTraits[trait32].name+'：'+fateTraits[trait32].desc)+'</small><div class="row castBar">'+tog('允许主动告白',npcConfess32,0)+tog('允许主动分手',npcBreakup32,1)+tog('允许前任回归',npcEx32,2)+'</div><div class="row">'
 }
 function setSpan32(n){span32=n;setupRoll()}
 function setLeads32(n){
@@ -77,10 +77,10 @@ function ensureRivals32(stored={}){
  let sex=drafts[j]?.sex||(j===1?'女':'男'),id=Array.from({length:sex==='女'?femaleCount:maleCount},(_,i)=>i).find(i=>!occupied(sex,i,j,false))
  if(drafts[j]?.id==null||occupied(sex,drafts[j].id,j,false))drafts[j]={sex,id}
  if(!val('n'+j+'0')||val('n'+j+'0')==='许知夏'&&sex==='男')$('n'+j+'0').value=fullName('n'+j+'0')
- if(!$('target32'+j))$('rival'+j).insertAdjacentHTML('afterend','<div class="grid target32"><label>牵涉哪位意中人<select id="target32'+j+'"></select></label><label>年龄 · 18–50<input type="number" min="18" max="50" id="rAge32'+j+'" value="'+esc(stored['rAge32'+j]||(w===0?21:24+j))+'"></label><label>依恋模式<select id="rStyle32'+j+'">'+attach.slice(0,3).map((t,n)=>'<option '+((stored['rStyle32'+j]||attach[(j+2)%3])===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label></div>')
+ if(!$('target32'+j))$('rival'+j).insertAdjacentHTML('afterend','<div class="grid target32"><label>牵涉哪位心动对象<select id="target32'+j+'"></select></label><label>年龄 · 18–50<input type="number" min="18" max="50" id="rAge32'+j+'" value="'+esc(stored['rAge32'+j]||(w===0?21:24+j))+'"></label><label>依恋模式<select id="rStyle32'+j+'">'+attach.slice(0,3).map((t,n)=>'<option '+((stored['rStyle32'+j]||attach[(j+2)%3])===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label></div>')
  if(w===0&&/同学|大学生/.test(val('n'+j+'1'))&&+val('rAge32'+j)>22)$('rAge32'+j).value=21
  let a=$('target32'+j),old=Number(stored[a.id]||a.value||0)
- a.innerHTML=Array.from({length:leadCount32},(_,i)=>'<option value="'+i+'" '+(i===old?'selected':'')+'>意中人'+'一二三'[i]+'</option>').join('')
+ a.innerHTML=Array.from({length:leadCount32},(_,i)=>'<option value="'+i+'" '+(i===old?'selected':'')+'>心动对象'+'一二三'[i]+'</option>').join('')
  for(const key of ['target32','rAge32','rStyle32'])attachDie34($(key+j))
  draftView(j);syncMotive32(j,stored['n'+j+'5'])
  }
@@ -105,14 +105,14 @@ function validCast32(){
  }
  for(const [k,x] of extras32.slice(0,leadCount32-1).entries()){
  ns.push(x.Name)
- if(!x.Job||!valid(x.Age,x.Job)||occupied('男',x.id,countNPC+k,false))return fail('请核对意中人'+'二三'[k]+'的身份、年龄与形象。')
+ if(!x.Job||!valid(x.Age,x.Job)||occupied('男',x.id,countNPC+k,false))return fail('请核对心动对象'+'二三'[k]+'的身份、年龄与形象。')
  }
  if(ns.some(s=>!s)||new Set(ns).size!==ns.length)return fail('每个人都需要填写不同的姓名。')
  return true
 }
 function cast32(p){
  p.schoolChoices=Array.from({length:countNPC+2},(_,i)=>val('edu'+i))
- let roles=[{kind:'意中人一',age:+p.hage,style:p.ha,type:p.m[0],tie:p.rel,origin:0}]
+ let roles=[{kind:'心动对象一',age:+p.hage,style:p.ha,type:p.m[0],tie:p.rel,origin:0}]
  for(let j=0;j<countNPC;j++){
  let origin=+val('target32'+j)
  roles.push({kind:'嫉妒对象 '+'ABC'[j],age:+val('rAge32'+j),style:val('rStyle32'+j),type:[6,4,8,5,1][motives32[drafts[j].sex].indexOf(p.npc[j][5])]??6,tie:p.npc[j][5],origin:origin?countNPC+origin:0})
@@ -120,7 +120,7 @@ function cast32(p){
  extras32.slice(0,leadCount32-1).forEach((x,k)=>{
  p.npc.push([x.Name,x.Job,x.Tone,x.Tie,'同圈旧识',x.Tie])
  p.rivals.push({sex:'男',id:x.id});p.schoolChoices.push(x.Degree)
- roles.push({kind:'意中人'+'二三'[k],age:+x.Age,style:x.Style,type:types.indexOf(x.Type),tie:x.Tie,origin:0})
+ roles.push({kind:'心动对象'+'二三'[k],age:+x.Age,style:x.Style,type:types.indexOf(x.Type),tie:x.Tie,origin:0})
  })
  preparePeople(p);town(p)
  beginArc32(p,roles,span32,1,false)
@@ -170,7 +170,7 @@ function applyOpening32(p,z,roles){
 }
 function upgrade32(p){
  p.rivals??=[]
- const roles=[{kind:'意中人一',age:+p.hage,style:p.ha,type:p.m[0],tie:p.rel,origin:0}]
+ const roles=[{kind:'心动对象一',age:+p.hage,style:p.ha,type:p.m[0],tie:p.rel,origin:0}]
  p.npc.forEach((a,j)=>{
  if(!rival(p,j))p.rivals[j]={sex:'男',id:Array.from({length:maleCount},(_,i)=>i).find(i=>!occupied('男',i,j,true))}
  const s=p.rivals[j].sex
@@ -185,12 +185,12 @@ function castRecap32(){
  return '<h3>'+esc(g.world)+' · '+span32+' 回合</h3><small>开局剧本「'+scriptName(g.arc.script)+'」 · 命运特质「'+traitName(g.arc.trait)+'」</small>'+'<div class="castRecap"><div>'+pic(g.faceID,'width:64px;height:80px;border-radius:9px')+'<b>'+esc(g.me)+'</b><small>'+esc(g.age+' 岁 · '+g.job+' · '+g.att)+'</small></div>'+g.arc.roles.map((r,i)=>'<div>'+(isRival32(i)?portraitAt(i):leadPortrait33(i===0?0:i-countNPC,true))+'<b>'+esc(nameAt(g,i+1))+'</b><small>'+r.kind+' · '+r.age+' 岁 · '+esc(r.style)+'<br>'+esc(r.tie)+(isRival32(i)?' · 牵涉 '+esc(nameAt(g,r.origin+1)):'')+'</small></div>').join('')+'</div><details><summary>查看人物与背景</summary>'+profile()+'</details>'
 }
 
-// 建档和确认页都使用意中人的序号。额外意中人在存档里排在嫉妒对象之后。
-const leadTitle33=n=>'意中人'+'一二三'[n]
+// 建档和确认页都使用心动对象的序号。额外心动对象在存档里排在嫉妒对象之后。
+const leadTitle33=n=>'心动对象'+'一二三'[n]
 const leadIndex33=n=>n===0?-1:countNPC+n-1
 const leadFace33=n=>n===0?maleID:extras32[n-1].id
 const faceCode33=i=>'M'+String(i+1).padStart(2,'0')
-// 游戏中 n 是存档中的人物序号，建档与确认阶段则为意中人的排列序号。
+// 游戏中 n 是存档中的人物序号，建档与确认阶段则为心动对象的排列序号。
 function leadPortrait33(n,review=false,live=false){
  const i=live?(n?g.rivals[n-1].id:g.maleID??0):leadFace33(n)
  const title=live?esc(g.arc.roles[n].kind):leadTitle33(n),code=faceCode33(i)

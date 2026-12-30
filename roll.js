@@ -141,7 +141,7 @@ function pool(k){
 }
 let countNPC=1
 function setupRoll(){
- $('roller').innerHTML=castControls32()+'<div class="row"><div class="countbar"><span>嫉妒对象</span>'+[1,2,3].map(n=>'<button onclick="setCount('+n+')" aria-pressed="'+(n===countNPC)+'">'+n+'人</button>').join('')+'</div><button class="primary" onclick="rollAll()">'+dieIcon+'随机生成档案</button></div><small>点字段旁的骰子可单独随机。男角可攻略，女角可结盟或竞争。</small><div id="rollNote" role="status"></div>'
+ $('roller').innerHTML=castControls32()+'<div class="row"><button class="primary" onclick="rollAll()">'+dieIcon+'随机生成档案</button></div><small>点字段旁的骰子可单独随机。男角可攻略，女角可结盟或竞争。</small><div id="rollNote" role="status"></div>'
 }
 function setCount(n){
  rememberExtras32();countNPC=n;setupRoll();syncPortraits()
@@ -183,7 +183,7 @@ function attachDie34(el){
  }else button=wrap.querySelector('.die')
  if(/^target32/.test(k)){
   button.disabled=el.options.length<2
-  button.title=button.disabled?'只有一位意中人，已固定':button.getAttribute('aria-label')
+  button.title=button.disabled?'只有一位心动对象，已固定':button.getAttribute('aria-label')
  }
 }
 function updateExtraBounds34(){
@@ -209,7 +209,7 @@ function validateSchool(){
  for(const k of ['age','hage']){
  let x=$(k)
  if(!x.value||!x.checkValidity()){
- $('err').textContent=(k==='age'?'你的年龄':'意中人的年龄')+(+x.max?'应为 '+x.min+'–'+x.max+' 岁，请核对身份与年龄。':'仅支持成年大学阶段，请修改学段。')
+ $('err').textContent=(k==='age'?'你的年龄':'心动对象的年龄')+(+x.max?'应为 '+x.min+'–'+x.max+' 岁，请核对身份与年龄。':'仅支持成年大学阶段，请修改学段。')
  x.focus();x.reportValidity();return false
  }}
  if(!Array.from({length:countNPC},(_,j)=>val('n'+j+'0')).every(Boolean)){$('err').textContent='请填写所选嫉妒对象的姓名，或调整人数。';return false}

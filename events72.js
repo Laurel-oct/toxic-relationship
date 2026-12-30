@@ -17,6 +17,7 @@ function ev72State(){
  let s=g.arc.events72&&typeof g.arc.events72==='object'?g.arc.events72:{}
  s.seen=Array.isArray(s.seen)?s.seen:[];s.themeDay=s.themeDay&&typeof s.themeDay==='object'?s.themeDay:{}
  s.day=Number.isFinite(s.day)?s.day:0;s.pending=s.pending||null
+ try{g.arc.roles.forEach(r=>{if(r.kind)r.kind=r.kind.replaceAll('意中人','心动对象')})}catch{}
  g.arc.events72=s;return s}
 function ev72GlobalSeen(){try{return JSON.parse(localStorage.getItem('ev72-seen')||'[]')}catch{return[]}}
 function ev72MarkGlobal(id){try{let a=ev72GlobalSeen();if(!a.includes(id)){a.push(id);localStorage.setItem('ev72-seen',JSON.stringify(a.slice(-400)))}}catch{}}

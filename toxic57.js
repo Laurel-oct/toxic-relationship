@@ -107,7 +107,7 @@ function toxic57Candidates(){
   roles.forEach((r,i)=>roles.forEach((q,j)=>{if(j<=i)return;let pair=webPair(i,j)
    if(pair&&(pair.amb||0)>=25&&(!best||pair.amb>best.amb))best={i,j,amb:pair.amb}}))
   if(best)out.push({type:'hidden',i:best.i,j:best.j,sev:best.amb})}
- // 三角刺激：嫉妒者高醋意，意中人另有其人
+ // 三角刺激：嫉妒者高醋意，心动对象另有其人
  if(coolOk('triangle')){
   let crush=partner>=0?partner:roles.map((r,i)=>i).filter(i=>roles[i].male).sort((a,b)=>links[b][1]-links[a][1])[0]
   let jea=roles.map((r,i)=>i).find(i=>i!==crush&&roles[i].male&&links[i][2]>=40)
