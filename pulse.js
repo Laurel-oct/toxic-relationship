@@ -220,7 +220,7 @@ function wardDay(){
  else pop('出院','<p>'+v.notice+'</p>'+cityButton('返回大厅','modal.close()'))
 }
 const rooms25=[
- ['卧室','床头的阅读灯下，手机屏幕还亮着。',[['休息睡觉','体力 +30 · 心情 +20'],['晚安问候','打开联系人 · 0 点 · 体力 −2 · 好感 +3 · 男性暧昧 +3']]],
+ ['卧室','床头的阅读灯下，手机屏幕还亮着。',[['休息睡觉','体力 +30 · 心情 +20'],['晚安问候','打开联系人 · 0 点 · 体力 −2 · 好感与暧昧按节奏结算']]],
  ['卫生间','热水溅在瓷砖上，镜子蒙上一层薄雾。',[['洗澡','体力 +10 · 心情 +10 · 清洁 +30'],['洗漱','体力 +7 · 心情 +10 · 清洁 +15']]],
  ['书房','书脊间露出一角旧相纸。桌上还有几封没寄出的信。',[['阅读','学识 +4（上限 100）· 表达技能 +2'],['整理书桌','清洁 +5 · 心情 +5 · 意志 +1'],['冲洗旧照片','心情 +5 · 才艺 +1–2 · 可能触发回忆 · 可能好感 +3–6']]],
  ['客厅','遥控器躲进了靠垫底下。窗外，整座城正在慢慢变色。',[['看电视','体力 +3 · 心情 +7 · 沟通技能 +1 · 情商 +1–2'],['眺望窗外','心情 +5 · 观察技能 +1–2']]],
@@ -305,8 +305,17 @@ function lunch25(i,j){
  }
  v.box[i]--;cityNote(msg,j);lobby();bag(msg)
 }
+function nightGain(i){
+ // 与 shiftLink 实际结算一致：档位缩放、高位递减、疲惫打折、命格修正
+ let l=town().links[i],f=paceScale(3,l[0]),a=g.arc.roles[i].male?paceScale(3,l[1]):0
+ if(f>0&&emoOf(i).fatigue>=60)f=Math.ceil(f/2)
+ let trait=g.arc?.trait
+ if(trait==='magnet'&&a>0)a+=1
+ else if(trait==='blunt'&&f>=3)f-=1
+ return [Math.min(f,100-l[0]),Math.min(a,100-l[1])]}
 function nightList(){
- pop('晚安问候','<p>每人每天一次 · 体力 −2 · 0 点<br>好感 +3 · 男性暧昧 +3</p>'+town().links.map((_,i)=>cityButton(nameAt(g,i+1)+(daily().night[i]===today()?' · 已道晚安':''),'goodnight('+i+')',daily().night[i]===today()||g.done&&!daily().ward)).join(''))
+ pop('晚安问候','<p>每人每天一次 · 体力 −2 · 0 点<br>好感与男性暧昧按回目节奏结算，按钮上是实际数值</p>'+town().links.map((_,i)=>{let [f,a]=nightGain(i)
+  return cityButton(nameAt(g,i+1)+(daily().night[i]===today()?' · 已道晚安':' · 好感 +'+f+(a?' · 暧昧 +'+a:'')),'goodnight('+i+')',daily().night[i]===today()||g.done&&!daily().ward)}).join(''))
 }
 function goodnight(i){
  let v=daily(),link=town().links[i]

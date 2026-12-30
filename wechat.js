@@ -12,7 +12,7 @@ function wxNav(tab){
  let disc=momUnread()
  const item=(id,label,n)=>'<button class="'+(tab===id?'on':'')+'" onclick="wechatHome(\''+id+'\')" aria-pressed="'+(tab===id)+'"><span>'+label+'</span>'+wxBadge(n)+'</button>'
  return '<nav class="wxTabbar" aria-label="微信导航">'+item('chat','微信',chat)+item('contacts','通讯录',0)+item('discover','发现',disc)+item('me','我',0)+'</nav>'}
-function wxShell(tab,html){return '<div class="wxPage">'+html+wxNav(tab)+'</div>'}
+function wxShell(tab,html){return '<div class="wxPage" data-wx-tab="'+tab+'">'+html+wxNav(tab)+'</div>'}
 function wxTimeLabel(day,time){return day===g.t?time:'第'+day+'天'}
 function lifeGroupMeta(kind){
  let l=life(),student=l.student&&!l.dual,place=assignment()
@@ -89,8 +89,8 @@ function lifeGroupChat(kind){
  let head='<div class="wxGroupHead"><b>'+esc(meta.title)+'</b><small>'+esc(meta.sub)+'</small><small>成员：'+esc(meta.members.map(m=>m.name+'（'+m.role+'）').join('、'))+'、'+esc(g.me||'我')+'</small></div><h3>说句话</h3>'+
   presets.map(([k,label])=>cityButton(label,"lifeGroupSpeak('"+kind+"','"+k+"')")).join('')+
   '<p class="wxInputRow"><input id="lifeGrpInput" maxlength="120" placeholder="在群里说点什么" aria-label="群聊输入"><button onclick="lifeGroupSpeakCustom(\''+kind+'\')">发送</button></p>'
- pop(meta.title,wxShell('chat',head+body),score37.cue('night','远音'),true)
- s.list.forEach(x=>{if(timeVisible(x.day,x.time))x.read=true})}
+ s.list.forEach(x=>{if(timeVisible(x.day,x.time))x.read=true})
+ pop(meta.title,wxShell('chat',head+body),score37.cue('night','远音'),true)}
 const lifeGroupPresets={hi:['大家好，今天都顺利吗？','冒个泡，看看大家都在忙什么。'],
  food:['今晚一起吃饭吗？我请客。','午饭拼单算我一个。'],
  emo:['有点累，陪我聊会儿。','今天不太顺，想听你们说话。'],
@@ -174,7 +174,7 @@ function smsState(){let w=wxState();return w?w.sms:null}
 function genSms(){
  let s=smsState();if(!s||!g.t||s.lastDay>=g.t)return[]
  s.lastDay=g.t
- let add=(key,from,title,body,timeIdx)=>{if(s.list.some(x=>x.key===key))return
+ let add=(key,from,title,body,timeIdx)=>{if(s.list.some(x=>x.key===key||(x.day===g.t&&x.from===from&&x.title===title)))return
   s.list.push({id:++s.seq,key,day:g.t,time:slotsAt[Math.min(timeIdx,4)],from,title,body,read:false})}
  let l=life(),ledger=l.ledger||[]
  let interest=ledger.find(x=>x.label==='存款利息'&&x.day>=g.t-1)
@@ -183,6 +183,10 @@ function genSms(){
  if(salary)add('salary:'+g.t+':'+salary.label,'雾川银行','入账通知',salary.label+' ¥'+salary.amount.toLocaleString()+' 已入账。',1)
  if(daily().notice)add('notice:'+g.t,assignment(),'正式通知',daily().notice,1)
  if(daily().apply)add('apply:'+daily().apply.day,'雾川招聘','面试提醒','您预约的面试自第 '+daily().apply.day+' 天起可参加，请提前准备材料。',2)
+ // 旧存档/新局补基础短信：银行与气象至少各一条真实条目，只补一次
+ if(!s.seeded){s.seeded=true
+  if(!s.list.some(x=>x.from==='雾川银行'))add('seed:bank','雾川银行','账户安全提醒','请勿向任何人透露验证码与密码。存款利息与入账通知会通过短信送达，明细可在钱包查看。',0)
+  if(!s.list.some(x=>x.from==='雾川气象'))add('seed:weather','雾川气象','天气提醒','今日'+roseClock().sky+'，气温约 '+phoneTemp()+'°。出行请带伞，注意路滑。',0)}
  let seedBase=(g.arc.seed||7)*1277+g.t*179
  let pool=[
   ['雾川快递','包裹已到达驿站','您的包裹已到达楼下驿站，凭取件码 8-2-0417 领取，请于三日内取走。'],
@@ -191,9 +195,10 @@ function genSms(){
   ['雾川银行','账户安全提醒','请勿向任何人透露验证码与密码。银行不会通过短信索要您的完整卡号。'],
   ['未知号码','陌生短信','「你好，我是上次在江边见过的人。号码没换，方便加个微信吗？」——请谨慎核实对方身份。'],
   ['雾川气象','天气提醒','今日'+roseClock().sky+'，气温约 '+phoneTemp()+'°。出行请带伞，注意路滑。']]
- let count=1+Math.floor(dynSeed(seedBase)*2)
- for(let k=0;k<count;k++){let item=pool[Math.floor(dynSeed(seedBase+10+k*13)*pool.length)]
-  add('daily:'+g.t+':'+item[0]+item[1],item[0],item[1],item[2],k*2)}
+ // 按天轮转类别，银行/快递/医院/学校公司/气象都会真实生成，不一次刷满
+ let count=2,start=(g.t*2+Math.floor(dynSeed(seedBase)*pool.length))%pool.length
+ for(let k=0;k<count;k++){let item=pool[(start+k*2)%pool.length]
+  add('daily:'+g.t+':'+item[0]+item[1],item[0],item[1],item[2],k)}
  s.list=s.list.slice(-160);return s.list}
 function smsUnread(){let s=smsState();if(!s)return 0;genSms()
  return s.list.filter(x=>!x.read&&timeVisible(x.day,x.time)).length}
@@ -253,7 +258,7 @@ function wechatHome(tab='chat'){
 function wxDecorate(tab){
  if(typeof phoneOpen==='undefined'||!phoneOpen||typeof phoneCurrent==='undefined'||!phoneCurrent)return
  if(phoneCurrent.html.includes('wxTabbar'))return
- phoneCurrent.html='<div class="wxPage">'+phoneCurrent.html+wxNav(tab)+'</div>'
+ phoneCurrent.html='<div class="wxPage" data-wx-tab="'+tab+'">'+phoneCurrent.html+wxNav(tab)+'</div>';phoneCurrent.wxTab=tab
  phoneRender()}
 const wxOrigMoments=moments,wxOrigGroupChat=groupChat,wxOrigNightList=nightList,wxOrigThread=thread
 moments=function(){wxOrigMoments();wxDecorate('discover')}

@@ -368,3 +368,15 @@ body .phoneAppContent .phoneSwitch[aria-pressed="true"]{background:#8E2434!impor
 .wxSmsCard{padding:16px;border-radius:18px;background:#fff;border:1px solid #0000000d;box-shadow:0 2px 12px #3a16200d}
 .wxSmsCard h3{margin-top:6px}
 .phoneAppContent .mine{background:linear-gradient(150deg,#f6c9d9,#e8a0bf)!important;color:#4e1e28!important}
+
+/* V42 未读气泡：完整悬在图标右上角外侧，不被图标裁切 */
+.phoneIconWrap{position:relative;display:block;line-height:0}
+.phoneBadge{right:-9px;top:-9px;z-index:5;min-width:22px;height:22px;padding:0 6px;font-size:12px;border:2px solid #FFF6F9;background:linear-gradient(#C94F5E,#8E2434);box-shadow:0 3px 10px #14111499}
+.phoneAppIcon:hover,.phoneAppIcon:focus-visible{z-index:3}
+.phoneApps{padding:26px 10px 16px;column-gap:10px}
+.phoneDock{overflow:visible;padding-top:15px}
+.wxTabbar{overflow:visible}
+.wxTabbar .wxUnread{z-index:2;border:1.5px solid #FFF6F9}
+/* V42 微信底栏始终贴手机底部：短页也贴底，内容区独立滚动 */
+.wxPage{display:flex;flex-direction:column;min-height:calc(100% + 28px)}
+.wxTabbar{margin-top:auto}
