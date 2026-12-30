@@ -936,6 +936,27 @@ const exReasonPool=['上回分开，是因为他总把「忙」当答案，你�
 const exTracePool=['有人在旧物店问起你。老板说，那人站了很久，最后买走了你以前常看的那张唱片。','便利店的夜班店员说，有个男人买了你以前常喝的那款酸奶，问你最近还来不来。','有人在你常去的桥边站了很久，抽完一根烟，把烟头摁灭在你以前坐过的位置旁边。']
 const exContactPool=['好久不见。号码没换，我就试着发了。{reason}我一直没把话说完。','是我。路过我们以前常去的那家店，老板问起你，我才发现我答不上来。','别急着删。我回雾川了。这次回来，有些话想当面说。']
 const exChatPool=['今天路过你以前上班的地方，灯还亮着。你最近……过得好吗？','翻到以前的照片了。没别的意思，就是想问问，你还留着吗？','他说他最近总梦见以前的事。「梦里你还没走。」','下雨了。以前这种天你总忘带伞，现在有人给你送吗？']
+// 前任形象：从男性形象库随机挑一张未被心动对象/嫉妒对象占用的，生成时定下并存档；
+// 追加进人物表与读旧档时再校验，撞脸自动换一张未用的。通讯录/私聊/群聊/来电/档案都走 portraitAt，天然统一。
+function usedMaleFaces77(exceptRival=-1){
+ let used=new Set([g.maleID??0])
+ ;(g.rivals||[]).forEach((x,j)=>{if(j!==exceptRival&&x?.sex==='男'&&Number.isInteger(x.id))used.add(x.id)})
+ return used}
+function pickExFace77(seed){
+ let used=usedMaleFaces77(),free=Array.from({length:maleCount},(_,k)=>k).filter(k=>!used.has(k))
+ if(!free.length)return 0
+ let h=Math.abs((seed||7)*2654435761%4294967296)
+ return free[h%free.length]}
+function exFaceFix77(){
+ let a=g?.arc,e=a?.exMan;if(!e)return
+ if(e.i>=0){
+  let cur=g.rivals?.[e.i-1]
+  if(!cur||cur.sex!=='男'||!Number.isInteger(cur.id)||usedMaleFaces77(e.i-1).has(cur.id)){
+   let id=pickExFace77(a.seed);(g.rivals??=[])[e.i-1]={sex:'男',id};e.face=id
+  }else e.face=cur.id
+ }else if(!Number.isInteger(e.face)||e.face<0||e.face>=maleCount||usedMaleFaces77().has(e.face)){
+  e.face=pickExFace77(a.seed)}
+ return e.face}
 function exTraceRun(){let s=g.arc.span;return Math.max(3,(s<=14?5:s<=32?9:s<=42?12:16)+(g.arc.exShift||0))}
 function exState(){
  let a=g.arc;if(a.exReturn===false)return null
@@ -943,12 +964,11 @@ function exState(){
   let seed=a.seed||7,pickAt=(pool,k)=>pool[Math.abs(seed*31+k*17)%pool.length]
   let name=exNamePool.find(n=>!g.npc.some(x=>x[0]===n)&&n!==g.him&&n!==g.me)||pickAt(exNamePool,1)
   let traceAt=a.start+exTraceRun()-1;if(traceAt<=g.t)traceAt=g.t+1
-  a.exMan={name,job:pickAt(exJobPool,2),tone:['克制','直白','散漫','执拗'][seed%4],style:attach[seed%3],type:[6,4,8,5,1][seed%5],age:22+seed%9,reason:pickAt(exReasonPool,3),stage:0,i:-1,traceAt,contactAt:traceAt+2,contacts:0,hidden:false,hideDay:0,toldTo:-1,cut:false,discovered:false,conflictDay:0,nextChat:0,lastDay:0,recent:[]}
+  a.exMan={name,job:pickAt(exJobPool,2),tone:['克制','直白','散漫','执拗'][seed%4],style:attach[seed%3],type:[6,4,8,5,1][seed%5],age:22+seed%9,reason:pickAt(exReasonPool,3),stage:0,i:-1,face:pickExFace77(seed),traceAt,contactAt:traceAt+2,contacts:0,hidden:false,hideDay:0,toldTo:-1,cut:false,discovered:false,conflictDay:0,nextChat:0,lastDay:0,recent:[]}
  }
- return a.exMan}
+ exFaceFix77();return a.exMan}
 function exAppend(e){
- let used=new Set([g.maleID??0,...(g.rivals||[]).filter(x=>x?.sex==='男').map(x=>x.id)])
- let id=Array.from({length:21},(_,k)=>k).find(k=>!used.has(k))??0
+ exFaceFix77();let id=e.face
  g.npc.push([e.name,e.job,e.tone,'你的前任，想和你复合','同圈旧识','你的前任，想和你复合'])
  let exAff=g.arc.trait==='oldlove'?48:42;g.rivals.push({sex:'男',id});g.people.push([exAff,0,0]);town().links.push([exAff,18,30])
  g.arc.roles.push({kind:'前任',age:e.age,style:e.style,type:e.type,tie:'你的前任，想和你复合',origin:0,male:true,ex:true,wounds:1,trust:30,need:38,moves:0,since:0,last:-1,chapters:0,flags:{},decision:0,reunions:0})
