@@ -77,19 +77,21 @@ function syncBgPicker(eff){
 function syncScene(){let n=w<4?w:specials.findIndex(x=>x[0]===val('custom'))+4;const eff=n<4&&w===4?0:n; // 旧档自订世界不在25预设内时映射默认显示，存档原文保留
  $('worldChoice').value=String(eff);syncBgPicker(eff)}
 function wScene(p){return p.w===4&&p.t===1?(specials.find(x=>x[0]===p.world)?.[2]||setting(p)):setting(p)}
-const stages=['大一','大二','大三','大四','研一','研二','研三','博一','博二','博三','博四','博五']
-const ranges=[[18,19],[19,20],[20,21],[21,22],[23,24],[23,25],[24,26],[26,28],[27,29],[28,30],[29,31],[30,32]]
+const stages=['大一','大二','大三','大四','研一','研二','研三','博一','博二','博三','博四']
+const ranges=[[18,18],[19,19],[20,20],[21,22],[23,23],[24,24],[25,26],[27,27],[28,28],[29,29],[30,30]]
+function stageForAge83(a){const i=ranges.findIndex(r=>a>=r[0]&&a<=r[1]);return i>=0?stages[i]:null}
 function limits(job){
  if(/高中|初中|小学/.test(job))return [0,0]
- if(/博士|博[一二三四五1-5]/.test(job))return [26,32]
+ const gi=stages.findIndex(x=>String(job).includes(x));if(gi>=0)return ranges[gi]
+ if(/博士|博[一二三四1-4]/.test(job))return [27,30]
  if(/硕士|研究生|研[一二三四1-4]/.test(job))return [23,26]
  if(/本科|大[一二三四1-4]/.test(job))return [18,22]
- if(/学生|同学|在读/.test(job))return [18,32]
+ if(/学生|同学|在读/.test(job))return [18,30]
  if(w!==0)return [18,50]
  const s=job.replace(/博士研究生/g,'博').replace(/硕士研究生/g,'研').replace(/年级/g,'').replace(/大学|本科|硕士研究生|硕士|研究生|博士研究生|博士/g,x=>x.includes('博')?'博':/硕|研/.test(x)?'研':'大').replace(/[12345]/g,n=>'一二三四五'[n-1])
  const i=stages.findIndex(x=>s.includes(x))
  if(i>=0)return ranges[i]
- if(/大学生/.test(job))return [18,32]
+ if(/大学生/.test(job))return [18,30]
  return [18,50]
 }
 const ints=([lo,hi])=>Array.from({length:hi-lo+1},(_,i)=>String(lo+i))
@@ -110,9 +112,9 @@ const ageFor34=job=>Object.keys(ageJob34).find(a=>ageJob34[a]===job)
 function jobPool(k){
  if(w===0){
  let ageKey=ageFor34(k)||'hage',a=$(ageKey)?+val(ageKey):21
- if(k!=='job'){// 其他人无学历字段：学生只随机专业/院系，学段由年龄对应（本科18-22/硕士23-26/博士26-32）
-  if(a>32)return words('图书管理员 校友会成员 校园活动策划 校报编辑')
-  return [...words('建筑系 中文系 计算机系 心理系 音乐系 新闻系 经济系 外语系').map(y=>y+'学生'),'课题组成员','社团负责人']
+ if(k!=='job'){// 学生18-30，学段按年龄（18-22本科/23-26硕士/27-30博士），主控与其他人一致
+  const st=stageForAge83(a);if(!st)return words('图书管理员 校友会成员 校园活动策划 校报编辑')
+  return [...words('建筑系 中文系 计算机系 心理系 音乐系 新闻系 经济系 外语系').map(y=>st+' · '+y),'课题组成员','社团负责人']
  }
  let list=stages.filter((x,i)=>a>=ranges[i][0]&&a<=ranges[i][1])
  if(!list.length)return words('图书管理员 校友会成员 校园活动策划 校报编辑')
