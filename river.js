@@ -10,6 +10,7 @@ function paceScale(n,cur=0){if(n<=0)return n
 function paceWin(base){let s=spanDays();return base+(s>=71?2:s>=32?1:0)} // 冷却/窗口：长档更宽
 function paceCool(){let s=spanDays();return s>=71?12:s>=32?9:7} // 告白/分手后冷却
 function slotNow(){return g.done?5:5-g.ap}
+function timeVisible(day,time){if(day<g.t||g.done)return true;let mins=s=>{let p=String(s).split(':').map(Number);return (p[0]||0)*60+(p[1]||0)};return mins(time)<=mins(roseClock().time)}
 function schedule(i,h=slotNow()){
  if(h>=5)return -1
  let role=i?g.npc[i-1][1]:g.role
@@ -161,12 +162,12 @@ function genDynamics(){
  })
  d.list=d.list.slice(-(spanDays()>=71?480:300))
 }
-function dynUnread(){let d=dynState();return d?d.list.filter(x=>x.day>d.seenDay).length:0}
+function dynUnread(){let d=dynState();return d?d.list.filter(x=>timeVisible(x.day,x.time)&&(x.day>d.seenDay||(x.day===d.seenDay&&slotsAt.indexOf(x.time)>(d.seenSlot??5)))).length:0}
 function cityDynamics(){
  let d=dynState();genDynamics()
- let items=d.list.slice().sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time)))
+ let items=d.list.filter(x=>timeVisible(x.day,x.time)).sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time)))
  let html='<small>雾川市 · 你不在场的时候，他们也在过日子。</small>'+(items.length?items.map(x=>'<div class="letter"><small>第 '+x.day+' 天 · '+x.time+' · '+esc(x.place)+'</small><p><b>'+esc(nameAt(g,x.i+1))+'</b> '+esc(x.text)+'</p></div>').join(''):'<p>还没有动态。</p>')+cityButton('返回手机','mobile()')
- d.seenDay=g.t
+ d.seenDay=g.t;d.seenSlot=g.done?5:slotNow()
  pop('城市动态',html,score37.cue('night','远音'),true)
  // 打开即已读：同步修正导航栈里手机页快照上的未读数，点 × 返回与「返回手机」一致
  if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/城市动态 · \d+ 条新动态/g,'城市动态')})
@@ -1103,7 +1104,7 @@ function genMoments(){
  })
  m.list=m.list.slice(-(spanDays()>=71?240:160))
  return fired}
-function momUnread(){let m=momState();if(!m)return 0;genMoments();return m.list.filter(x=>x.i>=0&&!x.read).length}
+function momUnread(){let m=momState();if(!m)return 0;genMoments();return m.list.filter(x=>x.i>=0&&!x.read&&timeVisible(x.day,x.time)).length}
 function momPartnerJealous(target,what){
  let p=g.arc.partner,m=momState()
  if(p<0||p===target||!g.arc.roles[target].male)return ''
@@ -1173,7 +1174,7 @@ function momPost(kind){
  moments()}
 function moments(){
  let m=momState();genMoments()
- let items=m.list.slice().sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))||b.id-a.id)
+ let items=m.list.filter(x=>timeVisible(x.day,x.time)).sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))||b.id-a.id)
  let posted=m.lastPlayerDay===g.t
  let head='<small>雾川市 · 他们把日子发在这里，你也能发。不耗活动点。</small><h3>发一条朋友圈</h3>'+
   (posted?'<p>今天已经发过了，明天再发。</p>':
@@ -1189,7 +1190,7 @@ function moments(){
    (post.img?'<img loading="lazy" src="'+post.img+'" style="width:100%;height:140px;object-fit:cover;border-radius:10px" alt="">':'')+
    likes+comments+actions+'</div>'}).join(''):'<p>还没有动态。过一天再来看看。</p>'
  pop('朋友圈',head+body+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
- m.list.forEach(x=>x.read=true)
+ m.list.forEach(x=>{if(timeVisible(x.day,x.time))x.read=true})
  if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/朋友圈 · \d+ 条新动态/g,'朋友圈')})}
 
 // 群聊沉浸（第三阶段第二批）：主要人物的「雾川群聊」，与展场配角群分开。
@@ -1271,7 +1272,7 @@ function genGroup(){
  msgs.slice(0,6).forEach((m,k)=>grpPush(s,m.i,m.kind,m.tpl,m.text,k%5))
  s.list=s.list.slice(-(span>=71?360:240))
  return msgs}
-function grpUnread(){let s=grpState();if(!s)return 0;genGroup();return s.list.filter(x=>x.i>=0&&!x.read).length}
+function grpUnread(){let s=grpState();if(!s)return 0;genGroup();return s.list.filter(x=>x.i>=0&&!x.read&&timeVisible(x.day,x.time)).length}
 function grpReplyKind(text){
  if(/吃|饭|火锅|烧烤|奶茶|饿/.test(text))return'food'
  if(/累|难过|不开心|哭|emo|陪/.test(text))return'comfort'
@@ -1317,7 +1318,7 @@ function grpSpeak(kind,custom){
 function grpSpeakCustom(){let el=document.getElementById('grpInput');if(el)grpSpeak(null,el.value)}
 function groupChat(){
  let s=grpState();genGroup()
- let items=s.list.slice(-60)
+ let items=s.list.filter(x=>timeVisible(x.day,x.time)).slice(-60)
  let body=items.length?items.map(m=>{
   let mine=m.i<0,name=mine?esc(g.me||'我'):esc(nameAt(g,m.i+1))
   return '<div class="letter"><small>第 '+m.day+' 天 · '+m.time+'</small><p><b>'+name+'：</b>'+esc(m.text)+'</p></div>'}).join('')
@@ -1327,5 +1328,5 @@ function groupChat(){
   '<p><input id="grpInput" maxlength="120" placeholder="自己打字，@名字他必回" style="width:70%"> '+
   '<button onclick="grpSpeakCustom()">发送</button></p>'
  pop('群聊',head+body+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)
- s.list.forEach(x=>x.read=true)
+ s.list.forEach(x=>{if(timeVisible(x.day,x.time))x.read=true})
  if(typeof navStack!=='undefined')navStack.forEach(e=>{e.html=e.html.replace(/群聊 · \d+ 条新动态/g,'群聊')})}

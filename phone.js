@@ -4,36 +4,36 @@ let phoneOpen=false,phoneView='desktop',phoneStack=[],phoneCurrent=null,phoneCur
 let phoneNotifList=[],phoneBannerList=[],phoneBannerTimers=[],phoneInLobby=false
 const phoneOrigPop=pop,phoneOrigCloseModal=closeModal,phoneOrigMobile=mobile,phoneOrigHome=home,phoneOrigLobby=lobby,phoneOrigScreen=screen,phoneOrigEncounter=encounter
 const phoneIcons={
- messages:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
- phone:'<path d="M7 3h3l2 5-2.5 1.5a12 12 0 0 0 5 5L16 12l5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 5 5a2 2 0 0 1 2-2z"/>',
- moments:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/>',
- group:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5M15.5 15.5c2.8.2 5 2 5 4.5"/>',
- contacts:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
- city:'<path d="M4 21V8h6v13M10 21V4h7v17M17 21v-9h3v9M2 21h20M7 11h.01M7 15h.01M13.5 8h.01M13.5 12h.01M13.5 16h.01"/>',
- album:'<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m5 19 5-5 3 3 3-4 3 6"/>',
- memo:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h4M9 12h7M9 16h5"/>',
- calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
- mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
- wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h5v4h-5a2 2 0 0 1 0-4zM6 6V5a2 2 0 0 1 2-2h9"/>',
- map:'<path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
- jobs:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v2M3 13h18"/>',
- settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
- radio:'<circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/>',
- network:'<circle cx="6" cy="6" r="3"/><circle cx="18" cy="8" r="3"/><circle cx="12" cy="18" r="3"/><path d="m8.5 7.5 6.5.3M7.5 8.7l3 6.3M16.5 10.5l-3 5"/>',
- agenda:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
- bag:'<path d="M5 8h14l1 13H4z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
- hospital:'<path d="M12 3v18M3 12h18"/><rect x="4" y="4" width="16" height="16" rx="4"/>',
- shop:'<path d="M4 7h16l-1.5 12h-13z"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/>',
- training:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
- night:'<path d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5z"/>'
+ messages:'<path class="f" d="M4 5.2A2.2 2.2 0 0 1 6.2 3h11.6A2.2 2.2 0 0 1 20 5.2v8.6a2.2 2.2 0 0 1-2.2 2.2h-6.7L6 20.4V16H6.2A2.2 2.2 0 0 1 4 13.8z"/><circle cx="8.4" cy="9.5" r="1.35" style="fill:#0e9f6e;stroke:none"/><circle cx="12" cy="9.5" r="1.35" style="fill:#0e9f6e;stroke:none"/><circle cx="15.6" cy="9.5" r="1.35" style="fill:#0e9f6e;stroke:none"/>',
+ phone:'<path class="f" d="M7.2 3h2.9l1.9 4.9-2.4 1.7a12.6 12.6 0 0 0 5 5l1.7-2.4 4.9 1.9v2.9a2.1 2.1 0 0 1-2.2 2.1A17.4 17.4 0 0 1 5.1 5.2 2.1 2.1 0 0 1 7.2 3z"/><path class="softLine" d="M15.5 3.8a6.8 6.8 0 0 1 4.7 4.7M15.5 6.7a3.9 3.9 0 0 1 1.8 1.8"/>',
+ moments:'<ellipse cx="12" cy="6.8" rx="3" ry="4.4" style="fill:#f6c453;stroke:none" opacity=".94"/><ellipse cx="12" cy="6.8" rx="3" ry="4.4" transform="rotate(72 12 12)" style="fill:#f2789f;stroke:none" opacity=".94"/><ellipse cx="12" cy="6.8" rx="3" ry="4.4" transform="rotate(144 12 12)" style="fill:#7ac7a3;stroke:none" opacity=".94"/><ellipse cx="12" cy="6.8" rx="3" ry="4.4" transform="rotate(216 12 12)" style="fill:#6aa8e8;stroke:none" opacity=".94"/><ellipse cx="12" cy="6.8" rx="3" ry="4.4" transform="rotate(288 12 12)" style="fill:#b18ce0;stroke:none" opacity=".94"/><circle cx="12" cy="12" r="2.7" style="fill:#fffaf2;stroke:none"/><circle cx="12" cy="12" r="1.25" style="fill:#e4577a;stroke:none"/>',
+ group:'<circle cx="16.8" cy="9" r="3.1" class="soft"/><path class="soft" d="M13.8 20.2c.3-3 2-4.8 4.5-4.8 1.9 0 3.4 1.1 4 3.2l.4 1.6z"/><circle cx="9.2" cy="8.2" r="3.7" class="f"/><path class="f" d="M2.8 20.4c.5-4 3-6.1 6.4-6.1s5.9 2.1 6.4 6.1z"/>',
+ contacts:'<rect x="5.2" y="3" width="14" height="18" rx="2.6" class="f"/><path d="M5.2 6.2H3.4M5.2 12H3.4M5.2 17.8H3.4" style="stroke:#dcebf7" stroke-width="2.4"/><circle cx="12.2" cy="9.4" r="2.7" style="fill:#54779c;stroke:none"/><path d="M7.4 18.2c.7-2.7 2.4-4 4.8-4s4.1 1.3 4.8 4z" style="fill:#54779c;stroke:none"/>',
+ city:'<path class="soft" d="M3.5 21V9.5h5.6V21zM15.8 21V11h4.7v10z"/><path class="f" d="M9.1 21V4h6.7v17z"/><path d="M2.5 21h19" stroke-width="2.2"/><circle cx="12.4" cy="8" r="1" style="fill:#0e7c86;stroke:none"/><circle cx="12.4" cy="12" r="1" style="fill:#0e7c86;stroke:none"/><circle cx="12.4" cy="16" r="1" style="fill:#0e7c86;stroke:none"/><circle cx="6.3" cy="13" r=".85" style="fill:#0e7c86;stroke:none"/><circle cx="18.1" cy="15" r=".85" style="fill:#0e7c86;stroke:none"/>',
+ album:'<circle cx="12" cy="5.8" r="3.1" style="fill:#f2789f;stroke:none"/><circle cx="17.4" cy="8.9" r="3.1" style="fill:#f6c453;stroke:none"/><circle cx="17.4" cy="15.1" r="3.1" style="fill:#7ac7a3;stroke:none"/><circle cx="12" cy="18.2" r="3.1" style="fill:#6aa8e8;stroke:none"/><circle cx="6.6" cy="15.1" r="3.1" style="fill:#b18ce0;stroke:none"/><circle cx="6.6" cy="8.9" r="3.1" style="fill:#ff9d76;stroke:none"/><circle cx="12" cy="12" r="2.8" style="fill:#fffaf2;stroke:none"/><circle cx="12" cy="12" r="1.2" style="fill:#e8b64c;stroke:none"/>',
+ memo:'<path class="f" d="M6.2 3h8.1l3.9 3.9V19a2 2 0 0 1-2 2h-10A2 2 0 0 1 4.2 19V5a2 2 0 0 1 2-2z"/><path d="M4.2 7.4h14" style="stroke:#f5b942" stroke-width="3"/><path d="M14.3 3v4.4h3.9" style="stroke:#e8dcc4"/><path d="M8 12h8M8 15.6h5.6" style="stroke:#b08a96" stroke-width="1.8"/>',
+ calendar:'<rect x="3.6" y="5" width="16.8" height="15.6" rx="2.6" class="f"/><path d="M3.6 9.8h16.8" style="stroke:#f0566e" stroke-width="3.4"/><path d="M8 3v4M16 3v4" style="stroke:#c94f63" stroke-width="2.4"/><circle cx="8" cy="13.4" r="1.05" style="fill:#d8c3cb;stroke:none"/><circle cx="12" cy="13.4" r="1.05" style="fill:#d8c3cb;stroke:none"/><circle cx="16" cy="13.4" r="1.05" style="fill:#d8c3cb;stroke:none"/><circle cx="8" cy="17.2" r="1.05" style="fill:#d8c3cb;stroke:none"/><circle cx="12" cy="17.2" r="1.55" style="fill:#e4577a;stroke:none"/><circle cx="16" cy="17.2" r="1.05" style="fill:#d8c3cb;stroke:none"/>',
+ mail:'<rect x="3" y="5.4" width="18" height="13.4" rx="2.6" class="f"/><path d="m4.2 7.4 7.8 5.7 7.8-5.7" style="stroke:#7db4ea" stroke-width="1.9"/><path d="M12 17.6c-2.3-1.5-3.2-2.6-3.2-3.8 0-.9.7-1.6 1.6-1.6.7 0 1.3.4 1.6 1 .3-.6.9-1 1.6-1 .9 0 1.6.7 1.6 1.6 0 1.2-.9 2.3-3.2 3.8z" style="fill:#f2789f;stroke:none"/>',
+ wallet:'<path d="M5.4 7.2V5.6A1.8 1.8 0 0 1 7.2 3.8h10.6" style="stroke:#e8c476" stroke-width="2"/><rect x="3.4" y="6.6" width="17.2" height="12.8" rx="3" style="fill:#2b2118;stroke:#e8c476" stroke-width="1.7"/><path d="M14.6 11.4h6v3.4h-6a1.7 1.7 0 0 1 0-3.4z" style="fill:#3a2c1c;stroke:#e8c476" stroke-width="1.4"/><circle cx="17.3" cy="13.1" r="1.15" style="fill:#f3d894;stroke:none"/><circle cx="8" cy="13" r="2.2" style="fill:none;stroke:#e8c476" stroke-width="1.4"/><path d="M8 11.6v2.8M7.2 12.4h1.6" style="stroke:#e8c476" stroke-width="1.2"/>',
+ map:'<path d="M8.6 4.2 3.8 6v13.8l4.8-1.8z" style="fill:#eaf7ec;stroke:none"/><path d="M8.6 4.2 15.4 6v13.8l-6.8-1.8z" style="fill:#cdeed6;stroke:none"/><path d="M15.4 6l4.8-1.8V18l-4.8 1.8z" style="fill:#eaf7ec;stroke:none"/><path d="M6.2 16.6c2.4-1 2-3.4 4.3-4.3 1.8-.7 3.4.4 4.9-.9" style="fill:none;stroke:#e4577a" stroke-width="1.7" stroke-dasharray="2.4 2"/><path d="M16.7 13.6s3-2.7 3-5.2a3 3 0 1 0-6 0c0 2.5 3 5.2 3 5.2z" style="fill:#e4574f;stroke:none"/><circle cx="16.7" cy="8.4" r="1.15" style="fill:#fff;stroke:none"/>',
+ jobs:'<path d="M9 8V6.4A2.6 2.6 0 0 1 11.6 3.8h.8A2.6 2.6 0 0 1 15 6.4V8" stroke-width="2.2"/><rect x="3.2" y="8" width="17.6" height="11.6" rx="2.8" class="f"/><path d="M3.2 12.6h17.6" style="stroke:#f2a65a" stroke-width="2"/><rect x="10" y="11.2" width="4" height="3" rx="1" style="fill:#f6c453;stroke:none"/>',
+ settings:'<path d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21M5.6 5.6l2.3 2.3M16.1 16.1l2.3 2.3M18.4 5.6l-2.3 2.3M7.9 16.1l-2.3 2.3" stroke-width="3.3"/><circle cx="12" cy="12" r="4.6" style="fill:#eef1f5;stroke:#fff" stroke-width="1.6"/><circle cx="12" cy="12" r="1.9" style="fill:#7d8590;stroke:none"/>',
+ radio:'<path class="softLine" d="M6.8 6.8a7.4 7.4 0 0 0 0 10.4M17.2 6.8a7.4 7.4 0 0 1 0 10.4M4.2 4.2a11 11 0 0 0 0 15.6M19.8 4.2a11 11 0 0 1 0 15.6"/><path d="M12 16.8c-2.9-1.9-4-3.3-4-4.9 0-1.2.9-2.1 2.1-2.1.8 0 1.5.5 1.9 1.2.4-.7 1.1-1.2 1.9-1.2 1.2 0 2.1.9 2.1 2.1 0 1.6-1.1 3-4 4.9z" style="fill:#f6c8d8;stroke:none"/>',
+ network:'<path class="f" d="M12 20.2C6.4 16.6 3.6 13.3 3.6 9.7 3.6 6.9 5.7 5 8.2 5c1.6 0 3 .8 3.8 2.1C12.8 5.8 14.2 5 15.8 5c2.5 0 4.6 1.9 4.6 4.7 0 3.6-2.8 6.9-8.4 10.5z"/><path d="M18.8 3.4l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" style="fill:#ffe3ec;stroke:none"/>',
+ agenda:'<rect x="5.2" y="4.4" width="13.6" height="16.6" rx="2.6" class="f"/><rect x="9" y="2.8" width="6" height="3.6" rx="1.6" style="fill:#f6c8b8;stroke:none"/><path d="m8.2 11 1.4 1.4 2.4-2.6M8.2 16.4l1.4 1.4 2.4-2.6" style="stroke:#e4577a" stroke-width="1.9"/><path d="M14 11.2h2.4M14 16.6h2.4" style="stroke:#cbb4ac" stroke-width="1.9"/>',
+ bag:'<path d="M9.2 6.6V5a2.8 2.8 0 0 1 5.6 0v1.6" stroke-width="2.2"/><path class="f" d="M6.8 6.2h10.4a2.6 2.6 0 0 1 2.6 2.6v9.6a2.6 2.6 0 0 1-2.6 2.6H6.8a2.6 2.6 0 0 1-2.6-2.6V8.8a2.6 2.6 0 0 1 2.6-2.6z"/><path d="M4.2 11.4h15.6" style="stroke:#e3b98a" stroke-width="2"/><rect x="9" y="14" width="6" height="4.6" rx="1.6" style="fill:#f3e2cd;stroke:none"/><circle cx="12" cy="16.3" r=".9" style="fill:#b07a45;stroke:none"/>',
+ hospital:'<circle cx="12" cy="12" r="8.6" class="f"/><path d="M10.2 6.8h3.6v3.4h3.4v3.6h-3.4v3.4h-3.6v-3.4H6.8v-3.6h3.4z" style="fill:#e4574f;stroke:none"/>',
+ shop:'<path d="M8.6 9.4V7a3.4 3.4 0 0 1 6.8 0v2.4" style="stroke:#fff" stroke-width="2.2"/><path class="f" d="M4.6 8.6h14.8l-1.2 10.2a2.4 2.4 0 0 1-2.4 2.1H8.2a2.4 2.4 0 0 1-2.4-2.1z"/><path d="M12 15.2c-1.9-1.2-2.6-2.1-2.6-3.2 0-.8.6-1.4 1.4-1.4.5 0 1 .3 1.2.8.2-.5.7-.8 1.2-.8.8 0 1.4.6 1.4 1.4 0 1.1-.7 2-2.6 3.2z" style="fill:#f2789f;stroke:none"/><ellipse cx="9.4" cy="5.2" rx="2.5" ry="1.6" transform="rotate(-24 9.4 5.2)" style="fill:#ffd6e3;stroke:none"/><ellipse cx="14.6" cy="5.2" rx="2.5" ry="1.6" transform="rotate(24 14.6 5.2)" style="fill:#ffd6e3;stroke:none"/><circle cx="12" cy="5.6" r="1.25" style="fill:#f2789f;stroke:none"/>',
+ training:'<path class="f" d="m12 3.2 2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.2l-5.2 2.9 1.2-5.8-4.4-4 5.9-.7z"/><path d="M19.4 15.8l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7zM4.6 3.6l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z" style="fill:#fff3d6;stroke:none"/>',
+ night:'<path class="f" d="M20.2 15.4A8.6 8.6 0 1 1 8.6 3.8a7.1 7.1 0 0 0 11.6 11.6z"/><path d="M17.8 3.6l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6zM20.6 9.2l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z" style="fill:#f6e7b8;stroke:none"/>'
 }
 const phoneAppDefs=[
- ['messages','消息','#35c759,#128c4a'],['phone','电话','#34c759,#0a7d3b'],['moments','朋友圈','#f59e0b,#d9466f'],['group','群聊','#38bdf8,#2563eb'],
- ['contacts','通讯录','#8b5cf6,#5b21b6'],['city','城市动态','#64748b,#1e293b'],['album','相册','#f8fafc,#cbd5e1'],['memo','备忘录','#fde68a,#f59e0b'],
- ['calendar','日历','#ffffff,#fecdd3'],['mail','邮箱','#60a5fa,#1d4ed8'],['wallet','钱包','#111827,#722337'],['map','地图','#86efac,#15803d'],
- ['jobs','招聘','#fb923c,#c2410c'],['settings','设置','#9ca3af,#4b5563'],['radio','午夜电台','#312e81,#7c3aed'],['network','感情关系','#f472b6,#9d174d'],
- ['agenda','今日行程','#2dd4bf,#0f766e'],['bag','背包','#a16207,#713f12'],['hospital','医院','#f8fafc,#fda4af'],['shop','雾川百货','#e11d48,#722337'],
- ['training','成长商店','#c084fc,#6d28d9'],['night','晚安问候','#1e3a8a,#0f172a']
+ ['messages','消息','#2fd4a7,#0e9f6e'],['phone','电话','#67e08b,#0b9b4d'],['moments','朋友圈','#fff7ed,#ffe4ec'],['group','群聊','#b18ce0,#7c4dff'],
+ ['contacts','通讯录','#8fb6d9,#54779c'],['city','城市动态','#3fd0c9,#0e7c86'],['album','相册','#ffffff,#f3e8ff'],['memo','备忘录','#fff6d8,#ffe9a8'],
+ ['calendar','日历','#ffffff,#ffeef1'],['mail','邮箱','#6db3f2,#2563eb'],['wallet','钱包','#3a2c1c,#14100c'],['map','地图','#a7e8b0,#3d9970'],
+ ['jobs','招聘','#ffb25e,#f97316'],['settings','设置','#c7ccd6,#7d8590'],['radio','午夜电台','#4b3a8f,#241a4d'],['network','感情关系','#f78fb3,#d6336c'],
+ ['agenda','今日行程','#ffb59e,#fb7185'],['bag','背包','#c98d5e,#8a5a33'],['hospital','医院','#ffffff,#ffe3e6'],['shop','雾川百货','#ffd6e3,#ff8fb3'],
+ ['training','成长商店','#ffe29a,#f5b942'],['night','晚安问候','#3b4a8f,#171e42']
 ]
 function phoneState(){
  if(!g?.arc)return null
@@ -62,7 +62,7 @@ function phoneWallpaperStyle(){
 }
 function phoneStatusBar(){
  let c=roseClock(),b=phoneBattery()
- return '<div class="phoneStatus"><span>'+c.time+'</span><span class="phoneIsland"></span><span class="phoneStatusIcons"><span class="phoneSignal"><i></i><i></i><i></i><i></i></span>'+
+ return '<div class="phoneStatus"><span>'+c.time+'</span><span class="phoneIsland"></span><span class="phoneStatusIcons"><span class="phoneNet">5G</span><span class="phoneSignal"><i></i><i></i><i></i><i></i></span>'+
  '<svg class="phoneWifi" viewBox="0 0 24 18" aria-hidden="true"><path d="M3 7a13 13 0 0 1 18 0M6.5 11a8 8 0 0 1 11 0"/><circle cx="12" cy="15" r="1" fill="#fff" stroke="none"/></svg>'+
  '<span class="phoneBattery">'+b+'%<span class="phoneBatteryBox"><span class="phoneBatteryFill" style="width:'+b+'%"></span></span></span></span></div>'
 }
@@ -78,20 +78,20 @@ function phoneBadge(id){
  return 0
 }
 function phoneIcon(id,label,color){
- let n=phoneBadge(id),dark=['album','calendar','hospital','memo'].includes(id)
- return '<button class="phoneAppIcon" onclick="phoneOpenApp(\''+id+'\')" aria-label="打开'+label+(n?'，'+n+' 条未读':'')+'"><span class="phoneIconBox" style="background:linear-gradient(145deg,'+color+');color:'+(dark?'#722337':'#fff')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+phoneIcons[id]+'</svg>'+(n?'<span class="phoneBadge">'+(n>99?'99+':n)+'</span>':'')+'</span><span>'+label+'</span></button>'
+ let n=phoneBadge(id),dark=['album','calendar','hospital','memo','moments'].includes(id)
+ return '<button class="phoneAppIcon" data-app="'+id+'" onclick="phoneOpenApp(\''+id+'\')" aria-label="打开'+label+(n?'，'+n+' 条未读':'')+'"><span class="phoneIconBox" style="background:linear-gradient(150deg,'+color+');color:'+(dark?'#722337':'#fff')+'"><span class="phoneIconGloss"></span><svg viewBox="0 0 24 24" aria-hidden="true">'+phoneIcons[id]+'</svg>'+(n?'<span class="phoneBadge">'+(n>99?'99+':n)+'</span>':'')+'</span><span class="phoneAppLabel">'+label+'</span></button>'
 }
 function phoneCollectNotifications(){
  if(!g?.arc)return []
  let out=[],add=x=>out.push(x)
  try{messages().forEach((m,k)=>add({key:'msg:'+m.i+':'+m.day+':'+phoneHash(m.line),app:'messages',appName:'消息',i:m.i,title:nameAt(g,m.i+1),summary:m.line,day:m.day,time:'待回复',route:'thread',arg:m.i}))}catch{}
  try{let s=callState();genCalls()
-  if(s?.pending)add({key:'call:pending:'+s.pending.day+':'+s.pending.i+':'+s.pending.kind,app:'phone',appName:'电话',i:s.pending.i,title:nameAt(g,s.pending.i+1),summary:callKindLabel[s.pending.kind]+' · 正在呼叫你',day:s.pending.day,time:s.pending.time,route:'incoming'})
+  if(s?.pending)add({key:'call:pending:'+s.pending.day+':'+s.pending.i+':'+s.pending.kind,app:'phone',appName:'电话',i:s.pending.i,title:nameAt(g,s.pending.i+1),summary:callKindLabel[s.pending.kind]+' · 正在呼叫你',day:s.pending.day,time:roseClock().time,route:'incoming'})
   ;(s?.missed||[]).slice(0,6).forEach((m,k)=>add({key:'call:missed:'+m.day+':'+m.i+':'+m.kind+':'+k,app:'phone',appName:'电话',i:m.i,title:nameAt(g,m.i+1),summary:'未接来电 · '+callKindLabel[m.kind],day:m.day,time:m.time,route:'calls'}))
  }catch{}
- try{genMoments();(g.arc.moments?.list||[]).filter(x=>x.i>=0&&!x.read).slice(-8).forEach(x=>add({key:'mom:'+x.id,app:'moments',appName:'朋友圈',i:x.i,title:nameAt(g,x.i+1),summary:x.text,day:x.day,time:x.time,route:'moments'}))}catch{}
- try{genGroup();(g.arc.group?.list||[]).filter(x=>x.i>=0&&!x.read).slice(-8).forEach(x=>add({key:'grp:'+x.id,app:'group',appName:'群聊',i:x.i,title:'雾川群聊',summary:nameAt(g,x.i+1)+'：'+x.text,day:x.day,time:x.time,route:'group'}))}catch{}
- try{genDynamics();let d=dynState();(d?.list||[]).filter(x=>x.day>d.seenDay).slice(-8).forEach(x=>add({key:'dyn:'+x.day+':'+x.i+':'+x.time+':'+phoneHash(x.text),app:'city',appName:'城市动态',i:x.i,title:nameAt(g,x.i+1),summary:x.place+' · '+x.text,day:x.day,time:x.time,route:'city'}))}catch{}
+ try{genMoments();(g.arc.moments?.list||[]).filter(x=>x.i>=0&&!x.read&&timeVisible(x.day,x.time)).slice(-8).forEach(x=>add({key:'mom:'+x.id,app:'moments',appName:'朋友圈',i:x.i,title:nameAt(g,x.i+1),summary:x.text,day:x.day,time:x.time,route:'moments'}))}catch{}
+ try{genGroup();(g.arc.group?.list||[]).filter(x=>x.i>=0&&!x.read&&timeVisible(x.day,x.time)).slice(-8).forEach(x=>add({key:'grp:'+x.id,app:'group',appName:'群聊',i:x.i,title:'雾川群聊',summary:nameAt(g,x.i+1)+'：'+x.text,day:x.day,time:x.time,route:'group'}))}catch{}
+ try{genDynamics();let d=dynState();(d?.list||[]).filter(x=>timeVisible(x.day,x.time)&&(x.day>d.seenDay||(x.day===d.seenDay&&slotsAt.indexOf(x.time)>(d.seenSlot??5)))).slice(-8).forEach(x=>add({key:'dyn:'+x.day+':'+x.i+':'+x.time+':'+phoneHash(x.text),app:'city',appName:'城市动态',i:x.i,title:nameAt(g,x.i+1),summary:x.place+' · '+x.text,day:x.day,time:x.time,route:'city'}))}catch{}
  try{if(daily().notice)add({key:'mail:'+today()+':'+phoneHash(daily().notice),app:'mail',appName:'邮箱',i:-1,title:'系统通知',summary:daily().notice,day:today(),time:roseClock().time,route:'mail'})}catch{}
  return out.sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))).slice(0,24)
 }
@@ -157,24 +157,30 @@ function phoneRender(){
  let el=phoneEnsureDom(),c=roseClock(),body=''
  if(phoneView==='lock'){
   phoneNotifList=phoneCollectNotifications()
-  body='<div class="phoneLock" id="phoneLock"><div class="phoneLockDate">第 '+today()+' 天 · '+phoneWeekday()+'</div><div class="phoneLockTime">'+c.time+'</div><div class="phoneLockWeather">雾川市 '+phoneTemp()+'° · '+c.sky+'</div>'+
+  body='<div class="phoneLock" id="phoneLock"><div class="phoneLockGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></div><div class="phoneLockDate">第 '+today()+' 天 · '+phoneWeekday()+'</div><div class="phoneLockTime">'+c.time+'</div><div class="phoneLockWeather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.2 4.2 0 1 1 .7-8.3A5.4 5.4 0 0 1 18.2 11 3.6 3.6 0 0 1 17.4 18z"/><path d="M8.5 20.2l-.7 1.6M12.4 20.2l-.7 1.6M16.3 20.2l-.7 1.6"/></svg>雾川市 '+phoneTemp()+'° · '+esc(c.sky)+'</div>'+
   '<div class="phoneLockNotifs">'+(phoneNotifList.length?phoneNotifList.slice(0,8).map((n,i)=>phoneNotifHtml(n,i)).join(''):'<div class="phoneLockEmpty">没有新通知。雨声很轻，日子照常。</div>')+'</div>'+
   '<button class="phoneUnlock" onclick="phoneUnlock()">上滑解锁</button></div>'
  }else if(phoneView==='desktop'){
   let dock=['messages','phone','moments','contacts'].map(id=>phoneAppDefs.find(x=>x[0]===id))
-  body='<div class="phoneDesktop"><section class="phoneWidget"><div><small>第 '+today()+' 天 · '+phoneWeekday()+'</small><strong>'+c.time+'</strong><small>'+esc(g.event||'雾川日常')+'</small></div><div class="phoneWidgetWeather"><span>'+phoneTemp()+'°</span>'+c.sky+'<br>活动点 '+g.ap+' / 5</div></section>'+
-  '<div class="phoneApps">'+phoneAppDefs.map(x=>phoneIcon(...x)).join('')+'</div><nav class="phoneDock" aria-label="常用应用">'+dock.map(x=>phoneIcon(...x)).join('')+'</nav></div>'
+  let apDots=Array.from({length:5},(_,i)=>'<i class="'+(i<g.ap?'on':'')+'"></i>').join('')
+  body='<div class="phoneDesktop"><div class="phoneDesktopBar"><button class="phoneExitBtn" onclick="phoneClose()" aria-label="退出手机">‹ 退出手机</button><button class="phoneLockBtn" onclick="phoneLock()" aria-label="锁屏">锁屏</button></div><section class="phoneWidget"><div class="phoneWidgetMain"><small class="phoneWidgetDate">第 '+today()+' 天 · '+phoneWeekday()+'</small><strong>'+c.time+'</strong><small class="phoneWidgetEvent">'+esc(g.event||'雾川日常')+'</small></div><div class="phoneWidgetSide"><div class="phoneWidgetWeather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.2 4.2 0 1 1 .7-8.3A5.4 5.4 0 0 1 18.2 11 3.6 3.6 0 0 1 17.4 18z"/><path d="M8.5 20.2l-.7 1.6M12.4 20.2l-.7 1.6M16.3 20.2l-.7 1.6"/></svg><span>'+phoneTemp()+'°</span><small>'+esc(c.sky)+'</small></div><div class="phoneAp" aria-label="活动点 '+g.ap+' / 5"><span>活动点</span><span class="phoneApDots">'+apDots+'</span></div></div></section>'+
+  '<div class="phoneApps">'+phoneAppDefs.map(x=>phoneIcon(...x)).join('')+'</div><div class="phonePageDots" aria-hidden="true"><i class="on"></i></div><nav class="phoneDock" aria-label="常用应用">'+dock.map(x=>phoneIcon(...x)).join('')+'</nav></div>'
  }else{
   body='<div class="phoneAppView"><div class="phoneAppTop"><button class="phoneNavBtn" onclick="phoneBack()" aria-label="返回">‹</button><h2>'+esc(phoneCurrent?.title||'手机')+'</h2><button class="phoneNavBtn" onclick="phoneMore()" aria-label="更多"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></button></div>'+
   '<div class="phoneAppContent" id="phoneAppContent">'+(phoneCurrent?.html||'')+'</div></div>'
  }
- el.innerHTML='<div class="phoneDevice"><div class="phoneScreen"><div class="phoneWallpaper" style="'+phoneWallpaperStyle()+'"></div>'+phoneStatusBar()+
- (phoneView!=='app'?'<button class="phonePower" onclick="phonePower()" aria-label="'+(phoneView==='lock'?'退出手机':'锁屏')+'"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>':'')+
- '<div class="phoneView">'+body+'</div><button class="phoneHomeBar" onclick="phoneHome()" aria-label="回到桌面"><span></span></button></div></div>'
+ el.innerHTML='<div class="phoneDevice"><div class="phoneScreen"><div class="phoneWallpaper" data-wallpaper="'+(phoneState()?.prefs.wallpaper||'cover')+'" style="'+phoneWallpaperStyle()+'"></div>'+phoneStatusBar()+
+ (phoneView==='lock'?'<button class="phonePower" onclick="phonePower()" aria-label="'+(phoneView==='lock'?'退出手机':'锁屏')+'"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>':'')+
+ '<div class="phoneView">'+body+'</div><button class="phoneHomeBar" id="phoneHomeBar" onclick="phoneHome()" aria-label="'+(phoneView==='desktop'?'退出手机':phoneView==='lock'?'解锁':'回到桌面')+'"><span></span></button></div></div>'
  if(phoneView==='lock'){
   let lock=document.getElementById('phoneLock'),y=null
   lock.addEventListener('pointerdown',e=>{if(!e.target.closest('.phoneNotif,.phoneUnlock'))y=e.clientY})
   lock.addEventListener('pointerup',e=>{if(y!=null&&e.clientY-y<-46)phoneUnlock();y=null})
+ }
+ let homeBar=document.getElementById('phoneHomeBar'),hy=null
+ if(homeBar){
+  homeBar.addEventListener('pointerdown',e=>hy=e.clientY)
+  homeBar.addEventListener('pointerup',e=>{if(hy!=null&&e.clientY-hy<-34)phoneHome();hy=null})
  }
  if(phoneView==='app'&&phoneCurrent?.scroll){
   let content=document.getElementById('phoneAppContent');if(content)content.scrollTop=phoneCurrent.scroll
@@ -206,6 +212,7 @@ function phoneLock(){
 function phonePower(){phoneView==='lock'?phoneClose():phoneLock()}
 function phoneHome(){
  if(phoneView==='lock')return phoneUnlock()
+ if(phoneView==='desktop')return phoneClose()
  phoneView='desktop';phoneStack=[];phoneCurrent=null;phoneCurrentAppId=null;phoneRender()
 }
 function phoneBack(){
