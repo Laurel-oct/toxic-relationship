@@ -312,7 +312,7 @@ function wechatHome(tab='chat'){
    '<div class="wxConvList wxFlatList">'+
    row('pay','支付与服务','walletCity()','<small data-balance>'+money(balance())+'</small>')+
    '</div><div class="wxConvList wxFlatList">'+
-   row('fav','收藏','keepsakes()')+
+   row('fav','收藏','wxFavorites()')+
    row('moments','朋友圈','moments()',wxBadge(momUnread()))+
    row('night','晚安问候','nightList()')+
    '</div><div class="wxConvList wxFlatList">'+

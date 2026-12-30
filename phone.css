@@ -463,3 +463,12 @@ body .phoneAppContent button.wxMomentsRow{grid-template-columns:minmax(0,1fr) au
 .wxStatusPill{white-space:nowrap;overflow:visible;text-overflow:clip;max-width:100%}
 .phoneSettingRow b,.phoneSettingRow small{white-space:normal;overflow:visible;text-overflow:clip}
 .phoneSettingRow input{min-width:0}
+
+/* V50 复测修复：电源键不被遮挡、猫封面完整、横幅避开状态栏 */
+.phoneDevice{position:relative;z-index:1}
+.phoneStatus{z-index:30}
+.phonePowerBtn{position:relative;z-index:31;pointer-events:auto!important;cursor:pointer}
+.phonePowerBtn svg{pointer-events:none}
+.phoneBanners{top:calc(54px + env(safe-area-inset-top,0px))}
+.momCover>img{height:auto;max-height:300px;object-fit:contain;object-position:center;background:#FDEEF4}
+#wxProfileMsg{display:block;min-height:18px;font-weight:700}

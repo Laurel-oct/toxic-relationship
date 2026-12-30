@@ -89,7 +89,7 @@ function paperLink31(){
 function mentorCard31(){
  const l=life(),t=l.paper
  if(!t)return ''
- return '<button onclick="mentor31()"><span class="stamp31">陈</span><span><b>'+advisor31()+' · 论文导师</b><small>'+hint31(l)+'</small></span>'+(!l.graduated&&canReport31(t)?'<em>汇报</em>':'')+'</button>'
+ return '<button onclick="wxContactProfile(\'fx:TE01\')">'+(typeof wxPersonAvatar==='function'?wxPersonAvatar('陈知微'):'<span class="stamp31">陈</span>')+'<span><b>'+advisor31()+' · 论文导师</b><small>'+hint31(l)+'</small></span>'+(!l.graduated&&canReport31(t)?'<em>汇报</em>':'')+'</button>'
 }
 function mentor31(reply=''){
  const l=life(),t=l.paper

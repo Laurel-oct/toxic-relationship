@@ -460,13 +460,14 @@ function wxRemarkByName(name){
  let s=wxProfileState();if(!s)return name
  for(const key in s.remarks){if(s.remarks[key].remark&&wxOrigName(key)===name)return s.remarks[key].remark}
  return name}
+function wxFavorites(){pop('收藏','<div class="wxPage" data-wx-tab="me">'+keepsakes()+cityButton('返回','wechatHome(\'me\')')+'</div>',score37.cue('night','远音'),true)}
 function wxSaveMyProfile(){
  let nameEl=document.getElementById('wxMyNameInput'),idEl=document.getElementById('wxMyIdInput')
  let name=(nameEl?.value||'').trim().slice(0,24),id=(idEl?.value||'').trim()
- if(!/^[A-Za-z0-9_]{6,20}$/.test(id)){cityNote('微信号只能用字母、数字和下划线，6–20 位。',-1);return}
+ if(!/^[A-Za-z0-9_]{6,20}$/.test(id)){let m=document.getElementById('wxProfileMsg');if(m){m.textContent='微信号只能用字母、数字和下划线，6–20 位，不能有中文。';m.style.color='#8E2434'}if(typeof statToast==='function')statToast(['微信号不能有中文']);idEl?.focus();return}
  let s=wxProfileState();s.myName=name;s.myId=id
  try{save(0,g)}catch{}
- cityNote('微信资料已保存：'+myWxName()+' · '+id,-1)
+ cityNote('微信资料已保存：'+myWxName()+' · '+id,-1);if(typeof statToast==='function')statToast(['微信资料已保存'])
  phoneSettings()}
 function wxContactProfile(key){
  let p=bgFixedOfKey(key),orig=wxOrigName(key),disp=wxDisplayName(key)
@@ -483,7 +484,7 @@ function wxContactProfile(key){
   '<small>微信号：'+esc(wxIdFor(key))+'</small><br><small>地区：雾川</small>'+
   (r.tags?'<br><small>标签：'+esc(r.tags)+'</small>':'')+(r.star?'<br><small>☆ 星标朋友</small>':'')+'</div></div>'+
   '<div class="wxConvList wxFlatList"><button class="wxConv wxMomentsRow" onclick="moments()"><span class="wxConvMain"><b>朋友圈</b></span><span style="display:flex;gap:6px">'+thumbs+'</span><span class="wxChevron">›</span></button></div>'+
-  cityButton('发消息',"chatRender('"+key+"')")+
+  cityButton('发消息',"chatRender('"+key+"')")+(key==='fx:TE01'?(life().graduated?cityButton('去青梧大学看老师 · 1 点','visitMentor48()',g.done||g.ap<1):cityButton('联系导师 · 论文与汇报','mentor31()')):'')+
   cityButton('音视频通话',p?"wxCallFixed('"+p.code+"')":'dialCall('+key.slice(1)+')')+
   cityButton('返回通讯录',"wechatHome('contacts')")+'</div>',score37.cue('night','远音'),true)}
 function wxEditRemark(key){
