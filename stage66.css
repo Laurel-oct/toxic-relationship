@@ -1,0 +1,12 @@
+/* V66 成就与周目继承：黑粉酒红同色调，横屏双列竖屏单列 */
+.ach66grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}
+.ach66card{border:1px dashed rgba(232,160,191,.45);border-radius:14px;padding:10px 12px;background:rgba(42,18,24,.55);display:flex;flex-direction:column;gap:4px}
+.ach66card b{color:#f3d9e2}
+.ach66card small{color:#d8b7c4}
+.ach66card.on{border-color:#c94f5e;background:rgba(114,35,55,.45)}
+.ach66card progress{width:100%;height:8px;accent-color:#c94f5e}
+.ach66create{border:1px dashed rgba(232,160,191,.5);border-radius:14px;padding:10px 12px;margin:10px 0;background:rgba(42,18,24,.45)}
+.ach66toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-16px);z-index:9999;opacity:0;transition:.35s;background:rgba(28,21,24,.94);border:1px dashed #c94f5e;border-radius:16px;padding:12px 18px;color:#fff6f9;box-shadow:0 12px 32px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px;max-width:min(92vw,420px);text-align:center;pointer-events:none}
+.ach66toast.show{opacity:1;transform:translate(-50%,0)}
+.ach66toast b{color:#e8a0bf;letter-spacing:.2em}
+@media (max-width:640px){.ach66grid{grid-template-columns:1fr}}
