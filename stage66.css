@@ -10,3 +10,14 @@
 .ach66toast.show{opacity:1;transform:translate(-50%,0)}
 .ach66toast b{color:#e8a0bf;letter-spacing:.2em}
 @media (max-width:640px){.ach66grid{grid-template-columns:1fr}}
+
+.ach66create>b{display:block;margin-bottom:4px;color:#f3d9e2}
+.ach66create>small{display:block;line-height:1.6;color:#d8b7c4;margin:4px 0}
+.ach66create .castBar{gap:8px;margin:8px 0}
+.ach66create .castBar button{border:1px dashed rgba(232,160,191,.55)!important;border-radius:999px!important;background:rgba(42,18,24,.65)!important;color:#f3d9e2!important;padding:7px 14px!important;height:auto!important}
+.ach66create .castBar button[aria-pressed="true"]{background:#722337!important;border-color:#e8a0bf!important;color:#fff6f9!important}
+.ach66create .castBar button:disabled{opacity:.38}
+.ach66card progress,.ach66all{appearance:none;-webkit-appearance:none;height:8px;border-radius:99px;background:#241419;border:1px solid rgba(232,160,191,.25);overflow:hidden}
+.ach66card progress::-webkit-progress-bar,.ach66all::-webkit-progress-bar{background:#241419}
+.ach66card progress::-webkit-progress-value,.ach66all::-webkit-progress-value{background:linear-gradient(90deg,#8e2434,#c94f5e)}
+.ach66card progress::-moz-progress-bar,.ach66all::-moz-progress-bar{background:#c94f5e}
