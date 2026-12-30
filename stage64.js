@@ -309,15 +309,16 @@ pop=function(t,h,music,bare){
   if(typeof h==='string'&&g?.arc){
    if(t==='主控档案'&&!h.includes('声望双圈'))
     h=h.replace('<h3>我的情绪</h3>',s64RepHtml()+'<h3>我的情绪</h3>')
-   if(t==='我的家'&&!h.includes('s64Home')&&!h.includes('同居日常')){
+   if((t==='我的家'||t==='感情关系')&&!h.includes('s64Home')&&!h.includes('同居 · 未解锁')){
     let c=s64State().cohabit
-    h+=c.on?cityButton('同居日常 · '+esc(nameAt(g,c.partner+1)),'s64Home()')
-      :(g.arc.partner>=0?cityButton('同居 · 和现任住到一起','s64Propose()'):'')
-   }
-   if(t==='感情关系'&&!h.includes('s64Propose')&&!h.includes('s64Home')){
-    let c=s64State().cohabit
-    h+=c.on?cityButton('同居日常 · '+esc(nameAt(g,c.partner+1)),'s64Home()')
-      :(g.arc.partner>=0?cityButton('提出同居','s64Propose()'):'')
+    if(c.on)h+=cityButton('同居日常 · '+esc(nameAt(g,c.partner+1)),'s64Home()')
+    else if(s64Eligible()>=0)h+=cityButton(t==='我的家'?'同居 · 和现任住到一起':'提出同居','s64Propose()')
+    else{
+     let i=g.arc.partner
+     let cond=i<0?'解锁条件：先有现任，且好感 ≥ 70、承诺 ≥ 55、信任 ≥ 50、他不太疲惫。'
+      :'解锁条件：现任好感 ≥ 70、承诺 ≥ 55、信任 ≥ 50、疲惫 < 70。当前好感 '+town().links[i][0]+' · 承诺 '+emoOf(i).commit+' · 信任 '+g.arc.roles[i].trust+' · 疲惫 '+emoOf(i).fatigue
+     h+='<button class="way s65grey" disabled>同居 · 未解锁</button><small class="s65cond">'+esc(cond)+'</small>'
+    }
    }
   }
  }catch{}

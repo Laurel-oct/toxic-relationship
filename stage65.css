@@ -1,0 +1,8 @@
+/* V65 求婚婚后：黑粉酒红，横竖自适应；修档案标签栏悬浮遮挡 */
+.s65grey{opacity:.45;filter:grayscale(.4);cursor:not-allowed}
+.s65cond{display:block;color:#c9a7b4;margin:2px 0 10px;line-height:1.6}
+.s65card{margin:10px 0}
+/* 档案标签栏不悬浮、不遮挡下方一行内容 */
+body .peopleTabs{position:static!important;margin-bottom:14px}
+body .peopleTabs+.self32{margin-top:0}
+@media(orientation:portrait){.s65cond{font-size:13px}}
