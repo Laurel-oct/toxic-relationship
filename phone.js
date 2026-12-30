@@ -1,7 +1,7 @@
 // 沉浸式手机批次 1：手机外壳、锁屏、桌面、App 容器、通知中心与横幅。
 // 现有功能继续走原函数结算；手机打开时，pop() 改渲染到手机 App 容器内。
 let phoneOpen=false,phoneView='desktop',phoneStack=[],phoneCurrent=null,phoneCurrentAppId=null
-let phoneNotifList=[],phoneBannerList=[],phoneBannerTimers=[],phoneInLobby=false
+let phoneNotifList=[],phoneBannerList=[],phoneBannerTimers=[],phoneInLobby=false,phoneMapPreloaded=false
 const phoneOrigPop=pop,phoneOrigCloseModal=closeModal,phoneOrigMobile=mobile,phoneOrigHome=home,phoneOrigLobby=lobby,phoneOrigScreen=screen,phoneOrigEncounter=encounter
 const phoneIcons={
  messages:'<path class="f" d="M4 5.2A2.2 2.2 0 0 1 6.2 3h11.6A2.2 2.2 0 0 1 20 5.2v8.6a2.2 2.2 0 0 1-2.2 2.2h-6.7L6 20.4V16H6.2A2.2 2.2 0 0 1 4 13.8z"/><circle cx="8.4" cy="9.5" r="1.35" style="fill:#0e9f6e;stroke:none"/><circle cx="12" cy="9.5" r="1.35" style="fill:#0e9f6e;stroke:none"/><circle cx="15.6" cy="9.5" r="1.35" style="fill:#0e9f6e;stroke:none"/>',
@@ -28,12 +28,12 @@ const phoneIcons={
  night:'<path class="f" d="M20.2 15.4A8.6 8.6 0 1 1 8.6 3.8a7.1 7.1 0 0 0 11.6 11.6z"/><path d="M17.8 3.6l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6zM20.6 9.2l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z" style="fill:#f6e7b8;stroke:none"/>'
 }
 const phoneAppDefs=[
- ['messages','消息','#2fd4a7,#0e9f6e'],['phone','电话','#67e08b,#0b9b4d'],['moments','朋友圈','#fff7ed,#ffe4ec'],['group','群聊','#b18ce0,#7c4dff'],
- ['contacts','通讯录','#8fb6d9,#54779c'],['city','城市动态','#3fd0c9,#0e7c86'],['album','相册','#ffffff,#f3e8ff'],['memo','备忘录','#fff6d8,#ffe9a8'],
- ['calendar','日历','#ffffff,#ffeef1'],['mail','邮箱','#6db3f2,#2563eb'],['wallet','钱包','#3a2c1c,#14100c'],['map','地图','#a7e8b0,#3d9970'],
- ['jobs','招聘','#ffb25e,#f97316'],['settings','设置','#c7ccd6,#7d8590'],['radio','午夜电台','#4b3a8f,#241a4d'],['network','感情关系','#f78fb3,#d6336c'],
- ['agenda','今日行程','#ffb59e,#fb7185'],['bag','背包','#c98d5e,#8a5a33'],['hospital','医院','#ffffff,#ffe3e6'],['shop','雾川百货','#ffd6e3,#ff8fb3'],
- ['training','成长商店','#ffe29a,#f5b942'],['night','晚安问候','#3b4a8f,#171e42']
+ ['messages','消息','#3fe0b0,#079669'],['phone','电话','#7bf09a,#08a34a'],['moments','朋友圈','#ffb3d1,#a78bfa'],['group','群聊','#c4a1ff,#7c3aed'],
+ ['contacts','通讯录','#a8c8ec,#4a6fa5'],['city','城市动态','#4fe3da,#07838f'],['album','相册','#ffd6e3,#a5d8ff'],['memo','备忘录','#fff3c4,#ffd166'],
+ ['calendar','日历','#ffffff,#ffeef1'],['mail','邮箱','#7cc0ff,#1d6fe0'],['wallet','钱包','#5a4326,#1c1410'],['map','地图','#b8f0bc,#2f9e63'],
+ ['jobs','招聘','#ffc078,#f76707'],['settings','设置','#d7dde8,#8a94a6'],['radio','午夜电台','#6d54c9,#2b1e5e'],['network','感情关系','#ffa4c4,#e0218a'],
+ ['agenda','今日行程','#ffc4a3,#fb5e7e'],['bag','背包','#e0aa72,#96613a'],['hospital','医院','#ffffff,#ffe3e6'],['shop','雾川百货','#ffe0ec,#ff7aa8'],
+ ['training','成长商店','#ffe9ad,#f59e0b'],['night','晚安问候','#5468c4,#1e2a5e']
 ]
 function phoneState(){
  if(!g?.arc)return null
@@ -58,7 +58,7 @@ function phoneWallpaperStyle(){
  let p=phoneState(),w=p?.prefs.wallpaper||'cover'
  if(w==='dark')return 'background:radial-gradient(circle at 50% 18%,#722337 0,#24131d 48%,#09070d 100%)'
  if(w==='rain')return 'background-image:linear-gradient(#14121c33,#14121c99),url(tall'+(g.rose?.wall??3)+'.webp)'
- return 'background-image:linear-gradient(#09061126,#0b081166),url(cover.svg?v=cover6)'
+ return 'background-image:linear-gradient(#09061126,#0b081166),var(--cover-art)'
 }
 function phoneStatusBar(){
  let c=roseClock(),b=phoneBattery()
@@ -170,7 +170,7 @@ function phoneRender(){
   '<div class="phoneAppContent" id="phoneAppContent">'+(phoneCurrent?.html||'')+'</div></div>'
  }
  el.innerHTML='<div class="phoneDevice"><div class="phoneScreen"><div class="phoneWallpaper" data-wallpaper="'+(phoneState()?.prefs.wallpaper||'cover')+'" style="'+phoneWallpaperStyle()+'"></div>'+phoneStatusBar()+
- (phoneView==='lock'?'<button class="phonePower" onclick="phonePower()" aria-label="'+(phoneView==='lock'?'退出手机':'锁屏')+'"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>':'')+
+ (phoneView==='lock'?'<button class="phoneLockExit" onclick="phoneClose()" aria-label="退出手机">‹ 退出手机</button>':'')+
  '<div class="phoneView">'+body+'</div><button class="phoneHomeBar" id="phoneHomeBar" onclick="phoneHome()" aria-label="'+(phoneView==='desktop'?'退出手机':phoneView==='lock'?'解锁':'回到桌面')+'"><span></span></button></div></div>'
  if(phoneView==='lock'){
   let lock=document.getElementById('phoneLock'),y=null
@@ -191,6 +191,7 @@ function phoneOpenShell(skipLock=false){
  currentRose=1
  let p=phoneState(),wasOpen=phoneOpen
  phoneOpen=true;document.body.classList.add('phone-open')
+ if(!phoneMapPreloaded){phoneMapPreloaded=true;['place1.webp','2.jpg'].forEach(src=>{let im=new Image();im.src=src})}
  if(!wasOpen){phoneStack=[];phoneCurrent=null;phoneCurrentAppId=null;phoneView=(!skipLock&&p.lastLockDay!==g.t)?'lock':'desktop'}
  else if(phoneView!=='app')phoneView='desktop'
  phoneRender()
