@@ -352,3 +352,50 @@ function dialCall(i,missedIdx){
 function answerCall(){let s=callState();if(!s?.pending)return
  if(!effort(2,0,true))return
  s.active=s.pending;s.active.startedAt=Date.now();callTalk(s.active)}
+
+// V50 iOS 电话五页签
+function iosCallTabs(tab){
+ const item=(id,label,icon)=>'<button class="'+(tab===id?'on':'')+'" onclick="callCenter(\''+id+'\')"><span>'+icon+'</span>'+label+'</button>'
+ return '<nav class="iosCallTabs">'+item('fav','个人收藏','★')+item('recent','最近通话','◷')+item('contacts','联系人','◎')+item('keypad','拨号键盘','⠿')+item('vm','语音留言','▭')+'</nav>'}
+function iosCallRow(name,sub,time,fn,missed,avatarHtml){
+ return '<button class="iosCallRow" onclick="'+fn+'">'+avatarHtml+'<span class="iosSmsMain"><b class="'+(missed?'iosMissed':'')+'">'+esc(name)+'</b><span class="iosSmsPreview">'+esc(sub)+'</span></span><small>'+esc(time)+'</small><span class="iosInfo">i</span></button>'}
+callCenter=function(tab='recent',filter='all'){
+ let s=callState();genCalls()
+ let pending=callVisible(s.pending)?s.pending:null
+ let missedList=s.missed.map((m,k)=>({m,k})).filter(x=>callVisible(x.m))
+ let history=(s.history||[]).filter(callVisible)
+ let body=''
+ if(tab==='recent'){
+  let rows=[]
+  history.forEach(h=>rows.push({day:h.day,time:h.time,name:nameAt(g,h.i+1),sub:(h.dir==='呼出'?'↗ 呼出':'↙ 呼入')+' · 雾川 · '+callKindLabel[h.kind],fn:'iosCallDetail('+h.i+')',missed:false,av:'<span class="iosAvatar">'+portraitAt(h.i)+'</span>'}))
+  missedList.forEach(({m,k})=>rows.push({day:m.day,time:m.time,name:nameAt(g,m.i+1),sub:'↙ 未接来电 · 雾川 · '+callKindLabel[m.kind],fn:'dialCall('+m.i+','+k+')',missed:true,av:'<span class="iosAvatar">'+portraitAt(m.i)+'</span>'}))
+  rows.sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time)))
+  if(filter==='missed')rows=rows.filter(r=>r.missed)
+  body='<div class="iosSeg"><button class="'+(filter==='all'?'on':'')+'" onclick="callCenter(\'recent\',\'all\')">所有通话</button><button class="'+(filter==='missed'?'on':'')+'" onclick="callCenter(\'recent\',\'missed\')">未接来电</button></div>'+
+  (pending?'<div class="letter"><p><b>'+esc(nameAt(g,pending.i+1))+'</b> 正在呼入</p>'+cityButton('接听','answerCall()')+cityButton('挂断','hangCall()')+'</div>':'')+
+  (rows.length?rows.map(r=>iosCallRow(r.name,r.sub,(r.day===g.t?r.time:'第'+r.day+'天'),r.fn,r.missed,r.av)).join(''):'<p class="wxEmpty">还没有通话记录。</p>')}
+ else if(tab==='fav'){
+  let favs=town().links.map((l,i)=>({l,i})).filter(x=>x.l[0]>=70||g.partner===x.i)
+  body=favs.length?favs.map(x=>iosCallRow(nameAt(g,x.i+1),contactNumber(x.i),'','iosCallDetail('+x.i+')',false,'<span class="iosAvatar">'+portraitAt(x.i)+'</span>')).join(''):'<p class="wxEmpty">好感够高的人会出现在这里。</p>'}
+ else if(tab==='contacts'){
+  let fixed=Object.values(FIXED_NPC).map(p=>iosCallRow(p.name,p.role+' · '+p.code,'',"wxContactProfile('fx:"+p.code+"')",false,'<span class="iosAvatar">'+fixedNpcImg(p)+'</span>')).join('')
+  body='<button class="iosMyCard" onclick="wechatHome(\'me\')">'+protagonistAvatar()+'<span><b>'+esc(g.me||'我')+'</b><small>我的名片 · '+esc(myWxId())+'</small></span></button>'+
+  '<h3 class="wxSectionHead">主要人物</h3>'+town().links.map((_,i)=>iosCallRow(nameAt(g,i+1),contactNumber(i),'','iosCallDetail('+i+')',false,'<span class="iosAvatar">'+portraitAt(i)+'</span>')).join('')+
+  '<h3 class="wxSectionHead">朋友 · 同事 · 导师</h3>'+fixed}
+ else if(tab==='keypad'){
+  const letters={'2':'ABC','3':'DEF','4':'GHI','5':'JKL','6':'MNO','7':'PQRS','8':'TUV','9':'WXYZ','0':'+'}
+  body='<input id="dialInput" class="iosDialNum" inputmode="tel" maxlength="16" placeholder="输入号码" aria-label="拨号号码"><div class="iosKeypad">'+
+  '123456789*0#'.split('').map(d=>'<button onclick="dialKey(\''+d+'\')"><b>'+d+'</b><small>'+(letters[d]||'')+'</small></button>').join('')+
+  '<span></span><button class="iosDialBtn" onclick="dialByNumber()" aria-label="拨打">📞</button><button class="iosKeyDel" onclick="dialKey(\'del\')" aria-label="删除">⌫</button></div><p class="wxHint">联系人号码在联系人页，通话耗体力 2，不耗活动点。</p>'}
+ else{
+  body=missedList.length?missedList.map(({m,k})=>iosCallRow(nameAt(g,m.i+1),'“是我。看到回个电话，不急。” · 0:12','第'+m.day+'天 '+m.time,'dialCall('+m.i+','+k+')',true,'<span class="iosAvatar">'+portraitAt(m.i)+'</span>')).join(''):'<p class="wxEmpty">没有语音留言。未接来电的留言会留在这里。</p>'}
+ const titles={fav:'个人收藏',recent:'最近通话',contacts:'联系人',keypad:'拨号键盘',vm:'语音留言'}
+ pop('电话','<div class="iosPage iosCallPage"><h2 class="iosBigTitle">'+titles[tab]+'</h2>'+body+iosCallTabs(tab)+'</div>',score37.cue('night','远音'),true)}
+function iosCallDetail(i){
+ let name=nameAt(g,i+1)
+ pop(name,'<div class="iosPage iosCallDetail"><span class="iosAvatar huge">'+portraitAt(i)+'</span><h2>'+esc(name)+'</h2><p class="wxHint">雾川 · '+contactNumber(i)+'</p>'+
+ '<div class="iosFourBtns"><button onclick="chatRender(\'p'+i+'\')"><span>💬</span>消息</button><button onclick="dialCall('+i+')"><span>📞</span>电话</button><button onclick="dialCall('+i+')"><span>🎥</span>视频</button><button onclick="phoneOpenApp(\'mail\')"><span>✉</span>邮件</button></div>'+
+ '<div class="iosNoteCard"><b>备注</b><p>'+esc(wxRemark('p'+i)||'暂无备注，可在微信通讯录资料页修改。')+'</p></div>'+
+ cityButton('在微信里查看资料',"wxContactProfile('p"+i+"')")+
+ cityButton('屏蔽此联系人',"chatToggleBlock('p"+i+"')")+
+ cityButton('返回电话',"callCenter('contacts')")+'</div>',score37.cue('night','远音'),true)}

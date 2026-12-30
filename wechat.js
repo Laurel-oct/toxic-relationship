@@ -331,3 +331,37 @@ moments=function(){wxOrigMoments();wxDecorate('discover')}
 groupChat=function(){wxOrigGroupChat();wxDecorate('chat')}
 nightList=function(){wxOrigNightList();wxDecorate('me')}
 thread=function(i){wxOrigThread(i);wxDecorate('chat')}
+
+// V50 iOS 短信/电话布局（借布局，黑粉酒红同色调）
+function iosSilhouette(cls=''){return '<span class="iosAvatar silhouette '+cls+'" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="17" r="8"/><path d="M8 42c2.5-9 8.5-13 16-13s13.5 4 16 13z"/></svg></span>'}
+function iosAvatarForName(name,cls=''){
+ let fixed=typeof FIXED_NPC!=='undefined'?Object.values(FIXED_NPC).find(p=>p.name===name):null
+ if(fixed)return '<span class="iosAvatar '+cls+'">'+fixedNpcImg(fixed)+'</span>'
+ let i=town().links.findIndex((_,j)=>nameAt(g,j+1)===name)
+ if(i>=0)return '<span class="iosAvatar '+cls+'">'+portraitAt(i)+'</span>'
+ return iosSilhouette(cls)}
+let smsFilter50=false
+function smsHome(){
+ let s=smsState();genSms()
+ let items=s.list.filter(x=>timeVisible(x.day,x.time)&&(!smsFilter50||!x.read)).slice().reverse()
+ let rows=items.map(x=>'<button class="iosSmsRow" data-sms="'+esc(x.from+' '+x.title+' '+x.body)+'" onclick="smsDetail('+x.id+')">'+(x.read?'':'<i class="iosUnreadDot"></i>')+iosAvatarForName(x.from)+'<span class="iosSmsMain"><span class="iosSmsTop"><b>'+esc(x.from)+'</b><small>'+wxTimeLabel(x.day,x.time)+' ›</small></span><span class="iosSmsPreview">'+esc(x.title)+' · '+esc(x.body)+'</span></span></button>').join('')
+ pop('信息','<div class="iosPage"><div class="iosHead"><button class="iosHeadBtn" onclick="smsFilter50=!smsFilter50;smsHome()">'+(smsFilter50?'全部':'筛选')+'</button><button class="iosHeadBtn" onclick="smsCompose()">编辑</button></div><h2 class="iosBigTitle">信息</h2>'+
+ (rows||'<p class="wxEmpty">没有短信。银行、快递与正式通知会发到这里。</p>')+
+ '<div class="iosSmsBottom"><input placeholder="搜索" aria-label="搜索短信" oninput="document.querySelectorAll(\'.iosSmsRow\').forEach(el=>el.style.display=el.dataset.sms.includes(this.value)?\'\':\'none\')"><button class="iosCompose" onclick="smsCompose()" aria-label="新建信息">✎</button></div></div>',score37.cue('night','远音'),true)}
+function smsCompose(){
+ pop('新信息','<div class="iosPage"><h2 class="iosBigTitle">新信息</h2><p class="wxHint">选联系人发微信，或给机构号码发短信。</p>'+
+ town().links.map((_,i)=>'<button class="iosSmsRow" onclick="chatRender(\'p'+i+'\')"><span class="iosAvatar">'+portraitAt(i)+'</span><span class="iosSmsMain"><b>'+esc(nameAt(g,i+1))+'</b><span class="iosSmsPreview">'+contactNumber(i)+'</span></span></button>').join('')+
+ cityButton('返回信息','smsHome()')+'</div>',score37.cue('night','远音'),true)}
+function smsDetail(id){
+ let s=smsState(),x=s?.list.find(m=>m.id===id);if(!x)return smsHome()
+ x.read=true;x.replies??=[]
+ pop(esc(x.from),'<div class="iosPage iosSmsDetail"><div class="iosSmsWho">'+iosAvatarForName(x.from,'big')+'<span class="iosNumPill">'+esc(x.from)+' ›</span></div>'+
+ '<p class="iosSmsMeta">信息 · 短信<br>第 '+x.day+' 天 '+x.time+'</p>'+
+ '<div class="iosBubble">'+esc(x.title)+'<br>'+esc(x.body)+'</div>'+
+ x.replies.map(r=>'<div class="iosBubble mine">'+esc(r)+'</div>').join('')+
+ '<div class="iosSmsInput"><button aria-label="更多">＋</button><input id="smsReplyInput" placeholder="信息" onkeydown="if(event.key===\'Enter\')smsReply('+x.id+')"><button class="iosSend" onclick="smsReply('+x.id+')" aria-label="发送">↑</button></div>'+
+ cityButton('返回信息','smsHome()')+'</div>',score37.cue('night','远音'),true)}
+function smsReply(id){
+ let s=smsState(),x=s?.list.find(m=>m.id===id),el=document.getElementById('smsReplyInput')
+ let v=(el?.value||'').trim();if(!x||!v)return
+ x.replies??=[];x.replies.push(v);try{save(0,g)}catch{};smsDetail(id)}

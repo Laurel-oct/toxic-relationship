@@ -472,3 +472,57 @@ body .phoneAppContent button.wxMomentsRow{grid-template-columns:minmax(0,1fr) au
 .phoneBanners{top:calc(54px + env(safe-area-inset-top,0px))}
 .momCover>img{height:auto;max-height:300px;object-fit:contain;object-position:center;background:#FDEEF4}
 #wxProfileMsg{display:block;min-height:18px;font-weight:700}
+
+/* V50 iOS 短信/电话 */
+.iosPage{display:flex;flex-direction:column;min-height:calc(100% + 28px)}
+.iosHead{display:flex;justify-content:space-between}
+.iosHeadBtn{border:0!important;background:transparent!important;color:#8E2434!important;font-size:16px;padding:6px 2px!important}
+.iosBigTitle{font-size:32px;font-weight:800;color:#2A1218;margin:4px 0 12px;letter-spacing:.01em}
+.iosAvatar{flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#E9DDE3;color:#8E4A63}
+.iosAvatar img,.iosAvatar span{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%!important}
+.iosAvatar.big{width:64px;height:64px}.iosAvatar.huge{width:96px;height:96px;margin:10px auto 0}
+.iosAvatar.silhouette svg{width:100%;height:100%;fill:#B98A9B;background:linear-gradient(160deg,#F3D9E2,#D9B7C4)}
+.iosSmsRow,.iosCallRow{position:relative;display:flex;gap:12px;align-items:center;width:100%;box-sizing:border-box;padding:10px 4px;border:0!important;border-bottom:1px solid #8E4A6322!important;border-radius:0!important;background:transparent!important;text-align:left;color:#2A1218!important}
+.iosUnreadDot{position:absolute;left:-4px;top:50%;width:10px;height:10px;border-radius:50%;background:#8E2434;transform:translateY(-50%)}
+.iosSmsMain{flex:1;min-width:0}
+.iosSmsMain b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iosSmsTop{display:flex;justify-content:space-between;gap:10px}
+.iosSmsTop small{color:#8E4A63;flex:none}
+.iosSmsPreview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#77606C;font-size:14px;line-height:1.4}
+.iosSmsBottom{margin-top:auto;display:flex;gap:10px;align-items:center;padding-top:14px}
+.iosSmsBottom input{flex:1;min-width:0;border-radius:999px!important;background:#F3D9E266!important}
+.iosCompose{width:42px;height:42px;border-radius:50%!important;background:#FDEEF4!important;color:#8E2434!important;font-size:19px}
+.iosSmsWho{display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 0 2px}
+.iosNumPill{background:#F3D9E2;color:#4E1E28;border-radius:999px;padding:4px 14px;font-weight:700}
+.iosSmsMeta{text-align:center;color:#8E4A63;font-size:13px;line-height:1.5}
+.iosBubble{align-self:flex-start;max-width:78%;background:#EFE6EA;color:#2A1218;border-radius:20px;padding:10px 14px;margin:6px 0;line-height:1.55}
+.iosBubble.mine{align-self:flex-end;background:linear-gradient(150deg,#F6C9D9,#E8A0BF);color:#4E1E28}
+.iosSmsInput{margin-top:auto;display:flex;gap:8px;align-items:center;padding-top:14px}
+.iosSmsInput input{flex:1;min-width:0;border-radius:999px!important}
+.iosSmsInput button{width:38px;height:38px;border-radius:50%!important;padding:0!important}
+.iosSend{background:#8E2434!important;color:#FFF6F9!important}
+.iosCallTabs{margin-top:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:10px 2px 2px;border-top:1px solid #8E4A6322}
+.iosCallTabs button{border:0!important;background:transparent!important;color:#8E4A63!important;font-size:11px;padding:7px 1px!important;border-radius:999px!important;display:flex;flex-direction:column;align-items:center;gap:2px}
+.iosCallTabs button span{font-size:19px;line-height:1}
+.iosCallTabs button.on{background:#F3D9E2!important;color:#6E2434!important;font-weight:800}
+.iosSeg{display:flex;background:#F3D9E2;border-radius:999px;padding:3px;margin-bottom:8px}
+.iosSeg button{flex:1;border:0!important;background:transparent!important;border-radius:999px!important;color:#6E2434!important;padding:7px!important}
+.iosSeg button.on{background:#FFF6F9!important;font-weight:800;box-shadow:0 1px 6px #4E1E2833}
+.iosMissed{color:#C0392B!important}
+.iosInfo{flex:none;width:22px;height:22px;border:1.5px solid #8E4A63;border-radius:50%;display:grid;place-items:center;color:#8E4A63;font-size:13px;font-style:italic}
+.iosMyCard{display:flex;gap:13px;align-items:center;width:100%;text-align:left;border:0!important;background:#FDEEF4!important;border-radius:18px!important;padding:13px!important;color:#2A1218!important}
+.iosMyCard .wxAvatar{width:56px;height:56px;border-radius:50%}
+.iosMyCard b,.iosMyCard small{display:block}
+.iosDialNum{width:100%;box-sizing:border-box;border:0!important;background:transparent!important;text-align:center;font-size:30px;padding:16px 8px!important}
+.iosKeypad{display:grid;grid-template-columns:repeat(3,76px);justify-content:center;gap:14px 22px;padding:10px 0}
+.iosKeypad button{width:76px;height:76px;border-radius:50%!important;border:0!important;background:#F3D9E2!important;color:#2A1218!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0!important}
+.iosKeypad b{font-size:29px;line-height:1.05}
+.iosKeypad small{font-size:10px;letter-spacing:.18em;color:#8E4A63}
+.iosKeypad .iosDialBtn{background:#8E2434!important;color:#FFF6F9!important;font-size:27px}
+.iosKeypad .iosKeyDel{background:transparent!important;font-size:24px}
+.iosCallDetail{align-items:stretch;text-align:center}
+.iosCallDetail h2{margin:10px 0 2px}
+.iosFourBtns{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.iosFourBtns button{border:0!important;background:#FDEEF4!important;border-radius:16px!important;color:#6E2434!important;padding:11px 2px!important;display:flex;flex-direction:column;gap:4px;align-items:center}
+.iosFourBtns span{font-size:21px}
+.iosNoteCard{text-align:left;background:#FDEEF4;border-radius:16px;padding:13px 15px;margin-bottom:10px}
