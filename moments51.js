@@ -125,13 +125,24 @@ function mom51Item(p,compact=false){
   ((likesHtml||commentsHtml||(!compact&&mom51CommentOpen===p.id))?'<div class="momGrey">'+likesHtml+commentsHtml+
    (!compact&&mom51CommentOpen===p.id?'<div class="momActions">'+preset+commentRow+'</div>':'')+'</div>':'')+
   '</div></article>'}
-function mom51ToggleMore(id){mom51MoreOpen=mom51MoreOpen===id?null:id;mom51Rerender()}
-function mom51FocusComment(id){mom51MoreOpen=null;mom51CommentOpen=id;mom51Rerender();setTimeout(()=>document.getElementById('momCommentInput-'+id)?.focus(),30)}
+// V68：单条局部更新，不整页重渲染，滚动位置天然不动；找不到节点才整页重渲染并恢复实际滚动容器
+function mom51ScrollBox(){return document.getElementById('phoneAppContent')||document.getElementById('modal')}
+function mom51RefreshPost(id){
+ let el=document.getElementById('mom-post-'+id)
+ let post=momState()?.list.find(x=>x.id===id)
+ if(!el||!post){mom51Rerender();return}
+ if(post.deleted){el.remove();return}
+ el.outerHTML=mom51Item(post)}
+function mom51ToggleMore(id){mom51MoreOpen=mom51MoreOpen===id?null:id;mom51RefreshPost(id)}
+function mom51FocusComment(id){mom51MoreOpen=null;mom51CommentOpen=id;mom51RefreshPost(id);setTimeout(()=>document.getElementById('momCommentInput-'+id)?.focus({preventScroll:true}),30)}
 function mom51SetReply(id,key){mom51ReplyTo[id]=key;mom51FocusComment(id)}
 let mom51View={page:'feed',key:'me'}
 function mom51Rerender(){
+ let box=mom51ScrollBox(),top=box?box.scrollTop:0
  if(mom51View.page==='profile')momProfile(mom51View.key)
- else moments()}
+ else moments()
+ let restore=()=>{let b=mom51ScrollBox();if(b)b.scrollTop=top}
+ restore();requestAnimationFrame(restore);setTimeout(restore,60)}
 function mom51Cover(key){
  if(key==='me')return '<div class="momCover"><img src="'+MOM_COVER_CAT+'" alt="朋友圈封面"><div class="momCoverMe"><span>'+esc(myWxName())+' · '+bgStatus()+'</span>'+protagonistAvatar('big')+'</div></div>'
  let seed=Math.abs([...key].reduce((a,c)=>a+c.codePointAt(0),0))%9
@@ -291,7 +302,7 @@ function mom51Like(id){
     momPartnerJealous(post.i,'点了赞')}}}
  mom51MoreOpen=null
  try{save(0,g)}catch{}
- mom51Rerender()}
+ mom51RefreshPost(id)}
 function mom51AddComment(post,text,replyKey){
  let s=mom51State()
  let c={cid:'c'+post.id+'n'+(++s.seqC),i:-1,text}
@@ -319,23 +330,23 @@ function mom51FreeComment(id){
  let post=momState()?.list.find(x=>x.id===id);if(!post)return
  mom51AddComment(post,text.slice(0,120),mom51ReplyTo[id])
  delete mom51ReplyTo[id]
- mom51Rerender()}
+ mom51RefreshPost(id)}
 function mom51PresetComment(id,k){
  let post=momState()?.list.find(x=>x.id===id);if(!post)return
  let opt=(momCommentOpts[post.kind]||momCommentOpts.daily)[k];if(!opt)return
  mom51AddComment(post,opt[0],null)
- mom51Rerender()}
+ mom51RefreshPost(id)}
 function mom51DelComment(id,cid){
  let post=momState()?.list.find(x=>x.id===id);if(!post)return
  post.comments=post.comments.filter(c=>!(c.cid===cid&&c.i<0&&!c.authorCode))
  try{save(0,g)}catch{}
- mom51Rerender()}
+ mom51RefreshPost(id)}
 function mom51DeletePost(id){
  let m=momState(),post=m?.list.find(x=>x.id===id)
  if(!post||post.i>=0||post.authorCode)return
  post.deleted=true;mom51MoreOpen=null
  try{save(0,g)}catch{}
- mom51Rerender()}
+ mom51RefreshPost(id)}
 // ---------- 特殊事件（接后台引擎，每天至多一桩） ----------
 function mom51Special(){
  if(!g?.arc||!g.t)return null

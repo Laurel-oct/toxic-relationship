@@ -187,12 +187,7 @@ function mom67ScrollRestore(s){
   window.scrollTo(0,s.top)}catch{}}
  requestAnimationFrame(apply);setTimeout(apply,60);setTimeout(apply,180)
 }
-for(let fn of ['mom51Like','mom51AddComment','mom51FreeComment','mom51PresetComment','mom51DelComment','mom51DeletePost']){
- if(typeof eval('typeof '+fn)==='function'){
-  let orig=eval(fn)
-  eval(fn+'=function(...a){let s=mom67ScrollSave();let r=orig(...a);mom67ScrollRestore(s);return r}')
- }
-}
+// V68：朋友圈已改单条局部更新（moments51.js mom51RefreshPost），旧整页保滚动包装移除，避免恢复逻辑干扰
 function roll67Fields(list){for(let k of list){try{if(document.getElementById(k))rollOne(k)}catch{}}}
 function roll67Face(){let bs=[...document.querySelectorAll('#faceChoice button')];if(bs.length)bs[Math.floor(Math.random()*bs.length)].click()}
 function roll67Bg(){try{pickSetting(Math.floor(Math.random()*25))}catch{}}
