@@ -155,7 +155,7 @@ const vacancies=[
 ]
 function hiring(){
  let v=daily(),a=v.apply
- pop('雾川招聘',schoolPanel31()+(v.out||life().student?(!life().graduated?'<p>'+internTerms30()+'</p>':'<p>面试通过后以全职助理入职，按月发薪。未购房者须按月付租。</p>')+(a?'<h3>'+vacancies[a.id][0]+' · '+vacancies[a.id][1]+'</h3><p>第 '+a.day+' 天起可面试，病假期间保留名额。以新人职级入职，保留技能和本阶段兼职积累的 '+life().jobCredit+' 点职场经验。</p>'+cityButton((life().graduated?'全职助理':'实习')+'面试 · 1 点 · 体力 −6','interview()',g.done||resting()||today()<a.day||!g.ap)+cityButton('取消预约','bookJob(-1)'):'<p>预约不扣行动点，体力 −2。次日起可参加面试。</p>'+vacancies.map(([firm,job],j)=>cityButton(firm+' · '+job+(!life().graduated?' · 实习 '+money(internPay30):' · 全职助理 ¥6,000')+' / 月　预约','bookJob('+j+')',g.done&&!daily().ward)).join('')):'<p>目前'+(life().student?'正在就读':'已有工作')+'。被辞退后可在此预约面试。</p>'+vacancies.map(a=>'<p>'+a[0]+' · '+a[1]+'</p>').join('')))
+ pop('雾川招聘',schoolPanel31()+(v.out||life().student?(!life().graduated?'<p>'+internTerms30()+'</p>':'<p>面试通过后以按学历定级全职入职，按月发薪。未购房者须按月付租。</p>')+(a?'<h3>'+vacancies[a.id][0]+' · '+vacancies[a.id][1]+'</h3><p>第 '+a.day+' 天起可面试，病假期间保留名额。以新人职级入职，保留技能和本阶段兼职积累的 '+life().jobCredit+' 点职场经验。</p>'+cityButton((life().graduated?'按学历定级全职':'实习')+'面试 · 1 点 · 体力 −6','interview()',g.done||resting()||today()<a.day||!g.ap)+cityButton('取消预约','bookJob(-1)'):'<p>预约不扣行动点，体力 −2。次日起可参加面试。</p>'+vacancies.map(([firm,job],j)=>cityButton(firm+' · '+job+(!life().graduated?' · 实习 '+money(internPay30):' · 按学历定级全职 ¥6,000')+' / 月　预约','bookJob('+j+')',g.done&&!daily().ward)).join('')):'<p>目前'+(life().student?'正在就读':'已有工作')+'。被辞退后可在此预约面试。</p>'+vacancies.map(a=>'<p>'+a[0]+' · '+a[1]+'</p>').join('')))
 }
 function bookJob(j){
  let v=daily()
@@ -173,11 +173,11 @@ function interview(k){
  if(!effort(6,k===ok?6:-5))return
  g.ap--;delete v.apply
  if(k===ok){
- v.out=false;v.absent=0;v.hired=v.excused=today();g.job=job;l.student=false;l.fullTime=l.graduated;l.dual=l.primaryStudent=!l.graduated;l.entry=l.rank=l.fullTime?1:0;l.xp=l.jobCredit;l.jobCredit=0;l.performance=100;l.team=coworkers25.map(()=>[15,10,0])
+ v.out=false;v.absent=0;v.hired=v.excused=today();g.job=job;l.student=false;l.fullTime=l.graduated;l.dual=l.primaryStudent=!l.graduated;l.entry=l.rank=l.fullTime?degreeRank84[l.edu?.[0]??0]:0;l.xp=Math.max(l.jobCredit,l.fullTime?degreeJobXP84[l.edu?.[0]??0]:0);l.jobCredit=0;l.performance=100;l.team=coworkers25.map(()=>[15,10,0])
  const moving=l.fullTime&&!l.flat&&!l.rent
  migrate27(g,l)
  if(studentIntern30())l.xp+=internXP30
- v.notice=firm+' · 录用为'+job+(studentIntern30()?'实习生':'（全职助理）')+'，下个工作日开始打卡。'+(studentIntern30()?'职场经验 +'+internXP30+'（累计 '+l.xp+'）。'+incomeLine30()+'。':moving?'已退宿，入住云栖一居室，每月租金 ¥1,000。':'')
+ v.notice=firm+' · 录用为'+job+(studentIntern30()?'实习生':'（按学历定级全职）')+'，下个工作日开始打卡。'+(studentIntern30()?'职场经验 +'+internXP30+'（累计 '+l.xp+'）。'+incomeLine30()+'。':moving?'已退宿，入住云栖一居室，每月租金 ¥1,000。':'')
  }else v.notice='面试未通过。手机招聘中可以重新预约。'
  cityNote(v.notice);lobby();pop('面试结果','<p>'+(k===ok?story:'面试官收起了笔记。「我们更看重你如何处理事情的后果。」')+'</p><p>'+v.notice+'</p>'+cityButton(k===ok?'查看职业':'重新预约',k===ok?'career()':'hiring()'))
 }

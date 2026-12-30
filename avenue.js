@@ -39,16 +39,16 @@ function promote(confirmFullTime=false){
  const x=promotion()
  if(!x?.ok||g.done||g.end!=null||town().pending)return
  if(resting())return hospital()
- if(x.r===1&&confirmFullTime!==true){
-  return pop('转为全职助理','<p>你已经毕业并通过岗位考核。签订全职合同后，从下个发薪日开始领取助理月薪 '+money(x.salary)+'，不再领取生活费及实习工资。</p><p>'+(life().flat?'已购房，无需支付房租。':life().rent===0?'须搬出学生公寓，入住一居室，月租 ¥1,000。':'保留现有租约，月租 '+money(rent25())+'。')+'</p>'+cityButton('签订全职合同','promote(true)')+cityButton('暂时继续实习','career()'))
+ if(!life().fullTime&&confirmFullTime!==true){
+  return pop('转为按学历定级全职','<p>你已经毕业并通过岗位考核。签订全职合同后，从下个发薪日开始领取定级月薪 '+money(x.salary)+'，不再领取生活费及实习工资。</p><p>'+(life().flat?'已购房，无需支付房租。':life().rent===0?'须搬出学生公寓，入住一居室，月租 ¥1,000。':'保留现有租约，月租 '+money(rent25())+'。')+'</p>'+cityButton('签订全职合同','promote(true)')+cityButton('暂时继续实习','career()'))
  }
  if(!effort(2,4))return
  let l=life(),leaving=l.rent===0&&!l.flat
  l.fullTime=true;l.rank=x.r
- if(x.r===1){l.dual=false;l.primaryStudent=false}
+ l.dual=false;l.primaryStudent=false
  migrate27(g,l)
  let msg='晋升为'+jobTitle()+'，下期月薪 '+money(pay())+'。'+(x.r===4?'高端场所和四、五星房车已解锁。':'')
- if(x.r===1)msg+=' 自下期起停发生活费和实习工资。'
+ msg+=' 自下期起停发生活费和实习工资。'
  if(leaving&&l.rent===1)msg+=' 你交还了学生公寓的钥匙，搬进云栖一居室。下次发薪日起每月扣租 ¥1,000。'
  cityNote(msg);lobby();pop('晋升通知','<p>'+msg+'</p>'+cityButton('返回职业','career()')+(x.r>=4?cityButton('查看高端场所','salon()'):''))
 }
