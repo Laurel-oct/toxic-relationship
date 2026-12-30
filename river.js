@@ -3,12 +3,12 @@ const slotsAt=['07:30','10:00','13:30','17:30','20:00']
 // 回目三档节奏（14速通/32标准/71沉浸；旧档28/42插值兼容）：
 // 正向好感/暧昧/信任增益按系数放慢，负向变化不放大，避免长档前两周满好感、也避免惩罚翻倍。
 function spanDays(){return g.arc?.span||32}
-function spanPace(span=spanDays()){return span<=14?1:span<=28?.8:span<=32?.75:span<=42?.65:.5}
+function spanPace(span=spanDays()){return span<=14?1:span<=28?.8:span<=32?.75:span<=42?.65:span<=71?.5:span<=120?.35:.3}
 function paceScale(n,cur=0){if(n<=0)return n
  let f=spanPace()*(spanDays()>=32?(cur>=70?.3:cur>=50?.6:1):1) // 高位递减：越接近满格涨得越慢，长档不早早爆表
  return Math.max(cur>=95?0:1,Math.round(n*f))}
-function paceWin(base){let s=spanDays();return base+(s>=71?2:s>=32?1:0)} // 冷却/窗口：长档更宽
-function paceCool(){let s=spanDays();return s>=71?12:s>=32?9:7} // 告白/分手后冷却
+function paceWin(base){let s=spanDays();return base+(s>120?6:s>=120?4:s>=71?2:s>=32?1:0)} // 冷却/窗口：长档更宽
+function paceCool(){let s=spanDays();return s>120?20:s>=120?16:s>=71?12:s>=32?9:7} // 告白/分手后冷却
 function slotNow(){return g.done?5:5-g.ap}
 function timeVisible(day,time){if(day<g.t||g.done)return true;let mins=s=>{let p=String(s).split(':').map(Number);return (p[0]||0)*60+(p[1]||0)};return mins(time)<=mins(roseClock().time)}
 function schedule(i,h=slotNow()){
@@ -569,7 +569,7 @@ const chainDefs=[
 ]
 function chainState(){let a=g.arc;if(!a)return null;a.chains??={lastDay:0,per:{}};a.chains.per??={};return a.chains}
 function chainRunDay(){return typeof run32==='function'&&g.arc?run32():g.t}
-function chainGap(){let s=spanDays();return s<=14?1:s<=32?2:s<=42?3:4} // 间隔按档位：14:1天 32:2天 71:4天
+function chainGap(){let s=spanDays();return s<=14?1:s<=32?2:s<=42?3:s<=71?4:s<=120?6:8} // 间隔按档位：14:1天 32:2天 71:4天
 function chainTarget(id){let a=g.arc,links=town().links
  let men=links.map((l,i)=>i).filter(i=>a.roles[i].male&&!bondRetreat(i))
  if(!men.length)return -1
