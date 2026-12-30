@@ -69,7 +69,7 @@
 .chatPinTag{font-size:11px;color:#8e4a63;background:#f3d9e2;border-radius:6px;padding:1px 6px;vertical-align:2px}
 /* 朋友圈：封面大图 + 右下头像 + 双图 + 灰色点赞评论区 */
 .momCover{position:relative;margin:-28px -14px 34px}
-.momCover>img{width:100%;height:210px;object-fit:cover;display:block}
+.momCover>img{width:100%;height:230px;object-fit:cover;object-position:center 78%;display:block}
 .momCoverMe{position:absolute;right:16px;bottom:-26px;display:flex;align-items:flex-end;gap:10px}
 .momCoverMe span{color:#fff6f9;font-weight:700;text-shadow:0 2px 8px #000a;padding-bottom:8px}
 .momPostBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px;color:#776a73;font-size:14px}
@@ -134,7 +134,7 @@ body .phoneAppContent .chatSendBtn{padding:9px 14px!important;white-space:nowrap
 .chatBackBadge{position:absolute;top:2px;right:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#c94f5e;color:#fff;font-size:11px;font-style:normal;line-height:18px;text-align:center}
 .chatNotice{flex:none;margin:4px 2px 6px;padding:7px 10px;border-radius:8px;background:rgba(253,238,244,.92);color:#6e2434;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chatBody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:8px 2px 14px;border-radius:14px;
- background-image:linear-gradient(rgba(255,246,249,.88),rgba(243,217,226,.9)),url('art.jpg');background-size:cover;background-position:center}
+ background-image:linear-gradient(rgba(255,246,249,.88),rgba(243,217,226,.9)),var(--art-rain);background-size:cover;background-position:center}
 .chatFoot{flex:none;position:relative;z-index:6;background:rgba(255,246,249,.96);padding-top:4px}
 .chatQuick{position:static;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:4px 0;scrollbar-width:none}
 .chatQuick button{flex:none}
@@ -274,7 +274,7 @@ body .phoneAppContent .momCommentRow button{flex:none;height:36px;padding:0 16px
 body .phoneAppContent{scrollbar-width:none}
 body .phoneAppContent::-webkit-scrollbar{width:0;height:0}
 .chatBody{scrollbar-width:none;border-radius:0;margin:0 -14px;padding:8px 14px 14px;
- background-image:linear-gradient(rgba(255,246,249,.94),rgba(247,238,242,.95)),url('art.jpg')}
+ background-image:linear-gradient(rgba(255,246,249,.94),rgba(247,238,242,.95)),var(--art-rain)}
 .chatBody::-webkit-scrollbar{width:0;height:0}
 .chatHead{padding:7px 8px;margin-bottom:0}
 .chatHeadText{display:flex;align-items:baseline;gap:7px;min-width:0}

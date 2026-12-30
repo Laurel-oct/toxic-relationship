@@ -46,7 +46,7 @@ const sceneArt={
  '花滑训练中心':['','#2b3a5a','#cfe4f2','center'],'旅行纪录片摄制组':['1.jpg','#2b4d3a','#d8a04a','center 30%'],
  '城市律所':['place1.webp','#26262e','#8a7a5a','center 40%'],'气味实验室':['place2.webp','#3a2b3f','#b08ac9','center 35%'],
  '清晨面包房':['place2.webp','#4d3320','#e8b87a','center 55%'],'建筑事务所':['3.jpg','#2e3440','#b8c4d0','center 30%'],
- '当代美术馆':['art.jpg','#33262e','#a03a4a','center 35%'],'自订':['art.jpg','#2b2438','#6b5a8a','center 45%']}
+ '当代美术馆':[ART_RAIN,'#33262e','#a03a4a','center 35%'],'自订':[ART_RAIN,'#2b2438','#6b5a8a','center 45%']}
 const sceneNames=()=>[...worlds.slice(0,4),...specials.map(a=>a[0]),'自订']
 function sceneStyle(name){
  const [img,c1,c2,pos]=sceneArt[name]||sceneArt['自订'],a=c1.trim(),b=c2.trim()
