@@ -344,7 +344,7 @@ function chatMsgHtml(key,m,cont=false){
  let inner=''
  if(m.quote)inner+='<div class="chatQuote">'+esc(m.quote.name)+'：'+esc(m.quote.text)+'</div>'
  if(m.type==='voice')inner+='<details class="chatVoice"><summary>'+(mine?'':'')+''+(m.dur||3)+'″<span class="chatVoiceBars">▂▄▆▄▂</span></summary><p>'+esc(m.text)+'</p></details>'
- else if(m.type==='image')inner+='<button class="chatImgBtn" onclick="chatViewImage(\''+key+'\','+m.id+')"><img src="'+esc(m.img||'art.jpg')+'" alt="'+esc(m.imgKind||'图片')+'"></button>'+(m.text?'<p class="chatImgCap">'+esc(m.text)+'</p>':'')
+ else if(m.type==='image')inner+='<button class="chatImgBtn" onclick="chatViewImage(\''+key+'\','+m.id+')"><img src="'+esc(m.img||ART_RAIN)+'" alt="'+esc(m.imgKind||'图片')+'"></button>'+(m.text?'<p class="chatImgCap">'+esc(m.text)+'</p>':'')
  else if(m.type==='transfer'||m.type==='redpacket'){
   let st={pending:mine?'待对方领取':'待领取',claimed:'已领取',returned:'已退回',expired:'已过期'}[m.status]||m.status
   inner+='<div class="chatMoney '+(m.type==='redpacket'?'packet':'')+'"><b>'+(m.type==='redpacket'?'红包':'¥ 转账')+' ¥'+m.amt+'</b><small>'+esc(m.text||'')+'</small><small>'+st+'</small>'+
@@ -461,7 +461,7 @@ function chatRecallMine(key,id){
   chatQueueReply(key,i,nameAt(g,i+1),['我看见了。你撤回也没用。'],{len:8})}}
 function chatViewImage(key,id){
  let m=chatConv(key).msgs.find(x=>x.id===id);if(!m)return
- pop(m.imgKind||'图片','<div class="wxPage"><img src="'+esc(m.img||'art.jpg')+'" style="width:100%;border-radius:16px" alt="">'+
+ pop(m.imgKind||'图片','<div class="wxPage"><img src="'+esc(m.img||ART_RAIN)+'" style="width:100%;border-radius:16px" alt="">'+
   (m.text?'<p>'+esc(m.text)+'</p>':'')+cityButton('返回聊天',"chatRender('"+key+"')")+'</div>',score37.cue('night','远音'),true)}
 function chatClaimMoney(key,id,action){
  let c=chatConv(key),m=c.msgs.find(x=>x.id===id)
@@ -644,7 +644,7 @@ function chatMoments(){
  let m=momState();genMoments()
  let items=m.list.filter(x=>timeVisible(x.day,x.time)).sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))||b.id-a.id)
  let posted=m.lastPlayerDay===g.t
- let cover='<div class="momCover"><img src="art.jpg" alt=""><div class="momCoverMe"><span>我的朋友圈</span>'+protagonistAvatar('big')+'</div></div>'
+ let cover='<div class="momCover"><img src="'+MOM_COVER_CAT+'" alt=""><div class="momCoverMe"><span>我的朋友圈 · '+bgStatus()+'</span>'+protagonistAvatar('big')+'</div></div>'
  let head=cover+'<div class="momPostBar"><span>'+(posted?'今天已经发过了，明天再发。':'发一条朋友圈')+'</span>'+
   (posted?'':[['daily','日常'],['emo','emo'],['love','秀恩爱'],['private','仅自己可见']].map(([k,label])=>'<button onclick="momPost(\''+k+'\')">'+label+'</button>').join(''))+'</div>'
  let body=items.length?items.map(post=>{

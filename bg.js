@@ -374,3 +374,66 @@ phoneNotifHtml=function(n,idx,banner=false){
   return html.replace(/<span class="phoneNotifAvatar">[\s\S]*?<\/span><span class="phoneNotifMain">/,
    '<span class="phoneNotifAvatar">'+fixedNpcAvatar(FIXED_NPC[n.fxCode].name)+'</span><span class="phoneNotifMain">')}
  return bgOrigNotifHtml(n,idx,banner)};
+// ---------- 女主状态（女本位，以她自己为中心，可点击选择保存） ----------
+const BG_STATUSES=['搞事业中','专注搞钱','闭关创作','健身打卡','读书充电','旅行中','休息躺平','心情很好','谁也别惹我','恋爱中但清醒','独美中','忙到飞起'];
+function bgStatus(){
+ let s=g.arc?.status48
+ if(!BG_STATUSES.includes(s)){s='搞事业中';if(g.arc)g.arc.status48=s}
+ return s}
+function bgSetStatus(st){
+ if(!BG_STATUSES.includes(st))return
+ g.arc.status48=st
+ try{save(0,g)}catch{}
+ // NPC 对状态有反应：每天最多一次，朋友群或现任私聊提及
+ let s=bgState()
+ if(s&&s.statusReactDay!==g.t){
+  s.statusReactDay=g.t
+  let react={'搞事业中':'事业心拉满的人最有魅力，忙完记得吃饭。','专注搞钱':'搞钱的女人最清醒，我支持你。',
+   '闭关创作':'闭关别忘了出来透气，作品发我看看。','健身打卡':'自律成这样，难怪状态这么好。',
+   '读书充电':'充电的人眼里有光。','旅行中':'玩得开心，照片多发点。','休息躺平':'躺平也是正事，好好休息。',
+   '心情很好':'心情好就多笑笑，感染一下我们。','谁也别惹我':'收到，今天谁惹你我帮你记账。',
+   '恋爱中但清醒':'恋爱归恋爱，脑子在线，这状态我喜欢。','独美中':'独美的人最自在，羡慕了。','忙到飞起':'忙归忙，记得喝水。'}
+  if(g.arc.partner>=0&&bgSeed(91)<.5&&!messages().some(m=>m.i===g.arc.partner))
+   bondMail(g.arc.partner,'看见你状态了：「'+st+'」。'+(react[st]||''),['「嗯，我的状态我做主。」','「你倒是看得仔细。」'],'wxCare')
+  else bgGroupPush('friend','唐棠',(g.me||'她')+'状态更新了：「'+st+'」。'+(react[st]||''),Math.min(slotNow(),4))}
+ wechatHome('me')}
+function bgStatusPicker(){
+ pop('我的状态','<div class="wxPage" data-wx-tab="me"><p class="wxHint">状态以你自己为中心，想换就换。</p><div class="wxConvList wxFlatList">'+
+  BG_STATUSES.map(st=>'<button class="wxConv wxMenuRow" onclick="bgSetStatus(\''+st+'\')"><span class="wxConvMain"><b>'+st+'</b></span>'+(bgStatus()===st?'<span class="wxChevron">✓</span>':'')+'</button>').join('')+
+  '</div>'+cityButton('返回','wechatHome(\'me\')')+'</div>',score37.cue('night','远音'),true)}
+// ---------- 导师毕业后保留：私聊寒暄 + 去青梧大学看老师 ----------
+const bgOrigMentorFavor=typeof mentorFavor32==='function'?mentorFavor32:null;
+if(bgOrigMentorFavor)mentorFavor32=function(){return Math.min(100,bgOrigMentorFavor()+(g.arc?.mentorBonus48||0))};
+function visitMentor48(){
+ if(g.done||g.ap<1||resting()){cityNote('今天没法去青梧大学了，明天再去看陈老师。',-1);return}
+ if(!effort(4,2))return
+ g.ap--
+ let v=daily(),l=life()
+ let know=Math.max(0,Math.min(4,100-v.knowledge));v.knowledge+=know
+ l.points[2]+=2;l.points[1]+=2
+ g.arc.mentorBonus48=Math.min(40,(g.arc.mentorBonus48||0)+5)
+ bgTick()
+ let lines=['陈老师把新泡的茶推过来：「毕业了还记得回来看看。最近在做什么？」她翻了翻你带来的近况笔记，铅笔在边上画了个小问号，又笑着擦掉。',
+  '文澜楼 306 的窗开着。陈老师听你讲完最近的事，点点头：「依据找得很扎实。记住，结论要配得上你的野心。」',
+  '陈老师带你去看了新一届的汇报墙：「你那篇定稿我还留着。走得再远，也别把问题问小了。」']
+ let text=lines[Math.floor(bgSeed(97)*lines.length)]
+ cityNote('拜访陈知微 · 青梧大学文澜楼 306\n'+text,-1)
+ pop('陈知微 · 青梧大学','<p>'+esc(text)+'</p><p>学识 +'+know+' · 研究技能 +2 · 表达技能 +2 · 师生好感 +5（现 '+mentorFavor32()+'）</p>'+
+  cityButton('和陈老师微信寒暄',"chatRender('fx:TE01')")+cityButton('返回通讯录',"wechatHome('contacts')"))
+ try{save(0,g)}catch{}
+ if(typeof statToast==='function')statToast(['学识 +'+know,'研究 +2','表达 +2','师生好感 +5'])}
+const bgOrigFixedProfile=fixedNpcProfile;
+fixedNpcProfile=function(code){
+ if(code!=='TE01')return bgOrigFixedProfile(code)
+ let p=FIXED_NPC.TE01,grad=!!life().graduated
+ pop(p.name+' · '+p.code,
+  '<div style="display:flex;gap:14px;align-items:flex-start">'+
+  '<span style="flex:0 0 112px;width:112px;height:140px;border-radius:14px;overflow:hidden;display:block;box-shadow:0 6px 18px rgba(78,30,40,.25)">'+fixedNpcImg(p)+'</span>'+
+  '<div><h3 style="margin:2px 0 6px">'+esc(p.name)+'</h3>'+
+  '<p style="margin:0 0 4px">'+esc(fixedNpcInfoLine(p))+'</p>'+
+  '<small>'+esc(p.group)+' · 固定形象 '+p.code+(grad?' · 已毕业，师生情谊还在':'')+'</small>'+
+  (life().paper?'<p style="margin:6px 0 0">师生好感 '+mentorFavor32()+'</p>':'')+'</div></div>'+
+  cityButton('微信私聊寒暄',"chatRender('fx:TE01')")+
+  (grad?cityButton('去青梧大学看老师 · 1 点 · 体力 −4','visitMentor48()',g.done||g.ap<1)
+       :cityButton('联系导师 · 论文与汇报','mentor31()'))+
+  cityButton('返回通讯录',"wechatHome('contacts')"))};
