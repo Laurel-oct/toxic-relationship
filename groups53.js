@@ -110,10 +110,11 @@ function g53GenDay(){
   if(g53Seed(10+di)>.88)return
   let talks=G53_TALK[d.kind]||G53_TALK.custom
   let talk=talks[Math.floor(g53Seed(20+di)*talks.length)]
+  if(Array.isArray(talk)&&Array.isArray(talk[0]))talk=talk[0] // V79: 谈话是 [[句,句,句]]，拆开逐人发，别把数组塞进一条气泡逗号拼接
   let members=d.members.filter(x=>x.name)
   if(!members.length)return
   let start=Math.floor(g53Seed(30+di)*members.length)
-  let lines=talk.map((text,k)=>({member:members[(start+k)%members.length],text}))
+  let lines=talk.map((text,k)=>({member:members[(start+k)%members.length],text:String(text)}))
   let ev={id:++s.seq,day:g.t,slot,key:d.key,kind:'talk',lines,done:false}
   // 偶发投票/接龙/红包/吵架和好
   let roll=g53Seed(40+di)
