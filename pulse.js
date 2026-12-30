@@ -315,7 +315,7 @@ function nightGain(i){
  return [Math.min(f,100-l[0]),Math.min(a,100-l[1])]}
 function nightList(){
  pop('晚安问候','<p>每人每天一次 · 体力 −2 · 0 点<br>好感与男性暧昧按回目节奏结算，按钮上是实际数值</p>'+town().links.map((_,i)=>{let [f,a]=nightGain(i)
-  return cityButton(nameAt(g,i+1)+(daily().night[i]===today()?' · 已道晚安':' · 好感 +'+f+(a?' · 暧昧 +'+a:'')),'goodnight('+i+')',daily().night[i]===today()||g.done&&!daily().ward)}).join(''))
+  return cityButton(nameAt(g,i+1)+(daily().night[i]===today()?' · 已道晚安':''),'goodnight('+i+')',daily().night[i]===today()||g.done&&!daily().ward)}).join(''))
 }
 function goodnight(i){
  let v=daily(),link=town().links[i]
