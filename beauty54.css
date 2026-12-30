@@ -1,0 +1,201 @@
+/* V54 横版与竖版布局美观升级
+   黑粉酒红 + 细虚线缝线 + 珍珠小点缀，克制不累赘。
+   只做排布质感：主页原布局/按钮顺序、封面原图双脸、大厅图、
+   猫封面、电源键正圆、未读气泡外悬、微信扁平均不改变。 */
+:root{
+ --b-ink:#100d12;--b-wine:#722337;--b-wine2:#8e2434;--b-rose:#c58e99;
+ --b-pink:#ecb9c1;--b-pearl:#f3ebe9;--b-gold:#e1c1a0;--b-fog:#bdb4bc;
+ --b-line:#e9c8c333;--b-stitch:#e9c8c34d;
+ --b-r:18px;--b-r-sm:13px;
+ --b-shadow:0 18px 50px #07040a66,inset 0 1px #fff2e90d;
+ --b-glass:linear-gradient(150deg,#2a1c24f2,#171218f5 55%,#1b141bf2);
+}
+html{scrollbar-color:#5c3547 #141017}
+body{line-height:1.72;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+::selection{background:#8e2434;color:#fff6f9}
+body button{transition:transform .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+body button:active{transform:translateY(1px) scale(.995)}
+body :focus-visible{outline:2px solid var(--b-gold);outline-offset:3px;border-radius:8px}
+
+/* ---------- 通用面板 / 弹窗：缝线内框 + 层级阴影 ---------- */
+body .panel,body dialog,#lookbook33{
+ border-radius:22px;border:1px solid #cbb09a4d;background:var(--b-glass);
+ box-shadow:var(--b-shadow);outline:1px dashed var(--b-stitch);outline-offset:-9px;
+}
+body dialog{padding:clamp(18px,3.2vw,34px)}
+body dialog::backdrop{background:#070409b3;backdrop-filter:blur(6px) saturate(.85)}
+body .panel{padding:clamp(20px,3.4vw,42px)}
+body h2{letter-spacing:.14em;line-height:1.35}
+body h3{letter-spacing:.1em}
+body h2::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+ margin-right:11px;vertical-align:.32em;
+ background:radial-gradient(circle at 32% 30%,#fff8f2,#e8c9b8 55%,#b98a76);
+ box-shadow:0 0 0 3px #e9c8c31f}
+body small,body .sub{line-height:1.6}
+body .note{border-radius:var(--b-r-sm);border:1px dashed var(--b-stitch);
+ border-left:3px solid var(--b-rose);padding:13px 16px;background:#ffffff07}
+body .line,body details{border-top:1px dashed var(--b-stitch)}
+body input:not([type=range],[type=checkbox],[type=radio]),body select,body textarea,
+body .choice,body .box{border-radius:var(--b-r-sm);border-color:#cbb09a45}
+body input:focus,body select:focus,body textarea:focus{
+ border-color:var(--b-rose);box-shadow:0 0 0 3px #c58e9926;outline:none}
+body .choice{padding:13px 16px;line-height:1.65}
+body .choice:hover{border-color:#ecb9c180;transform:translateX(3px);
+ background:linear-gradient(115deg,#3a2430,#241a22)}
+body .primary{border-radius:999px;letter-spacing:.22em}
+body .outline{border-radius:999px;backdrop-filter:blur(10px)}
+body .tools button,body .chip{border-radius:999px;border-style:dashed}
+body .tools{gap:8px}
+body .bar{height:5px;border-radius:99px;overflow:hidden;background:#ffffff14}
+body .bar div{border-radius:99px;background:linear-gradient(90deg,var(--b-wine2),var(--b-pink))}
+body .stats{gap:16px 14px}
+body .sel{outline:2px solid var(--b-gold);outline-offset:2px}
+body .close{width:40px;height:40px;border-radius:50%;flex:none;
+ border:1px dashed var(--b-stitch);background:#ffffff08;line-height:1}
+body .close:hover{background:#8e24344d;transform:rotate(90deg)}
+
+/* ---------- 主页封面：只美化间距质感，布局顺序不变 ---------- */
+#app .cover .en{letter-spacing:.34em;text-indent:.34em}
+#app .cover .en::after{content:"";display:block;width:64px;height:1px;margin:12px auto 0;
+ background:linear-gradient(90deg,transparent,var(--b-gold),transparent)}
+#app .cover .motto{letter-spacing:.18em;text-indent:.18em}
+#app .cover button:not(.release25){border-radius:999px;
+ box-shadow:0 12px 34px #0a040acc,inset 0 1px #ffe7d526}
+#app .cover button:not(.release25):hover{transform:translateY(-2px)}
+#app .cover .release25{border:1px dashed #cbb09a80;border-radius:999px;letter-spacing:.14em}
+body:has(#back.titleArt) #foot{
+ background:linear-gradient(transparent,#0b0710d9 38%);backdrop-filter:blur(3px)}
+body:has(#back.titleArt) #foot button{border-radius:999px;letter-spacing:.12em}
+body:has(#back.titleArt) #foot button:hover{background:#ecb9c11f}
+body header .logo{letter-spacing:.2em}
+body header button{border-style:dashed}
+
+/* ---------- 大厅：账本/时钟/导航质感，大厅图原样 ---------- */
+body .rose .ledger{border-radius:16px;border:1px dashed var(--b-stitch);
+ background:linear-gradient(140deg,#2b1d26c9,#171218c9);backdrop-filter:blur(14px);
+ box-shadow:0 14px 38px #07040a59}
+body .rose .clock{letter-spacing:.02em;text-shadow:0 4px 26px #0a040ab3}
+body .rose .chapter h2{line-height:1.38;text-shadow:0 3px 20px #0a040acc}
+body .rose .chapter p{line-height:1.75;color:#efe2e6}
+body .rose .pulse25{border-radius:16px;border:1px dashed var(--b-stitch);
+ background:#1d151dc4;backdrop-filter:blur(12px)}
+body .rose .quick25{gap:8px}
+body .rose .quick25 button{border-radius:999px;border:1px dashed var(--b-stitch);
+ background:#1d151db8;backdrop-filter:blur(10px)}
+body .rose .quick25 button:hover{background:#8e243466;transform:translateY(-1px)}
+body .rose>nav{border-top:1px dashed var(--b-stitch);gap:4px}
+body .rose>nav button{border-radius:14px}
+body .rose>nav button:hover{background:#ecb9c114}
+body .rose .books36{gap:8px}
+body .rose .books36 button{border-radius:999px;border:1px dashed var(--b-stitch);
+ background:#1d151db8;backdrop-filter:blur(10px)}
+body .rose>.questOpen44{border-radius:14px;border-style:dashed}
+
+/* ---------- 创建档案：选项图卡 / 形象格 / 表单呼吸 ---------- */
+body .worlds{gap:12px}
+body .worlds button{border-radius:16px;box-shadow:inset 0 -84px 54px -28px #0b0716,0 10px 26px #07040a4d;
+ letter-spacing:.14em;text-shadow:0 2px 8px #000}
+body .worlds button:hover{transform:translateY(-3px)}
+body .faces{gap:11px}
+body .faces button{border-radius:15px;box-shadow:0 8px 22px #07040a40}
+body .faces button:hover{transform:translateY(-3px)}
+body .faces button[aria-pressed=true]{outline:2px solid var(--b-gold);outline-offset:2px}
+body #roller{border-radius:18px;border:1px dashed var(--b-stitch)}
+body #form label{line-height:1.55}
+body .peopleTabs{gap:8px;background:#1a141cf0;backdrop-filter:blur(12px);
+ border-bottom:1px dashed var(--b-stitch)}
+body .peopleTabs button{border-radius:13px;border-style:dashed}
+body dl{border-radius:15px;border:1px dashed var(--b-stitch);background:#ffffff05}
+body .changes span{border-radius:999px;border:1px dashed var(--b-stitch)}
+
+/* ---------- 剧情阅读：行宽与行高，选项呼吸 ---------- */
+body .play,body .play32{width:min(1080px,94vw)}
+body .scene{border-radius:22px;border:1px solid #cbb09a40;background:var(--b-glass);
+ box-shadow:var(--b-shadow);outline:1px dashed var(--b-stitch);outline-offset:-9px;
+ padding:clamp(22px,4vw,44px)}
+body .story{max-width:44em;margin-inline:auto;font-size:clamp(16.5px,1.35vw,19px);line-height:2.08}
+body .scene .choice{max-width:44em;margin-inline:auto}
+
+/* ---------- 地图 / 房间 / 商城 / 档案卡片 ---------- */
+body :is(.spots,.atlas,.places35,.catalog,.shelf24,.nine,.rooms25){gap:14px}
+body :is(.spots,.atlas,.places35,.catalog,.shelf24,.nine,.rooms25) button{
+ border-radius:16px;box-shadow:0 10px 26px #07040a42}
+body :is(.spots,.atlas,.places35,.catalog,.shelf24,.nine,.rooms25) button:hover{
+ transform:translateY(-3px);border-color:#ecb9c170}
+body .rooms25 button{border:1px dashed var(--b-stitch);background:#ffffff06}
+body .contacts{gap:8px}
+body .contacts button{border-radius:15px;border:1px dashed var(--b-stitch)}
+body .contacts button:hover{transform:translateX(3px)}
+body :is(.sheet26 section,.record26,.listing24,.window24,.entry35,.end36,.letter){
+ border-radius:15px;border:1px dashed var(--b-stitch)}
+body .portrait{box-shadow:0 0 0 2px #e9c8c34d,0 8px 20px #07040a59}
+
+/* ---------- 手机外壳与微信：质感微调，扁平与气泡外悬不变 ---------- */
+body .phoneDevice{box-shadow:0 34px 90px #050308b3,0 0 0 1px #e9c8c32e}
+body .phoneDock{border:1px dashed #f3d9e238;backdrop-filter:blur(16px) saturate(1.1)}
+body .phoneAppIcon{box-shadow:0 7px 16px #1c0a1240,inset 0 1px #fff6f92b}
+body .wxTabBar,body .chatFoot{border-top:1px dashed #8e4a6333}
+body .chatBubble{box-shadow:0 3px 10px #4e1e2814}
+body .momCover{border-bottom:1px dashed #8e4a6340}
+
+/* ---------- 横屏：双栏分工、最大宽、留白呼吸、氛围 ---------- */
+@media(orientation:landscape) and (min-width:560px){
+ body .panel{width:min(1140px,95vw);margin-top:2.5vh}
+ body dialog{width:min(1060px,95vw)}
+ body .grid{gap:16px 20px}
+ body .scene{margin-top:3vh}
+ body .rose{column-gap:clamp(24px,3vw,48px)}
+ body .rose .chapter{padding-inline:clamp(4px,1vw,18px)}
+ body .rose .chapter p{max-width:38em}
+ body #app .cover{gap:clamp(6px,1.4svh,16px) min(3vw,24px)}
+ body .faces{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+ body :is(.catalog,.shelf24,.nine,.spots){gap:16px}
+}
+@media(orientation:landscape) and (min-width:1200px){
+ body .panel{width:min(1180px,94vw)}
+ body .story{font-size:19px}
+ body .rose .chapter h2{letter-spacing:.06em}
+}
+/* 横屏矮屏：压缩纵向但保留呼吸 */
+@media(orientation:landscape) and (max-height:540px){
+ body dialog{padding:14px 20px;border-radius:18px;outline-offset:-7px}
+ body .scene{padding:16px 22px;margin-top:1.5vh}
+ body .story{line-height:1.85}
+ body .choice{padding:9px 14px}
+}
+
+/* ---------- 竖屏：单栏大按钮、安全区、卡片间距字号 ---------- */
+@media(orientation:portrait){
+ body{line-height:1.68}
+ body .panel{width:calc(100vw - 18px);padding:20px 17px;border-radius:20px;outline-offset:-7px}
+ body dialog{width:calc(100vw - 14px);padding:18px 15px;border-radius:20px;outline-offset:-7px;
+  margin-bottom:max(10px,env(safe-area-inset-bottom))}
+ body h2{font-size:clamp(20px,5.6vw,26px)}
+ body .grid{gap:12px}
+ body .worlds{gap:10px}
+ body .faces{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:9px}
+ body .scene{margin-top:4vh;padding:22px 18px;border-radius:20px;outline-offset:-7px}
+ body .story{font-size:16.5px;line-height:2}
+ body .choice{min-height:58px;padding:14px 16px}
+ body .tools button,body .chip{min-height:46px;padding-inline:15px}
+ body .primary,body .outline{min-height:50px}
+ body .rose{width:94%}
+ body .rose .ledger{padding:10px 6px}
+ body .rose>nav{gap:3px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ body .rose>nav button{min-height:56px;border-radius:13px}
+ body .rose .quick25 button{min-height:46px}
+ body :is(.spots,.atlas,.places35,.catalog,.shelf24,.nine,.rooms25){gap:11px}
+ body #foot{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ body #app .cover button:not(.release25){height:clamp(48px,6.4svh,58px)}
+ body .contacts button{min-height:62px}
+ body .peopleTabs button{min-height:50px}
+}
+@media(orientation:portrait) and (max-width:380px){
+ body .panel,body dialog{padding-inline:13px}
+ body .story{font-size:16px}
+ body .rose .ledger span{font-size:12px;padding:0 2px}
+}
+@media(prefers-reduced-motion:reduce){
+ body button{transition:none}
+ body button:hover,body .choice:hover,body .close:hover{transform:none}
+}
