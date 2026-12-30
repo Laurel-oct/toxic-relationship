@@ -12,7 +12,7 @@ const districts=[
 ].map(s=>s.split('|'))
 districts.forEach((r,d)=>r[4]=[60,120,90,160,180,280,80,50,150][d])
 const skills='外貌 魅力 智慧 心机 情商 才艺 体能 意志 幸运'.split(' ')
-const artAt=i=>['place0.webp','place1.webp','place2.webp','place3.webp','wide1.webp','1.jpg','2.jpg','wide2.webp','wide3.webp'][+districts[i][2]]
+const artAt=i=>(typeof MAP_ART56!=='undefined'&&MAP_ART56[i])||['place0.webp','place1.webp','place2.webp','place3.webp','wide1.webp','1.jpg','2.jpg','wide2.webp','wide3.webp'][+districts[i][2]]
 function aptitude(){return 45+Math.floor(Math.random()*51)}
 function talent(j){
  return [[/国际超模/,[0,1,6]],[/国家级运动员/,[6,7,1]],[/知名导演/,[5,2,4]],[/舞蹈演员|模特|演员/,[0,1]],[/律师|金融|分析|审计/,[2,3]],[/运动|滑雪|潜水|车手|教练|体育/,[6,7]],[/歌|乐|艺术|摄影|设计|画|舞|编剧|导演|吉他|鼓手|琴/,[5,1]],[/咖啡|花艺|烘焙|甜点/,[4,5]],[/公关|经纪|主理|经理|助理|销售|翻译/,[4,3]],[/旅行|向导|探险/,[8,6]]].find(([re])=>re.test(j))?.[1]||[2,7]
