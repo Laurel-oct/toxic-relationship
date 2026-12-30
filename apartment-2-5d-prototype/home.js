@@ -16,7 +16,7 @@ function homeMoment(i,who){
  const original=myPlace,oldMenu=roomsMenu
  window.classicRoom41=room25
  roomsMenu=()=>oldMenu().replaceAll("room25(","classicRoom41(")
- let current=0,hints=false
+ let current=0,hints=true
  const names=['客厅','卧室','厨房','浴室','玄关','书房']
  const actions={
  手机:()=>mobile(),衣柜:()=>shop(2),背包:()=>bag(),便当:()=>menu25(),手记:()=>historyView(),
@@ -38,7 +38,7 @@ function homeMoment(i,who){
  .apt41 .view41{position:relative;isolation:isolate;overflow:hidden;border-radius:12px;background:#201d20}
  .apt41 img{display:block;width:100%;aspect-ratio:1672/941;height:auto;pointer-events:none}
  #modal .apt41 .view41 button{position:absolute;display:grid;place-items:center;padding:0;margin:0;min-width:0;min-height:0;background:transparent;border:0;box-shadow:none;transform:none;touch-action:manipulation}
- .view41 span{opacity:0;pointer-events:none;white-space:nowrap;font:12px/1.5 sans-serif;color:#fff5ea;background:#171419ed;padding:3px 5px;border:1px solid #efd5b463;border-radius:7px;transition:opacity .16s}
+ .view41 span{opacity:1;pointer-events:none;white-space:nowrap;font:12px/1.5 sans-serif;color:#fff5ea;background:#171419ed;padding:3px 5px;border:1px solid #efd5b463;border-radius:7px;transition:opacity .16s}
  .view41.show41 span,.view41 button:focus-visible span{opacity:1}
  @media(hover:hover){.view41 button:hover span{opacity:1}}
  .apt41 .tabs41{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:6px 0}
@@ -79,7 +79,7 @@ function homeMoment(i,who){
  }).join('')
  pop('家　·　'+names[i],`<section class="apt41" data-scene="${i}"><div class="frame44"><div class="view41 ${hints?'show41':''}"><img alt="${names[i]}" src="apartment-2-5d-prototype/${i}.webp">${spots}</div></div><div class="side44">
  <div class="tabs41">${names.map((s,j)=>`<button data-room="${j}" aria-pressed="${i===j}">${s}</button>`).join('')}</div>
- <div class="tools41"><small>行动点　${g.ap} / 5</small><button id="hint41" aria-pressed="${hints}">${hints?'隐藏提示':'显示提示'}</button><button id="manage41">住宅与车库</button><button onclick="cityMap()">出门</button></div>
+ <div class="tools41"><small>行动点　${g.ap} / 5</small><button id="hint41" aria-pressed="true" disabled>物品提示常显</button><button id="manage41">住宅与车库</button><button onclick="cityMap()">出门</button></div>
  <button class="info41">活动说明与消耗</button><output aria-live="polite">轻点画面中的物品。日常活动 1 点，晚安问候和打开功能 0 点。</output>
  <div class="notes41">${[...new Map(plans[i].map(p=>[p[4],info(p[4])])).values()].map(([n,d])=>`<div><b>${n}</b><span>${d}</span></div>`).join('')}</div></div></section>`)
  }

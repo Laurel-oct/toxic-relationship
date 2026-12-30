@@ -268,3 +268,61 @@ body .phoneAppContent .phoneSwitch[aria-pressed="true"]{background:#22b573!impor
 body .phoneAppContent .phoneSwitch span{background:#fff;box-shadow:0 2px 7px #0006}
 body .phoneAppContent .atlas button{background-color:#2b1822!important;background-size:cover;background-position:center}
 @media(orientation:portrait) and (max-width:374px){.phoneIconBox{width:52px;height:52px}.phoneDock .phoneIconBox{width:50px;height:50px}.phoneApps{gap:13px 10px}}
+
+/* V40 手机同色调：Dark Coquette/Jirai Kei 基底 + Vampirecore 酒红 + Black Swan 深层级，与游戏 --wine/--pearl 对齐 */
+.phoneOverlay{background:radial-gradient(circle at 50% 35%,#4E1E28 0,#1C1518 52%,#141114 100%)}
+.phoneScreen{background:#141114;color:#FFF6F9}
+.phoneWallpaper:after{background:radial-gradient(120% 70% at 50% 0%,#E8A0BF2e,transparent 55%),linear-gradient(#1C151826,transparent 30%,#2A12184d 72%,#141114b8),radial-gradient(90% 90% at 50% 45%,transparent 55%,#141114a6)}
+.phoneWidget{background:linear-gradient(140deg,#2A2229d9,#4E1E28b8 58%,#2A1218d9);border-color:#F3D9E255;color:#FFF6F9}
+.phoneWidget:after{border-color:#F3D9E24d}
+.phoneWidgetDate{color:#F6C9D9}
+.phoneWidgetWeather{background:#1C151880;border-color:#F3D9E24d;color:#FFF6F9}
+.phoneWidgetWeather small{color:#F6C9D9}
+.phoneAp{color:#F6C9D9}
+.phoneApDots i.on{background:radial-gradient(circle at 32% 30%,#FDEEF4,#E8A0BF 60%,#C94F5E);border-color:#FFF6F9;box-shadow:0 0 0 2px #C94F5E66,0 1px 5px #0009}
+.phoneDock{background:linear-gradient(150deg,#2A2229cc,#4E1E2899);border-color:#F3D9E240}
+.phoneIconBox{box-shadow:inset 0 1px 0 #F3D9E240,inset 0 -8px 14px #14111459,inset 0 0 0 1px #F3D9E233,0 9px 20px #141114b3}
+.phoneIconGloss{height:12%;background:linear-gradient(#F3D9E224,#F3D9E200);opacity:.5}
+.phoneBadge{background:linear-gradient(#C94F5E,#8E2434);border-color:#FDEEF4}
+.phoneAppIcon[data-app="messages"] .phoneIconBox{background-image:linear-gradient(150deg,#6E2434,#2A1218)!important}
+.phoneAppIcon[data-app="phone"] .phoneIconBox{background-image:linear-gradient(150deg,#8E4A63,#4E1E28)!important}
+.phoneAppIcon[data-app="moments"] .phoneIconBox{background-image:linear-gradient(150deg,#8E4A63,#2A1218)!important}
+.phoneAppIcon[data-app="group"] .phoneIconBox{background-image:linear-gradient(150deg,#4E1E28,#1C1518)!important}
+.phoneAppIcon[data-app="contacts"] .phoneIconBox{background-image:linear-gradient(150deg,#6E2434,#1C1518)!important}
+.phoneAppIcon[data-app="city"] .phoneIconBox{background-image:linear-gradient(150deg,#4E1E28,#2A1218)!important}
+.phoneAppIcon[data-app="album"] .phoneIconBox{background-image:linear-gradient(150deg,#8E4A63,#4E1E28)!important}
+.phoneAppIcon[data-app="memo"] .phoneIconBox{background-image:linear-gradient(150deg,#6E2434,#4E1E28)!important}
+.phoneAppIcon[data-app="calendar"] .phoneIconBox{background-image:linear-gradient(150deg,#8E4A63,#6E2434)!important}
+.phoneAppIcon[data-app="mail"] .phoneIconBox{background-image:linear-gradient(150deg,#4E1E28,#1C1518)!important}
+.phoneAppIcon[data-app="wallet"] .phoneIconBox{background-image:linear-gradient(150deg,#2A1218,#1C1518)!important}
+.phoneAppIcon[data-app="map"] .phoneIconBox{background-image:linear-gradient(150deg,#6E2434,#2A1218)!important}
+.phoneAppIcon[data-app="jobs"] .phoneIconBox{background-image:linear-gradient(150deg,#8E4A63,#4E1E28)!important}
+.phoneAppIcon[data-app="settings"] .phoneIconBox{background-image:linear-gradient(150deg,#4E1E28,#1C1518)!important}
+.phoneAppIcon[data-app="radio"] .phoneIconBox{background-image:linear-gradient(150deg,#2A1218,#1C1518)!important}
+.phoneAppIcon[data-app="network"] .phoneIconBox{background-image:linear-gradient(150deg,#8E4A63,#6E2434)!important}
+.phoneAppIcon[data-app="agenda"] .phoneIconBox{background-image:linear-gradient(150deg,#6E2434,#4E1E28)!important}
+.phoneAppIcon[data-app="bag"] .phoneIconBox{background-image:linear-gradient(150deg,#4E1E28,#2A1218)!important}
+.phoneAppIcon[data-app="hospital"] .phoneIconBox{background-image:linear-gradient(150deg,#8E4A63,#4E1E28)!important}
+.phoneAppIcon[data-app="shop"] .phoneIconBox{background-image:linear-gradient(150deg,#8E4A63,#2A1218)!important}
+.phoneAppIcon[data-app="training"] .phoneIconBox{background-image:linear-gradient(150deg,#6E2434,#2A1218)!important}
+.phoneAppIcon[data-app="night"] .phoneIconBox{background-image:linear-gradient(150deg,#2A1218,#1C1518)!important}
+body .phoneLock .phoneNotif,body .phoneBanners .phoneNotif{background:#FDEEF4f5!important;border-color:#F3D9E2;color:#2A1218!important}
+body .phoneLock .phoneNotifMain b,body .phoneBanners .phoneNotifMain b{color:#2A1218!important}
+body .phoneLock .phoneNotifMain small,body .phoneBanners .phoneNotifMain small{color:#4E1E28!important}
+.phoneNotifAvatar{background:linear-gradient(150deg,#8E4A63,#6E2434)}
+.phoneExitBtn,.phoneLockBtn,.phoneLockExit{background:#2A1218b8;border-color:#F3D9E255;color:#FFF6F9}
+.phoneAppView{background:#FFF6F9;color:#2A1218}
+.phoneAppTop{background:#FDEEF4e8;border-bottom-color:#8E4A6326}
+.phoneAppTop h2{color:#2A1218}
+.phoneNavBtn{color:#8E2434}
+body .phoneAppContent{background:#FFF6F9;color:#2A1218}
+body .phoneAppContent :is(h2,h3,b,strong,summary,label){color:#2A1218}
+body .phoneAppContent :is(p,li,dt,dd,td,th){color:#4E1E28}
+body .phoneAppContent small{color:#8E4A63}
+body .phoneAppContent .way{background:#FDEEF4;border-color:#8E4A632e;color:#6E2434}
+body .phoneAppContent button:not(.way):not(.phoneNavBtn):not(.phoneSwitch){background:#FDEEF4;border-color:#8E4A632e;color:#6E2434}
+body .phoneAppContent .phoneSwitch{background:#C98A9B!important;border-color:#8E4A63}
+body .phoneAppContent .phoneSwitch[aria-pressed="true"]{background:#8E2434!important;border-color:#6E2434}
+.phoneSegment{background:#F3D9E2}
+.phoneSegment button[aria-pressed="true"]{background:#FFF6F9!important;color:#6E2434!important}
+.phoneCalendarHero{background:linear-gradient(140deg,#6E2434,#2A1218)}
