@@ -4,3 +4,6 @@
 .s67card small{color:#d8a7ba;line-height:1.5}
 .s67card[aria-pressed="true"]{background:#722337;border-color:#e8a0bf;box-shadow:0 4px 16px #0008}
 @media(max-width:640px){.s67grid{grid-template-columns:1fr 1fr}.s67card{padding:9px 10px}}
+.momCover{aspect-ratio:16/10;overflow:hidden;background:#f7e3ec;border-radius:0 0 18px 18px}
+.momCover>img{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important;object-position:center bottom!important;background:#f7e3ec;display:block}
+.momCoverOther>img{object-fit:cover!important;object-position:center 62%!important}

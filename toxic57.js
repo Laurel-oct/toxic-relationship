@@ -38,8 +38,13 @@ function toxic57Word(v,words){return v>=70?words[2]:v>=40?words[1]:words[0]}
 function toxic57ParamsHtml(i){
  if(!g.arc.roles[i]?.male)return''
  let p=toxic57Params(i)
- let row=(label,v,words)=>'<p><small>'+label+' · '+toxic57Word(v,words)+'</small></p>'
- return '<h3>关系暗流</h3><small>平时只看状态词，具体数值在完整档案里看。</small>'+
+ let row=(label,v,words)=>'<p><small>'+label+' · '+toxic57Word(v,words)+' '+Math.round(v)+'/100</small></p>'
+ let l=town().links[i]||[0,0,0]
+ return '<h3>关系暗流</h3><small>这里就是完整档案：状态词 + 精确数值。平时界面仍只显示状态词。</small>'+
+  row('好感',l[0],['平淡','心动','深爱'])+
+  row('暧昧',l[1],['清白','拉扯','只差挑明'])+
+  row('嫉妒',l[2],['大方','吃醋','醋意翻涌'])+
+  row('承诺',p.commit,['不太认真','认真','认定了'])+
   row('依赖',p.depend,['克制','黏人','离不开你'])+
   row('占有',p.possess,['大方','在意','查岗成瘾'])+
   row('信任',p.trust,['防备','半信半疑','全然信任'])+

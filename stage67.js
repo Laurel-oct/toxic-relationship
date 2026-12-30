@@ -174,3 +174,50 @@ lobby=function(){
  try{script67Apply();script67Tick()}catch{}
  return r
 }
+// V67 作者三项：朋友圈保滚动、封面裁剪（CSS）、创建随机键
+function mom67ScrollSave(){
+ let els=[...document.querySelectorAll('.phoneAppContent,.wxPage,.phoneScreen,dialog,main,#app')]
+ let el=els.filter(e=>e.scrollTop>0).sort((a,b)=>b.scrollTop-a.scrollTop)[0]
+ return {el,top:el?el.scrollTop:window.scrollY}
+}
+function mom67ScrollRestore(s){
+ if(!s)return
+ let apply=()=>{try{if(s.el&&document.contains(s.el))s.el.scrollTop=s.top;
+  document.querySelectorAll('.phoneAppContent,.wxPage,.phoneScreen,dialog,main,#app').forEach(e=>{if(e.scrollHeight>e.clientHeight)e.scrollTop=Math.min(s.top,e.scrollHeight-e.clientHeight)});
+  window.scrollTo(0,s.top)}catch{}}
+ requestAnimationFrame(apply);setTimeout(apply,60);setTimeout(apply,180)
+}
+for(let fn of ['mom51Like','mom51AddComment','mom51FreeComment','mom51PresetComment','mom51DelComment','mom51DeletePost']){
+ if(typeof eval('typeof '+fn)==='function'){
+  let orig=eval(fn)
+  eval(fn+'=function(...a){let s=mom67ScrollSave();let r=orig(...a);mom67ScrollRestore(s);return r}')
+ }
+}
+function roll67Fields(list){for(let k of list){try{if(document.getElementById(k))rollOne(k)}catch{}}}
+function roll67Face(){let bs=[...document.querySelectorAll('#faceChoice button')];if(bs.length)bs[Math.floor(Math.random()*bs.length)].click()}
+function roll67Bg(){try{pickSetting(Math.floor(Math.random()*25))}catch{}}
+function roll67Script(){let ids=Object.keys(SCRIPTS67);setScript67Id(ids[Math.floor(Math.random()*ids.length)])}
+function roll67Person(who){
+ if(who==='me'){roll67Face();roll67Fields(['me','age','job','look','face','inner','att','past','other'])}
+ else if(who==='him'){roll67Fields(['him','hage','role','nature','ha','call','nick'])}
+ else{let j=+who;for(let z=0;z<6;z++)roll67Fields(['n'+j+z]);roll67Fields(['rAge32'+j,'rStyle32'+j])}
+ try{updateAges();syncPortraits()}catch{}
+}
+function roll67All(){
+ roll67Bg();roll67Script();roll67Person('me');roll67Person('him')
+ for(let j=0;j<(typeof countNPC!=='undefined'?countNPC:1);j++)roll67Person(j)
+ try{rollGroup('types');rollGroup('why')}catch{}
+ let n=document.getElementById('rollNote');if(n)n.textContent='已一键随机全部人物与剧本背景。单格骰子只改该格，人物总随机只改该人物。'
+}
+function roll67BarHtml(){
+ let b=(t,fn)=>'<button type="button" style="white-space:nowrap;width:auto;padding:0 12px" onclick="'+fn+'">🎲 '+t+'</button>'
+ return '<div class="ach66create"><b>随机</b><small>每格旁的骰子只改该格；人物总随机只改该人物；全局一键随机全部人物、背景与剧本。</small>'+
+ '<div class="row castBar" style="flex-wrap:wrap">'+b('主控总随机',"roll67Person('me')")+b('意中人总随机',"roll67Person('him')")+
+ [0,1,2].map(j=>b('嫉妒对象'+'ABC'[j]+'总随机','roll67Person('+j+')')).join('')+
+ b('随机形象','roll67Face()')+b('随机背景','roll67Bg()')+b('随机剧本','roll67Script()')+
+ '<button type="button" class="primary" style="white-space:nowrap;width:auto;padding:0 16px" onclick="roll67All()">🎲 全局一键随机全部</button></div></div>'
+}
+if(typeof castControls32==='function'){
+ const s67OrigCast2=castControls32
+ castControls32=function(){return s67OrigCast2()+roll67BarHtml()}
+}
