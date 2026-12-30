@@ -172,7 +172,13 @@ function wxUnread(){genWechatPrivate();return messages().length+grpUnread()+momU
 // 短信：系统与正式通知独立成 App。
 function smsState(){let w=wxState();return w?w.sms:null}
 function genSms(){
- let s=smsState();if(!s||!g.t||s.lastDay>=g.t)return[]
+ let s=smsState();if(!s||!g.t)return[]
+ // 旧存档补种不被「今天已生成」拦截：银行/气象基础条目缺失就补，只补一次
+ if(!s.seedDone43){s.seedDone43=true
+  let seedAdd=(key,from,title,body)=>{if(!s.list.some(x=>x.key===key))s.list.push({id:++s.seq,key,day:g.t,time:slotsAt[Math.min(slotNow(),4)],from,title,body,read:false})}
+  seedAdd('seed:bank','雾川银行','账户安全提醒','请勿向任何人透露验证码与密码。存款利息与入账通知会通过短信送达，明细可在钱包查看。')
+  seedAdd('seed:weather','雾川气象','天气提醒','今日'+roseClock().sky+'，气温约 '+phoneTemp()+'°。出行请带伞，注意路滑。')}
+ if(s.lastDay>=g.t)return[]
  s.lastDay=g.t
  let add=(key,from,title,body,timeIdx)=>{if(s.list.some(x=>x.key===key||(x.day===g.t&&x.from===from&&x.title===title)))return
   s.list.push({id:++s.seq,key,day:g.t,time:slotsAt[Math.min(timeIdx,4)],from,title,body,read:false})}
