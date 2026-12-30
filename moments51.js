@@ -88,7 +88,7 @@ function mom51Imgs(p){
  let imgs=(p.imgs||[]).slice(0,9);if(!imgs.length)return''
  let cls=imgs.length===1?'n1':imgs.length===2?'n2':imgs.length===4?'n4':'n9'
  return '<div class="momImgs51 '+cls+'">'+imgs.map(src=>'<img loading="lazy" src="'+src+'" alt="">').join('')+'</div>'}
-let mom51ReplyTo={},mom51MoreOpen=null,mom51Highlight=null
+let mom51ReplyTo={},mom51MoreOpen=null,mom51Highlight=null,mom51CommentOpen=null
 function mom51Item(p,compact=false){
  let ak=mom51AuthorKey(p),mine=ak==='me'
  let place=p.place||''
@@ -105,10 +105,9 @@ function mom51Item(p,compact=false){
     :'<button class="momDelC" onclick="mom51SetReply('+p.id+',\''+ck+'\')">回复</button>')+'</p>'}).join('')
  let liked=p.likes.includes(-1)
  let more=mom51MoreOpen===p.id
- let actions=more?'<div class="momActions51">'+
-   '<button onclick="mom51Like('+p.id+')">'+(liked?'取消赞':'赞')+'</button>'+
-   '<button onclick="mom51FocusComment('+p.id+')">评论</button>'+
-   (mine?'<button onclick="mom51DeletePost('+p.id+')">删除</button>':'')+'</div>':''
+ let actions=more?'<span class="momBar52"><button onclick="mom51Like('+p.id+')">'+(liked?'♥ 取消':'♡ 赞')+'</button><i></i>'+
+   '<button onclick="mom51FocusComment('+p.id+')">💬 评论</button>'+
+   (mine?'<i></i><button onclick="mom51DeletePost('+p.id+')">删除</button>':'')+'</span>':''
  let preset=mine?'':(momCommentOpts[p.kind]||momCommentOpts.daily).map((o,k)=>
    '<button onclick="mom51PresetComment('+p.id+','+k+')">'+esc(o[0])+'</button>').join('')
  let reply=mom51ReplyTo[p.id]
@@ -121,13 +120,13 @@ function mom51Item(p,compact=false){
   '<div class="momMain"><button class="momNameBtn momName" onclick="momProfile(\''+ak+'\')">'+esc(mom51Name(ak))+'</button>'+
   '<p>'+esc(p.text)+'</p>'+mom51Imgs(p)+
   (p.music?'<div class="momMusic51">♪ '+esc(p.music)+'</div>':'')+
-  '<div class="momMeta"><small>'+momRelative(p.day,p.time)+(place?' · '+esc(place):'')+'</small>'+visTag+
-  '<button class="momMore51" onclick="mom51ToggleMore('+p.id+')" aria-label="更多操作">···</button></div>'+
-  ((likesHtml||commentsHtml||actions||!compact)?'<div class="momGrey">'+likesHtml+commentsHtml+actions+
-   (compact?'':'<div class="momActions">'+preset+commentRow+'</div>')+'</div>':'')+
+  '<div class="momMeta"><small>'+momRelative(p.day,p.time)+(place?' · '+esc(place):'')+'</small>'+visTag+actions+
+  '<button class="momMore51" onclick="mom51ToggleMore('+p.id+')" aria-label="赞和评论">··</button></div>'+
+  ((likesHtml||commentsHtml||(!compact&&mom51CommentOpen===p.id))?'<div class="momGrey">'+likesHtml+commentsHtml+
+   (!compact&&mom51CommentOpen===p.id?'<div class="momActions">'+preset+commentRow+'</div>':'')+'</div>':'')+
   '</div></article>'}
 function mom51ToggleMore(id){mom51MoreOpen=mom51MoreOpen===id?null:id;mom51Rerender()}
-function mom51FocusComment(id){mom51MoreOpen=null;mom51Rerender();setTimeout(()=>document.getElementById('momCommentInput-'+id)?.focus(),30)}
+function mom51FocusComment(id){mom51MoreOpen=null;mom51CommentOpen=id;mom51Rerender();setTimeout(()=>document.getElementById('momCommentInput-'+id)?.focus(),30)}
 function mom51SetReply(id,key){mom51ReplyTo[id]=key;mom51FocusComment(id)}
 let mom51View={page:'feed',key:'me'}
 function mom51Rerender(){

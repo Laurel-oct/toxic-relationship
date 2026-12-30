@@ -327,9 +327,12 @@ body .phoneAppContent button.wxConv.wxMenuRow{height:54px;min-height:54px}
 .momImgs51.n9{grid-template-columns:repeat(3,1fr)}
 .momImgs51.n2 img,.momImgs51.n4 img,.momImgs51.n9 img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
 .momMusic51{margin:6px 0;padding:9px 12px;border-radius:8px;background:#F3E9ED;color:#6E2434;font-size:13.5px}
-.momMore51{border:0!important;background:#F3E9ED!important;color:#6E2434!important;border-radius:6px!important;padding:1px 9px!important;font-weight:800;box-shadow:none!important}
-.momActions51{display:flex;gap:14px;padding:4px 0 7px;border-bottom:1px solid #E3CFD8;margin-bottom:6px}
-body .phoneAppContent .momActions51 button{border:0!important;background:transparent!important;color:#6E2434!important;padding:2px 0!important;font-size:13.5px;box-shadow:none!important}
+.momMeta{position:relative;min-height:26px}.momMore51{border:0!important;background:#F3E9ED!important;color:#8E4A63!important;border-radius:7px!important;padding:1px 12px!important;font-weight:800;letter-spacing:2px;box-shadow:none!important;flex:none}
+.momBar52{margin-left:auto;margin-right:8px;display:inline-flex;align-items:center;background:#2A1218;border-radius:8px;overflow:hidden;animation:momBar52in .22s ease;transform-origin:right center;box-shadow:0 4px 14px #14111433}
+@keyframes momBar52in{from{opacity:0;transform:scaleX(.35)}to{opacity:1;transform:scaleX(1)}}
+.momBar52 i{width:1px;height:18px;background:#F3D9E255;flex:none}
+body .phoneAppContent .momBar52 button{border:0!important;background:transparent!important;color:#FFF6F9!important;padding:7px 16px!important;font-size:14px;white-space:nowrap;box-shadow:none!important;cursor:pointer}
+body .phoneAppContent .momBar52 button:active{background:#4E1E28!important}
 .momComment51{margin:3px 0;font-size:14px;color:#2A1218}
 .momComment51 b{color:#6E2434}
 body .phoneAppContent .momDelC{border:0!important;background:transparent!important;color:#B98A9B!important;padding:0 0 0 8px!important;font-size:12px;box-shadow:none!important}
