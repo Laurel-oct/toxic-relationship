@@ -195,7 +195,7 @@ function roll67Script(){let ids=Object.keys(SCRIPTS67);setScript67Id(ids[Math.fl
 function roll67Person(who){
  if(who==='me'){roll67Face();roll67Fields(['me','age','job','look','face','inner','att','past','other'])}
  else if(who==='him'){roll67Fields(['him','hage','role','nature','ha','call','nick'])}
- else if(String(who).startsWith('extra')){let j=+String(who).slice(5);roll67Fields(['extraName'+j,'extraAge'+j,'extraJob'+j,'extraTone'+j])}
+ else if(String(who).startsWith('extra')){let j=+String(who).slice(5);roll67Fields(['extraName'+j,'extraAge'+j,'extraJob'+j,'extraTone'+j,'extraStyle'+j,'extraTie'+j,'extraType'+j])}
  else{let j=+who;for(let z=0;z<6;z++)roll67Fields(['n'+j+z]);roll67Fields(['rAge32'+j,'rStyle32'+j])}
  try{updateAges();syncPortraits()}catch{}
 }
@@ -225,3 +225,6 @@ function roll72Inject(){
 }
 if(typeof setupRoll==='function'){const roll72OrigSetup=setupRoll;setupRoll=function(){let r=roll72OrigSetup();try{roll72Inject()}catch{}return r}}
 if(typeof baseWorld==='function'){const roll72OrigBase=baseWorld;baseWorld=function(i){let r=roll72OrigBase(i);try{roll72Inject()}catch{}return r}}
+
+// V74：心动对象二/三标题由 drawExtras32 在注入后绘制，绘制后补骰子与一/嫉妒ABC一致
+if(typeof drawExtras32==='function'){const roll74OrigDraw=drawExtras32;drawExtras32=function(){let r=roll74OrigDraw();try{roll72Inject()}catch{}return r}}
