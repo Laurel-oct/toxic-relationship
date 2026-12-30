@@ -437,3 +437,89 @@ fixedNpcProfile=function(code){
   (grad?cityButton('去青梧大学看老师 · 1 点 · 体力 −4','visitMentor48()',g.done||g.ap<1)
        :cityButton('联系导师 · 论文与汇报','mentor31()'))+
   cityButton('返回通讯录',"wechatHome('contacts')"))};
+// ---------- 微信资料：微信号无中文 / 主控可改名改号 / 联系人备注标签星标 ----------
+const WX_FIXED_IDS={FR01:'tangtang_fr01',FR02:'lujin_fr02',FR03:'yuqiao_fr03',CO01:'linzhixia_co01',CO02:'xuwen_co02',CO03:'zhouji_co03',CO04:'mengchi_co04',CO05:'wenxi_co05',CO06:'songyuan_co06',TE01:'chenzhiwei_te01'};
+function wxProfileState(){
+ if(!g?.arc)return null
+ let s=g.arc.wxProfile48&&typeof g.arc.wxProfile48==='object'?g.arc.wxProfile48:{}
+ s.myName=typeof s.myName==='string'?s.myName:''
+ s.myId=/^[A-Za-z0-9_]{6,20}$/.test(s.myId||'')?s.myId:'wuchuan_2601'
+ s.remarks=s.remarks&&typeof s.remarks==='object'?s.remarks:{}
+ g.arc.wxProfile48=s;return s}
+function myWxName(){let s=wxProfileState();return s?.myName||g.me||'我'}
+function myWxId(){return wxProfileState()?.myId||'wuchuan_2601'}
+function wxIdFor(key){
+ if(key.startsWith('fx:'))return WX_FIXED_IDS[key.slice(3)]||'wuchuan_npc'
+ let i=+key.slice(1);return 'wuchuan_'+(2601+(i+1)*137)}
+function wxOrigName(key){
+ let p=bgFixedOfKey(key);if(p)return p.name
+ return nameAt(g,+key.slice(1)+1)}
+function wxRemark(key){return wxProfileState()?.remarks[key]?.remark||''}
+function wxDisplayName(key){return wxRemark(key)||wxOrigName(key)}
+function wxRemarkByName(name){
+ let s=wxProfileState();if(!s)return name
+ for(const key in s.remarks){if(s.remarks[key].remark&&wxOrigName(key)===name)return s.remarks[key].remark}
+ return name}
+function wxSaveMyProfile(){
+ let nameEl=document.getElementById('wxMyNameInput'),idEl=document.getElementById('wxMyIdInput')
+ let name=(nameEl?.value||'').trim().slice(0,24),id=(idEl?.value||'').trim()
+ if(!/^[A-Za-z0-9_]{6,20}$/.test(id)){cityNote('微信号只能用字母、数字和下划线，6–20 位。',-1);return}
+ let s=wxProfileState();s.myName=name;s.myId=id
+ try{save(0,g)}catch{}
+ cityNote('微信资料已保存：'+myWxName()+' · '+id,-1)
+ phoneSettings()}
+function wxContactProfile(key){
+ let p=bgFixedOfKey(key),orig=wxOrigName(key),disp=wxDisplayName(key)
+ let s=wxProfileState(),r=s.remarks[key]||{}
+ let avatar=p?'<span style="width:72px;height:72px;border-radius:16px;overflow:hidden;display:block">'+fixedNpcImg(p)+'</span>'
+  :'<span class="chatAvatarImg" style="width:72px;height:72px">'+portraitAt(+key.slice(1))+'</span>'
+ let posts=(momState()?.list||[]).filter(x=>p?x.authorCode===p.code:x.i===+key.slice(1)).slice(-3)
+ let thumbs=posts.length?posts.map(x=>x.img?'<img src="'+x.img+'" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:8px">':'<span style="width:54px;height:54px;border-radius:8px;background:#f3d9e2;display:inline-flex;align-items:center;justify-content:center;padding:4px;font-size:11px">'+esc(x.text.slice(0,12))+'</span>').join('')
+  :'<small>暂无朋友圈动态</small>'
+ pop(disp,'<div class="wxPage" data-wx-tab="contacts">'+
+  '<div style="display:flex;justify-content:flex-end"><button class="chatMore" onclick="wxEditRemark(\''+key+'\')" aria-label="编辑备注与标签">···</button></div>'+
+  '<div style="display:flex;gap:14px;align-items:center">'+avatar+'<div><h3 style="margin:0;font-size:22px">'+esc(disp)+'</h3>'+
+  (disp!==orig?'<small>昵称：'+esc(orig)+'</small><br>':'')+
+  '<small>微信号：'+esc(wxIdFor(key))+'</small><br><small>地区：雾川</small>'+
+  (r.tags?'<br><small>标签：'+esc(r.tags)+'</small>':'')+(r.star?'<br><small>☆ 星标朋友</small>':'')+'</div></div>'+
+  '<div class="wxConvList wxFlatList"><button class="wxConv wxMenuRow" onclick="moments()"><span class="wxConvMain"><b>朋友圈</b></span><span style="display:flex;gap:6px">'+thumbs+'</span><span class="wxChevron">›</span></button></div>'+
+  cityButton('发消息',"chatRender('"+key+"')")+
+  cityButton('音视频通话',p?"wxCallFixed('"+p.code+"')":'dialCall('+key.slice(1)+')')+
+  cityButton('返回通讯录',"wechatHome('contacts')")+'</div>',score37.cue('night','远音'),true)}
+function wxEditRemark(key){
+ let s=wxProfileState(),r=s.remarks[key]||{}
+ pop('编辑备注与标签','<div class="wxPage" data-wx-tab="contacts">'+
+  '<p><label>备注名<br><input id="wxRemarkInput" maxlength="24" value="'+esc(r.remark||'')+'" placeholder="清空则恢复原名：'+esc(wxOrigName(key))+'" style="width:100%"></label></p>'+
+  '<p><label>标签<br><input id="wxTagsInput" maxlength="40" value="'+esc(r.tags||'')+'" placeholder="如：朋友、饭搭子" style="width:100%"></label></p>'+
+  '<p><label><input type="checkbox" id="wxStarInput" '+(r.star?'checked':'')+'> 星标朋友</label></p>'+
+  cityButton('保存',"wxSaveRemark('"+key+"')")+cityButton('返回资料页',"wxContactProfile('"+key+"')")+'</div>',
+  score37.cue('night','远音'),true)}
+function wxSaveRemark(key){
+ let s=wxProfileState()
+ let remark=(document.getElementById('wxRemarkInput')?.value||'').trim().slice(0,24)
+ let tags=(document.getElementById('wxTagsInput')?.value||'').trim().slice(0,40)
+ let star=!!document.getElementById('wxStarInput')?.checked
+ s.remarks[key]={remark,tags,star}
+ try{save(0,g)}catch{}
+ cityNote(remark?'备注已保存：'+remark:'备注已清空，恢复原名。',-1)
+ wxContactProfile(key)}
+function wxCallFixed(code){
+ let p=FIXED_NPC[code],pres=bgFixedPresence(code)
+ pop(p.name,'<div class="wxPage"><div style="text-align:center;padding:28px 0">'+
+  '<span style="width:96px;height:96px;border-radius:50%;overflow:hidden;display:inline-block">'+fixedNpcImg(p)+'</span>'+
+  '<h3>'+esc(wxDisplayName('fx:'+code))+'</h3><p>'+esc(pres.label)+' · '+esc(pres.place)+'</p>'+
+  '<p>'+(pres.busy?'对方正忙，稍后再拨。':'正在呼叫…接通后先寒暄两句。')+'</p></div>'+
+  cityButton('挂断',"wxContactProfile('fx:"+code+"')")+
+  cityButton('改发微信',"chatRender('fx:"+code+"')")+'</div>',score37.cue('night','远音'),true)}
+function wxStarredHtml(){
+ let s=wxProfileState();if(!s)return ''
+ return Object.keys(s.remarks).filter(k=>s.remarks[k].star).map(key=>{
+  let p=bgFixedOfKey(key)
+  return '<button class="wxConv" onclick="wxContactProfile(\''+key+'\')">'+
+   (p?wxPersonAvatar(p.name):'<span class="wxConvAvatar">'+portraitAt(+key.slice(1))+'</span>')+
+   '<span class="wxConvMain"><b>'+esc(wxDisplayName(key))+'</b>'+(wxRemark(key)?'<small>'+esc(wxOrigName(key))+'</small>':'')+'</span></button>'}).join('')}
+// 私聊顶栏显示备注
+const bgOrigChatTitle2=chatTitle;
+chatTitle=function(key){
+ if(key.startsWith('fx:')||/^p\d+$/.test(key))return wxDisplayName(key)
+ return bgOrigChatTitle2(key)};

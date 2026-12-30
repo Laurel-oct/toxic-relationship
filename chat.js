@@ -324,12 +324,25 @@ function chatGroupReply(key,text,myMsg){
 
 // ---------- 渲染 ----------
 function chatTypeLabel(t){return{text:'文字',voice:'语音',image:'图片',transfer:'转账',redpacket:'红包',system:'系统'}[t]||t}
-function chatPreview(m){
+
+function chatNarration(m){
+ if(!m||m.type!=='text'||m.from==='me'||m.recalled)return m
+ let t=String(m.text||'').trim()
+ let face=t.match(/(?:发来|回了|回一个|发了).{0,6}(笑脸|微笑|笑|哭|生气|害羞|开心|委屈)|^(?:对方)?(?:笑了笑|笑了一下|哭了|生气了)[。！]?$/)
+ if(face){let k=face[1]||t;let e=/哭|委屈/.test(k)?'🥺':/生气/.test(k)?'😤':/害羞/.test(k)?'🥺':/开心/.test(k)?'😄':'🙂';return {...m,type:'sticker',text:e}}
+ if(/(?:发来|发了|传来).{0,8}(照片|图片|截图|自拍|合照)/.test(t)){let cap=t.split(/[：:]/).slice(1).join('：').replace(/。$/,'');return {...m,type:'image',text:cap||'照片',src:(typeof ART_RAIN!=='undefined'?ART_RAIN:'')}}
+ if(/(?:发来|发了).{0,6}语音/.test(t)){let d=t.match(/(\d+)\s*秒/);return {...m,type:'voice',dur:d?+d[1]:5,text:''}}
+ if(/正在输入.{0,8}停了|已读不回|沉默了很久|没有回复|一直没回/.test(t)&&t.length<40)return {...m,type:'sys',text:'已读'}
+ let money=t.match(/(?:发来|转了|转给你).{0,6}(红包|转账).{0,4}(\d+(?:\.\d+)?)?/)
+ if(money)return {...m,type:money[1]==='红包'?'redpacket':'transfer',amount:money[2]?+money[2]:0,text:money[1],state:'pending'}
+ return m
+}
+function chatPreview(m){m=chatNarration(m);
  if(!m)return''
  if(m.status==='recalled')return (m.from==='me'?'你':m.name)+'撤回了一条消息'
  if(m.type==='voice')return '[语音] '+(m.dur||3)+'″'
  if(m.type==='image')return '[图片]'
- if(m.type==='sticker')return '[表情]'
+ if(m.type==='sticker')return '[表情]';if(m.type==='sys')return '已读'
  if(m.type==='transfer')return '[转账] ¥'+m.amt
  if(m.type==='redpacket')return '[红包] '+(m.text||'恭喜发财')
  return m.text||''}
@@ -357,7 +370,7 @@ function chatMsgHtml(key,m,cont=false){
   '<button onclick="chatCopyMsg(\''+key+'\','+m.id+')">复制</button>'+
   (mine&&m.type==='text'?'<button onclick="chatRecallMine(\''+key+'\','+m.id+')">撤回</button>':'')+'</div>'
  return '<div class="chatRow '+(mine?'mine':'')+(cont?' cont':'')+'">'+(mine?'':chatAvatarHtml(key,m))+
-  '<div class="chatCol">'+(group&&!mine?'<small class="chatName">'+esc(m.name)+'</small>':'')+
+  '<div class="chatCol">'+(group&&!mine?'<small class="chatName">'+esc(wxRemarkByName(m.name))+'</small>':'')+
    '<div class="chatBubble '+(mine?'mine':'')+(m.type==='sticker'?' sticker':'')+'" tabindex="0" role="button" aria-label="消息操作" '+
   'onclick="chatToggleMsgActions('+m.id+',event)" oncontextmenu="return chatToggleMsgActions('+m.id+',event)" '+
   'onpointerdown="chatPressMsg('+m.id+',event)" onpointerup="chatReleaseMsg()" onpointercancel="chatReleaseMsg()" '+
@@ -410,7 +423,7 @@ function chatRender(key){
   body+=chatMsgHtml(key,m,!!prev&&prev.from===m.from&&prev.day===m.day&&prev.type!=='system')
   if(m.type!=='system')prev=m})
  if(typing)body+='<div class="chatRow">'+(group?wxPersonAvatar(c.typingName):chatAvatarHtml(key,{from:i,name:c.typingName}))+
-  '<div class="chatCol">'+(group?'<small class="chatName">'+esc(c.typingName)+'</small>':'')+
+  '<div class="chatCol">'+(group?'<small class="chatName">'+esc(wxRemarkByName(c.typingName))+'</small>':'')+
   '<div class="chatBubble chatTyping"><i></i><i></i><i></i></div></div></div>'
  let quote=chatQuoteId?c.msgs.find(m=>m.id===chatQuoteId):null
  let otherUnread=Math.max(0,chatUnreadTotal()-chatUnreadConv(key))
@@ -587,24 +600,24 @@ function chatConvEntries(){
   entries.push({key,pin:c.pin?1:0,dnd:c.dnd,title:chatGroupTitle(key),
    sub:last?(last.from==='me'?'我':last.name)+'：'+chatPreview(last):'群里还安静着',
    unread:chatUnreadConv(key),fn:"chatRender('"+key+"')",avatar:key==='grp'?'群':key==='friend'?'友':'工',
-   day:last?.day||0,time:last?.time||''})})
+   day:last?.day||0,time:!last?'':last.day===g.t?last.time:last.day===g.t-1?'昨天':'第'+last.day+'天'})})
  town().links.forEach((l,i)=>{
   let key=chatKeyPrivate(i),c=chatConv(key);if(c.deleted)return
   let last=chatLast(key),pending=messages().some(m=>m.i===i)
-  entries.push({key,i,pin:c.pin?1:0,dnd:c.dnd,blocked:c.blocked,title:nameAt(g,i+1),
+  entries.push({key,i,pin:c.pin?1:0,dnd:c.dnd,blocked:c.blocked,title:wxDisplayName(key),searchText:nameAt(g,i+1),
    sub:c.blocked?'已拉黑':last?chatPreview(last):chatPresence(i).label+' · '+districts[schedule(i,Math.min(slotNow(),4))][1],
-   unread:chatUnreadConv(key),fn:'thread('+i+')',day:last?.day||0,time:pending?'待回复':last?.time||''})})
+   unread:chatUnreadConv(key),fn:'thread('+i+')',day:last?.day||0,time:pending?'待回复':!last?'':last.day===g.t?last.time:last.day===g.t-1?'昨天':'第'+last.day+'天'})})
  Object.entries(chatState().convs).forEach(([key,c])=>{
   if(!key.startsWith('fx:')||c.deleted||typeof FIXED_NPC==='undefined')return
   let npc=FIXED_NPC[key.slice(3)];if(!npc)return
   let last=chatLast(key);if(!last)return
-  entries.push({key,fxCode:npc.code,pin:c.pin?1:0,dnd:c.dnd,blocked:c.blocked,title:npc.name,
+  entries.push({key,fxCode:npc.code,pin:c.pin?1:0,dnd:c.dnd,blocked:c.blocked,title:wxDisplayName(key),searchText:npc.name,
    sub:c.blocked?'已拉黑':chatPreview(last),unread:chatUnreadConv(key),
-   fn:"chatRender('"+key+"')",day:last.day,time:last.time})})
+   fn:"chatRender('"+key+"')",day:last.day,time:last.day===g.t?last.time:last.day===g.t-1?'昨天':'第'+last.day+'天'})})
  entries.sort((a,b)=>b.pin-a.pin||b.day-a.day||String(b.time).localeCompare(String(a.time)))
  if(chatSearchQ){
   let q=chatSearchQ
-  entries=entries.filter(e=>e.title.includes(q)||e.sub.includes(q)||
+  entries=entries.filter(e=>e.title.includes(q)||(e.searchText||'').includes(q)||e.sub.includes(q)||
    (e.key!=='night'&&chatSearch(e.key,q).length))}
  return entries}
 function chatGroupAvatar(key,label){
@@ -644,17 +657,17 @@ function chatMoments(){
  let m=momState();genMoments()
  let items=m.list.filter(x=>timeVisible(x.day,x.time)).sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))||b.id-a.id)
  let posted=m.lastPlayerDay===g.t
- let cover='<div class="momCover"><img src="'+MOM_COVER_CAT+'" alt=""><div class="momCoverMe"><span>我的朋友圈 · '+bgStatus()+'</span>'+protagonistAvatar('big')+'</div></div>'
+ let cover='<div class="momCover"><img src="'+MOM_COVER_CAT+'" alt=""><div class="momCoverMe"><span>'+esc(myWxName())+' · '+bgStatus()+'</span>'+protagonistAvatar('big')+'</div></div>'
  let head=cover+'<div class="momPostBar"><span>'+(posted?'今天已经发过了，明天再发。':'发一条朋友圈')+'</span>'+
   (posted?'':[['daily','日常'],['emo','emo'],['love','秀恩爱'],['private','仅自己可见']].map(([k,label])=>'<button onclick="momPost(\''+k+'\')">'+label+'</button>').join(''))+'</div>'
  let body=items.length?items.map(post=>{
-  let mine=post.i<0&&!post.authorCode,name=post.authorCode?esc(FIXED_NPC[post.authorCode].name):mine?esc(g.me||'我'):esc(nameAt(g,post.i+1))
+  let mine=post.i<0&&!post.authorCode,name=post.authorCode?esc(FIXED_NPC[post.authorCode].name):mine?esc(myWxName()):esc(nameAt(g,post.i+1))
   let dyn=(g.arc.dynamics?.list||[]).find(x=>x.day===post.day&&x.i===post.i)
   let place=post.place||(dyn?dyn.place:districts[schedule(Math.max(post.i,0),Math.min(slotNow(),4))][1])
   let rel=momRelative(post.day,post.time)
   let imgs=post.img?'<div class="momImgs"><img loading="lazy" src="'+post.img+'" alt=""><img loading="lazy" src="'+artAt((schedule(Math.max(post.i,0),Math.min(slotNow(),4))+3)%9)+'" alt=""></div>':''
-  let likes=post.likes.length?'<div class="momLikes">♥ '+post.likes.map(x=>x<0?esc(g.me||'我'):esc(nameAt(g,x+1))).join('、')+'</div>':''
-  let comments=post.comments.map(c=>'<p><b>'+(c.authorCode?esc(FIXED_NPC[c.authorCode].name):c.i<0?esc(g.me||'我'):esc(nameAt(g,c.i+1)))+'：</b>'+esc(c.text)+'</p>').join('')
+  let likes=post.likes.length?'<div class="momLikes">♥ '+post.likes.map(x=>x<0?esc(myWxName()):esc(nameAt(g,x+1))).join('、')+'</div>':''
+  let comments=post.comments.map(c=>'<p><b>'+(c.authorCode?esc(FIXED_NPC[c.authorCode].name):c.i<0?esc(myWxName()):esc(nameAt(g,c.i+1)))+'：</b>'+esc(c.text)+'</p>').join('')
   let actions=mine?'':'<div class="momActions"><button onclick="momLike('+post.id+')" '+(post.liked?'disabled':'')+'>'+(post.liked?'已点赞':'点赞')+'</button>'+
    (post.commented?'<small>已评论</small>':(momCommentOpts[post.kind]||momCommentOpts.daily).map((o,k)=>'<button onclick="momComment('+post.id+','+k+')">评论：'+esc(o[0])+'</button>').join(''))+
    '<span class="momCommentRow"><input id="momCommentInput-'+post.id+'" maxlength="120" placeholder="写评论…" aria-label="写评论" onkeydown="if(event.key===\'Enter\')momFreeComment('+post.id+')"><button onclick="momFreeComment('+post.id+')">发送</button></span></div>'

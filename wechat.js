@@ -270,9 +270,9 @@ function wxContactFilter(q){
 function wechatHome(tab='chat'){
  genWechatPrivate()
  if(tab==='contacts'){
-  let crew=(g.arc.crew||[]).map((c,i)=>'<button class="wxConv" onclick="fixedNpcProfile(\'FR0'+(i+1)+'\')">'+wxPersonAvatar(c.name)+'<span class="wxConvMain"><b>'+esc(c.name)+'</b></span></button>').join('')
-  let work=coworkers25.map((c,i)=>'<button class="wxConv" onclick="fixedNpcProfile(\'CO0'+(i+1)+'\')">'+wxPersonAvatar(c[0])+'<span class="wxConvMain"><b>'+esc(c[0])+'</b></span></button>').join('')
-  let mentor=(life().paper||life().graduated)?'<button class="wxConv" onclick="fixedNpcProfile(\'TE01\')">'+wxPersonAvatar('陈知微')+'<span class="wxConvMain"><b>陈知微</b></span></button>':''
+  let crew=(g.arc.crew||[]).map((c,i)=>'<button class="wxConv" onclick="wxContactProfile(\'fx:FR0'+(i+1)+'\')">'+wxPersonAvatar(c.name)+'<span class="wxConvMain"><b>'+esc(wxDisplayName('fx:FR0'+(i+1)))+'</b>'+(wxRemark('fx:FR0'+(i+1))?'<small>'+esc(c.name)+'</small>' :'')+'</span></button>').join('')
+  let work=coworkers25.map((c,i)=>'<button class="wxConv" onclick="wxContactProfile(\'fx:CO0'+(i+1)+'\')">'+wxPersonAvatar(c[0])+'<span class="wxConvMain"><b>'+esc(wxDisplayName('fx:CO0'+(i+1)))+'</b>'+(wxRemark('fx:CO0'+(i+1))?'<small>'+esc(c[0])+'</small>' :'')+'</span></button>').join('')
+  let mentor=(life().paper||life().graduated)?'<button class="wxConv" onclick="wxContactProfile(\'fx:TE01\')">'+wxPersonAvatar('陈知微')+'<span class="wxConvMain"><b>'+esc(wxDisplayName('fx:TE01'))+'</b>'+(wxRemark('fx:TE01')?'<small>陈知微</small>' :'')+'</span></button>':''
   let star=town().links.map((l,i)=>({l,i})).filter(x=>x.l.aff>=70||g.partner===x.i)
    .map(x=>'<button class="wxConv" onclick="chatRender(\'p'+x.i+'\')"><span class="wxConvAvatar">'+portraitAt(x.i)+'</span><span class="wxConvMain"><b>'+esc(nameAt(g,x.i+1))+'</b></span></button>').join('')
   let menu=[['newFriend','新的朋友',"wechatHome('chat')"],
@@ -284,7 +284,7 @@ function wechatHome(tab='chat'){
   pop('通讯录',wxShell('contacts',
    '<div class="chatSearchBar"><input placeholder="搜索" oninput="wxContactFilter(this.value)"></div>'+
    '<div class="wxContactsWrap"><div id="wxContactsBody"><div class="wxConvList wxFlatList">'+menu+'</div>'+
-   '<h3 class="wxSectionHead">星标朋友</h3>'+(star?'<div class="wxConvList wxFlatList">'+star+'</div>':'<p class="wxSectionEmpty">好感够高的人会出现在这里</p>')+
+   '<h3 class="wxSectionHead">星标朋友</h3>'+(wxStarredHtml()?'<div class="wxConvList wxFlatList">'+wxStarredHtml()+'</div>':'')+(star?'<div class="wxConvList wxFlatList">'+star+'</div>':'<p class="wxSectionEmpty">好感够高的人会出现在这里</p>')+
    '<h3 class="wxSectionHead">主要人物</h3>'+phoneList()+'<h3 class="wxSectionHead">导师</h3>'+(mentor?'<div class="wxConvList">'+mentor+'</div>' :'')+'<h3 class="wxSectionHead">朋友</h3><div class="wxConvList">'+crew+'</div><h3 class="wxSectionHead">同事</h3><div class="wxConvList">'+work+'</div></div>'+
    '<nav class="wxAlpha" aria-label="字母索引"><span title="星标朋友">☆</span>'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>'<span>'+c+'</span>').join('')+'</nav></div>'),
    score37.cue('night','远音'),true);return}
@@ -306,7 +306,7 @@ function wechatHome(tab='chat'){
   let unread=typeof chatUnreadTotal==='function'?chatUnreadTotal():0
   let row=(icon,title,fn,side='')=>'<button class="wxConv wxMenuRow" onclick="'+fn+'">'+wxIcon(icon)+'<span class="wxConvMain"><b>'+title+'</b></span><span class="wxRowSide">'+side+'</span><span class="wxChevron">›</span></button>'
   pop('我',wxShell('me',
-   '<div class="wxMeCard">'+protagonistAvatar('big')+'<div><b>'+esc(g.me||'我')+'</b><small>'+esc(g.job||'')+' · '+esc(g.world||'雾川')+'</small><small>微信号：wuchuan_'+esc(String(g.me||'me'))+'</small>'+
+   '<div class="wxMeCard">'+protagonistAvatar('big')+'<div><b>'+esc(myWxName())+'</b><small>'+esc(g.job||'')+' · '+esc(g.world||'雾川')+'</small><small>微信号：'+esc(myWxId())+'</small>'+
    '<button class="wxStatusPill" onclick="bgStatusPicker()">＋ 状态 · '+bgStatus()+'</button></div></div>'+
    (unread?'<button class="wxNewMsg" onclick="wechatHome(\'chat\')">你有 '+unread+' 条新消息 ›</button>':'')+
    '<div class="wxConvList wxFlatList">'+

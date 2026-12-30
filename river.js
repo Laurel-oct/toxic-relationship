@@ -40,7 +40,7 @@ function portraitAt(i){
 function phoneList(){
  return '<div class="contacts">'+mentorCard31()+town().links.map((_,i)=>{
  let unread=messages().filter(m=>m.i===i)
- return '<button onclick="thread('+i+')">'+portraitAt(i)+'<span><b>'+esc(nameAt(g,i+1))+'</b><small>'+esc(unread[0]?.line|| (emoOf(i).fatigue>=50?fatigueWord(emoOf(i).fatigue)+' · 回复变慢了':isCold(i)?'回复很慢 · 像在躲你':slotNow()===5?'今天已结束':districts[schedule(i)][1]))+'</small></span>'+(unread.length?'<em>'+unread.length+'</em>':'')+'</button>'
+ return '<button onclick="wxContactProfile(\'p'+i+'\')">'+portraitAt(i)+'<span><b>'+esc(wxDisplayName('p'+i))+'</b>'+(wxRemark('p'+i)?'<small>'+esc(nameAt(g,i+1))+'</small>':'')+'<small>'+esc(unread[0]?.line|| (emoOf(i).fatigue>=50?fatigueWord(emoOf(i).fatigue)+' · 回复变慢了':isCold(i)?'回复很慢 · 像在躲你':slotNow()===5?'今天已结束':districts[schedule(i)][1]))+'</small></span>'+(unread.length?'<em>'+unread.length+'</em>':'')+'</button>'
  }).join('')+'</div>'
 }
 function mobile(){

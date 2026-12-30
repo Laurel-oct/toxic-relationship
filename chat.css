@@ -304,3 +304,9 @@ body .phoneAppContent .momActions>button{width:auto;flex:none;padding:4px 11px;b
 .momCommentRow input{flex:1 1 auto;min-width:0;width:auto}
 body .phoneAppContent .momCommentRow button{width:auto!important;flex:none;padding:0 15px;white-space:nowrap}
 body .phoneAppContent button.wxConv.wxMenuRow{height:54px;min-height:54px}
+
+.chatTop{box-sizing:border-box;padding-left:10px;padding-right:10px}
+.chatTop .chatTopBtn,.chatTop button{flex:none}
+.chatInputBar{box-sizing:border-box;padding-left:10px;padding-right:10px}
+.chatVoiceBtn{flex:0 0 36px}
+.chatSticker{font-size:64px;line-height:1.1}
