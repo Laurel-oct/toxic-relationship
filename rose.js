@@ -33,7 +33,7 @@ function lobby(){
  screen(`<section class="rose">
  <picture><source media="(orientation:portrait)" srcset="tall${light}.webp"><img src="wide${light}.webp" alt=""></picture>
  <div class="dayline"><div><small>DAY ${String(today()).padStart(2,'0')}　星期${'一二三四五六日'[(today()-1)%7]}</small><div class="clock">${time}</div></div>
- <div class="ledger"><span>活动点 <strong>${g.ap} / 5</strong></span><button class="wallet34" onclick="walletCity()">资金 <strong>${money(balance())}</strong></button><span>天气 <strong>${sky}</strong></span></div></div>
+ <div class="ledger"><span>活动点 <strong>${g.ap} / 5</strong></span><button class="wallet34" onclick="walletCity()">资金 <strong data-balance>${money(balance())}</strong></button><span>天气 <strong>${sky}</strong></span></div></div>
  ${dayTools()}
  ${lobbyQuest44()}
  ${bookButtons36()}
