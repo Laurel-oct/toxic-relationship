@@ -133,6 +133,6 @@ function clue(i){
 }
 function activityCard(p,i){return '<div class="note">'+acts[i]+amounts32(p.arc.activity?.[i]||[])+'<p>'+esc(clue(i))+'</p></div>'}
 function showRelease25(){
- try{save('release',62)}catch{}
- pop('V62 · 手机生态入口接通','<p>相册五分类、日历月视图、备忘录搜索、音乐歌单分享、邮件录取/工作/招聘分类、设置铃声聊天背景通知权限与位置共享，全部在手机内接通可返回。主页原布局、封面原图、大厅图都没有动。</p>')
+ try{save('release',63)}catch{}
+ pop('V63 · 双模式与存档测试','<p>无API模式完整可玩（事件库、状态驱动、意图识别、情境模板、结构化记忆、剧情去重冷却）；手机设置新增可选 AI 文本模式，填 OpenAI 兼容地址/模型/Key 后私聊、群聊、朋友圈、通话文本优先 API 生成，失败自动降级，Key 只存本机不进存档。旧档字段自动补齐，28/42 旧周期与已结束进后日谈、导出导入往返已修复。主页原布局、封面原图、大厅图都没有动。</p>')
 }
