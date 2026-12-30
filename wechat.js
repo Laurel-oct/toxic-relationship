@@ -106,7 +106,7 @@ function lifeGroupChat(kind){
  let s=lifeGroupState(kind),meta=lifeGroupMeta(kind);genLifeGroup(kind)
  let items=s.list.filter(x=>timeVisible(x.day,x.time)).slice(-60)
  let body=items.length?items.map(m=>m.name
-  ?'<div class="wxBubbleRow">'+wxAvatar(m.name)+'<div><small>'+esc(m.name)+' · 第 '+m.day+' 天 '+m.time+'</small><p class="wxBubble">'+esc(m.text)+'</p></div></div>'
+  ?'<div class="wxBubbleRow">'+wxPersonAvatar(m.name)+'<div><small>'+esc(m.name)+' · 第 '+m.day+' 天 '+m.time+'</small><p class="wxBubble">'+esc(m.text)+'</p></div></div>'
   :'<div class="wxBubbleRow mine"><div><small>第 '+m.day+' 天 '+m.time+'</small><p class="wxBubble mine">'+esc(m.text)+'</p></div>'+protagonistAvatar()+'</div>').join('')
   :'<p class="wxEmpty">群里还安静着。过一会儿再来看看。</p>'
  let presets=kind==='friend'?[['hi','打招呼'],['food','约饭'],['emo','求安慰']]:[['hi','问排班'],['food','拼午饭'],['thanks','道谢']]
@@ -270,8 +270,9 @@ function wxContactFilter(q){
 function wechatHome(tab='chat'){
  genWechatPrivate()
  if(tab==='contacts'){
-  let crew=(g.arc.crew||[]).map(c=>'<button class="wxConv" onclick="chatRender(\'friend\')">'+wxPersonAvatar(c.name)+'<span class="wxConvMain"><b>'+esc(c.name)+'</b></span></button>').join('')
-  let work=coworkers25.map(c=>'<button class="wxConv" onclick="chatRender(\'work\')">'+wxPersonAvatar(c[0])+'<span class="wxConvMain"><b>'+esc(c[0])+'</b></span></button>').join('')
+  let crew=(g.arc.crew||[]).map((c,i)=>'<button class="wxConv" onclick="fixedNpcProfile(\'FR0'+(i+1)+'\')">'+wxPersonAvatar(c.name)+'<span class="wxConvMain"><b>'+esc(c.name)+'</b></span></button>').join('')
+  let work=coworkers25.map((c,i)=>'<button class="wxConv" onclick="fixedNpcProfile(\'CO0'+(i+1)+'\')">'+wxPersonAvatar(c[0])+'<span class="wxConvMain"><b>'+esc(c[0])+'</b></span></button>').join('')
+  let mentor=life().paper?'<button class="wxConv" onclick="fixedNpcProfile(\'TE01\')">'+wxPersonAvatar('陈知微')+'<span class="wxConvMain"><b>陈知微</b></span></button>':''
   let star=town().links.map((l,i)=>({l,i})).filter(x=>x.l.aff>=70||g.partner===x.i)
    .map(x=>'<button class="wxConv" onclick="chatRender(\'p'+x.i+'\')"><span class="wxConvAvatar">'+portraitAt(x.i)+'</span><span class="wxConvMain"><b>'+esc(nameAt(g,x.i+1))+'</b></span></button>').join('')
   let menu=[['newFriend','新的朋友',"wechatHome('chat')"],
@@ -284,7 +285,7 @@ function wechatHome(tab='chat'){
    '<div class="chatSearchBar"><input placeholder="搜索" oninput="wxContactFilter(this.value)"></div>'+
    '<div class="wxContactsWrap"><div id="wxContactsBody"><div class="wxConvList wxFlatList">'+menu+'</div>'+
    '<h3 class="wxSectionHead">星标朋友</h3>'+(star?'<div class="wxConvList wxFlatList">'+star+'</div>':'<p class="wxSectionEmpty">好感够高的人会出现在这里</p>')+
-   '<h3 class="wxSectionHead">主要人物</h3>'+phoneList()+'<h3 class="wxSectionHead">朋友</h3><div class="wxConvList">'+crew+'</div><h3 class="wxSectionHead">同事</h3><div class="wxConvList">'+work+'</div></div>'+
+   '<h3 class="wxSectionHead">主要人物</h3>'+phoneList()+'<h3 class="wxSectionHead">导师</h3>'+(mentor?'<div class="wxConvList">'+mentor+'</div>':'<p class="wxSectionEmpty">已毕业，导师档案在主控档案里</p>')+'<h3 class="wxSectionHead">朋友</h3><div class="wxConvList">'+crew+'</div><h3 class="wxSectionHead">同事</h3><div class="wxConvList">'+work+'</div></div>'+
    '<nav class="wxAlpha" aria-label="字母索引"><span title="星标朋友">☆</span>'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c=>'<span>'+c+'</span>').join('')+'</nav></div>'),
    score37.cue('night','远音'),true);return}
  if(tab==='discover'){
