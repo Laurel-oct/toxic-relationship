@@ -1,16 +1,16 @@
 // V58 地图大改 + 旅行：城市全景钉点、地点场景活动标识、火车站短途 / 机场长途出国
 const MAP58_PLACES=[
- {x:22,y:20,min:18,desc:'借阅卡与铅笔残局，闭馆前最安静。'},
- {x:46,y:30,min:15,desc:'电梯与连廊，上班族的雾川。'},
- {x:68,y:52,min:22,desc:'薄荷与花房，邻居都认得你。'},
- {x:30,y:48,min:12,desc:'写错名字的蛋糕，和常来的店员。'},
- {x:74,y:26,min:20,desc:'旧片与片尾曲，散场也不急着走。'},
- {x:58,y:66,min:16,desc:'试演问卷最后一道题，留给对的人。'},
- {x:14,y:70,min:35,desc:'可以把信保存一年的山间邮局。'},
- {x:44,y:78,min:14,desc:'桥下有人唱歌，江风替你翻页。'},
- {x:82,y:74,min:18,desc:'只剩一副耳机的午夜唱片店。'},
- {x:88,y:12,min:28,desc:'雾川火车站 · 周边城市短途旅行从这里出发。',name:'雾川火车站',zone:'城北枢纽',art:6,wait:true},
- {x:8,y:10,min:45,desc:'雾川国际机场 · 长途旅行与出国度假从这里出发。',name:'雾川国际机场',zone:'西郊空港',art:1,wait:true}
+ {x:11,y:44,min:18,desc:'借阅卡与铅笔残局，闭馆前最安静。'},
+ {x:47,y:30,min:15,desc:'电梯与连廊，上班族的雾川。'},
+ {x:63,y:58,min:22,desc:'薄荷与花房，邻居都认得你。'},
+ {x:18,y:63,min:12,desc:'写错名字的蛋糕，和常来的店员。'},
+ {x:70,y:40,min:20,desc:'旧片与片尾曲，散场也不急着走。'},
+ {x:80,y:52,min:16,desc:'试演问卷最后一道题，留给对的人。'},
+ {x:14,y:24,min:35,desc:'可以把信保存一年的山间邮局。'},
+ {x:44,y:72,min:14,desc:'桥下有人唱歌，江风替你翻页。'},
+ {x:84,y:62,min:18,desc:'只剩一副耳机的午夜唱片店。'},
+ {x:90,y:72,min:28,desc:'雾川火车站 · 周边城市短途旅行从这里出发。',name:'雾川火车站',zone:'城东南站前',art:6},
+ {x:86,y:20,min:45,desc:'雾川国际机场 · 长途旅行与出国度假从这里出发。',name:'雾川国际机场',zone:'城东空港',art:1}
 ]
 const TRAVEL58={
  9:[ // 火车站 · 周边短途
@@ -27,7 +27,10 @@ const TRAVEL58={
 let map58Sel=0
 function map58Name(d){return d<9?districts[d][1]:MAP58_PLACES[d].name}
 function map58Zone(d){return d<9?zoneNames[d]:MAP58_PLACES[d].zone}
-function map58Art(d){return d<9?artAt(d):artAt(MAP58_PLACES[d].art)}
+function map59Night(){return slotNow()>=4}
+function map59Art(key){return typeof MAP_ART59!=='undefined'?MAP_ART59[key]:''}
+function map58Art(d){if(d<9)return artAt(d);let k=(d===9?'station':'airport')+(map59Night()?'Night':'Day');return map59Art(k)||artAt(MAP58_PLACES[d].art)}
+function map59Base(){return map59Art(map59Night()?'mapNight':'mapDay')||artAt(7)}
 function map58Fee(d){return d<9?+districts[d][4]:0}
 function travel58State(){return g.arc.travel58??={count:0,last:null}}
 function travel58Points(dest){return spanDays()<=14?Math.min(dest.ap,2):dest.ap}
@@ -37,8 +40,8 @@ cityMap=function(i=-1,m=0){
  if(resting())return hospital()
  let d=map58Sel,p=MAP58_PLACES[d],who=d<9?present(d):''
  let pins=MAP58_PLACES.map((q,k)=>'<button class="map58Pin'+(k===d?' on':'')+'" style="left:'+q.x+'%;top:'+q.y+'%" onclick="map58Pick('+[k,i,m]+')" aria-label="'+esc(map58Name(k))+'"><span class="map58Dot">⌖</span><span class="map58PinName">'+esc(map58Name(k))+'</span></button>').join('')
- let detail='<aside class="map58Card"><img src="'+map58Art(d)+'" alt=""><h3>'+esc(map58Name(d))+'</h3><small>'+esc(map58Zone(d))+'　·　车程约 '+p.min+' 分钟'+(d<9?'　·　'+(hours(d)||money(map58Fee(d))+' 起'):'　·　旅行出发地')+(p.wait?'　·　场景图待作者新图，暂用相近图':'')+'</small><p>'+esc(p.desc)+'</p>'+(d<9?'<small>'+(who?'现在在那儿：'+esc(who):'现在没人在那儿')+'</small>':'<small>'+(d===9?'周边城市短途：古镇、海边、温泉、邻市展览':'长途与出国：南岛、雪国、异国老城、水乡')+'</small>')+cityButton(d<9?'前往'+map58Name(d):'进站选旅行','visit('+[d,i,m]+')')+'</aside>'
- let html=mapEntry(i,m)+'<p class="map58Top">'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':g.arc.roles[i].male?' 约会':' 朋友出行'))+'</p><div class="map58Wrap"><div class="map58City" style="background-image:linear-gradient(#17132066,#140e1c99),url('+artAt(7)+')"><svg class="map58River" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-2 62 C 22 48, 34 84, 55 66 S 86 30, 102 38" fill="none" stroke="#e8a0bf" stroke-width="1.6" opacity=".55"/><path d="M50 92 L'+p.x+' '+p.y+'" stroke="#f3d9e2" stroke-width=".7" stroke-dasharray="2 1.4" opacity=".9"/></svg><span class="map58Home" style="left:50%;top:92%">⌂ 我的家</span>'+pins+'</div>'+detail+'</div><small>点地点看详情，再前往。独行、同行、旅行耗点与标价都写在按钮与卡片上。</small>'+secretButton()
+ let detail='<aside class="map58Card"><img src="'+map58Art(d)+'" alt=""><h3>'+esc(map58Name(d))+'</h3><small>'+esc(map58Zone(d))+'　·　车程约 '+p.min+' 分钟'+(d<9?'　·　'+(hours(d)||money(map58Fee(d))+' 起'):'　·　旅行出发地')+'</small><p>'+esc(p.desc)+'</p>'+(d<9?'<small>'+(who?'现在在那儿：'+esc(who):'现在没人在那儿')+'</small>':'<small>'+(d===9?'周边城市短途：古镇、海边、温泉、邻市展览':'长途与出国：南岛、雪国、异国老城、水乡')+'</small>')+cityButton(d<9?'前往'+map58Name(d):'进站选旅行','visit('+[d,i,m]+')')+'</aside>'
+ let html=mapEntry(i,m)+'<p class="map58Top">'+roseClock().time+'　·　'+g.ap+' 点　·　¥'+balance()+(i<0?'':'　·　与 '+esc(nameAt(g,i+1))+(m?' 私会':g.arc.roles[i].male?' 约会':' 朋友出行'))+'</p><div class="map58Wrap"><div class="map58City" style="background-image:linear-gradient(#17132014,#140e1c33),url('+map59Base()+')"><svg class="map58River" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 92 L'+p.x+' '+p.y+'" stroke="#f3d9e2" stroke-width=".7" stroke-dasharray="2 1.4" opacity=".9"/></svg><span class="map58Home" style="left:50%;top:92%">⌂ 我的家</span>'+pins+'</div>'+detail+'</div><small class="map58Foot">点地点看详情，再前往。独行、同行、旅行耗点与标价都写在按钮与卡片上。</small>'+secretButton()
  pop('雾川市 · 城市地图',html,i>=0?score37.person(i,m):score37.cue(g.ap<=1?'night':'city'),true)
 }
 function map58Pick(d,i,m){map58Sel=d;cityMap(i,m)}
@@ -62,7 +65,7 @@ function travel58Hub(kind){
   let ap=travel58Points(t)
   return '<section class="map58Dest"><h3>'+esc(t.name)+'</h3><small>自己去 '+money(t.fee)+' · 邀请同行 '+money(travel58Cost(t,true))+'（含对方票价住宿）· '+ap+' 点</small><p>体力 +'+t.e+' · 心情 +'+t.m+' · 清洁 +'+t.c+' · '+skills[t.skill]+' +1'+(kind===10?' · 见识与魅力随行程增长':'')+'</p>'+cityButton('选这个目的地','travel58Pick('+kind+','+k+')')+'</section>'
  }).join('')
- pop(map58Name(kind),'<p>'+(kind===9?'火车去周边城市，短途散心，当天往返也来得及。':'飞机去远方，长途旅行或出国度假，把雾川留在云层下面。')+'　·　'+g.ap+' 点　·　¥'+balance()+'</p><small>场景图待作者新图，暂用相近场景图。旅行中手机消息照常，回来再回也不迟。</small>'+cards+cityButton('返回地图','cityMap()'),score37.cue('city'))
+ pop(map58Name(kind),'<div class="map58Scene map58HubScene" style="background-image:linear-gradient(#17132022,#140e1c66 88%),url('+map58Art(kind)+')"><span class="map58SceneName">'+esc(map58Name(kind))+'　·　'+(map59Night()?'夜班次':'白天班次')+'</span></div><p>'+(kind===9?'火车去周边城市，短途散心，当天往返也来得及。':'飞机去远方，长途旅行或出国度假，把雾川留在云层下面。')+'　·　'+g.ap+' 点　·　¥'+balance()+'</p><small>旅行中手机消息照常，回来再回也不迟。</small>'+cards+cityButton('返回地图','cityMap()'),score37.cue('city'))
 }
 function travel58Rate(type,id){
  if(type==='main'){
