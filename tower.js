@@ -22,8 +22,8 @@ const coworkers25=[
 const shiftGain29=5
 const degrees29=['本科','硕士','博士']
 const degreeXP29=[50,55,60]
-const degreeRank84=[2,3,5] // 本科专员/硕士资深专员/博士部门主管（专家级）
-const degreeJobXP84=[150,300,800]
+const degreeRank84=[1,3,4] // 本科助理/硕士资深专员/博士项目负责人
+const degreeJobXP84=[60,300,500]
 const degreeOptions29=['按身份识别',...degrees29.map((s,i)=>s+' · '+degreeXP29[i]+' 点')]
 function educationField29(i){return field('edu'+i,'学历 / 在读学段','',degreeOptions29)}
 function degree29(job,choice){
