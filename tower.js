@@ -1,5 +1,5 @@
 // 雾川 · 职业阶梯。金额为元，区间两端均可达到。
-const jobs25=['实习生','助理','专员','骨干专员','项目负责人','部门主管','部门经理','部门总监','副总裁','总裁','董事长']
+const jobs25=['实习生','助理','专员','资深专员','项目负责人','部门主管','部门经理','部门总监','副总裁','总裁','董事长']
 const allowance30=6000,internPay30=3000,internXP30=5
 const monthly25=[internPay30,6000,8000,10000,15000,20000,30000,50000,60000,80000,90000]
 const reductions25=[0,500,800,1000,2000,3000,4000,6000,7000,9000,10000]
@@ -22,6 +22,8 @@ const coworkers25=[
 const shiftGain29=5
 const degrees29=['本科','硕士','博士']
 const degreeXP29=[50,55,60]
+const degreeRank84=[2,3,5] // 本科专员/硕士资深专员/博士部门主管（专家级）
+const degreeJobXP84=[150,300,800]
 const degreeOptions29=['按身份识别',...degrees29.map((s,i)=>s+' · '+degreeXP29[i]+' 点')]
 function educationField29(i){return field('edu'+i,'学历 / 在读学段','',degreeOptions29)}
 function degree29(job,choice){
@@ -36,7 +38,7 @@ function requirements31(){return '本科、硕士、博士均为 100 点，另�
 function schoolPanel31(){
  const l=life(),left=Math.max(0,gradNeed31[l.edu[0]]-l.studyXP)
  const state=l.fullTime?'全职':daily().out?'待业':l.student?'尚未入职':'实习'
- const info=l.graduated?(l.fullTime?'已签订全职合同':daily().out?'可在手机招聘中申请全职助理。':'可继续实习，岗位考核达标后申请全职助理。'):(left?'学业经验还差 '+left+' 点，约 '+Math.ceil(left/shiftGain29)+' 次课。':'学业经验已达标。')+'论文 '+l.paper.pct+'% · 汇报 '+l.paper.reports.length+'/2。'
+ const info=l.graduated?(l.fullTime?'已签订全职合同':daily().out?'可在手机招聘中申请按学历定级全职。':'可继续实习，岗位考核达标后申请按学历定级全职。'):(left?'学业经验还差 '+left+' 点，约 '+Math.ceil(left/shiftGain29)+' 次课。':'学业经验已达标。')+'论文 '+l.paper.pct+'% · 汇报 '+l.paper.reports.length+'/2。'
  return '<section class="note"><b>'+degrees29[l.edu[0]]+' · '+(l.graduated?'已毕业':'在读')+'　'+state+'</b><br><small>'+info+'</small>'+paperLink31()+'</section>'
 }
 function graduate31(p,l){
@@ -47,7 +49,7 @@ function graduate31(p,l){
   l.student=false;v.out=true;l.attend=false
   p.job=degrees29[l.edu[0]]+'毕业生'
  }
- v.notice=degrees29[l.edu[0]]+'毕业 · 学业经验 '+l.studyXP+'，论文通过，两次导师汇报已完成。'+(v.out?'可在手机招聘中申请全职助理。':'仍为实习生。可在学业与职业中查看全职考核。')
+ v.notice=degrees29[l.edu[0]]+'毕业 · 学业经验 '+l.studyXP+'，论文通过，两次导师汇报已完成。'+(v.out?'可在手机招聘中申请按学历定级全职。':'仍为实习生。可在学业与职业中查看全职考核。')
  return true
 }
 function migrate31(p,l){
@@ -75,6 +77,7 @@ function migrate29(p,l){
  if(l.edition>=29)return
  l.edu=[p.job,p.role,...p.npc.map(n=>n[1])].map((job,i)=>degree29(job,p.schoolChoices?.[i]))
  l.studyXP+=degreeXP29[l.edu[0]]
+ if(!l.student&&p.t<=1){const dr=degreeRank84[l.edu[0]];l.rank=Math.max(l.rank,dr);l.entry=dr;l.xp=Math.max(l.xp,degreeJobXP84[l.edu[0]]);l.fullTime=true;l.graduated=true}
  l.classDay=l.student&&l.attend&&l.last===p.t?p.t+(p.city.daily?.offset||0):0
  l.edition=29
 }
@@ -128,7 +131,7 @@ function jobTitle(r=life().rank){
  const art=assignment().includes('工作室')
  if(r===8)return /财务|金融|造价|审计/.test(g.job)?'CFO · 财务负责人':/工程|技术|研发|数据/.test(g.job)?'CTO · 技术负责人':/人事|人力/.test(g.job)?'CHO · 人力负责人':/运营|销售|行政/.test(g.job)?'COO · 运营负责人':art?'创意副总裁':'副总裁'
  if(r===9)return 'CEO · 总裁'
- return (art?['实习生','创作助理','创作专员','骨干专员','项目负责人','工作室主管','工作室经理','创意总监']:jobs25)[r]||jobs25[r]
+ return (art?['实习生','创作助理','创作专员','资深专员','项目负责人','工作室主管','工作室经理','创意总监']:jobs25)[r]||jobs25[r]
 }
 function compensation25(r,annual=false){
  let l=life(),max=(annual?yearly25:monthly25)[r],delta=(annual?lower25:reductions25)[r]
@@ -180,7 +183,9 @@ function step25(r){
 }
 function trusted25(min=0){return life().team.filter(([f,t])=>f>=60&&t>=min).length}
 function promotion(){
- let l=life(),r=l.rank+1
+ let l=life(),dr=degreeRank84[l.edu?.[0]??0]
+ if(l.graduated&&!l.student&&!daily().out&&l.rank<dr)return{rows:[['学历定级',degrees29[l.edu[0]],degrees29[l.edu[0]]]],r:dr,ready:true,ok:true,salary:compensation25(dr)}
+ let r=l.rank+1
  if(l.student||daily().out||r>10)return null
  let [xp,a,b]=step25(r),s=promoStats(),rows=[['职场经验',l.xp,xp],...s.map(i=>[skills[i],permanent(i),a]),['技能合计',s.reduce((n,i)=>n+l.points[i],0),b]]
  if(r>=4){
@@ -203,7 +208,7 @@ function promotionView(){
  let body='<small>直属汇报对象 · '+(l.rank===10?'董事会':jobTitle(l.rank+1))+'　绩效 '+l.performance+' / 100</small><div class="shelf24">'+cityButton('工作汇报','report25()',g.done||!l.attend||l.report===today()||!g.ap)+cityButton('职场心腹 '+trusted25(),'team25()')+cityButton('薪资流水','walletCity()')+'</div><small>打卡后可向上级汇报 · 1 点 · 经验 +12 · 绩效 +4</small>'
  if(!x)return body+'<h3>已任董事长</h3>'+careerTable25()
  let t=gates25[x.r]
- return body+(studentIntern30()?'<p>升到助理后，实习工资和生活费停止发放，改领助理月薪。无自有住房须按月付租。</p>':'')+'<section class="progress24"><b>下一级 · '+jobTitle(x.r)+'</b><small>预计月薪 '+money(x.salary)+'</small>'+x.rows.map(([s,v,n])=>'<div><label>'+s+'</label><progress max="'+n+'" value="'+Math.max(0,Math.min(n,v))+'"></progress><strong>'+v+' / '+n+'</strong></div>').join('')+cityButton(!l.graduated?'未毕业 · 暂不能转全职':!x.ok?'尚未达到条件':x.r===1?'申请全职助理':'申请晋升','promote()',!x.ok||g.done)+'<small>考核永久属性。技能为 '+promoStats().map(i=>techniques[i]).join(' + ')+'。'+(t?'心腹好感 ≥ 60 且每人忠诚 ≥ '+t[4]+'。资金只考核余额。':'')+'</small></section>'+careerTable25()
+ return body+(studentIntern30()?'<p>升到助理后，实习工资和生活费停止发放，改领定级月薪。无自有住房须按月付租。</p>':'')+'<section class="progress24"><b>下一级 · '+jobTitle(x.r)+'</b><small>预计月薪 '+money(x.salary)+'</small>'+x.rows.map(([s,v,n])=>'<div><label>'+s+'</label><progress max="'+n+'" value="'+Math.max(0,Math.min(n,v))+'"></progress><strong>'+v+' / '+n+'</strong></div>').join('')+cityButton(!l.graduated?'未毕业 · 暂不能转全职':!x.ok?'尚未达到条件':x.r===1?'申请按学历定级全职':'申请晋升','promote()',!x.ok||g.done)+'<small>考核永久属性。技能为 '+promoStats().map(i=>techniques[i]).join(' + ')+'。'+(t?'心腹好感 ≥ 60 且每人忠诚 ≥ '+t[4]+'。资金只考核余额。':'')+'</small></section>'+careerTable25()
 }
 function report25(){
  let l=life()
