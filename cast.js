@@ -48,8 +48,8 @@ function rememberExtras32(){
  }
 }
 function newExtra32(k){
- const t86=w===0&&Math.random()<.35?pick(teacher86):null
- const x={sex:'男',Name:fullName('him'),Age:t86?roll25(t86[1],t86[2]):w===0?23+k:roll25(22,34),Job:t86?(/小学老师|中学老师/.test(t86[0])?'':pick(depts86()))+t86[0]:w===0?(k?'建筑系学生':'新闻系学生'):pick(jobPool('role')),Tone:pick(words(pools.nature)),Style:attach[k?2:0],Tie:k?leadTies32[3]:leadTies32[1],Type:types[k?1:6]}
+ const t86=w===0&&Math.random()<.35?teacher86.find(t=>t[0]===weightedJob87(teacher86.map(t=>t[0]),'')):null
+ const x={sex:'男',Name:fullName('him'),Age:t86?weightedAge87(t86[1],t86[2]):w===0?23+k:roll25(22,34),Job:t86?(/小学老师|中学老师/.test(t86[0])?'':pick(depts86()))+t86[0]:w===0?(k?'建筑系学生':'新闻系学生'):pick(jobPool('role')),Tone:pick(words(pools.nature)),Style:attach[k?2:0],Tie:k?leadTies32[3]:leadTies32[1],Type:types[k?1:6]}
  x.id=pick(Array.from({length:maleCount},(_,i)=>i).filter(i=>!occupied('男',i,countNPC+k,false)))
  return x
 }

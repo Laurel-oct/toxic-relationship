@@ -239,6 +239,10 @@ function rollGroup(k){
  do{candidate=Array.from({length:pick([1,2,3])},()=>pick(eligible));if(candidate.some(x=>x.value==='10')&&k==='why')candidate=candidate.filter(x=>x.value==='10')}while(items.filter(x=>candidate.includes(x)).map(x=>x.value).join()===before)
  items.forEach(x=>x.checked=candidate.includes(x));multiLabel(k)
 }
+// V87 年龄权重：所有人随机年龄约90%落在18-35，超过35约10%（固定NPC导师42/家人除外）；手动仍可填到职称上限
+function weightedAge87(lo,hi){lo=Math.max(18,lo);hi=Math.min(50,hi);const yHi=Math.min(hi,35),oLo=Math.max(lo,36)
+ if(lo<=yHi&&oLo<=hi)return Math.random()<0.9?lo+Math.floor(Math.random()*(yHi-lo+1)):oLo+Math.floor(Math.random()*(hi-oLo+1))
+ return lo+Math.floor(Math.random()*(hi-lo+1))}
 function rollAge(options,old){
  const choices=options.filter(x=>x!==String(old))
  const young=choices.filter(x=>+x>=18&&+x<=35)
@@ -246,14 +250,19 @@ function rollAge(options,old){
  if(young.length&&older.length)return pick(Math.random()<0.9?young:older)
  return pick(young.length?young:older)??options[0]
 }
+// 身份骰子权重：副教授随机出现率压低，讲师次之，其余正常
+function jobWeight87(x){return /副教授/.test(x)?1:/讲师/.test(x)?4:6}
+function weightedJob87(options,old){const c=options.filter(x=>String(x)!==String(old));if(!c.length)return options[0]
+ let total=c.reduce((a,x)=>a+jobWeight87(x),0),r=Math.random()*total
+ for(const x of c){r-=jobWeight87(x);if(r<0)return x}return c.at(-1)}
 function rollOne(k){
  const el=$(k),options=pool(k)
  if(!options.length){
   $('err').textContent=fieldOwner34(k)+'的身份没有可选的成年年龄，请先调整身份。'
   return
  }
- el.value=(ageJob34[k]?rollAge:diffPick)(options,el.value)
- if(/学生|同学|在读|本科|硕士|博士|助教|辅导员|讲师|副教授|老师|教师/.test(el.value)){let ak=k==='role'?'hage':k==='job'?'age':ageFor34(k);if(ak&&$(ak)){let[lo,hi]=limits(el.value);if(hi&&(+val(ak)<lo||+val(ak)>hi))$(ak).value=lo+Math.floor(Math.random()*(hi-lo+1))}}
+ el.value=ageJob34[k]?rollAge(options,el.value):(k==='job'||k==='role'||/^extraJob\d$/.test(k)||/^n\d1$/.test(k))?weightedJob87(options,el.value):diffPick(options,el.value)
+ if(/学生|同学|在读|本科|硕士|博士|助教|辅导员|讲师|副教授|老师|教师/.test(el.value)){let ak=k==='role'?'hage':k==='job'?'age':ageFor34(k);if(ak&&$(ak)){let[lo,hi]=limits(el.value);if(hi&&(+val(ak)<lo||+val(ak)>hi))$(ak).value=weightedAge87(lo,hi)}}
  if(k==='job'||k==='role')updateAges()
  else if(ageFor34(k))updateExtraBounds34()
  if(k==='custom')syncScene()
