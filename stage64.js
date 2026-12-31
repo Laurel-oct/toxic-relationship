@@ -243,7 +243,7 @@ function s64Announce(){
  try{
   let m=momState()
   m.list.push({id:++m.seq,day:g.t,time:'20:00',i:-1,kind:'player-custom',
-   tpl:'新家第一天。两只枕头，一人一半冰箱。',text:'新家第一天。两只枕头，一人一半冰箱。',
+   tpl:'同居首日。两只枕头，冷柜各占一半。',text:'同居首日。两只枕头，冷柜各占一半。',
    img:'',imgs:[],place:'我的家',music:'',vis:'public',visList:[],likes:[],comments:[],liked:false,commented:true,read:true})
  }catch{}
  let notes=[s64Gain('social',4,'同居官宣'),shiftLink(c.partner,3,1,0)]
