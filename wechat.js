@@ -200,31 +200,31 @@ function genSms(){
  // 旧存档补种不被「今天已生成」拦截：银行/气象基础条目缺失就补，只补一次
  if(!s.seedDone43){s.seedDone43=true
   let seedAdd=(key,from,title,body)=>{if(!s.list.some(x=>x.key===key))s.list.push({id:++s.seq,key,day:g.t,time:slotsAt[Math.min(slotNow(),4)],from,title,body,read:false})}
-  seedAdd('seed:bank','雾川银行','账户安全提醒','请勿向任何人透露验证码与密码。存款利息与入账通知会通过短信送达，明细可在钱包查看。')
-  seedAdd('seed:weather','雾川气象','天气提醒','今日'+roseClock().sky+'，气温约 '+phoneTemp()+'°。出行请带伞，注意路滑。')}
+  seedAdd('seed:bank','雾川银行','账户安全提醒','验证码与密码切勿外泄。利息与入账明细可随时在钱包核对。')
+  seedAdd('seed:weather','雾川气象','天气提醒','今日'+roseClock().sky+'，气温约 '+phoneTemp()+'°。路面湿滑，出门注意脚下。')}
  if(s.lastDay>=g.t)return[]
  s.lastDay=g.t
  let add=(key,from,title,body,timeIdx)=>{if(s.list.some(x=>x.key===key||(x.day===g.t&&x.from===from&&x.title===title)))return
   s.list.push({id:++s.seq,key,day:g.t,time:slotsAt[Math.min(timeIdx,4)],from,title,body,read:false})}
  let l=life(),ledger=l.ledger||[]
  let interest=ledger.find(x=>x.label==='存款利息'&&x.day>=g.t-1)
- if(interest)add('interest:'+interest.day,'雾川银行','存款利息到账','您的存款利息 ¥'+interest.amount.toLocaleString()+' 已滚入存款账户。余额与明细可在钱包查看。',0)
+ if(interest)add('interest:'+interest.day,'雾川银行','存款利息到账','存款利息 ¥'+interest.amount.toLocaleString()+' 已入账，余额与流水可在钱包查看。',0)
  let salary=ledger.find(x=>x.amount>0&&x.day===g.t&&/工资|生活费|奖金|奖学金/.test(x.label))
- if(salary)add('salary:'+g.t+':'+salary.label,'雾川银行','入账通知',salary.label+' ¥'+salary.amount.toLocaleString()+' 已入账。',1)
+ if(salary)add('salary:'+g.t+':'+salary.label,'雾川银行','入账通知',salary.label+' ¥'+salary.amount.toLocaleString()+' 已到账。',1)
  if(daily().notice)add('notice:'+g.t,assignment(),'正式通知',daily().notice,1)
- if(daily().apply)add('apply:'+daily().apply.day,'雾川招聘','面试提醒','您预约的面试自第 '+daily().apply.day+' 天起可参加，请提前准备材料。',2)
+ if(daily().apply)add('apply:'+daily().apply.day,'雾川招聘','面试提醒','预约面试自第 '+daily().apply.day+' 天起开放，请提前备齐材料。',2)
  // 旧存档/新局补基础短信：银行与气象至少各一条真实条目，只补一次
  if(!s.seeded){s.seeded=true
-  if(!s.list.some(x=>x.from==='雾川银行'))add('seed:bank','雾川银行','账户安全提醒','请勿向任何人透露验证码与密码。存款利息与入账通知会通过短信送达，明细可在钱包查看。',0)
-  if(!s.list.some(x=>x.from==='雾川气象'))add('seed:weather','雾川气象','天气提醒','今日'+roseClock().sky+'，气温约 '+phoneTemp()+'°。出行请带伞，注意路滑。',0)}
+  if(!s.list.some(x=>x.from==='雾川银行'))add('seed:bank','雾川银行','账户安全提醒','验证码与密码切勿外泄。利息与入账明细可随时在钱包核对。',0)
+  if(!s.list.some(x=>x.from==='雾川气象'))add('seed:weather','雾川气象','天气提醒','今日'+roseClock().sky+'，气温约 '+phoneTemp()+'°。路面湿滑，出门注意脚下。',0)}
  let seedBase=(g.arc.seed||7)*1277+g.t*179
  let pool=[
-  ['雾川快递','包裹已到达驿站','您的包裹已到达楼下驿站，凭取件码 8-2-0417 领取，请于三日内取走。'],
-  [assignment(),'日程提醒','明日安排已更新，请查看今日行程与日历，提前确认时间。'],
-  ['雾川市立医院','健康提醒','近期天气多变，请注意添衣。体力或心情过低时请及时就医。'],
-  ['雾川银行','账户安全提醒','请勿向任何人透露验证码与密码。银行不会通过短信索要您的完整卡号。'],
-  ['未知号码','陌生短信','「你好，我是上次在江边见过的人。号码没换，方便加个微信吗？」——请谨慎核实对方身份。'],
-  ['雾川气象','天气提醒','今日'+roseClock().sky+'，气温约 '+phoneTemp()+'°。出行请带伞，注意路滑。']]
+  ['雾川快递','包裹已到达驿站','快件已入楼下驿站，凭码 8-2-0417 三日内取走。'],
+  [assignment(),'日程提醒','明日安排已更新，请核对行程与日历时段。'],
+  ['雾川市立医院','健康提醒','气温起伏大，注意添衣；体力或状态见底及时就医。'],
+  ['雾川银行','账户安全提醒','切勿泄露验证码与密码；本行不会索要完整卡号。'],
+  ['未知号码','陌生短信','「江边见过那位，号没换，加个微信？」——注意核实来源。'],
+  ['雾川气象','天气提醒','今日'+roseClock().sky+'，气温约 '+phoneTemp()+'°。路面湿滑，出门注意脚下。']]
  // 按天轮转类别，银行/快递/医院/学校公司/气象都会真实生成，不一次刷满
  let count=2,start=(g.t*2+Math.floor(dynSeed(seedBase)*pool.length))%pool.length
  for(let k=0;k<count;k++){let item=pool[(start+k*2)%pool.length]
