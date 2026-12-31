@@ -159,7 +159,7 @@ function bgGenDay(){
    let third=roles.map((r,i)=>i).find(i=>i!==pr.i&&i!==pr.j&&!isCold(i))
    made.push(bgPushEvent(s,slot,'meet',{i:pr.i,j:pr.j,place,amb,hostile,third:third??-1,
     dynText:'在'+place+'和'+b+(hostile?'碰了面，说了两句就各自走开':'碰了面，站着聊了很久'),
-    momText:place+'的风有点大。有些话，当面说才算数。',
+    momText:place+'风大，有些话当面拆才算数。',
     grpText:third!=null?(amb?'刚在'+place+'看见'+a+'和'+b+'，站得挺近啊。':hostile?'在'+place+'碰见'+a+'和'+b+'，气氛不太对。':'在'+place+'遇见'+a+'和'+b+'，聊得挺热闹。'):null,
     probe:(partner>=0&&partner!==pr.i&&links[partner][2]>=35)?{i:partner,text:'听说'+a+'今天在'+place+'和'+b+'见面了。你知道吗？'}:null}))}}
  // 2) 固定 NPC 目标推进：群里更新 + 朋友圈同口径
@@ -316,8 +316,8 @@ function bgRelease(ev){
    let ri=reactors[Math.floor(bgSeed(64)*reactors.length)]
    if(ri!=null){
     if(!post.likes.includes(ri))post.likes.push(ri)
-    let lines=authorIdx<0&&!post.authorCode?['拍得好看。','这张我存了。','下次带我去。']
-     :['在现场？这地方我熟。','这张拍得有故事。','回头细聊，我请咖啡。']
+    let lines=authorIdx<0&&!post.authorCode?['挺会拍。','这张存了。','下次算我。']
+     :['在现场？这局我熟。','这帧有戏。','回头细聊，我请咖啡。']
     post.comments.push({i:ri,text:lines[Math.floor(bgSeed(65)*lines.length)]})
     if(authorIdx>=0){let pair=webPair(ri,authorIdx);if(pair)pair.amb=Math.min(60,(pair.amb||0)+1)}
     bgNotify('朋友圈',nameAt(g,ri+1)+' 点赞并评论了'+(authorIdx<0&&!post.authorCode?'你的':(post.authorCode?FIXED_NPC[post.authorCode].name:nameAt(g,authorIdx+1))+'的')+'朋友圈','moments',null,slot)}}

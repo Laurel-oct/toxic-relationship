@@ -1,7 +1,7 @@
 // V51 P1 朋友圈完整版：动态流 / 个人主页 / 发动态 / 权限与共同好友 / 特殊事件。
 // 微信式扁平排版，黑粉酒红同色调；旧存档动态自动补字段；不扣活动点。
 const MOM51_RANGES={d3:['最近三天',3],m1:['最近一个月',30],m6:['最近半年',180],all:['全部',9999]};
-const MOM51_SONGS=['雨夜钢琴 · 雾川电台','旧唱片 · 第十一秒','江边晚风 · 独立乐队','深夜爵士 · 唱片店精选'];
+const MOM51_SONGS=['暗夜钢琴 · 雾川电台','旧母带 · 第十一秒','江堤晚风 · 独立乐队','午夜爵士 · 唱片店精选'];
 function mom51State(){
  let m=momState();if(!m)return null
  let s=g.arc.mom51&&typeof g.arc.mom51==='object'?g.arc.mom51:{}
@@ -308,11 +308,11 @@ function mom51AddComment(post,text,replyKey){
  if(!post.commentedOnce){
   post.commentedOnce=true;post.commented=true
   if(post.authorCode){
-   post.comments.push({cid:c.cid+'r',i:-3,authorCode:post.authorCode,text:'你来了。回头细聊，我请咖啡。'})
+   post.comments.push({cid:c.cid+'r',i:-3,authorCode:post.authorCode,text:'来了，回头细聊，我请咖啡。'})
    let crew=(g.arc.crew||[]).find(x=>fixedNpcByName(x.name)?.code===post.authorCode)
    if(crew)crew.f=Math.min(100,(crew.f||0)+1)}
   else if(post.i>=0){
-   let replies=['你来了。','这句我收下了。','嗯，听你的。','下次当面说。']
+   let replies=['来了。','这句记账了。','嗯，听你的。','回头当面拆。']
    let reply=replies[Math.abs(post.id+text.length)%replies.length]
    post.comments.push({cid:c.cid+'r',i:post.i,text:reply,replyTo:myWxName()})
    shiftLink(post.i,1,0,0)
@@ -320,7 +320,7 @@ function mom51AddComment(post,text,replyKey){
    momPartnerJealous(post.i,'留了言')}}
  else if(replyKey&&replyKey.startsWith('p')){
   let i=+replyKey.slice(1)
-  post.comments.push({cid:c.cid+'r',i,text:'收到。回头当面说。',replyTo:myWxName()})}
+  post.comments.push({cid:c.cid+'r',i,text:'收到，当面说清楚。',replyTo:myWxName()})}
  try{save(0,g)}catch{}}
 function mom51FreeComment(id){
  let el=document.getElementById('momCommentInput-'+id),text=el?.value.trim();if(!text)return
@@ -372,19 +372,19 @@ function mom51Special(){
   tagMemory(i,'moment','他秒赞了你的朋友圈，又取消了',1)
  }else if(type==='lateNight'){
   let i=Math.floor(bgSeed(203)*roles.length)
-  let post=bgMomPost({i,slot:4,place:'家里',kind:'emo',text:'睡不着。窗外的雨下了整夜，我数了半夜。谁还没睡？'})
+  let post=bgMomPost({i,slot:4,place:'家里',kind:'emo',text:'睡不着，数完窗外一排灯。谁还没断电？'})
   if(post){post.time='22:30';post.special='lateNight'}
  }else if(type==='official'){
   let place=districts[schedule(partner,slot)][1]
-  let post=bgMomPost({i:partner,slot,place,kind:'sweet',text:'官宣一下。'+place+'的雨，以后有人一起躲了。',img:artAt(schedule(partner,slot))})
+  let post=bgMomPost({i:partner,slot,place,kind:'sweet',text:'落个实锤。'+place+'这阵风，以后算共犯了。',img:artAt(schedule(partner,slot))})
   if(post)post.special='official'
   bgNotify('朋友圈',nameAt(g,partner+1)+' 发了官宣动态','moments',post?.id,slot)
  }else if(type==='deleteCouple'){
-  let post=bgMomPost({i:partner,slot,place:'家里',kind:'emo',text:'合照删了。相册空了一块，心里也是。'})
+  let post=bgMomPost({i:partner,slot,place:'家里',kind:'emo',text:'合照清了，相册缺一块，心里也空半拍。'})
   if(post)post.special='deleteCouple'
   momState().list.forEach(p=>{if(p.i===partner&&p.kind==='sweet')p.deleted=true})
  }else if(type==='breakupHint'){
-  let post=bgMomPost({i:partner,slot,place:'家里',kind:'emo',text:'有些位置，空出来也不是坏事。'})
+  let post=bgMomPost({i:partner,slot,place:'家里',kind:'emo',text:'腾出个位子，未必是亏。'})
   if(post)post.special='breakupHint'
  }else if(type==='blockMe'){
   let i=roles.map((r,k)=>k).filter(k=>emoOf(k).fatigue>=75||links[k][2]>=65)

@@ -75,7 +75,7 @@ function toxic57CounterDo(i,k){
   tagMemory(i,'cold','你主动断联三天，把节奏拿回自己手里',2)}
  else if(k===2){fx=shiftLink(i,3,2,-4);toxic57Shift(i,{public:35,insecure:-8,secretExp:-10});
   tagMemory(i,'promise','你选择官宣，把关系放到阳光下',3);
-  bgMomPost({i:-1,slot:slotNow(),place:'雾川',kind:'love',text:'介绍一下，这是我的人。@'+name,img:artAt(schedule(i,4))});
+  bgMomPost({i:-1,slot:slotNow(),place:'雾川',kind:'love',text:'认领一下，这是我挑的人。@'+name,img:artAt(schedule(i,4))});
   bgGroupPush('grp',name,'她官宣了。你们都看见了吧。',slotNow(),i)}
  else if(k===3){fx=shiftLink(i,-3,-4,4);toxic57Shift(i,{insecure:8,resent:4});
   tagMemory(i,'dodge','你转身去追求更值得的人，他站在原地',2)}
@@ -129,8 +129,8 @@ function toxic57Fire(c){
    ['「昨晚聊到凌晨，今天装不认识？」','「没事了。你忙你的。」','直接断联，今天不回他'],j)}
  else if(c.type==='hidden'){
   let other=nameAt(g,j+1)
-  bgMomPost({i,slot,place,kind:'sour',text:place+'的雨停了。',img:artAt(schedule(i,slot))})
-  bgMomPost({i:j,slot,place,kind:'daily',text:'路过'+place+'，风有点大。',img:artAt(schedule(j,slot))})
+  bgMomPost({i,slot,place,kind:'sour',text:place+'散场了。',img:artAt(schedule(i,slot))})
+  bgMomPost({i:j,slot,place,kind:'daily',text:'路过'+place+'，风挺冲。',img:artAt(schedule(j,slot))})
   let d=dynState();d.list.push({day:g.t,i,time:bgSlotTime(slot),place,text:'和'+other+'前后脚出现在'+place+'，照片定位一模一样',tpl:'toxic-hidden'})
   toxic57Shift(i,{secretExp:8});toxic57Shift(j,{secretExp:8})
   toxic57Mail(i,c.type,'你看朋友圈了吗？我和'+other+'就是碰巧都在'+place+'。',

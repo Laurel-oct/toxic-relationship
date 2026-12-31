@@ -148,7 +148,7 @@ function s65Marry(i,theirs,k,r){
  try{
   let mm=momState()
   mm.list.push({id:++mm.seq,day:g.t,time:'20:00',i:-1,kind:'player-custom',
-   tpl:'定下来了。'+scene+'，'+ring+'。往后余生，我选的。',text:'定下来了。'+scene+'，'+ring+'。往后余生，我选的。',
+   tpl:'定局了。'+scene+'，'+ring+'。往后余生，我选的。',text:'定局了。'+scene+'，'+ring+'。往后余生，我选的。',
    img:'',imgs:[],place:scene,music:'',vis:'public',visList:[],likes:[],comments:[],liked:false,commented:true,read:true})
  }catch{}
  try{chatPush('g53:family',{from:'妈妈',name:'妈妈',text:'定下来了就好。日子是你们自己过的，家里只管惦记，缺什么说一声。'})}catch{}
