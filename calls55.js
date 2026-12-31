@@ -50,16 +50,16 @@ function c55Vm(p,text,dur){
  s.vm.unshift(v);s.vm=s.vm.slice(0,40);return v}
 function c55VmText(p){
  const pool={
-  need:'是我。刚才打给你……没什么事，就是想确认你还在。看到回我。',
-  jealous:'你不接我电话，我更不安了。回个消息，哪怕一个字。',
-  night:'晚安电话没打通。那就留言说：晚安，明天见。',
-  ex:'是我。号码没换，我就试着打了。不回也没关系，我就是……想听听你的声音。',
-  cold:'……没事。打错了。……其实没打错。你回不回都行。',
-  drunk:'我喝了点酒，话有点多。你别嫌我烦……我就想听你说句话。',
-  late:'这么晚打扰你了。睡不着，想起你了。',
-  breakup:'分开以后第一次打给你。不是要纠缠，就是有些话没说完。',
-  unknown:'你好，我是上次在江边见过的人。号码没换，方便回个电话吗？',
-  dial:'是我，刚才没接通。看到留言回我一下，不急。'}
+  need:'刚拨过去，就想确认你还在。看见回个字。',
+  jealous:'不接电话更让人发疯，回一句，哪怕是敷衍。',
+  night:'没接上，那就记一笔：晚安，明早算账。',
+  ex:'号没换，试着拨了。不回也行，就当借个声。',
+  cold:'……打错了。骗你的，回不回随你。',
+  drunk:'喝多了，话有点沉。别嫌烦，就想听你开口。',
+  late:'吵到你了，睡不着，满脑子都是你。',
+  breakup:'散场后头一回拨，不求复合，补句实话。',
+  unknown:'江边见过那位，号码没换，方便回个线吗？',
+  dial:'刚没接通，看到回个信，不急。'}
  return pool[p.kind]||pool.dial}
 // ---------- 特殊来电生成（深夜/醉酒/分手后/未知） ----------
 const c55OrigGenCalls=genCalls;
@@ -137,11 +137,11 @@ function c55PoolKind(p){
  if(['drunk','late','breakup'].includes(p.kind))return p.i>=0?dialKind(p.i):'dial'
  return p.kind}
 function c55Opening(p){
- if(p.members)return '群通话接通了。'+p.members.map(m=>m.name).join('、')+'都在，七嘴八舌地跟你打招呼。'
- if(p.kind==='unknown')return '（未知号码）你好……是我，上次在江边见过的人。你还记得吗？'
- if(p.kind==='drunk')return '（醉酒来电）喂……是我。我喝了点酒，话可能有点多，你别挂。'
- if(p.kind==='late')return '（深夜来电）睡了吗？没事，就是想听听你的声音。'
- if(p.kind==='breakup')return '（分手后来电）是我。不是要纠缠，就是有些话，当时没说完。'
+ if(p.members)return '频道一接通，'+p.members.map(m=>m.name).join('、')+' 立刻炸开，抢着往你耳边递话。'
+ if(p.kind==='unknown')return '（陌生来电）江边那次之后，还认得出这把嗓子吗？'
+ if(p.kind==='drunk')return '（醉酒来电）别挂……酒劲上来了，有些话憋不住。'
+ if(p.kind==='late')return '（深夜来电）还没断电？就想听你应一声。'
+ if(p.kind==='breakup')return '（分手后来电）不是纠缠，旧账总得留个尾音。'
  return callPools[c55PoolKind(p)][p.set].o}
 function c55TranscriptHtml(p){
  return (p.transcript||[]).map(l=>'<p class="c55Line '+(l.me?'me':'')+'"><b>'+
@@ -187,7 +187,7 @@ callChoose=function(k){
  p.transcript.push({me:true,text:opt[0].replace(/^[「『]|[」』]$/g,'')})
  p.transcript.push({name:c55Name(p),text:opt[1]})
  if(p.members){let m=p.members[1]||p.members[0]
-  p.transcript.push({name:m.name,text:'对对对，我也这么想。你们继续，我听着。'})}
+  p.transcript.push({name:m.name,text:'站队了，你们接着掰扯，我听着。'})}
  p.stage++
  c55MaybeInterrupt(p)
  callTalk(p)}
@@ -196,13 +196,13 @@ function c55FreeSend(){
  let text=(el?.value||'').trim();if(!p||!text)return
  p.transcript??=[];p.transcript.push({me:true,text})
  let intent=chatIntent(text),reply
- if(p.kind==='unknown')reply=intent==='refuse'?'好，我不打扰了。……但号码你留着，想找我的时候打。':'你愿意聊就好。我没别的意思，就是想再听听你的声音。'
- else if(p.members)reply='听见了！'+(intent==='invite'?'时间地点发群里，我准时到。':'这事就这么定，谁都不许反悔。')
+ if(p.kind==='unknown')reply=intent==='refuse'?'行，不打扰。号留着，哪天改主意再拨。':'肯搭理就行，没别的意思，再听两句。'
+ else if(p.members)reply=intent==='invite'?'收到！时间地点丢群里，准时到场。':'听见了，就这么定，谁反悔谁请客。'
  else if(p.i>=0){let lines=chatReplyLines(p.i,intent,text);reply=lines[0]}
- else reply='嗯，我在听。你继续说。'
+ else reply='在听，接着说。'
  p.transcript.push({name:c55Name(p),text:reply})
  if(p.members&&p.members[1])p.transcript.push({name:p.members[1].name,
-  text:intent==='fun'?'哈哈哈你们俩够了，我笑出声了。':'同意楼上，我附议。'})
+  text:intent==='fun'?'行了行了，你俩这戏码我憋笑憋伤了。':'附议，楼上这局我押了。'})
  if(p.i>=0&&p.fx){let map={care:[1,0,0,1,0],apology:[1,0,-2,2,0],refuse:[-1,0,2,-1,1],
   invite:[1,1,0,0,0],flirt:[1,2,0,0,1],question:[0,0,1,0,0],sad:[1,0,0,1,0]}
   ;(map[intent]||[0,0,0,0,0]).forEach((v,j)=>p.fx[j]+=v)}
@@ -219,12 +219,12 @@ function c55MaybeInterrupt(p){
 function c55InterruptChoice(choice){
  let s=callState(),p=s?.active;if(!p?.interrupt)return
  let other=p.interrupt;p.interruptDone=true;p.interrupt=null
- if(choice==='ignore'){p.transcript.push({name:c55Name(p),text:'刚才是不是有电话进来？你没接……我有点高兴。'})
-  c55Vm({i:other.i,kind:'dial'},'刚才打给你占线。忙完回我，不急。',9);callTalk(p);return}
+ if(choice==='ignore'){p.transcript.push({name:c55Name(p),text:'刚那通没接？……挺好，算你偏心。'})
+  c55Vm({i:other.i,kind:'dial'},'刚才占线，忙完回话，不催。',9);callTalk(p);return}
  if(choice==='merge'){
   p.members=[{i:p.i,name:c55Name(p)},{i:other.i,name:other.name}]
   p.title='群通话';p.kind=p.mode==='video'?'groupVideo':'group'
-  p.transcript.push({name:other.name,text:'喂？怎么变成群通话了……行吧，你们聊，我听着。'})
+  p.transcript.push({name:other.name,text:'怎么并线了？行吧，你们聊，我旁听。'})
   callTalk(p);return}
  // switch：先礼貌结束当前，再接第三方
  let set=callPools[c55PoolKind(p)][p.set]
@@ -284,7 +284,7 @@ hangCall=function(mid){
   let strong=l[0]>=60||r.need>=60||g.arc.partner===p.i
   if(strong&&st.redialDay[p.i]!==g.t){
    st.redialDay[p.i]=g.t
-   follow='他不死心，过一会儿又打了过来。'
+   follow='没死心，隔一阵又把线拨了回来。'
    setTimeout(()=>{let ss=callState()
     if(ss&&!ss.pending&&!ss.active&&g?.arc){
      ss.pending={i:p.i,kind:p.kind,day:g.t,time:roseClock().time,
@@ -292,12 +292,12 @@ hangCall=function(mid){
      ss.shownDay=0;incomingCall()}},9000)}
   else{
    c55Vm(p,c55VmText(p),14)
-   c55Sms(nameAt(g,p.i+1),'留言短信','「你没接电话。我留了语音，你听一下。——'+nameAt(g,p.i+1)+'」')
-   follow='他留了语音留言，还发来一条短信。'}}
- else if(!wasActive){c55Vm(p,c55VmText(p),11);follow='对方留了语音留言。'}
+   c55Sms(nameAt(g,p.i+1),'留言短信','「没接上，留了语音，有空听。——'+nameAt(g,p.i+1)+'」')
+   follow='丢了条语音留言，又补来一封短信。'}}
+ else if(!wasActive){c55Vm(p,c55VmText(p),11);follow='对方留了语音。'}
  cityNote('挂断电话 · '+c55Name(p)+(notes.length?'\n'+notes.join('　'):''),p.i??-1)
  phoneSave();lobby()
- pop('已挂断','<p>忙音响起。那边大概还握着手机，站了很久。</p>'+
+ pop('已挂断','<p>忙音接起，听筒那头多半还握着机子发愣。</p>'+
   (follow?'<p>'+esc(follow)+'</p>':'')+
   (notes.length?'<p>'+esc(notes.join('　'))+'</p>':'')+
   (p.i>=0?cityButton('回拨给他','dialCall('+p.i+')'):'')+
@@ -322,7 +322,7 @@ function c55CallingScreen(p,label){
 let c55DialTimer=null
 function c55CancelDial(){
  if(c55DialTimer)clearTimeout(c55DialTimer);c55DialTimer=null;c55RingStop()
- lobby();pop('已取消','<p>你挂断了拨号。</p>'+cityButton('返回手机','mobile()'),
+ lobby();pop('已取消','<p>你掐断了拨号。</p>'+cityButton('返回手机','mobile()'),
   score37.cue('night','远音'),true)}
 function c55DialOutcome(p,outcome,pres){
  let s=callState()
@@ -331,13 +331,13 @@ function c55DialOutcome(p,outcome,pres){
  callRecord(p.i,p.kind,labels[outcome])
  cityNote('拨打 · '+c55Name(p)+' '+labels[outcome]+(pres?'（'+pres.label+' · '+(pres.place||'')+'）':''),p.i)
  // 对方稍后短信说明
- if(outcome==='busy')c55Sms(c55Name(p),'短信','「刚才在通话，没接上。忙完我回你。——'+c55Name(p)+'」')
- if(outcome==='off')c55Sms('雾川通信','来电提醒','您拨打的用户已关机。对方开机后将收到您的来电提醒。')
+ if(outcome==='busy')c55Sms(c55Name(p),'短信','「刚在通话，忙完回你。——'+c55Name(p)+'」')
+ if(outcome==='off')c55Sms('雾川通信','来电提醒','对方已关机，恢复信号后将收到你的未接提醒。')
  lobby()
  pop(labels[outcome],'<section class="iphoneCall incoming c55Incoming">'+c55Head(p,labels[outcome])+
-  '<p class="callState">'+esc(outcome==='busy'?'他正在和别人通话，铃声响了两声就断了。':
-   outcome==='off'?'听筒里是机械女声：您拨打的用户已关机。':
-   '铃声响到自动挂断。那边大概看见了，只是还没想好怎么接。')+'</p><div class="callSpacer"></div>'+
+  '<p class="callState">'+esc(outcome==='busy'?'线路正忙，响了两声便掐断。':
+   outcome==='off'?'冷冰冰的提示音：您拨打的用户已关机。':
+   '响到超时自动挂断，对面大概盯了半天没敢接。')+'</p><div class="callSpacer"></div>'+
   '<div class="c55FreeRow"><input id="c55VmInput" maxlength="120" placeholder="留一句语音留言…" aria-label="语音留言">'+
   '<button onclick="c55LeaveVm('+p.i+',\''+p.kind+'\')">留言</button></div>'+
   '<div class="callMinor"><button onclick="dialCall('+p.i+',null,\'redial\')">重拨</button>'+
@@ -346,13 +346,13 @@ function c55DialOutcome(p,outcome,pres){
 function c55LeaveVm(i,kind){
  let el=document.getElementById('c55VmInput'),text=(el?.value||'').trim()
  if(!text)return
- c55Sms(nameAt(g,i+1),'语音留言','「'+text+'」——你留的语音，他开机/忙完就能听。')
+ c55Sms(nameAt(g,i+1),'语音留言','「'+text+'」——留言已存，对方上线即听。')
  phoneSave();lobby()
- pop('留言已送达','<p>语音留言留好了。他听见的时候，会知道你找过他。</p>'+
+ pop('留言已送达','<p>留言存好了，他听见就知道你来过。</p>'+
   cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)}
 dialCall=function(i,missedIdx,mode){
  let s=callState();if(!s)return
- if(mode!=='redial'&&!canRing(i)){cityNote('今天已经给他打过电话了，明天再打。',i);callCenter();return}
+ if(mode!=='redial'&&!canRing(i)){cityNote('今天额度用完了，明天再算。',i);callCenter();return}
  let kind=mode==='video'?'video':dialKind(i)
  let pres=c55Presence(i)
  let outcome=c55Outcome(pres,isCold(i),emoOf(i).fatigue,c55Seed(71,i,slotNow()))
