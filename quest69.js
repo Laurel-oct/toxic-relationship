@@ -152,25 +152,40 @@ function quest69Row(t,compact){
   '<small>奖励：'+esc(t.reward)+'　进度：'+esc(t.prog)+(t.next&&!compact?'　'+esc(t.next):'')+'</small></div>'+
   '<div class="q69btns">'+btn+skip+'</div></div>'
 }
-function quest69Card(){
- if(!g?.arc)return ''
- let rec=quest69Recommend(),claim=quest69Claimable().length
- let first=rec[0]
- return '<button class="quest69Open" onclick="openQuest69()"><span>今日探秘 · 推荐 '+rec.length+' 个'+(claim?' · '+claim+' 份奖励可领':'')+
-  (first?'<small>'+esc(first.title)+' — '+esc(first.where)+'</small>':'<small>秘密都探完了，去过自己的日子</small>')+
-  '</span><span>任务板 ›</span></button>'
-}
-function openQuest69(msg){
+let quest69Expanded91=false,quest69Msg91=''
+function quest69BoardHTML(msg){
  let rec=quest69Recommend(),all=quest69All()
  let sec=(title,list)=>list.length?'<h3>'+title+'</h3>'+list.map(t=>quest69Row(t)).join(''):''
- pop('探秘任务板',(msg?'<p class="q69msg">'+esc(msg)+'</p>':'')+
+ return (msg?'<p class="q69msg">'+esc(msg)+'</p>':'')+
   '<p>不用全做。每天推荐 3 个，跳过不扣任何东西，日子按你的节奏过。秘密分线索→碎片→真相三段，段段有奖励。</p>'+
   '<h3>今日推荐</h3>'+(rec.length?rec.map(t=>quest69Row(t)).join(''):'<p>今天推荐的都跳过了，明天再说。</p>')+
   sec('新手引导 · 前 3 天',all.filter(t=>t.cat==='newbie'))+
   sec('主线',all.filter(t=>t.cat==='main'))+
   sec('秘密探秘 · 每人一条线',all.filter(t=>t.cat==='secret'))+
-  sec('关系与生活',all.filter(t=>t.cat==='side'))+
-  cityButton('回大厅','lobby()'),null,true)
+  sec('关系与生活',all.filter(t=>t.cat==='side'))
+}
+function quest69Toggle91(){
+ quest69Expanded91=!quest69Expanded91
+ let wrap=document.querySelector('.quest69Wrap91');if(!wrap){lobby();return}
+ wrap.classList.toggle('open',quest69Expanded91)
+ let btn=wrap.querySelector('.quest69Open'),panel=wrap.querySelector('.quest69Panel91'),tag=wrap.querySelector('.quest69Tag91')
+ if(btn)btn.setAttribute('aria-expanded',quest69Expanded91)
+ if(panel)panel.hidden=!quest69Expanded91
+ if(tag)tag.textContent=quest69Expanded91?'任务板 ▴ 收起':'任务板 ▾ 展开'
+}
+function quest69Card(){
+ if(!g?.arc)return ''
+ let rec=quest69Recommend(),claim=quest69Claimable().length
+ let first=rec[0]
+ return '<div class="quest69Wrap91'+(quest69Expanded91?' open':'')+'"><button class="quest69Open" aria-expanded="'+quest69Expanded91+'" onclick="quest69Toggle91()"><span>今日探秘 · 推荐 '+rec.length+' 个'+(claim?' · '+claim+' 份奖励可领':'')+
+  (first?'<small>'+esc(first.title)+' — '+esc(first.where)+'</small>':'<small>秘密都探完了，去过自己的日子</small>')+
+  '</span><span class="quest69Tag91">任务板 '+(quest69Expanded91?'▴ 收起':'▾ 展开')+'</span></button>'+
+  '<div class="quest69Panel91"'+(quest69Expanded91?'':' hidden')+'>'+quest69BoardHTML(quest69Msg91)+'</div></div>'
+}
+function openQuest69(msg){
+ quest69Expanded91=true;quest69Msg91=msg||''
+ if(document.querySelector('.rose')){lobby();return}
+ pop('探秘任务板',quest69BoardHTML(msg)+cityButton('回大厅','lobby()'),null,true)
 }
 function quest69Skip(id){
  let st=quest69State();if(st)st.skipped[id]=g.t
