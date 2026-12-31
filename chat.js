@@ -689,7 +689,7 @@ function chatMoments(){
  let m=momState();genMoments()
  let items=m.list.filter(x=>timeVisible(x.day,x.time)).sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time))||b.id-a.id)
  let posted=m.lastPlayerDay===g.t
- let cover='<div class="momCover"><img src="'+MOM_COVER_CAT+'" alt=""><div class="momCoverMe"><span>'+esc(myWxName())+' · '+bgStatus()+'</span>'+protagonistAvatar('big')+'</div></div>'
+ let cover='<div class="momCover momCover142"><img src="'+(typeof MOM_COVER_SNOW142!=='undefined'?MOM_COVER_SNOW142:MOM_COVER_CAT)+'" alt=""><div class="momCoverMe"><span>'+esc(myWxName())+'</span>'+protagonistAvatar('big')+'</div></div><p class="momSig142">'+esc(bgStatus())+'</p>'
  let head=cover+'<div class="momPostBar"><span>'+(posted?'今天已经发过了，明天再发。':'发一条朋友圈')+'</span>'+
   (posted?'':[['daily','日常'],['emo','emo'],['love','秀恩爱'],['private','仅自己可见']].map(([k,label])=>'<button onclick="momPost(\''+k+'\')">'+label+'</button>').join(''))+'</div>'
  let body=items.length?items.map(post=>{
