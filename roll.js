@@ -84,6 +84,13 @@ function stageForAge83(a){const i=ranges.findIndex(r=>a>=r[0]&&a<=r[1]);return i
 const teacher86=[['助教',23,30,1],['辅导员',24,35,0],['讲师',28,42,2],['副教授',35,50,2],['小学老师',25,35,null],['中学老师',25,35,null]] // 小学/中学老师本科以上，学历不锁死
 function teacher86Of(job){job=String(job||'');const t=teacher86.find(x=>job.includes(x[0]));if(t)return t;return /老师|教师/.test(job)?['老师',23,50,null]:null}
 const depts86=()=>words('建筑系 中文系 计算机系 心理系 音乐系 新闻系 经济系 外语系')
+// V99 学生身份：学段 | 系别，学段与年龄绑定，随机只随机系别
+function isStudentJob99(job){job=String(job||'');return !teacher86Of(job)&&(stages.some(x=>job.includes(x))||/学生|在读|本科生|研究生|硕士生|博士生/.test(job))}
+function studentDept99(job){return depts86().find(d=>String(job||'').includes(d))||'新闻系'}
+function syncStudent99(jobKey,ageKey){const el=$(jobKey),ak=$(ageKey);if(!el||!ak||!isStudentJob99(el.value))return;const st=stageForAge83(+ak.value);if(st)el.value=st+' | '+studentDept99(el.value)}
+function syncAllStudents99(){[['job','age'],['role','hage'],['extraJob0','extraAge0'],['extraJob1','extraAge1'],['n01','rAge320'],['n11','rAge321'],['n21','rAge322']].forEach(([j,a])=>syncStudent99(j,a))}
+document.addEventListener('input',e=>{const id=e.target?.id;if(!id)return;const pair={age:'job',hage:'role',extraAge0:'extraJob0',extraAge1:'extraJob1',rAge320:'n01',rAge321:'n11',rAge322:'n21'}[id];if(pair){syncStudent99(pair,id);try{updateAges();updateExtraBounds34()}catch{}}})
+document.addEventListener('change',e=>{const id=e.target?.id;if(!id)return;const pair={job:'age',role:'hage',extraJob0:'extraAge0',extraJob1:'extraAge1',n01:'rAge320',n11:'rAge321',n21:'rAge322'}[id];if(pair)syncStudent99(id,pair)})
 function teacher86Pool(a){const d=depts86();return teacher86.map((t,i)=>(/小学老师|中学老师/.test(t[0])?'':d[(Math.abs(a||21)+i*3)%d.length])+t[0])}
 function limits(job){
  const t86=teacher86Of(job);if(t86)return [t86[1],t86[2]]
@@ -120,7 +127,7 @@ function jobPool(k){
  let ageKey=ageFor34(k)||'hage',a=$(ageKey)?+val(ageKey):21
  // 学生18-30学段按年龄；老师身份骰子可随到，随到后年龄自动落入职称区间（校园年龄18-50）
   const st=stageForAge83(a)
-  const stu=st?[...depts86().map(y=>st+' · '+y),'课题组成员','社团负责人']:words('图书管理员 校友会成员 校园活动策划 校报编辑')
+  const stu=st?[...depts86().map(y=>st+' | '+y),'课题组成员','社团负责人']:words('图书管理员 校友会成员 校园活动策划 校报编辑')
   return [...stu,...teacher86Pool(a)]
  }
  return words(w===4?specials.find(a=>a[0]===val('custom'))?.[1]||jobs[4]:jobs[w])
@@ -135,16 +142,20 @@ function pool(k){
  if(el.tagName==='SELECT')return Array.from(el.options).filter(o=>!o.disabled&&o.value!==''&&o.value!=='随机'&&o.value!=='按身份识别').map(o=>o.value)
  if(k==='custom')return specials.map(x=>x[0])
  if(ageJob34[k]){
+  if(isStudentJob99(val(ageJob34[k])))return ints([18,30])
   const [lo,hi]=limits(val(ageJob34[k]))
   return hi>=18?ints([Math.max(18,lo),Math.min(50,hi)]):[]
  }
- if(k==='job'||k==='role'||/^extraJob\d$/.test(k))return jobPool(k)
+ if(k==='job'||k==='role'||/^extraJob\d$/.test(k)){
+  if(isStudentJob99(el.value)){const ak=ageFor34(k),st=stageForAge83(ak?+val(ak):0)||stages.find(x=>el.value.includes(x))||'大三';return depts86().map(d=>st+' | '+d)}
+  return jobPool(k)}
  if(/^extraName\d$/.test(k))return [fullName('him')]
  if(/^extraTone\d$/.test(k))return words(pools.nature)
  if(k==='me'||k==='him'||/^n\d0$/.test(k))return [fullName(k)]
  if(k==='look')return words('黑色长发 齐肩短发 栗色卷发 高马尾 自然微卷 利落短发 低丸子头').flatMap(x=>words('身形修长 肩背挺拔 身材匀称 骨架纤细 身形健美').map(y=>x+'，'+y))
  if(k==='nick'||k==='call'){let n=val(k==='nick'?'me':'him');return n?[n,n.slice(-2),'阿'+n.slice(-1),'小'+n[0],n.slice(-1).repeat(2)]:['小朋友','同桌','小太阳','月亮']}
  if(/^n\d1$/.test(k)){
+  if(isStudentJob99(el.value)){const st=stageForAge83(+val(ageFor34(k)))||stages.find(x=>el.value.includes(x))||'大四';return depts86().map(d=>st+' | '+d)}
   if(w!==0)return jobPool(k)
   const age=+val(ageFor34(k))
   return (age>=18&&age<=22?words('同系同学 社团成员 隔壁班同学 学生会成员 课题组成员 校友'):words('同系老师 课题组老师 社团指导员 校友 校报编辑 校园活动策划')).concat(jobPool(k))
@@ -263,6 +274,7 @@ function rollOne(k){
  }
  el.value=ageJob34[k]?rollAge(options,el.value):(k==='job'||k==='role'||/^extraJob\d$/.test(k)||/^n\d1$/.test(k))?weightedJob87(options,el.value):diffPick(options,el.value)
  if(/学生|同学|在读|本科|硕士|博士|助教|辅导员|讲师|副教授|老师|教师/.test(el.value)){let ak=k==='role'?'hage':k==='job'?'age':ageFor34(k);if(ak&&$(ak)){let[lo,hi]=limits(el.value);if(hi&&(+val(ak)<lo||+val(ak)>hi))$(ak).value=weightedAge87(lo,hi)}}
+ syncAllStudents99()
  if(k==='job'||k==='role')updateAges()
  else if(ageFor34(k))updateExtraBounds34()
  if(k==='custom')syncScene()
@@ -295,7 +307,7 @@ function world(i,fresh=false,sceneOnly=false){
  if(!sceneOnly&&prev!==i&&stored.me!==undefined){
  for(let k of ['job','role','n01','n11','n21'])if(roles[prev].includes(stored[k])||stored[k]==='研二 · 社团负责人')$(k).value=pick(jobPool(k))
  }
- ensureRivals32(stored);showNPC();drawExtras32()
+ ensureRivals32(stored);showNPC();drawExtras32();syncAllStudents99()
  if(sceneOnly){
   for(const [key,value] of Object.entries(stored))if(key!=='custom'&&$(key))$(key).value=value
   for(let j=0;j<countNPC;j++)hintCast32(j)
