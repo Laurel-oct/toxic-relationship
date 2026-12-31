@@ -17,7 +17,7 @@ function life(p=g){
  let z=town(p)
  if(!z.life){
  let job=p.job||'',study=/学生|在读|本科生|研究生|硕士生|博士生|[大研博][一二三四五1-5]/.test(job)
- let work=/职员|兼职|实习|上班|工程师|设计师|演员|专员|老师|教师|雇员|公司|助理|员工|经理/.test(job)
+ let work=/职员|兼职|实习|上班|工程师|设计师|演员|专员|老师|教师|助教|辅导员|讲师|副教授|雇员|公司|助理|员工|经理/.test(job)
  let student=study&&!work
  z.life={student,dual:(study&&work)||!!z.students[0],rank:0,xp:0,work:0,points:skills.map(()=>0),ledger:[],last:0,paid:Math.floor((Math.max(1,p.t)-1)/30),costume:-1,opening:p.t>1||p.done||p.log.length||z.book.length?3280:100000}
  let l=z.life
@@ -33,7 +33,7 @@ function post(amount,label){
 function assignment(){
  if(daily().out)return "招聘中心"
  let l=life()
- return l.student?'青梧大学':/烘焙|面包|甜点/.test(g.job)?'烘焙工作室':/演员|歌手|设计|摄影|插画|模特|舞|编剧|艺术|导演|乐手|作家|创作|主播/.test(g.job)?'个人工作室':'公司'
+ return l.student?'青梧大学':/小学老师/.test(g.job)?'青梧小学':/中学老师/.test(g.job)?'青梧中学':(typeof teacher86Of==='function'&&teacher86Of(g.job))?'青梧大学':/烘焙|面包|甜点/.test(g.job)?'烘焙工作室':/演员|歌手|设计|摄影|插画|模特|舞|编剧|艺术|导演|乐手|作家|创作|主播/.test(g.job)?'个人工作室':'公司'
 }
 function balance(){let l=life();return l.opening+town().cash}
 function walletCity(msg=''){

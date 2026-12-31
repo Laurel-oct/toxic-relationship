@@ -29,16 +29,17 @@ function educationField29(i){return field('edu'+i,'学历 / 在读学段','',deg
 function degree29(job,choice){
  const selected=degreeOptions29.indexOf(choice)-1
  if(selected>=0)return selected
- if(/博士|博研|博[一二三四五1-5]|Ph\.?D/i.test(job))return 2
- if(/硕士|研究生|研[一二三四1-4]|MBA/i.test(job))return 1
+ if(/副教授|讲师|博士|博研|博[一二三四五1-5]|Ph\.?D/i.test(job))return 2
+ if(/助教|硕士|研究生|研[一二三四1-4]|MBA/i.test(job))return 1
  return 0
 }
 const gradNeed31=[100,100,100]
 function requirements31(){return '本科、硕士、博士均为 100 点，另需完成毕业论文和两次到校汇报'}
 function schoolPanel31(){
  const l=life(),left=Math.max(0,gradNeed31[l.edu[0]]-l.studyXP)
- const state=l.fullTime?'全职':daily().out?'待业':l.student?'尚未入职':'实习'
- const info=l.graduated?(l.fullTime?'已签订全职合同':daily().out?'可在手机招聘中申请按学历定级全职。':'可继续实习，岗位考核达标后申请按学历定级全职。'):(left?'学业经验还差 '+left+' 点，约 '+Math.ceil(left/shiftGain29)+' 次课。':'学业经验已达标。')+'论文 '+l.paper.pct+'% · 汇报 '+l.paper.reports.length+'/2。'
+ const t86=typeof teacher86Of==='function'?teacher86Of(g.job):null
+ const state=t86&&!daily().out?'全职教师':l.fullTime?'全职':daily().out?'待业':l.student?'尚未入职':'实习'
+ const info=t86&&!daily().out?'授课与做课题，工作日授课出勤涨职场经验与事业圈声望，月薪按职级结算。'+(/小学老师|中学老师/.test(g.job)?'':'导师陈知微是你的同事。'):l.graduated?(l.fullTime?'已签订全职合同':daily().out?'可在手机招聘中申请按学历定级全职。':'可继续实习，岗位考核达标后申请按学历定级全职。'):(left?'学业经验还差 '+left+' 点，约 '+Math.ceil(left/shiftGain29)+' 次课。':'学业经验已达标。')+'论文 '+l.paper.pct+'% · 汇报 '+l.paper.reports.length+'/2。'
  return '<section class="note"><b>'+degrees29[l.edu[0]]+' · '+(l.graduated?'已毕业':'在读')+'　'+state+'</b><br><small>'+info+'</small>'+paperLink31()+'</section>'
 }
 function graduate31(p,l){
@@ -82,7 +83,7 @@ function migrate29(p,l){
  l.edition=29
 }
 function educationPreview29(){
- return '<h3 class="line">初始学业经验</h3><div class="record26"><div><span>'+esc(nameAt(g,0))+'</span><b>'+degrees29[life().edu[0]]+' · '+degreeXP29[life().edu[0]]+'</b></div></div><small>学历只记录主控，在读按当前学段计算。其他人没有学历字段，学生身份按年龄对应学段运行（本科 18–22、硕士 23–26、博士 26–32）。</small>'
+ return '<h3 class="line">初始学业经验</h3><div class="record26"><div><span>'+esc(nameAt(g,0))+'</span><b>'+degrees29[life().edu[0]]+' · '+degreeXP29[life().edu[0]]+'</b></div></div><small>学历只记录主控，在读按当前学段计算。其他人没有学历字段，学生身份按年龄对应学段运行（本科 18–22、硕士 23–26、博士 27–30）；校园也可当老师（助教 23–30 硕士、辅导员 24–35、讲师 28–42 博士、副教授 35–50、小学/中学老师 25–35 本科以上），校园年龄 18–50。</small>'
 }
 const teamDegree29=[0,1,0,1,0,0]
 const partTimeXP26=5
@@ -128,6 +129,8 @@ function validTower25(l){
 function jobTitle(r=life().rank){
  if(daily().out)return '待业'
  if(life().student)return '在校生'
+ const t86=r===life().rank&&typeof teacher86Of==='function'?teacher86Of(g.job):null
+ if(t86)return t86[0]
  const art=assignment().includes('工作室')
  if(r===8)return /财务|金融|造价|审计/.test(g.job)?'CFO · 财务负责人':/工程|技术|研发|数据/.test(g.job)?'CTO · 技术负责人':/人事|人力/.test(g.job)?'CHO · 人力负责人':/运营|销售|行政/.test(g.job)?'COO · 运营负责人':art?'创意副总裁':'副总裁'
  if(r===9)return 'CEO · 总裁'

@@ -54,7 +54,8 @@ function dueShift(){
 function shiftButtons29(compact=false){
  return [false,true].map(s=>{
  if(s?!dueClass29():life().student||!dueShift())return ''
- const label=(s?'上课 · 学业':'工位出勤 · 职场')+' +'+shiftGain29+(compact?'':s?' · 体力 −6 · 心情 −1':' · 体力 −8 · 心情 −3 · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '))+(g.ap?' · 1 点':' · 行动点不足')
+ const teach86=!s&&typeof teacher86Of==='function'&&teacher86Of(g.job)
+ const label=(s?'上课 · 学业':teach86?'授课出勤 · 课题':'工位出勤 · 职场')+' +'+shiftGain29+(compact?'':s?' · 体力 −6 · 心情 −1':' · 体力 −8 · 心情 −3 · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '))+(g.ap?' · 1 点':' · 行动点不足')
  const fn='attendance(false,'+s+')'
  return compact?'<button class="check25" '+(g.ap?'':'disabled')+' onclick="'+fn+'">'+label+'</button>':cityButton(label+(!s||life().student?' · 随机奖 ¥1,200–2,800':''),fn,!g.ap)
  }).join('')
@@ -73,8 +74,10 @@ function attendance(auto=false,s=life().student,resume=false){
  }
  let [i,j]=promoStats()
  if(!s){l.points[i]+=2;l.points[j]+=2}
- let line=s?['补齐上周的课堂笔记','在研讨课上展示案例','复核实验结果','交了小组报告','完成随堂测验']:['确认本周交付日期','在晨会上说明进度','修订被退回的方案','陪新人核对交接细节','提交本周成果']
+ const teach86=!s&&typeof teacher86Of==='function'&&teacher86Of(g.job)
+ let line=s?['补齐上周的课堂笔记','在研讨课上展示案例','复核实验结果','交了小组报告','完成随堂测验']:teach86?['讲完一节大课，课后被学生围着问了半天','课题组例会，你把数据口径重新对齐','批改完一摞作业，在最后一页留了长评语','和陈知微在走廊碰上，聊了两句课题进展','备课到深夜，课件又改了一版']:['确认本周交付日期','在晨会上说明进度','修订被退回的方案','陪新人核对交接细节','提交本周成果']
  let msg=(s?'青梧大学':assignment())+' · '+line[(today()-1)%7]+'\n'+(s?'学业经验 +'+shiftGain29+' · 体力 −6 · 心情 −1':'职场经验 +'+shiftGain29+' · 体力 −8 · 心情 −3\n'+techniques[i]+'技能 +2 · '+techniques[j]+'技能 +2')+' · 行动点 −1'
+ if(teach86&&typeof s64Gain==='function'){const rep=s64Gain('career',1,'授课与课题');if(rep)msg+='\n'+rep}
  if(!s||l.student)msg+=awardShift34(l,s)
  const finished=s&&graduate31(g,l)
  if(finished)msg+='\n'+v.notice
