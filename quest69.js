@@ -152,7 +152,7 @@ function quest69Row(t,compact){
   '<small>奖励：'+esc(t.reward)+'　进度：'+esc(t.prog)+(t.next&&!compact?'　'+esc(t.next):'')+'</small></div>'+
   '<div class="q69btns">'+btn+skip+'</div></div>'
 }
-let quest69Expanded91=true,quest69Msg91=''
+let quest69Msg91=''
 function quest69BoardHTML(msg){
  let rec=quest69Recommend(),all=quest69All()
  let sec=(title,list)=>list.length?'<h3>'+title+'</h3>'+list.map(t=>quest69Row(t)).join(''):''
@@ -164,26 +164,17 @@ function quest69BoardHTML(msg){
   sec('秘密探秘 · 每人一条线',all.filter(t=>t.cat==='secret'))+
   sec('关系与生活',all.filter(t=>t.cat==='side'))
 }
-function quest69Toggle91(){
- quest69Expanded91=true
- let wrap=document.querySelector('.quest69Wrap91');if(!wrap){lobby();return}
- wrap.classList.toggle('open',quest69Expanded91)
- let btn=wrap.querySelector('.quest69Open'),panel=wrap.querySelector('.quest69Panel91'),tag=wrap.querySelector('.quest69Tag91')
- if(btn)btn.setAttribute('aria-expanded',quest69Expanded91)
- if(panel)panel.hidden=!quest69Expanded91
- if(tag)tag.textContent='任务板'
-}
 function quest69Card(){
  if(!g?.arc)return ''
  let rec=quest69Recommend(),claim=quest69Claimable().length
  let first=rec[0]
- return '<div class="quest69Wrap91'+(quest69Expanded91?' open':'')+'"><button class="quest69Open" aria-expanded="'+quest69Expanded91+'" onclick="quest69Toggle91()"><span>今日探秘 · 推荐 '+rec.length+' 个'+(claim?' · '+claim+' 份奖励可领':'')+
+ return '<div class="quest69Wrap91 open"><div class="quest69Open"><span>今日探秘 · 推荐 '+rec.length+' 个'+(claim?' · '+claim+' 份奖励可领':'')+
   (first?'<small>'+esc(first.title)+' — '+esc(first.where)+'</small>':'<small>秘密都探完了，去过自己的日子</small>')+
-  '</span><span class="quest69Tag91">任务板</span></button>'+
+  '</span><span class="quest69Tag91">任务板</span></div>'+
   '<div class="quest69Panel91">'+quest69BoardHTML(quest69Msg91)+'</div></div>'
 }
 function openQuest69(msg){
- quest69Expanded91=true;quest69Msg91=msg||''
+ quest69Msg91=msg||''
  if(document.querySelector('.rose')){lobby();return}
  pop('探秘任务板',quest69BoardHTML(msg)+cityButton('回大厅','lobby()'),null,true)
 }
