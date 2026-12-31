@@ -10,9 +10,9 @@ function s70State(){
  return s
 }
 const S70_TIERS={
- safe:{name:'稳健基金',desc:'债券与货币为主，涨得慢，跌得也慢。',lo:-0.004,hi:0.008},
- bal:{name:'平衡组合',desc:'股债搭配，适合放一阵子不管。',lo:-0.02,hi:0.026},
- agg:{name:'进取股票',desc:'波动大，心跳也大。别把房租钱放进来。',lo:-0.06,hi:0.08}
+ safe:{name:'稳健基',desc:'债与货基打底，涨得慢，跌也钝。',lo:-0.004,hi:0.008},
+ bal:{name:'均衡配',desc:'股债对冲，适合挂着不管一阵。',lo:-0.02,hi:0.026},
+ agg:{name:'进取股',desc:'起伏狠，心跳也狠；房租钱别往里砸。',lo:-0.06,hi:0.08}
 }
 function s70Seed(n){let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function s70Return(key,day){
@@ -86,12 +86,12 @@ function investSell70(k){
 }
 // ---- 创业 ----
 const S70_BIZ=[
- {id:'curate',name:'独立策展工作室',cost:20000,skill:0,fit:/策展|艺术|美术|展览|设计|摄影/,desc:'接小型展览与品牌快闪，审美就是招牌。'},
- {id:'bake',name:'烘焙小店',cost:15000,skill:6,fit:/烘焙|面包|甜点|厨师/,desc:'清晨出炉，街坊是第一批客人。'},
- {id:'audio',name:'录音工作室',cost:18000,skill:1,fit:/录音|音乐|歌手|乐手|声音/,desc:'给独立音乐人和播客留一间好房间。'},
- {id:'brand',name:'品牌咨询',cost:12000,skill:4,fit:/品牌|策划|营销|运营|公关|文案|编辑|作家/,desc:'帮小品牌把故事讲对，沟通即产品。'},
- {id:'tutor',name:'学业辅导',cost:8000,skill:2,fit:/学生|在读|本科|研究生|硕士|博士|教师|老师/,desc:'把你会的东西，教给正在赶路的人。'},
- {id:'shop',name:'雾川网店',cost:10000,skill:7,fit:/$^/,desc:'选品、上架、发货，执行力变现。'}
+ {id:'curate',name:'独立策展室',cost:20000,skill:0,fit:/策展|艺术|美术|展览|设计|摄影/,desc:'吃小展与快闪单，审美就是定价权。'},
+ {id:'bake',name:'烘焙铺',cost:15000,skill:6,fit:/烘焙|面包|甜点|厨师/,desc:'晨炉出清，街坊是最早买单的盘。'},
+ {id:'audio',name:'录音棚',cost:18000,skill:1,fit:/录音|音乐|歌手|乐手|声音/,desc:'替独立声部与播客留一间过硬的舱。'},
+ {id:'brand',name:'品牌顾问',cost:12000,skill:4,fit:/品牌|策划|营销|运营|公关|文案|编辑|作家/,desc:'把叙事理顺，沟通本身就是货。'},
+ {id:'tutor',name:'课业辅导',cost:8000,skill:2,fit:/学生|在读|本科|研究生|硕士|博士|教师|老师/,desc:'把实操拆给赶路人，知识变现。'},
+ {id:'shop',name:'雾川网店',cost:10000,skill:7,fit:/$^/,desc:'选品、上新、履约，执行力兑现。'}
 ]
 const S70_STAGE=['筹备中','起步','站稳脚跟','小有名气','雾川招牌']
 function s70BizDef(id){return S70_BIZ.find(b=>b.id===id)}
@@ -126,7 +126,7 @@ function bizStart70(id){
  s.biz={id,stage:0,xp:0,earned:0,works:0,helpers:[],started:g.t,workDay:0,promoDay:0}
  try{if(typeof s64Gain==='function')s64Gain('career',2,'开启副业 · '+d.name)}catch{}
  try{save(0,g)}catch{}
- biz70(d.name+'开张了。先经营几次，把第一批客人留住。')
+ biz70(d.name+'开张，先跑几轮把头批客留住。')
 }
 function bizWork70(){
  let s=s70State(),b=s.biz;if(!b||!g.ap||b.workDay===g.t)return
@@ -137,15 +137,15 @@ function bizWork70(){
   let loss=Math.min(balance(),Math.round(600+seed*4000))
   if(loss>0)post(-loss,'副业突发支出 · '+d.name)
   b.xp=Math.max(0,b.xp-4)
-  notes.push('今天出了岔子：临时支出 ¥'+loss.toLocaleString()+'，经验 −4。创业就是这样，亏的这课记下来。')
+  notes.push('出岔子：临支 ¥'+loss.toLocaleString()+'，经验 −4；这笔学费记牢。')
  }else{
   let base=500+b.stage*450,mult=0.8+seed*0.7,helpMult=1+0.15*(b.helpers||[]).length
   let income=Math.round(base*mult*helpMult)
   post(income,'副业收入 · '+d.name);b.earned=(b.earned||0)+income
   let xpGain=8+Math.round(seed*8);b.xp+=xpGain
-  notes.push('经营顺利，收入 ¥'+income.toLocaleString()+'，经验 +'+xpGain+'。'+grow(d.skill,1,1))
+  notes.push('运转顺畅，营收 ¥'+income.toLocaleString()+'，经验 +'+xpGain+'。'+grow(d.skill,1,1))
   let thresholds=[30,80,160,300]
-  while(b.stage<4&&b.xp>=thresholds[b.stage]){b.stage++;notes.push('升级了：'+d.name+'进入「'+S70_STAGE[b.stage]+'」阶段。')
+  while(b.stage<4&&b.xp>=thresholds[b.stage]){b.stage++;notes.push('升阶：'+d.name+'迈入「'+S70_STAGE[b.stage]+'」档。')
    try{if(typeof s64Gain==='function')notes.push(s64Gain('career',3,'副业升级 · '+S70_STAGE[b.stage]))}catch{}}
  }
  // 伴侣支持 / 嫉妒
@@ -153,8 +153,8 @@ function bizWork70(){
   let p=g.arc.partner
   if(p>=0){
    let r=s70Seed((g.arc.seed||7)*911+g.t*53)
-   if((b.helpers||[]).length&&r<0.35){notes.push(nameAt(g,p+1)+'看见你和帮手忙到很晚，发来消息：「忙完告诉我，我去接你。」——醋意里全是惦记。');shiftLink(p,1,0,2);tagMemory(p,'biz','你忙副业到很晚，他吃醋又心疼',2)}
-   else if(r<0.6){notes.push(nameAt(g,p+1)+'默默帮你把宣传图转发了，还附了一句「我家老板，靠谱。」');shiftLink(p,2,0,-1)}
+   if((b.helpers||[]).length&&r<0.35){notes.push(nameAt(g,p+1)+'见你和帮手熬到深更，敲来一句：「收工说一声，我去接。」——醋里全是挂念。');shiftLink(p,1,0,2);tagMemory(p,'biz','你忙副业到很晚，他吃醋又心疼',2)}
+   else if(r<0.6){notes.push(nameAt(g,p+1)+'顺手转了宣发图，附句「我家老板，稳」。');shiftLink(p,2,0,-1)}
   }
  }catch{}
  try{save(0,g)}catch{}
@@ -165,7 +165,7 @@ function bizHire70(name){
  post(-500,'请朋友帮忙 · '+name);b.helpers=[...(b.helpers||[]),name]
  try{let c=(g.arc.crew||[]).find(x=>x.name===name);if(c)c.f=Math.min(100,(c.f??40)+3)}catch{}
  try{save(0,g)}catch{}
- biz70(name+'来帮忙了，收入 +15%，好感也涨了。朋友之间，明算账更长久。')
+ biz70(name+'来搭手，营收 +15%，好感亦涨；交情归交情，账要明。')
 }
 function bizPromo70(){
  let s=s70State(),b=s.biz;if(!b||b.promoDay===g.t)return
@@ -173,13 +173,13 @@ function bizPromo70(){
  try{
   let m=momState()
   m.list.push({id:++m.seq,day:g.t,time:slotsAt[Math.min(slotNow(),4)],i:-1,kind:'player-custom',
-   tpl:'新店开张 · '+d.name,text:'我的'+d.name+'开张了。'+d.desc+'第一批客人，送你一个拥抱的位置。',
+   tpl:'新店开张 · '+d.name,text:'我的'+d.name+'开张。'+d.desc+'首批座客，留你一席。',
    img:'',imgs:[],place:'',music:'',vis:'public',visList:[],likes:[],comments:[],liked:false,commented:true,read:true})
  }catch{}
  let note=''
  try{if(typeof s64Gain==='function')note=s64Gain('social',2,'朋友圈宣传副业')}catch{}
  try{save(0,g)}catch{}
- biz70('宣传发到朋友圈了。'+note)
+ biz70('宣发已丢朋友圈。'+note)
 }
 // 每日结算挂 onDay
 if(typeof onDay==='function'){

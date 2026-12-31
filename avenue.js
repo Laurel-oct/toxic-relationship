@@ -54,7 +54,7 @@ function promote(confirmFullTime=false){
 }
 function careerDrills(){
  if(life().student)return ''
- return '<h3>专项训练</h3><small>每天二选一 · 每次 1 点，职场经验 +4</small>'+promoStats().map((i,j)=>cityButton(['镜头仪态','现场陈述','案例拆解','谈判推演','合作复盘','创作打磨','耐力训练','限时交付','细节追踪'][i]+' · '+skills[i]+' +'+Math.min(4,100-permanent(i))+' · '+techniques[i]+' +2','drill('+j+')',g.done||!g.ap||life().drilled===g.t)).join('')
+ return '<h3>专项训练</h3><small>每天二选一 · 每次 1 点，职场经验 +4</small>'+promoStats().map((i,j)=>cityButton(['镜头控场','现场亮牌','案卷拆解','筹码推演','合作复盘','稿件打磨','体能抗压','限时交割','细节追索'][i]+' · '+skills[i]+' +'+Math.min(4,100-permanent(i))+' · '+techniques[i]+' +2','drill('+j+')',g.done||!g.ap||life().drilled===g.t)).join('')
 }
 function drill(j){
  let l=life(),i=promoStats()[j]
