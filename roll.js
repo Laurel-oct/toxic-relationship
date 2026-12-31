@@ -27,7 +27,7 @@ function pickSetting(x){
  if(x==='')return
  let n=Math.max(0,Math.min(24,+x||0)) // 只留25预设，旧自订序号映射默认
  world(Math.min(n,4))
- if(n>=4&&n<4+specials.length){$('custom').value=specials[n-4][0];for(let k of ['job','role'])$(k).value=pick(jobPool(k));updateAges()}
+ if(n>=4&&n<4+specials.length){$('custom').value=specials[n-4][0];for(let k of identityKeys103)rerollIdentity103(k);updateAges()}
  syncScene()
 }
 // 预设背景图片选择：上方大图预览当前场景，下方一行小图挑选（25 个预设）。
@@ -147,6 +147,31 @@ function jobPool(k){
  }
  return words(w===4?specials.find(a=>a[0]===val('custom'))?.[1]||jobs[4]:jobs[w])
 }
+// V103 身份按场景：只有校园是学生/老师，其他场景按各自职业池（都市/娱乐圈/职场/25预设特殊场景）
+const identityKeys103=['job','role','extraJob0','extraJob1','n01','n11','n21']
+function isCampusJob103(job){job=String(job||'');return isStudentJob99(job)||!!teacher86Of(job)||/同系同学|隔壁班同学|学生会成员|社团成员|社团负责人|课题组成员|课题组老师|同系老师|社团指导员|校报编辑|校园活动策划|图书管理员|校友会成员/.test(job)}
+function identityMismatch103(job,prev,k){
+ job=String(job||'').trim();if(!job)return false
+ const cur=k&&$(k)?pool(k):jobPool(k||'role')
+ if(cur.includes(job))return false
+ if(w!==0&&isCampusJob103(job))return true
+ if(w===0&&isCampusJob103(job))return false
+ const other=[...jobs.slice(1,4).flatMap(x=>words(x)),...specials.flatMap(a=>words(a[1])),...roles.flat()]
+ return other.includes(job)||(prev!=null&&prev!==w&&!!roles[prev]?.includes(job))
+}
+function rerollIdentity103(k){
+ const el=$(k);if(!el)return
+ el.value=weightedJob87(jobPool(k),el.value)
+ const ak=ageFor34(k)
+ if(ak&&$(ak)){let[lo,hi]=limits(el.value);if(hi&&(+val(ak)<lo||+val(ak)>hi))$(ak).value=weightedAge87(lo,hi)}
+ const extra=k.match(/^extraJob(\d)$/)
+ if(extra&&typeof extras32!=='undefined'&&extras32[+extra[1]]){extras32[+extra[1]].Job=el.value;if(ak&&$(ak))extras32[+extra[1]].Age=+val(ak)}
+}
+function fixIdentities103(prev){
+ for(const k of identityKeys103){const el=$(k);if(el&&identityMismatch103(el.value,prev,k))rerollIdentity103(k)}
+ if(typeof extras32!=='undefined')extras32.forEach((x,j)=>{if(x&&identityMismatch103(x.Job,prev,'extraJob'+j)){x.Job=weightedJob87(jobPool('extraJob'+j),x.Job);let[lo,hi]=limits(x.Job);if(hi&&(+x.Age<lo||+x.Age>hi))x.Age=weightedAge87(lo,hi);if($('extraJob'+j))$('extraJob'+j).value=x.Job;if($('extraAge'+j))$('extraAge'+j).value=x.Age}})
+ syncAllStudents99();if($('job'))syncTeacherEdu102(val('job'),true)
+}
 function fullName(k){
  let used=['me','him','n00','n10','n20','extraName0','extraName1'].filter(k=>$(k)).map(val).concat(extras32.map(x=>x?.Name),coworkers25.map(x=>x[0]))
  if(/^n[012]0$/.test(k)&&drafts[k[1]])k=drafts[k[1]].sex==='男'?'him':'me';const given=words(k==='him'?'以珩 叙 闻舟 时安 清越 景和 予白 砚辞 承远 聿 南屿 京澈 知衡 修言 淮川 亦辰 行简 序言 明野 旭 白 榆深':k==='me'?'知意 温宁 初晴 晚棠 栀夏 时宜 语桐 明舒 映雪 予安 青禾 书妍 以南 月白 若溪 思澄 望舒 南乔 宁 绮 轻舟':'知夏 星野 林溪 乐言 晏 如一 南星 昀 云舒 嘉禾 怀瑾 安然 昭宁 沐言 昕 绪 以澄 听澜 清和')
@@ -157,14 +182,11 @@ function pool(k){
  if(el.tagName==='SELECT')return Array.from(el.options).filter(o=>!o.disabled&&o.value!==''&&o.value!=='随机'&&o.value!=='按身份识别').map(o=>o.value)
  if(k==='custom')return specials.map(x=>x[0])
  if(ageJob34[k]){
-  if(isStudentJob99(val(ageJob34[k])))return ints([18,30])
+  if(w===0&&isStudentJob99(val(ageJob34[k])))return ints([18,30])
   const [lo,hi]=limits(val(ageJob34[k]))
   return hi>=18?ints([Math.max(18,lo),Math.min(50,hi)]):[]
  }
- if(k==='job'||k==='role'||/^extraJob\d$/.test(k)){
-  if(w===0)return jobPool(k) // V102 校园身份不只学生：学生（学段|系别）与老师都在池里
-  if(isStudentJob99(el.value)){const ak=ageFor34(k),st=stageForAge83(ak?+val(ak):0)||stages.find(x=>el.value.includes(x))||'大三';return depts86().map(d=>st+' | '+d)}
-  return jobPool(k)}
+ if(k==='job'||k==='role'||/^extraJob\d$/.test(k))return jobPool(k) // V103 身份按场景：校园学生/老师，其他场景各自职业池，不再被当前学生身份锁住只换系别
  if(/^extraName\d$/.test(k))return [fullName('him')]
  if(/^extraTone\d$/.test(k))return words(pools.nature)
  if(k==='me'||k==='him'||/^n\d0$/.test(k))return [fullName(k)]
@@ -320,14 +342,10 @@ function world(i,fresh=false,sceneOnly=false){
  multiLabel(k)
  }
  for(let k of ['job','role'])$(k).oninput=updateAges
- if(!sceneOnly&&prev!==i&&stored.me!==undefined){
- for(let k of ['job','role','n01','n11','n21'])if(roles[prev].includes(stored[k])||stored[k]==='研二 · 社团负责人')$(k).value=pick(jobPool(k))
- }
  ensureRivals32(stored);showNPC();drawExtras32();syncAllStudents99()
- if(sceneOnly){
-  for(const [key,value] of Object.entries(stored))if(key!=='custom'&&$(key))$(key).value=value
-  for(let j=0;j<countNPC;j++)hintCast32(j)
- }
+ if(sceneOnly)for(const [key,value] of Object.entries(stored))if(key!=='custom'&&$(key))$(key).value=value
+ if(prev!==i&&stored.me!==undefined)fixIdentities103(prev) // V103 换场景后主控/心动/嫉妒身份跟场景走，学生老师只留校园
+ if(sceneOnly)for(let j=0;j<countNPC;j++)hintCast32(j)
  updateAges();syncPortraits()
  $('rollNote').textContent='';syncScene()
 }
@@ -337,7 +355,7 @@ function rollScene(){
  world(i<0?4:i,false,keep)
  if(i<0){
   $('custom').value=scene
-  if(!keep){for(let k of ['job','role'])$(k).value=pick(jobPool(k));updateAges()}
+  for(let k of identityKeys103)rerollIdentity103(k);updateAges()
  }
  syncScene()
  $('rollNote').textContent='场景 · '+scene
