@@ -119,19 +119,27 @@ function ctx79Quick(key){
    return pending.options}}
  let cat=ctx79Category(key),ent=ctx79Entities(key),{last}=ctx79LastOther(key)
  let sent=new Set((c.msgs||[]).filter(m=>m.from==='me').map(m=>String(m.text||'').trim()))
- let pool=[...(CTX79_POOL[cat]||CTX79_POOL.generic)]
- if(cat==='generic'&&last?.text){let snip=String(last.text).replace(/[「」]/g,'').slice(0,14)
-  pool.unshift('你刚说「'+snip+'」——展开讲讲，我听着呢。','所以'+ent.time+'在'+ent.place+'，就这么定了？','这事你只跟我说，还是谁都告诉了？')}
+ let pool=[...(CTX79_POOL[cat]||[])]
+ if(cat==='generic'){let raw=String(last?.text||'').replace(/[「」]/g,'').trim()
+  let snip=raw.slice(0,16)||'这件事',q=/[？?]/.test(raw)
+  pool=[q?'「'+snip+'」——你问得这么认真，我也认真答：我在意，所以别躲。':'「'+snip+'」这句我记下了，'+ent.name+'，你接着说，我不打断。',
+   '所以你真正想说的，是「'+snip+'」背后的那句吧？说清楚，我陪你对峙。',
+   ent.name+'，你发「'+snip+'」的时候，心里想的是我吗？别否认得太快。',
+   '这事别在屏幕里绕。'+ent.time+'见面，你当面把「'+snip+'」讲完，我看着你讲。',
+   '我听懂了。你怕我误会「'+snip+'」，对不对？过来，我慢慢哄你，也慢慢审你。',
+   '「'+snip+'」——好，我接住了。下一步你想让我怎么做，抱你，还是追问到底？',
+   '只许对我说这句。别人听见「'+snip+'」，我会吃醋，你负责。']}
  // 群聊针对最后话题：补一条点名发言人的
  if(chatIsGroup(key)&&ent.name&&ent.name!=='你')
   pool.push(ent.name+'说得对，我站这边。','@'+ent.name+' 我跟上，算我一个。')
  let items=[...new Set(pool.map(t=>ctx79Fill(t,ent)))].filter(x=>!sent.has(x.trim()))
- if(items.length<4){ // 本类发完了，借通用类补齐，仍排除已发送
-  for(let t of CTX79_POOL.generic){let x=ctx79Fill(t,ent)
+ if(items.length<6){ // 本类发完也不拿通用寒暄凑数，按最新句续写对题句
+  let raw=String(last?.text||'').replace(/[「」]/g,'').trim(),snip=raw.slice(0,16)||'这件事'
+  for(let x of ['「'+snip+'」我还没回够，'+ent.name+'，你再靠近一点说。','你这句「'+snip+'」，我可以理解成只对我一个人说的吗？','别停在「'+snip+'」。后面那句，才是我想听的。','好，记账了。「'+snip+'」这笔，见面连本带利算。','你说「'+snip+'」时要是看着我，我未必把持得住。','这事我站你这边。谁让你先来找我说的「'+snip+'」呢。']){
    if(!sent.has(x.trim())&&!items.includes(x))items.push(x)
    if(items.length>=6)break}}
  // 确定性洗牌（同上下文稳定）+ 每次调用轮换窗口
- let seedBase=(last?.id||0)*131+(c.msgs||[]).length*17+key.length*7
+ let seedBase=(last?.id||0)*131+(c.msgs||[]).length*17+[...String(key)].reduce((a,ch)=>a*31+ch.charCodeAt(0),7)+[...String(ent.name)].reduce((a,ch)=>a*17+ch.charCodeAt(0),3)
  let shuffled=items.map((x,k)=>[x,((seedBase+k*2654435761)>>>0)%100000])
   .sort((a,b)=>a[1]-b[1]).map(x=>x[0])
  let sig=key+'|'+(last?.id||0)+'|'+sent.size+'|'+cat+'|'+(c.msgs||[]).length
@@ -186,9 +194,14 @@ chatQuickReplies=function(key){
  let sent=new Set((c?.msgs||[]).filter(x=>x.from==='me').map(x=>String(x.text||'').trim()))
  let flirt=[...new Set(CTX79_FLIRT[stage].map(t=>ctx79Fill(t,ent)))].filter(x=>!sent.has(x.trim()))
  let rot=c?.quick79?.rot||0,out=[]
- let flirtN=c?.quick79?.cat==='generic'?3:2
- for(let k=0;k<Math.min(flirtN,flirt.length);k++)out.push(flirt[(rot*2+k)%flirt.length])
- for(let x of base){if(out.length>=6)break;if(!out.includes(x))out.push(x)}
+ if(c?.quick79?.cat==='generic'){ // 对题句打头，暧昧句穿插，不用通用寒暄凑数
+  for(let x of base){if(out.length>=4)break;if(!out.includes(x))out.push(x)}
+  for(let k=0;k<flirt.length&&out.length<6;k++){let x=flirt[(rot*2+k)%flirt.length];if(!out.includes(x))out.push(x)}
+  for(let x of base){if(out.length>=6)break;if(!out.includes(x))out.push(x)}
+ }else{ // 对题句打头，暧昧句穿插
+  for(let x of base){if(out.length>=4)break;if(!out.includes(x))out.push(x)}
+  for(let k=0;k<flirt.length&&out.length<6;k++){let x=flirt[(rot*2+k)%flirt.length];if(!out.includes(x))out.push(x)}
+  for(let x of base){if(out.length>=6)break;if(!out.includes(x))out.push(x)}}
  for(let k=2;out.length<6&&k<flirt.length+2;k++){let x=flirt[(rot*2+k)%flirt.length];if(!out.includes(x))out.push(x)}
  if(c?.quick79)c.quick79.items=out
  return out};
