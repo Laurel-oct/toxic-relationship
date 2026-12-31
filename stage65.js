@@ -197,9 +197,9 @@ function s65Daily(k){
  if(k===1&&balance()<520)return
  g.ap--
  let name=nameAt(g,m.partner+1),msg='',notes=[]
- if(k===0){notes=[adjust25(-4,6,12),shiftLink(m.partner,2,0,-1)];msg='他洗碗你收拾阳台，分工表贴在冰箱上，谁也别想偷懒——偷懒的人请奶茶。'}
- else if(k===1){post(-520,'纪念日小聚');notes=[adjust25(-2,14),shiftLink(m.partner,4,2,0)];msg='不用等大日子，今天就是纪念日。他把你爱吃的那道菜推到你面前：「婚后也要约会。」'}
- else{notes=[adjust25(-3,8),s64Gain('social',2,'探望家人')];msg='回家吃饭，妈妈往你碗里夹菜，又看看他：「对她好点。」他点头：「应该的。」'}
+ if(k===0){notes=[adjust25(-4,6,12),shiftLink(m.partner,2,0,-1)];msg='他洗碗你理阳台，排班表贴上冰箱，谁偷懒谁请奶茶，不留情面。'}
+ else if(k===1){post(-520,'纪念日小聚');notes=[adjust25(-2,14),shiftLink(m.partner,4,2,0)];msg='不必等档期，今天照样算纪念；他推来你爱吃的菜：「婚后也得约。」'}
+ else{notes=[adjust25(-3,8),s64Gain('social',2,'探望家人')];msg='回家吃饭，妈往你碗里夹菜再睨他一眼：「护着点。」他应得干脆：「应该。」'}
  tagMemory(m.partner,'married-daily','婚后日常：'+['分工','纪念日小聚','探望家人'][k],1)
  cityNote('婚后日常 · '+name)
  lobby()
