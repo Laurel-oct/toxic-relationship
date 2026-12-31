@@ -88,6 +88,7 @@ const depts86=()=>words('建筑系 中文系 计算机系 心理系 音乐系 �
 function isStudentJob99(job){job=String(job||'');return !teacher86Of(job)&&(stages.some(x=>job.includes(x))||/学生|在读|本科生|研究生|硕士生|博士生/.test(job))}
 function studentDept99(job){return depts86().find(d=>String(job||'').includes(d))||''}
 function syncEdu101(stage){if($('edu0')&&typeof degreeOptions29!=='undefined'){const si=stages.indexOf(stage);if(si>=0)$('edu0').value=degreeOptions29[(si<4?0:si<7?1:2)+1]}}
+function syncTeacherEdu102(job,force){const t=teacher86Of(job);if(!t||!$('edu0')||typeof degreeOptions29==='undefined')return;if(t[3]!=null)$('edu0').value=degreeOptions29[t[3]+1];else if(force&&degreeOptions29.indexOf($('edu0').value)<1)$('edu0').value=degreeOptions29[1]}
 function syncStudent99(jobKey,ageKey){const el=$(jobKey),ak=$(ageKey);if(!el||!ak||!isStudentJob99(el.value))return;const st=stageForAge83(+ak.value);if(st){const d=studentDept99(el.value);el.value=d?st+' | '+d:st;if(jobKey==='job')syncEdu101(st)}}
 // V100 手动改身份：保留学段与系别，按学段修正年龄（不再被旧年龄回退）
 function alignAgeToJob100(jobKey,ageKey){
@@ -97,7 +98,7 @@ function alignAgeToJob100(jobKey,ageKey){
  const si=stages.findIndex(x=>job.includes(x))
  if(si>=0&&!teacher86Of(job)){clamp(ranges[si][0],ranges[si][1]);const d=studentDept99(job);el.value=d?stages[si]+' | '+d:job;
   if(jobKey==='job')syncEdu101(stages[si])}
- else{const[lo,hi]=limits(job);if(hi>=18)clamp(Math.max(18,lo),hi)}
+ else{const[lo,hi]=limits(job);if(hi>=18)clamp(Math.max(18,lo),hi);if(jobKey==='job')syncTeacherEdu102(job)}
  try{updateAges();updateExtraBounds34()}catch{}
 }
 function syncAllStudents99(){[['job','age'],['role','hage'],['extraJob0','extraAge0'],['extraJob1','extraAge1'],['n01','rAge320'],['n11','rAge321'],['n21','rAge322']].forEach(([j,a])=>syncStudent99(j,a))}
@@ -161,6 +162,7 @@ function pool(k){
   return hi>=18?ints([Math.max(18,lo),Math.min(50,hi)]):[]
  }
  if(k==='job'||k==='role'||/^extraJob\d$/.test(k)){
+  if(w===0)return jobPool(k) // V102 校园身份不只学生：学生（学段|系别）与老师都在池里
   if(isStudentJob99(el.value)){const ak=ageFor34(k),st=stageForAge83(ak?+val(ak):0)||stages.find(x=>el.value.includes(x))||'大三';return depts86().map(d=>st+' | '+d)}
   return jobPool(k)}
  if(/^extraName\d$/.test(k))return [fullName('him')]
@@ -169,7 +171,6 @@ function pool(k){
  if(k==='look')return words('黑色长发 齐肩短发 栗色卷发 高马尾 自然微卷 利落短发 低丸子头').flatMap(x=>words('身形修长 肩背挺拔 身材匀称 骨架纤细 身形健美').map(y=>x+'，'+y))
  if(k==='nick'||k==='call'){let n=val(k==='nick'?'me':'him');return n?[n,n.slice(-2),'阿'+n.slice(-1),'小'+n[0],n.slice(-1).repeat(2)]:['小朋友','同桌','小太阳','月亮']}
  if(/^n\d1$/.test(k)){
-  if(isStudentJob99(el.value)){const st=stageForAge83(+val(ageFor34(k)))||stages.find(x=>el.value.includes(x))||'大四';return depts86().map(d=>st+' | '+d)}
   if(w!==0)return jobPool(k)
   const age=+val(ageFor34(k))
   return (age>=18&&age<=22?words('同系同学 社团成员 隔壁班同学 学生会成员 课题组成员 校友'):words('同系老师 课题组老师 社团指导员 校友 校报编辑 校园活动策划')).concat(jobPool(k))
@@ -289,6 +290,7 @@ function rollOne(k){
  el.value=ageJob34[k]?rollAge(options,el.value):(k==='job'||k==='role'||/^extraJob\d$/.test(k)||/^n\d1$/.test(k))?weightedJob87(options,el.value):diffPick(options,el.value)
  if(/学生|同学|在读|本科|硕士|博士|助教|辅导员|讲师|副教授|老师|教师/.test(el.value)){let ak=k==='role'?'hage':k==='job'?'age':ageFor34(k);if(ak&&$(ak)){let[lo,hi]=limits(el.value);if(hi&&(+val(ak)<lo||+val(ak)>hi))$(ak).value=weightedAge87(lo,hi)}}
  syncAllStudents99()
+ if(k==='job')syncTeacherEdu102(el.value,true)
  if(k==='job'||k==='role')updateAges()
  else if(ageFor34(k))updateExtraBounds34()
  if(k==='custom')syncScene()
@@ -341,7 +343,6 @@ function rollScene(){
  $('rollNote').textContent='场景 · '+scene
 }
 function randomMan(){
- if(w===0)$('role').value=pick(stages)
  for(let k of ['him','hage','role','nature','ha','call','nick'])rollOne(k)
  rollGroup('types')
 }
@@ -349,7 +350,6 @@ function rollAll(keep=false){
  const saved=keep&&w===4?val('custom'):''
  if(!keep&&sheet)sheet=sheet.map((x,i)=>i===kept?x:aptitude());const i=keep?w:pick([0,1,2,3,4,4,4,4]);world(i,true)
  if(i===4){if(saved)$('custom').value=saved;else rollOne('custom')}
- if(i===0){$('job').value=pick(stages);$('role').value=pick(stages)}
  for(let k of ['me','age','job','look','face','inner','att','past','other','him','hage','role','nature','ha','call','nick','meet','rel','pref'])rollOne(k)
  for(let j=0;j<countNPC;j++)for(let z=0;z<6;z++)rollOne('n'+j+z)
  for(let j=0;j<countNPC;j++){rollOne('rAge32'+j);rollOne('rStyle32'+j)}randomExtras32();rollGroup('types');rollGroup('why') // V88 嫉妒A/B/C总随机年龄按身份区间加权18-35
