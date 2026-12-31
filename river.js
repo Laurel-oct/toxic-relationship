@@ -1058,7 +1058,7 @@ function genOpening(){
  bondMail(0,pool[0],[pool[1],pool[2]],'opening')
  return a.openingStep}
 function openingHtml(){let a=g.arc;if(!a)return''
- return '<p>开局剧本「'+scriptName(a.script)+'」 · 命运特质「'+traitName(a.trait)+'」</p>'}
+ return '<p>开局剧本「'+scriptName(a.script)+'」'+(typeof SCRIPTS67!=='undefined'&&a.script67?.id?' · 剧情剧本「'+(SCRIPTS67[a.script67.id]?.name||a.script67.id)+'」':'')+' · 命运特质「'+traitName(a.trait)+'」</p>'}
 
 
 // 朋友圈（第三阶段第一批）：人物把日子发出来，玩家能看见、能互动，也能自己发。

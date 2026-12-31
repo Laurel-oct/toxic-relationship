@@ -136,7 +136,7 @@ function beginArc32(p,roles,span,start,old){
  roles.forEach((r,i)=>{
  r.male=i===0||p.rivals[i-1].sex==='男'
  r.ex=r.male&&/前任|分手/.test(r.tie)
- r.wounds=r.ex?1:0;r.trust=p.arc.partner===i?64:r.ex?32:46;r.need=p.arc.partner===i?40:r.ex?26:12
+ r.wounds=r.ex?1:0;r.trust=p.arc.partner===i?64:r.ex?32:38;r.need=p.arc.partner===i?40:r.ex?26:12
  r.moves=0;r.since=p.arc.partner===i?start:0;r.last=-1;r.chapters=0;r.flags={}
  let l=z.links[i]
  if(!old){
@@ -158,7 +158,7 @@ function applyOpening32(p,z,roles){
  roles.forEach((r,i)=>{let l=z.links[i]
   if(a.script==='reunion'){if(i===0){l[0]=clamp(l[0]+14);l[1]=clamp(l[1]+8);l[2]=clamp(l[2]+6);r.trust=clamp(r.trust+12);r.need=clamp(r.need+10);r.wounds=(r.wounds||0)+1}else if(r.male)l[0]=clamp(l[0]-4)}
   else if(a.script==='newcomer'){if(r.male){l[0]=clamp(Math.min(l[0],24));l[1]=clamp(Math.min(l[1],6));l[2]=clamp(Math.min(l[2],10));r.trust=clamp(Math.min(r.trust,38));r.need=clamp(Math.min(r.need,16))}}
-  else if(a.script==='shura'){if(r.male){l[0]=clamp(Math.max(l[0],48));l[1]=clamp(l[1]+10);l[2]=clamp(l[2]+18);r.need=clamp(r.need+8)}}
+  else if(a.script==='shura'){if(r.male){l[0]=clamp(Math.max(l[0],42));l[1]=clamp(l[1]+10);l[2]=clamp(l[2]+18);r.need=clamp(r.need+8)}}
   else if(a.script==='career'){if(r.male){l[0]=clamp(l[0]-6);l[2]=clamp(l[2]-4);r.trust=clamp(r.trust+6);r.need=clamp(r.need-4)}}
   if(a.trait==='oldlove'&&r.male)l[0]=clamp(l[0]-3)
   if(a.trait==='social'&&r.male)l[2]=clamp(l[2]+5)

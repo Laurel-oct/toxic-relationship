@@ -89,19 +89,19 @@ function ecoSettings(){let s=eco60(),p=phoneState().prefs
  '<div class="phoneSettingRow"><div><b>微信号</b><small>字母数字下划线 6–20 位</small></div><input id="wxMyIdInput" autocomplete="off" maxlength="20" value="'+esc(myWxId())+'"></div>'+
  '<small id="wxProfileMsg" role="alert"></small>'+cityButton('保存微信资料','wxSaveMyProfile()')+'</div>'+
  '<h3>外观与铃声</h3><div class="phoneSettingGroup">'+
- seg('壁纸',['cover','rain','dark'],p.wallpaper,'ecoWallpaper')+
+ seg('壁纸',['封面','雨窗','暗红'],({cover:'封面',rain:'雨窗',dark:'暗红'})[p.wallpaper]||p.wallpaper,'ecoWallpaper154')+
  seg('铃声',['雨夜钢琴','旧唱片','江边晚风','静音'],s.ringtone,'ecoRingtone')+
  seg('聊天背景',['雨窗','暗红','粉白'],s.chatBg,'ecoChatBg')+'</div>'+
  '<h3>通知权限</h3><div class="phoneSettingGroup">'+sw('微信通知','wechat')+sw('短信通知','sms')+sw('来电通知','call')+sw('邮件通知','mail')+sw('朋友圈通知','moments')+
  '<div class="phoneSettingRow"><div><b>免打扰</b><small>不弹横幅，仍进通知中心</small></div><button class="phoneSwitch" aria-pressed="'+!!p.dnd+'" onclick="phoneSetPref(\'dnd\','+(!p.dnd)+')"><span></span></button></div></div>'+
  '<h3>位置共享</h3><div class="phoneSettingGroup"><div class="phoneSettingRow"><div><b>自愿共享我的位置</b><small>开启后好友能在地图看到你所在区域，关掉立即停止</small></div>'+
  '<button class="phoneSwitch" aria-pressed="'+s.shareLoc+'" onclick="ecoShareLoc()"><span></span></button></div></div>'+
- '<h3>聊天节奏</h3><div class="phoneSettingGroup">'+seg('回复等待',['immersive','standard','fast'],p.pace,'ecoPace')+'</div>'+
+ '<h3>聊天节奏</h3><div class="phoneSettingGroup">'+seg('回复等待',['沉浸','标准','速通'],({immersive:'沉浸',standard:'标准',fast:'速通'})[p.pace]||p.pace,'ecoPace154')+'</div>'+
  cityButton('游戏设置','settings()')+cityButton('通知中心','phoneNotifications()')+cityButton('锁屏','phoneLock()')+cityButton('退出手机','phoneClose()'),'settings')}
-function ecoWallpaper(v){phoneState().prefs.wallpaper=v;ecoSave();ecoSettings()}
+function ecoWallpaper154(v){phoneState().prefs.wallpaper=({封面:'cover',雨窗:'rain',暗红:'dark'})[v]||v;ecoSave();ecoSettings()}
 function ecoRingtone(v){eco60().ringtone=v;ecoSave();ecoSettings()}
 function ecoChatBg(v){eco60().chatBg=v;ecoSave();document.documentElement.dataset.chatBg=v;ecoSettings()}
-function ecoPace(v){phoneState().prefs.pace=v;ecoSave();ecoSettings()}
+function ecoPace154(v){phoneState().prefs.pace=({沉浸:'immersive',标准:'standard',速通:'fast'})[v]||v;ecoSave();ecoSettings()}
 function ecoNotif(k){let s=eco60();s.notif[k]=!s.notif[k];ecoSave();ecoSettings()}
 function ecoShareLoc(){let s=eco60();s.shareLoc=!s.shareLoc;ecoSave()
  statToast([s.shareLoc?'已开启位置共享':'已关闭位置共享']);ecoSettings()}
