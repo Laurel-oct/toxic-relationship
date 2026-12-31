@@ -158,7 +158,7 @@ function bgGenDay(){
    let amb=pr.amb>=30,hostile=pr.v<=-30
    let third=roles.map((r,i)=>i).find(i=>i!==pr.i&&i!==pr.j&&!isCold(i))
    made.push(bgPushEvent(s,slot,'meet',{i:pr.i,j:pr.j,place,amb,hostile,third:third??-1,
-    dynText:'在'+place+'和'+b+(hostile?'碰了面，说了两句就各自走开':'碰了面，站着聊了很久'),
+    dynText:'在'+place+'与'+b+(hostile?'照面，交锋两句便各自抽身':'碰头，站着谈了许久'),
     momText:place+'风大，有些话当面拆才算数。',
     grpText:third!=null?(amb?'刚在'+place+'看见'+a+'和'+b+'，站得挺近啊。':hostile?'在'+place+'碰见'+a+'和'+b+'，气氛不太对。':'在'+place+'遇见'+a+'和'+b+'，聊得挺热闹。'):null,
     probe:(partner>=0&&partner!==pr.i&&links[partner][2]>=35)?{i:partner,text:'听说'+a+'今天在'+place+'和'+b+'见面了。你知道吗？'}:null}))}}
@@ -328,7 +328,7 @@ function bgRelease(ev){
    cityNote(callKindLabel[p.kind]+' · '+nameAt(g,p.i+1)+' 打来电话',p.i)}
  }else if(ev.kind==='city'){
   let place=districts[schedule(p.i,Math.min(slot,4))][1]
-  let texts=['在'+place+'把事情处理完，站在窗边看了很久的雨','在'+place+'和旧识碰了面，聊起从前时笑得有点勉强','在'+place+'一个人坐了很久，耳机里循环同一首歌','在'+place+'提前交了活，却没急着走']
+  let texts=['在'+place+'收完尾，靠窗看了一阵灯火','在'+place+'遇上旧识，叙旧时笑意略显勉强','在'+place+'独坐良久，耳畔循环同一段旋律','在'+place+'提早交差，却没急着离场']
   let d=dynState();d.list.push({day:g.t,i:p.i,time:bgSlotTime(Math.min(slot,4)),place,text:bgPick(texts,83+p.i,bgRecentSet(s,'city'+p.i)),tpl:'bg-city'})
   d.list=d.list.slice(-480)
  }

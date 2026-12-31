@@ -127,11 +127,11 @@ function forecastText(k){
 
 // 城市动态时间线（1A）：NPC 每日自主动向，玩家不操作世界也在变。只播报，不改数值。
 const dynPools={
- work:['在{p}把一份文件改到第三版，茶凉了才想起来喝','在{p}开完长会，站在窗边看了很久的雨','在{p}替同事收了尾，功劳簿上没写自己的名字','在{p}赶进度，午饭只啃了半个饭团','在{p}被临时叫去救场，回来时袖口沾了墨','在{p}把日程表排满，又亲手划掉了一格','在{p}对着电脑发了会儿呆，屏幕停在没发出的那行字','在{p}提前交了活，却没急着走，绕去买了杯热的'],
- social:['在{p}和旧识碰了面，聊起从前时笑得有点勉强','在{p}陪朋友挑东西，全程心不在焉地看手机','在{p}被拉去合影，站在了最边上','在{p}听人诉苦到打烊，自己的事一句没提','在{p}偶遇熟人，寒暄三句就找借口先走了','在{p}请人喝了杯东西，账单却一直没等到下文','在{p}和人争了两句，又先低头道了歉','在{p}把聚会推了，理由写得客气又疏远'],
- spend:['在{p}买了件用不上的小东西，结账时没犹豫','在{p}逛了很久，最后只带走一束打折的花','在{p}试了又试，还是把那件外套挂了回去','在{p}订了两张票，选座时在连座上停了很久','在{p}给自己添了副耳机，旧的那副没舍得扔','在{p}把购物车清空了，又一件件加回来','在{p}买了双不合脚的鞋，说是好看就行','在{p}替人垫了钱，转账备注写了句「不用还」'],
- solo:['在{p}一个人坐到天黑，耳机里循环同一首歌','在{p}沿着江边走了很远，鞋边全是水渍','在{p}把旧照片翻出来看，又一张张扣回去','在{p}写了半页字，划掉重写，最后只剩日期','在{p}发了条动态又删掉，什么也没留下','在{p}喂了只流浪猫，蹲到腿麻才起身','在{p}把伞忘在了长椅上，走到街口又折回去','在{p}数了数桥上的灯，数到一半忘了数到哪'],
- mood:['在{p}盯着聊天框看了很久，最后只回了个表情','在{p}把手机调成静音，又忍不住翻过来看','在{p}路过你们去过的地方，脚步慢了半拍','在{p}听见有人喊了个相近的名字，回头太快','在{p}买了两杯喝的，走到半路才想起今天只有一个人','在{p}把对话框里的草稿删了，删之前看了三遍','在{p}站了很久，雨停了才想起来收伞','在{p}把你的备注改了，又改了回来']
+ work:['在{p}把方案打磨到第三版，茶凉透才端起杯子','在{p}散会后没走，靠着窗棂盯了半晌街灯','在{p}替组里兜了底，署名栏却空着自己的名字','在{p}赶节点，午饭只咬了半块冷饭团','在{p}被临时拉去救火，折返时袖口蹭了墨','在{p}填满整张排期，又亲手划掉一格','在{p}对着亮屏走神，光标停在没敲完的那行','在{p}提前交了活，却绕去买了杯热饮才肯走'],
+ social:['在{p}撞见旧识，聊起往事时笑得有点勉强','在{p}陪朋友挑货，全程心不在焉地刷屏','在{p}被拽进合影，自觉挪到最边角','在{p}听人倒苦水到打烊，自家事半字不提','在{p}偶遇熟人，寒暄三句便找托辞抽身','在{p}请人喝了杯东西，账目却再无下文','在{p}顶了两句嘴，转头又先松口致歉','在{p}推了饭局，措辞客气得像隔着玻璃'],
+ spend:['在{p}顺手买下闲物，结账时眼皮都没抬','在{p}逛了许久，最后只拎走一束打折花','在{p}试穿再三，还是把外套挂回原处','在{p}订了两张票，选座时在连席上悬了很久','在{p}换了副耳机，旧那副却没舍得扔','在{p}清空购物车，转眼又一件件添回','在{p}挑了双磨脚的鞋，只认版型好看','在{p}替人垫付，转账附言写了句「不必还」'],
+ solo:['在{p}坐到天黑，耳塞里单曲循环同一段副歌','在{p}沿江走了很远，鞋边沾满潮气','在{p}翻出旧相片，看一眼便扣回桌面','在{p}写了半页又划掉，最后只剩落款日期','在{p}发了条动态又秒删，像从没来过','在{p}喂流浪猫，蹲到腿麻才肯起身','在{p}把外套落在长椅，走到街口又折返','在{p}数桥墩灯火，数到一半忘了起算点'],
+ mood:['在{p}盯死聊天框许久，最后只丢一颗表情','在{p}切了免打扰，又忍不住翻看锁屏','在{p}擦过旧地标，步频慢了半拍','在{p}听见相近的称呼，回头快得藏不住','在{p}拎了两杯饮品，走半截才记起只剩一人','在{p}删掉草稿箱，删前逐字读了三遍','在{p}滞留到暮色合拢，风凉了才动身','在{p}改了你的备注，又悄悄调回原样']
 }
 function dynState(){let a=g.arc;if(!a)return null;a.dynamics??={list:[],lastDay:0,seenDay:0,recent:{}};a.dynamics.list??=[];a.dynamics.recent??={};return a.dynamics}
 function dynSeed(n){let x=Math.sin(n)*10000;return x-Math.floor(x)}
@@ -166,7 +166,7 @@ function dynUnread(){let d=dynState();return d?d.list.filter(x=>timeVisible(x.da
 function cityDynamics(){
  let d=dynState();genDynamics()
  let items=d.list.filter(x=>timeVisible(x.day,x.time)).sort((a,b)=>b.day-a.day||String(b.time).localeCompare(String(a.time)))
- let html='<small>雾川市 · 你不在场的时候，他们也在过日子。</small>'+(items.length?items.map(x=>'<div class="letter"><small>第 '+x.day+' 天 · '+x.time+' · '+esc(x.place)+'</small><p><b>'+esc(nameAt(g,x.i+1))+'</b> '+esc(x.text)+'</p></div>').join(''):'<p>还没有动态。</p>')+cityButton('返回手机','mobile()')
+ let html='<small>雾川市 · 你不在场时，牌局也照样转动。</small>'+(items.length?items.map(x=>'<div class="letter"><small>第 '+x.day+' 天 · '+x.time+' · '+esc(x.place)+'</small><p><b>'+esc(nameAt(g,x.i+1))+'</b> '+esc(x.text)+'</p></div>').join(''):'<p>还没有动态。</p>')+cityButton('返回手机','mobile()')
  d.seenDay=g.t;d.seenSlot=g.done?5:slotNow()
  pop('城市动态',html,score37.cue('night','远音'),true)
  // 打开即已读：同步修正导航栈里手机页快照上的未读数，点 × 返回与「返回手机」一致
@@ -227,7 +227,7 @@ function genBehavior(){
   let mail={i,day:g.t,line:pick[0],options:[pick[1],pick[2]],kind}
   if(z.mail)(z.queue??=[]).push(z.mail)
   z.mail=mail
-  if(kind==='jealous'){let d=dynState();if(d)d.list.push({day:g.t,i,time:'20:00',place:districts[schedule(i,4)][1],text:'在你常去的地方附近停了很久，像是在等谁，又像只是路过'})}
+  if(kind==='jealous'){let d=dynState();if(d)d.list.push({day:g.t,i,time:'20:00',place:districts[schedule(i,4)][1],text:'在你常出没的街口停了很久，像在候人，又像只是掐表路过'})}
   cityNote((kind==='cold'?'冷淡期 · ':kind==='need'?'深夜来电 · ':'查岗 · ')+pick[0],i)
  })
  return fired
@@ -291,7 +291,7 @@ function genBond(){
  // 事后留痕（回避型被分手/强挽留失败后的私信与动态）
  if(b.aftermath&&g.t>=b.aftermath.day){let i=b.aftermath.i,kind=b.aftermath.kind;b.aftermath=null
   if(kind==='avoid'){bondMail(i,'你的伞还在我这儿。不用特意来拿，我放门卫了。……那天我没说完的话，也不用说了。',['「伞我不要了。你把话说完。」','「好，谢谢你。」'],'bondnote')
-   let d=dynState();if(d)d.list.push({day:g.t,i,time:'20:00',place:districts[schedule(i,4)][1],text:'在你楼下站了一会儿，把一把伞留在了门卫室，走了'})}
+   let d=dynState();if(d)d.list.push({day:g.t,i,time:'20:00',place:districts[schedule(i,4)][1],text:'在你楼下候了一阵，把替身物件寄在门卫室便走'})}
   else bondMail(i,'我把聊天记录翻完了。你说过的每一句「晚点」，我都等到了。……这次等不到了，是吗？',['「别翻了。向前看。」','「对不起。」'],'bondnote')}
  // 冷静期到期
  if(b.cooloff&&g.t>b.cooloff.until){let i=b.cooloff.i;b.cooloff=null
@@ -410,11 +410,11 @@ function memListHtml(i){let m=g.arc?.mem,chains=(typeof chainHtml==='function'?c
 // 初始按身份：嫉妒对象对牵涉的心动对象天然敌意、心动对象之间情敌戒备、女性朋友偏亲近。
 // 每日小幅漂移 + 事件影响（同框偶遇、玩家亲近某人、醋意指向）；同框条目进城市动态，暧昧联动醋意。
 const webPools={
- close:['和{b}在{p}碰了面，聊了很久，临走还替对方把伞撑到了街口','和{b}在{p}分了一份夜宵，账是抢着付的','在{p}替{b}留了个靠窗的位子，自己的咖啡都凉了','和{b}在{p}笑出了声，旁边的人都回头看'],
- ally:['和{b}在{p}低声商量了什么，散场时像达成了某种默契','在{p}把一份资料递给{b}，两人交换了一个眼神','和{b}在{p}并肩站了很久，像在等同一场雨停'],
- hostile:['和{b}在{p}擦肩而过，谁也没先开口，空气都冷了几度','在{p}看见{b}，把手里的东西攥紧了，转身走了另一条路','和{b}在{p}说了两句，句句带刺，店员都不敢插话','在{p}听见{b}的名字，脸色沉下来，茶也没喝完'],
- amb:['和{b}在{p}站得有点近。雨声里，两个人都没有先退开','在{p}替{b}拂掉肩上的雨，手指停了半秒才收回','和{b}在{p}共撑一把伞，伞面大半偏向了对方那边','在{p}和{b}对视了几秒，又同时别开脸，像什么都没发生'],
- distant:['和{b}在{p}打了个照面，点点头就各自走开','在{p}远远看见{b}，没有过去，只把耳机音量调大了一点']}
+ close:['和{b}在{p}搭上话，聊到散场还顺路送出街口','和{b}在{p}分食夜宵，结账时谁也没让','在{p}替{b}卡下窗边座，自家那杯放凉了','和{b}在{p}笑出声，引得邻座侧目'],
+ ally:['和{b}在{p}压低声线通了气，离席时默契十足','在{p}把卷宗递给{b}，两人只换一眼便会意','和{b}在{p}并肩候场许久，像在等同一班车'],
+ hostile:['和{b}在{p}错身而过，谁也没先抬眼，气压骤降','在{p}瞥见{b}，攥紧手边物件拐进侧巷','和{b}在{p}交锋两句，字字带刺，店员不敢凑近','在{p}听见{b}的名讳，脸色一沉，茶未尽便起身'],
+ amb:['和{b}在{p}站得过近，场间静得谁也没先退半步','在{p}替{b}拂去肩头落灰，指尖停顿半秒才收','和{b}在{p}共执一柄遮阳，重心明显偏往对方','在{p}与{b}对视数秒，又同步移开视线，若无其事'],
+ distant:['和{b}在{p}照面，颔首即分道','在{p}远望见{b}，未上前，只把音量推高一格']}
 function webState(){let a=g.arc;if(!a)return null
  a.web??={pairs:{},lastDay:0,lastNote:0,recent:[]};a.web.pairs??={};a.web.recent??=[]
  // 旧存档/新人物补齐：缺哪对按开局设定初始化哪对，不伪造历史演化
@@ -581,7 +581,7 @@ function chainSend(def,st){let stage=def.stages[st.stage]
  st.pendingDay=g.t;st.sentStage=st.stage
  bondMail(st.i,stage.line,stage.options.map(o=>o.label),'chain')
  let sent=town().mail;if(sent){sent.chain=def.id;sent.chainStage=st.stage} // 邮件自带链/阶段标识，结算与记录同源，不靠当前状态猜
- let d=dynState();if(d&&st.stage===0)d.list.push({day:g.t,i:st.i,time:'20:00',place:districts[schedule(st.i,4)][1],text:'发来一条很长的消息，像是想了很久才按下发送'})
+ let d=dynState();if(d&&st.stage===0)d.list.push({day:g.t,i:st.i,time:'20:00',place:districts[schedule(st.i,4)][1],text:'敲来一段极长的消息，像权衡许久才敢点发送'})
  return {id:def.id,stage:st.stage,i:st.i}}
 function chainFinish(def,st,cold){st.done=true;st.pendingDay=0;st.endedDay=g.t
  let sweet=st.flags.filter(f=>['honest','truth','sweet'].includes(f)).length
@@ -590,7 +590,7 @@ function chainFinish(def,st,cold){st.done=true;st.pendingDay=0;st.endedDay=g.t
   :st.ending==='warm'?'「'+def.title+'」走到了最后。有些事说开之后，雨都下得轻了一点。'
   :'「'+def.title+'」告一段落。没说完的，留给了以后的日子。'
  cityNote(text,st.i)
- let d=dynState();if(d)d.list.push({day:g.t,i:st.i,time:'20:00',place:districts[schedule(st.i,4)][1],text:'在雨里站了一会儿，像是把一件想了很久的事放下了'})
+ let d=dynState();if(d)d.list.push({day:g.t,i:st.i,time:'20:00',place:districts[schedule(st.i,4)][1],text:'在夜风里站定片刻，像把悬了太久的执念卸下'})
  return text}
 function resolveChain(mail,k){let c=chainState(),def=chainDefs.find(d=>d.id===mail.chain)||chainDefs.find(d=>c?.per[d.id]&&c.per[d.id].i===mail.i&&c.per[d.id].pendingDay)
  if(!def||!c?.per[def.id])return['他回了一个句号。',shiftLink(mail.i,0,0,0),mail.options?.[k]||'']
@@ -684,7 +684,7 @@ function afterRelight(kind,i){let p=afterState();if(!p||p.again)return null
  if(typeof collect==='function')collect(g,id,'后日谈')
  p.noticeDay=g.t;p.notice='后日谈点亮新结局「'+ends[id][0]+'」'+(wasLit?'（图鉴中已有）':'，已记入结局图鉴')
  cityNote(p.notice,i??g.arc.focus)
- let d=dynState();if(d)d.list.push({day:g.t,i:i??g.arc.focus,time:'20:00',place:'后日谈',text:'关系走到了新的岔口——「'+ends[id][0]+'」被点亮了',tpl:'after-lit'})
+ let d=dynState();if(d)d.list.push({day:g.t,i:i??g.arc.focus,time:'20:00',place:'后日谈',text:'关系拐进新岔口——「'+ends[id][0]+'」亮起',tpl:'after-lit'})
  return id}
 function genAfter(){let p=afterState();if(!p||!g.t||p.again)return null
  if(p.notice&&p.noticeDay<g.t)p.notice=''
@@ -933,7 +933,7 @@ function secretHtml(i){let s=g.arc?.secrets;if(!s?.per?.[i])return''
 const exNamePool=['顾临川','陆则明','沈听澜','江既白','温叙','裴照','谢临渊','程野','苏既明','傅聿']
 const exJobPool=['独立音乐人','建筑设计师','出版社编辑','咖啡馆主理人','纪录片导演','软件工程师']
 const exReasonPool=['上回分开，是因为他总把「忙」当答案，你等累了。','上回分开，是因为你提了分手，他一句挽留都没说。','上回分开，是因为异地把话都说成了已读不回。','上回分开，是因为他查岗查到你喘不过气，你先放了手。']
-const exTracePool=['有人在旧物店问起你。老板说，那人站了很久，最后买走了你以前常看的那张唱片。','便利店的夜班店员说，有个男人买了你以前常喝的那款酸奶，问你最近还来不来。','有人在你常去的桥边站了很久，抽完一根烟，把烟头摁灭在你以前坐过的位置旁边。']
+const exTracePool=['旧物店有人打听你，驻足许久，最后拎走你常翻的那张黑胶。','夜班便利店员提过，有位访客拿了你常喝的酸奶，顺口问起近况。','你常去的桥栏旁留着烟灰，像有人在旧座前耗尽了耐心。']
 const exContactPool=['好久不见。号码没换，我就试着发了。{reason}我一直没把话说完。','是我。路过我们以前常去的那家店，老板问起你，我才发现我答不上来。','别急着删。我回雾川了。这次回来，有些话想当面说。']
 const exChatPool=['今天路过你以前上班的地方，灯还亮着。你最近……过得好吗？','翻到以前的照片了。没别的意思，就是想问问，你还留着吗？','他说他最近总梦见以前的事。「梦里你还没走。」','下雨了。以前这种天你总忘带伞，现在有人给你送吗？']
 // 前任形象：从男性形象库随机挑一张未被心动对象/嫉妒对象占用的，生成时定下并存档；
@@ -993,7 +993,7 @@ function genEx(){
   let same=slotsAt.some(s=>schedule(e.i,s)===schedule(partner,s))
   let roll=Math.abs(((a.seed||7)*13+g.t*29)%100)/100
   if(same||roll<0.35){e.hidden=false;e.toldTo=partner;e.discovered=true
-   let d=dynState();d.list.push({day:g.t,i:e.i,time:'20:15',place:schedule(e.i,'20:00'),text:'和你站在一起说话，被'+who32(partner)+'撞见了。',tpl:'exFound'})
+   let d=dynState();d.list.push({day:g.t,i:e.i,time:'20:15',place:schedule(e.i,'20:00'),text:'和你同框交谈，正好撞上'+who32(partner)+'的视线。',tpl:'exFound'})
    bondMail(partner,'我看见了。你和'+e.name+'。你打算瞒我到什么时候？',['道歉，把话说清楚','「只是碰巧遇见。」'], 'exFound')
    return 'found'}}
  if(e.contacts>0&&partner>=0&&e.toldTo!==partner&&e.conflictDay&&g.t>=e.conflictDay){
@@ -1044,7 +1044,7 @@ const openingPools={
   ['群里那张照片，站你旁边的人不是我。……下次，站我这边。','「站哪边，我自己选。」','「你吃醋的样子，藏不住。」']],
  career:[['你忙你的，我不打扰。就是提醒一句：今晚降温，实验室的窗记得关。','「你连这个都替我记着？」','「忙完这阵，我请你吃饭。」'],
   ['项目名单我看见了，你排第一个。……恭喜。等你忙完，有句话想跟你说。','「现在说不行吗？」','「那你排队吧，前面还有论文。」']]}
-const newcomerClues=['在便利店学着用自助结账，店员多送了你一颗糖','在桥头看雾川市的地图，手指停在几个地名上','在旧物店问了雨伞的价格，最后买了最便宜的那把']
+const newcomerClues=['在便利店摸索自助结账，店员顺手塞来一颗糖','在桥头摊开雾川地图，指尖停在几处旧地标','在旧物店问过价目，最后挑了最顺手的那件']
 function genOpening(){
  let a=g.arc;if(!a||!g.t||a.script==='classic'||!openingPools[a.script])return null
  a.openingStep??=0
