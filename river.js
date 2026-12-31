@@ -871,9 +871,9 @@ function genSecrets(){
  let {i,idx,kind}=mailCands[0],sec=s.per[i][idx],def=secretPools[sec.id]
  let line,options
  if(kind==='secretFrag'){line='【秘密 · 试探】'+secretFill(def.probe,i)
-  options=['「你慢慢说，我听着。不想说完也没关系。」','「嗯，我什么都没听见。」','「别绕了。到底是什么事？」']}
+  options=['「慢慢来，不想说完可以停。我听着。」','「嗯，权当我走神了。」','「别绕弯，直说。」']}
  else{line='【秘密 · 真相】'+secretFill(def.truth,i)
-  options=['装作不知道，像从前一样对他','「谢谢你告诉我。以后不用一个人扛。」','「你瞒了我这么久，凭什么现在才说？」']}
+  options=['当作没听见，照旧跟他相处','「谢你肯摊开。以后不用一个人硬扛。」','「瞒这么久，现在才交底算哪门子坦白？」']}
  bondMail(i,line,options,kind)
  let sent=town().mail;if(sent)sent.secretIdx=idx
  return {kind,i,idx}}
@@ -894,37 +894,37 @@ function resolveSecret(mail,k){let i=mail.i,idx=mail.secretIdx??0,sec=secretOf(i
  let def=secretPools[sec.id]
  if(mail.kind==='secretFrag'){
   if(k===1){sec.cool=g.t+secretGap()+2 // 装作没听懂：他收回去，过几天再试探
-   return['「……好。」他把话咽了回去，笑得有点勉强。「那就当我没说。」','']}
+   return['「……行。」他把话生生咽回喉咙，扯出点勉强的笑。「那就当没提过。」','']}
   if(k===2&&r.trust<55){sec.cool=g.t+secretGap()+3
    let beh=behState();if(beh)beh.cold[i]=g.t+1 // 追问太急：冷淡风险
    if(g.v)g.v[2]=Math.min(100,g.v[2]+2)
    tagMemory(i,'secretHurt','他试探着想说秘密时，你追问得太急',2)
-   return['他的脸一下子冷下来。「算了，当我没提。」接下来一整天，他的回复都慢得像隔着一层玻璃。',shiftLink(i,-2,0,2)]}
+   return['他神色一沉。「算了，当我多嘴。」此后一整天，消息回得像隔着毛玻璃。',shiftLink(i,-2,0,2)]}
   sec.stage=2;sec.fragDay=g.t
   r.trust=Math.min(100,r.trust+3)
-  return[secretFill(def.frag,i)+'\n他说完长出一口气：「剩下的……等我再攒攒勇气。」',shiftLink(i,2,1,-1)+'　信任 +3']}
+  return[secretFill(def.frag,i)+'\n他吐出一口浊气：「剩下的……等我再攒点底气。」',shiftLink(i,2,1,-1)+'　信任 +3']}
  // 真相已揭露：玩家选择如何对待这个秘密
  sec.stage=3;sec.truthDay=g.t;sec.choice=['pretend','gentle','confront'][k]
  if(k===0){tagMemory(i,'secret','他把秘密告诉了你，你装作不知道，照常对他',2)
-  return['你什么都没说，第二天照常给他带了热的。他盯着你看了很久，忽然笑了：「……谢谢你，不拿它当回事。」',shiftLink(i,1,0,-1)]}
+  return['你没挑破，次日照旧带了热饮。他盯你半晌，忽然低笑：「……谢你不拿它当把柄。」',shiftLink(i,1,0,-1)]}
  if(k===1){r.trust=Math.min(100,r.trust+5);r.need=Math.min(100,r.need+3)
   tagMemory(i,'secret','他把瞒了很久的事告诉了你，你接住了',3)
-  return['他愣了很久，然后把脸埋进手掌里，肩膀抖了抖——不是哭，是终于松了劲。「早知道……早该告诉你的。」',shiftLink(i,3,2,-2)+'　信任 +5　依赖 +3']}
+  return['他僵了许久，把脸埋进掌心，肩线塌下来——不是哭，是卸了防备。「早该……早该跟你说的。」',shiftLink(i,3,2,-2)+'　信任 +5　依赖 +3']}
  // 对质：信任够高是说开，信任不够则冷淡+伤害
  if(r.trust>=65){r.trust=Math.min(100,r.trust+2)
   tagMemory(i,'secret','你拿他的秘密对质，他没有躲，你们说开了',3)
-  return['他没有躲。「你骂得对。」他说，「瞒你是我不对。但你愿意当面骂我，而不是转身走——这比什么都强。」',shiftLink(i,1,1,1)+'　信任 +2']}
+  return['他没退。「骂得对。」他嗓音发哑，「瞒你是我的错。但你肯当面掀桌而不是走人——够了。」',shiftLink(i,1,1,1)+'　信任 +2']}
  let beh=behState();if(beh)beh.cold[i]=g.t+1
  if(g.v)g.v[2]=Math.min(100,g.v[2]+3)
  r.trust=Math.max(0,r.trust-4)
  tagMemory(i,'secretHurt','他交出秘密那天，你拿它对质，他冷了下去',3)
- return['他的脸色一点点白下去。「我把最难看的一面递给你，你就这么接？」那天之后，他回复的速度慢了下来，像在躲你。',shiftLink(i,-3,0,3)+'　信任 −4']}
+ return['他脸色一点点褪白。「把最难看的一截递给你，你就这么接？」之后他回讯慢下来，像在避光。',shiftLink(i,-3,0,3)+'　信任 −4']}
 function secretHtml(i){let s=g.arc?.secrets;if(!s?.per?.[i])return''
  let rows=s.per[i].map(sec=>{let def=secretPools[sec.id]
-  if(sec.stage===0)return '<div class="note"><small>秘密档案 · ？？？</small><p>他好像瞒着什么。留意城市动态里的线索——你不在场的时候，痕迹会自己露出来。</p></div>'
-  if(sec.stage===1)return '<div class="note"><small>秘密档案 · 线索（第 '+sec.clueDay+' 天）</small><p>'+esc(secretFill(def.clue,i))+'</p><p><small>碎片还没拼上。等他愿意开口时，私信里接住他的试探——别追问太急。</small></p></div>'
-  if(sec.stage===2)return '<div class="note"><small>秘密档案 · 碎片（第 '+sec.fragDay+' 天）</small><p>'+esc(secretFill(def.frag,i))+'</p><p><small>真相还差最后一层。信任再深一点，他会自己说；想看他的状态，去完整档案里看。</small></p></div>'
-  return '<div class="note"><small>秘密档案 · '+esc(def.cat)+'（第 '+sec.truthDay+' 天得知）</small><p>'+esc(secretFill(def.truth,i))+'</p><p><small>'+({pretend:'你选择装作不知道。',gentle:'你温柔地接住了。',confront:'你拿它对质过。'}[sec.choice]||'')+'</small></p></div>'})
+  if(sec.stage===0)return '<div class="note"><small>秘密档案 · ？？？</small><p>他藏着事。盯紧城市动态——你不在场时，破绽会自己冒头。</p></div>'
+  if(sec.stage===1)return '<div class="note"><small>秘密档案 · 线索（第 '+sec.clueDay+' 天）</small><p>'+esc(secretFill(def.clue,i))+'</p><p><small>还差拼图。等他私信试探时顺着接，别急着逼问。</small></p></div>'
+  if(sec.stage===2)return '<div class="note"><small>秘密档案 · 碎片（第 '+sec.fragDay+' 天）</small><p>'+esc(secretFill(def.frag,i))+'</p><p><small>最后一层等信任够了自会揭开；要看当前状态，翻完整档案。</small></p></div>'
+  return '<div class="note"><small>秘密档案 · '+esc(def.cat)+'（第 '+sec.truthDay+' 天得知）</small><p>'+esc(secretFill(def.truth,i))+'</p><p><small>'+({pretend:'你选择了装作不知情。',gentle:'你稳稳接住了他的坦白。',confront:'你当面拿它对质过。'}[sec.choice]||'')+'</small></p></div>'})
  let known=s.per[i].filter(x=>x.stage>=3).length
  return '<details><summary>秘密档案 · '+known+' / '+s.per[i].length+' 已揭露</summary>'+rows.join('')+'</details>'}
 

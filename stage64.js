@@ -169,7 +169,7 @@ function s64MaybeInvite(){
  let name=nameAt(g,i+1)
  pop('同居邀约 · '+esc(name),
   '<p>'+esc(name)+'把一把新钥匙放在桌上，推到你面前。</p>'+
-  '<p>「我算过了。房租一人一半，冰箱一人一层。你的书房还是你的，我不进去。」他停了停，「要不要……住到一起？决定权在你，不答应也不影响我们。」</p>'+
+  '<p>「账算清了：房租对半，冰箱各管一层，书房归你我不越界。」他顿了顿，「要合租吗？你拍板，拒了也照旧。」</p>'+
   '<small>同居后：家里双人日常、房租分摊、访客与装修由你定；吵架冷战也要一起过。随时可以搬出。</small>'+
   cityButton('好，住到一起','s64Accept('+i+')')+
   cityButton('再想想','s64Decline('+i+',0)')+
@@ -186,7 +186,7 @@ function s64Accept(i){
   if(r.male&&j!==i&&town().links[j][2]>=35)shiftLink(j,-2,0,4)})
  cityNote('与'+nameAt(g,i+1)+'同居了')
  try{save(0,g)}catch{}
- pop('住到一起','<p>他的箱子只占玄关一角，剩下的地方都留给你。你把第二只枕头摆正，忽然觉得这间屋子有了回声。</p><p>'+notes.filter(Boolean).join(' · ')+'</p>'+
+ pop('住到一起','<p>他的箱子只占玄关一角，主位全留给你；你摆正第二只枕头，屋子忽然有了回响。</p><p>'+notes.filter(Boolean).join(' · ')+'</p>'+
   cityButton('定同居规则','s64Rules()')+cityButton('朋友圈官宣','s64Announce()')+cityButton('先看看家里','myPlace()'))
 }
 function s64Decline(i,hard){
@@ -194,7 +194,7 @@ function s64Decline(i,hard){
  s.cohabit.coolUntil=g.t+paceWin(hard?10:5)
  let notes=[shiftLink(i,hard?-3:-1,0,hard?3:1)]
  tagMemory(i,'cohabit-no','你婉拒了同居邀约，他把钥匙收了回去',1)
- pop('先不住一起','<p>'+esc(nameAt(g,i+1))+'把钥匙收回去，笑了一下：「行。你的节奏，我等。」</p><p>'+notes.filter(Boolean).join(' · ')+'</p><small>'+paceWin(hard?10:5)+' 天内不会再提。</small>'+
+ pop('先不住一起','<p>'+esc(nameAt(g,i+1))+'他把钥匙收回掌心，笑得克制：「行，按你的节拍来。」</p><p>'+notes.filter(Boolean).join(' · ')+'</p><small>'+paceWin(hard?10:5)+' 天内不会再提。</small>'+
   cityButton('回大厅','lobby()'))
 }
 function s64Propose(){
@@ -206,20 +206,20 @@ function s64Propose(){
  }
  let s=s64State()
  if(g.t<s.cohabit.coolUntil)return pop('同居','<p>刚婉拒过不久，过几天再说。</p>'+cityButton('返回','network32()'))
- pop('提出同居','<p>你把话说得很直：「搬来和我住。房租一人一半，规则我定，你可以提意见。」</p>'+
-  '<p>'+esc(nameAt(g,i+1))+'看着你，慢慢笑了：「等你这句话，等了很久了。」</p>'+
+ pop('提出同居','<p>你开门见山：「搬进来。房租对半，规矩我立，你有异议可以提。」</p>'+
+  '<p>'+esc(nameAt(g,i+1))+'他定定看你，笑意漫开：「这句话，我等得够久了。」</p>'+
   cityButton('就这么定了','s64Accept('+i+')')+cityButton('再想想','network32()'))
 }
 function s64Rules(){
  let c=s64State().cohabit
  pop('同居规则 · 你定','<p>当前：'+esc(c.rules||'还没定')+'</p>'+
-  [['各管各的空间，书房互不打扰','空间独立'],['家务轮流，做饭的人不洗碗','分工明确'],['访客提前说，留宿要点头','访客报备'],['吵架不过夜，当天说清','不过夜']].map(([t,v])=>
+  [['各守边界，书房免进','空间独立'],['家务轮值，掌勺免洗','分工明确'],['访客报备，留宿准许','访客报备'],['争执不过夜，当场拆解','不过夜']].map(([t,v])=>
    cityButton(t,'s64SetRule(\''+v+'\')')).join('')+cityButton('返回同居日常','s64Home()'))
 }
 function s64SetRule(v){
  let c=s64State().cohabit;c.rules=v
  let notes=[shiftLink(c.partner,2,0,-1)]
- pop('规则定下','<p>「'+esc(v)+'」写在冰箱贴上。他看完，点了点头。</p><p>'+notes.join(' · ')+'</p>'+cityButton('返回同居日常','s64Home()'))
+ pop('规则定下','<p>「'+esc(v)+'」贴上冰箱门，他逐字看完，颔首认账。</p><p>'+notes.join(' · ')+'</p>'+cityButton('返回同居日常','s64Home()'))
 }
 function s64Decor(){
  let c=s64State().cohabit
@@ -233,7 +233,7 @@ function s64SetDecor(v,fee){
  if(fee){if(balance()<fee)return;post(-fee,'同居装修 · '+v)}
  c.decor=v
  let notes=[shiftLink(c.partner,2,1,0),adjust25(0,6)]
- pop('家里变了样','<p>'+esc(v)+'。他站在门口看了半天：「像你。」</p><p>'+notes.filter(Boolean).join(' · ')+'</p>'+cityButton('返回同居日常','s64Home()'))
+ pop('家里变了样','<p>'+esc(v)+'。他停在门口端详半晌：「很像你。」</p><p>'+notes.filter(Boolean).join(' · ')+'</p>'+cityButton('返回同居日常','s64Home()'))
 }
 function s64Announce(){
  let c=s64State().cohabit
@@ -248,7 +248,7 @@ function s64Announce(){
  }catch{}
  let notes=[s64Gain('social',4,'同居官宣'),shiftLink(c.partner,3,1,0)]
  g.arc.roles.forEach((r,j)=>{if(r.male&&j!==c.partner&&town().links[j][2]>=35)shiftLink(j,-2,0,3)})
- pop('官宣','<p>朋友圈发出去，点赞来得很快。有人私聊问：「真的？」你回：「真的，我选的。」</p><p>'+notes.filter(Boolean).join(' · ')+'</p>'+cityButton('返回同居日常','s64Home()'))
+ pop('官宣','<p>动态刚出，赞就炸了；有人私敲「真的？」，你回：「真的，我挑的。」</p><p>'+notes.filter(Boolean).join(' · ')+'</p>'+cityButton('返回同居日常','s64Home()'))
 }
 function s64Home(){
  let s=s64State(),c=s.cohabit
@@ -268,14 +268,14 @@ function s64Daily(k){
  let c=s64State().cohabit;if(!c.on||g.done||!g.ap)return
  g.ap--
  let name=nameAt(g,c.partner+1),msg='',notes=[]
- if(k===0){notes=[adjust25(-4,10,0),shiftLink(c.partner,3,1,0)];msg='他切菜，你掌勺。油烟里有人从背后递来围裙，系带在腰后打了个结。'}
- else if(k===1){notes=[adjust25(-5,4,15),shiftLink(c.partner,2,0,-1)];msg='一人一间房，音乐开到最大。最后在客厅汇合，沙发上多出一只干净的抱枕。'}
+ if(k===0){notes=[adjust25(-4,10,0),shiftLink(c.partner,3,1,0)];msg='他备菜，你控火。油烟里有人从身后递围裙，系带在腰后收紧。'}
+ else if(k===1){notes=[adjust25(-5,4,15),shiftLink(c.partner,2,0,-1)];msg='一人一间房，音量拉满；收工在客厅会合，沙发多出只洗净的抱枕。'}
  else{
-  if(c.cold){c.cold=0;notes=[shiftLink(c.partner,4,0,-2)];g.arc.roles[c.partner].trust=Math.min(100,g.arc.roles[c.partner].trust+4);msg='你先开口：「冷战到此为止。」他沉默两秒，把热牛奶推到你面前。「好。先说我的错。」'}
+  if(c.cold){c.cold=0;notes=[shiftLink(c.partner,4,0,-2)];g.arc.roles[c.partner].trust=Math.min(100,g.arc.roles[c.partner].trust+4);msg='你先划线：「冷战到此。」他顿两秒，推来热奶：「好，先认我的错。」'}
   else{
    // 偶发吵架
-   if((g.t*7+c.partner)%5===0){c.cold=1;notes=[shiftLink(c.partner,-3,0,3),adjust25(0,-6)];msg='为一件小事拌了嘴。他摔门去了阳台，你把卧室门关上。同一屋檐下，冷战开始了。'}
-   else{notes=[shiftLink(c.partner,2,1,0)];g.arc.roles[c.partner].trust=Math.min(100,g.arc.roles[c.partner].trust+3);msg='窝在沙发两头聊最近。说到一半脚碰到一起，谁都没挪开。'}
+   if((g.t*7+c.partner)%5===0){c.cold=1;notes=[shiftLink(c.partner,-3,0,3),adjust25(0,-6)];msg='几句顶牛后，他拉门去阳台，你落锁卧房；同檐之下，冷战开局。'}
+   else{notes=[shiftLink(c.partner,2,1,0)];g.arc.roles[c.partner].trust=Math.min(100,g.arc.roles[c.partner].trust+3);msg='各占沙发一端聊近况，说到半截脚尖碰上，谁都没撤。'}
   }
  }
  tagMemory(c.partner,'cohabit-daily','同住日常：'+['一起做饭','打扫分工',c.cold?'吵架冷战':'聊聊最近'][k],1)
@@ -300,7 +300,7 @@ function s64MoveOutGo(breakup){
  cityNote('搬出同居 · '+name)
  try{save(0,g)}catch{}
  lobby()
- pop('搬出','<p>箱子封好，'+esc(name)+'站在门口。'+(breakup?'「这次是真的结束了？」你点头，门在身后合上。':'「住不住一起，不影响我们。」他替你把最后一箱搬下楼。')+'</p><p>'+notes.filter(Boolean).join(' · ')+'</p>'+cityButton('回大厅','lobby()'))
+ pop('搬出','<p>封箱完毕，'+esc(name)+'立在门边：'+(breakup?'「这次算彻底了？」你颔首，门锁咬合。':'「合不合住，不影响我们。」末箱照样替你搬下楼。')+'</p><p>'+notes.filter(Boolean).join(' · ')+'</p>'+cityButton('回大厅','lobby()'))
 }
 // ---- 挂载：档案声望、家里同居、感情关系提同居、大厅同步与邀约 ----
 const s64OrigPop=pop
