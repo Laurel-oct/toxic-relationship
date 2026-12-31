@@ -31,7 +31,7 @@ function effort(e=2,m=0,remote=false){
 }
 function vitals(){
  let v=daily()
- return '<div class="pulse25">'+['energy','mood','clean'].map((k,i)=>'<div class="'+(v[k]<[35,45,25][i]?'low25':'')+'"><span>'+['体力','心情','清洁'][i]+' <b>'+v[k]+'</b></span><progress aria-label="'+['体力','心情','清洁'][i]+'" max="100" value="'+v[k]+'"></progress></div>').join('')+'</div>'
+ return (v.energy<35||v.mood<45?'<small class="notice25" style="color:#ff8fa8">⚠ '+(v.energy<20?'体力已低于 20，再耗体力会住院':v.mood<30?'心情已低于 30，再低落会住院':'体力/心情偏低，低于 20/30 会住院')+'，先休息或吃点东西。</small>':'')+'<div class="pulse25">'+['energy','mood','clean'].map((k,i)=>'<div class="'+(v[k]<[35,45,25][i]?'low25':'')+'"><span>'+['体力','心情','清洁'][i]+' <b>'+v[k]+'</b></span><progress aria-label="'+['体力','心情','清洁'][i]+'" max="100" value="'+v[k]+'"></progress></div>').join('')+'</div>'
 }
 function dayTools(){
  let v=daily()
@@ -189,7 +189,7 @@ function hospital(){
  if(town().pending)return encounter()
  let v=daily(),help=v.ill
  if(help)return pop('急诊 · 雾川市立医院','<p>耳边的声音越来越远。再睁眼时，你已经躺在急诊观察室。'+(v.energy<20?'体力低于 20。':'心情低于 30。')+'</p><p>'+['','轻度不适','明显虚弱','严重透支'][help]+' · 需留院 '+help+' 天。病假不计缺勤，急诊不扣行动点与资金。</p>'+cityButton('办理住院 · '+help+' 天','admit()'))
- if(v.ward)return pop('住院部 · 剩余 '+v.ward+' 天','<p>第 '+today()+' 天。床头摆着一杯温水，窗外的梧桐树影落在被角。主线暂时停在原处。住院期间可用手机、购物和使用背包，暂停出勤、学习、打工和约会。</p>'+cityButton('手机','mobile()')+cityButton('商城','shop()')+cityButton('背包','bag()')+cityButton(v.ward===1?'休养一天并出院':'休养一天','wardDay()'))
+ if(v.ward)return pop('住院部 · 剩余 '+v.ward+' 天','<p>第 '+today()+' 天。床头摆着一杯温水，窗外的梧桐树影落在被角。主线暂时停在原处，休养不占日历天数、也不占主线回目。住院期间可用手机、购物和使用背包，暂停出勤、学习、打工和约会。</p>'+cityButton('手机','mobile()')+cityButton('商城','shop()')+cityButton('背包','bag()')+cityButton(v.ward===1?'休养一天并出院':'休养一天','wardDay()'))
  pop('雾川市立医院','<p>可用资金 '+money(balance())+' · 活动点 '+g.ap+'</p><h3>日间住院</h3><small>主动住院当次完成，体力和心情净增 40，不占用下一天。</small>'+cityButton('办理日间住院 · ¥3,500 · 1 点','clinic(0)',g.done||!g.ap||balance()<3500)+'<h3>医美中心</h3><small>每日任选一项 · 1 点 · 体力 −4</small>'+beauty25.map(([s,f,n,b],j)=>cityButton(s+' · '+money(f)+' · 外貌 +'+n+' · 审美 +'+(b||n)+(b?' · 心情 +10':''),'clinic('+(j+1)+')',g.done||!g.ap||balance()<f||v.beauty===today())).join('')+cityButton('返回地图','cityMap()'))
 }
 function clinic(j){
@@ -210,12 +210,11 @@ function admit(){
 function wardDay(){
  let v=daily()
  if(!v.ward||town().pending)return
- v.offset++;v.excused=today();life().attend=false
- payday()
+ v.excused=today();life().attend=false /* V151 住院休养不推日历、不占主线回目 */
  adjust25(40,40,12)
  v.ward--
  if(!v.ward){
- v.discharge=today();v.notice='已出院 · 今天记为病假，主线和出院前的剩余行动点已保留。'
+ v.discharge=today();v.notice='已出院 · 今天记为病假，主线回目、日历和出院前的剩余行动点都保留。'
  cityNote(v.notice)
  }
  lobby()

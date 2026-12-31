@@ -875,6 +875,7 @@ function genSecrets(){
  else{line='【秘密 · 真相】'+secretFill(def.truth,i)
   options=['当作没听见，照旧跟他相处','「谢你肯摊开。以后不用一个人硬扛。」','「瞒这么久，现在才交底算哪门子坦白？」']}
  bondMail(i,line,options,kind)
+ sec.cool=g.t+gap+1 /* V151 已推送未回复前不重复推同一条 */
  let sent=town().mail;if(sent)sent.secretIdx=idx
  return {kind,i,idx}}
  // 2) 线索：每天至多一条，关注/交往对象优先
