@@ -330,7 +330,7 @@ pop=function(t,h,music,bare){
  if(String(h).includes('iphoneCall'))return phoneOrigPop(t,h,music,bare)
  if(g?.t&&g.city?.daily&&g.end==null){
   let pending=town().pending
-  if(pending?.incoming&&!t.startsWith('私会 · ')||pending?.obsession&&t!=='失衡 · 反复确认'||pending?.clash&&t!=='修罗场 · 同一张桌子'||daily().ill&&!pending&&t!=='急诊 · 雾川市立医院'){
+  if(pending?.incoming&&!t.startsWith('私会 · ')||pending?.obsession&&t!=='失衡 · 反复确认'||pending?.clash&&t!=='修罗场 · 同一张桌子'||daily().ill&&!pending&&t!=='急诊 · 雾川市立医院'&&!/^(通话|来电|已挂断|无人接听|对方|已取消|留言已送达|电话)/.test(t)){
    phoneClose();return phoneOrigPop(t,h,music,bare)
   }
  }

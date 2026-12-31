@@ -63,7 +63,7 @@ function thread(i){
 function recordChat(i,line,reply,after){
  let z=town();(z.chat??=[]).push({i,day:g.t,line,reply,after});z.chat=z.chat.slice(-160)
 }
-function canRing(i){return (!g.done||daily().ward)&&!town().pending&&town().calls?.[i]!==today()}
+function canRing(i){return !town().pending&&town().calls?.[i]!==today()}
 function ring(i,k){
  if(!canRing(i))return
  let d=schedule(i,Math.min(slotNow(),4)),name=nameAt(g,i+1),noise=['书页翻动的轻响','电梯抵达的提示音','水壶碰到花架的声音','咖啡机的蒸汽声','检票员在提醒观众关机','有人在试麦','柜员在核对邮编','风把话音吹得断断续续','唱针落下的沙沙声'][d]

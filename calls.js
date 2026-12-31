@@ -203,6 +203,13 @@ const callPools={
    '风声里掐断，像没落完的句点。')]
 }
 const callKindLabel={need:'深夜来电',jealous:'查岗来电',night:'晚安电话',ex:'前任来电',cold:'试探来电',dial:'通话'}
+// V148 电话修复：接听/拨打不耗活动点，当天结束、住院、后日谈都应能打；
+// 只被待处理偶遇挡（走 encounter），体力照扣 -2，不再被 effort 的 ill/end 静默吞掉。
+function callEffort(){if(town().pending){encounter();return false}
+ try{if(typeof adjust25==='function')adjust25(-2,0);else daily().energy=Math.max(0,daily().energy-2)}catch{}
+ return true}
+function callBlockedPop(i){pop('电话','<p>今天已经打过'+esc(nameAt(g,i+1))+'了，每人每天一通，明天再打。未接来电的回拨不受这个限制。</p>'+
+ cityButton('返回电话',"callCenter('recent')")+cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)}
 function callState(){let a=g.arc;if(!a)return null;a.calls??={lastDay:0,cool:{},recent:{},pending:null,missed:[],shownDay:0,history:[]};a.calls.cool??={};a.calls.recent??={};a.calls.missed??=[];a.calls.history??=[];return a.calls}
 function callPick(kind,i){let s=callState(),pool=callPools[kind],blocked=new Set(s.recent[kind+i]||[])
  let base=(g.arc.seed||7)*1049+g.t*131+i*37+kind.length*17
@@ -247,7 +254,7 @@ function callFx(i,fx){let notes=[]
  return notes.filter(Boolean)}
 const callPhoneSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>'
 function callHead(p,sub){return '<div class="callHead"><div class="callAvatar">'+portraitAt(p.i)+'</div><div class="callWho"><h2>'+esc(nameAt(g,p.i+1))+'</h2><small>'+sub+'</small></div></div>'}
-function slideShouldAnswer(dx,max){return max>0&&dx>=max*.65}
+function slideShouldAnswer(dx,max){return max>0&&dx>=max*.45}
 function initSlideAnswer(){
  let bar=document.getElementById('slideAnswer'),knob=document.getElementById('slideKnob')
  if(!bar||!knob)return
@@ -256,7 +263,7 @@ function initSlideAnswer(){
  knob.addEventListener('pointerdown',e=>{startX=e.clientX;dx=0;moved=false;knob.style.transition='none';try{knob.setPointerCapture(e.pointerId)}catch{}})
  knob.addEventListener('pointermove',e=>{if(startX==null||done)return;dx=Math.max(0,Math.min(max(),e.clientX-startX));if(dx>6)moved=true;knob.style.transform='translateX('+dx+'px)'})
  let end=()=>{if(startX==null||done)return;startX=null
-  if(slideShouldAnswer(dx,max())||!moved){done=true;answerCall()}
+  if(slideShouldAnswer(dx,max())||!moved){done=true;knob.dataset.answered='1';answerCall()}
   else{knob.style.transition='transform .25s';knob.style.transform='translateX(0)'}}
  knob.addEventListener('pointerup',end);knob.addEventListener('pointercancel',end)}
 function callTimer(p){let sec=p.startedAt?Math.max(0,Math.floor((Date.now()-p.startedAt)/1000)):0
@@ -267,7 +274,7 @@ function incomingCall(){
  pop('来电','<section class="iphoneCall incoming">'+callHead(p,'第 '+p.day+' 天 · '+p.time+' · '+callKindLabel[p.kind])+
   '<p class="callState">正在呼叫你……</p><div class="callSpacer"></div>'+
   '<div class="callMinor"><button onclick="hangCall()">挂断</button><button onclick="laterCall()">稍后回拨</button></div>'+
-  '<div class="slideAnswer" id="slideAnswer"><button class="slideKnob" id="slideKnob" aria-label="滑动或点击接听" onclick="if(event.detail===0)answerCall()">'+callPhoneSvg+'</button><span>滑动来接听</span></div></section>',score37.cue('night','远音'),true)
+  '<div class="slideAnswer" id="slideAnswer"><button class="slideKnob" id="slideKnob" aria-label="滑动或点击接听" onclick="if(!this.dataset.answered)answerCall()">'+callPhoneSvg+'</button><span>滑动来接听</span></div></section>',score37.cue('night','远音'),true)
  initSlideAnswer()}
 function callTalk(p){
  let set=callPools[p.kind][p.set],name=nameAt(g,p.i+1)
@@ -334,11 +341,11 @@ function dialKind(i){let r=g.arc.roles[i],l=town().links[i]
  if(l[2]>=50)return'jealous';if(r.need>=60)return'need';return'dial'}
 function dialCall(i,missedIdx){
  let s=callState();if(!s)return
- if(!canRing(i)){cityNote('今天额度用完了，明天再算。',i);callCenter();return}
+ if(missedIdx==null&&!canRing(i)){if(town().pending)return encounter();callBlockedPop(i);return}
  let kind=dialKind(i)
  // 冷淡期/疲惫过高可能无人接听
  let noAnswer=(isCold(i)&&dynSeed((g.arc.seed||7)*1087+g.t*139+i*43)<.5)||emoOf(i).fatigue>=85
- if(!effort(2,0,true))return
+ if(!callEffort())return
  let z=town();(z.calls??={})[i]=today()
  if(missedIdx!=null&&s.missed[missedIdx]?.i===i)s.missed.splice(missedIdx,1)
  if(noAnswer){
@@ -350,7 +357,7 @@ function dialCall(i,missedIdx){
  s.active=p
  callTalk(p)}
 function answerCall(){let s=callState();if(!s?.pending)return
- if(!effort(2,0,true))return
+ if(!callEffort())return
  s.active=s.pending;s.active.startedAt=Date.now();callTalk(s.active)}
 
 // V50 iOS 电话五页签
