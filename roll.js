@@ -86,11 +86,24 @@ function teacher86Of(job){job=String(job||'');const t=teacher86.find(x=>job.incl
 const depts86=()=>words('建筑系 中文系 计算机系 心理系 音乐系 新闻系 经济系 外语系')
 // V99 学生身份：学段 | 系别，学段与年龄绑定，随机只随机系别
 function isStudentJob99(job){job=String(job||'');return !teacher86Of(job)&&(stages.some(x=>job.includes(x))||/学生|在读|本科生|研究生|硕士生|博士生/.test(job))}
-function studentDept99(job){return depts86().find(d=>String(job||'').includes(d))||'新闻系'}
-function syncStudent99(jobKey,ageKey){const el=$(jobKey),ak=$(ageKey);if(!el||!ak||!isStudentJob99(el.value))return;const st=stageForAge83(+ak.value);if(st)el.value=st+' | '+studentDept99(el.value)}
+function studentDept99(job){return depts86().find(d=>String(job||'').includes(d))||''}
+function syncStudent99(jobKey,ageKey){const el=$(jobKey),ak=$(ageKey);if(!el||!ak||!isStudentJob99(el.value))return;const st=stageForAge83(+ak.value);if(st){const d=studentDept99(el.value);el.value=d?st+' | '+d:st}}
+// V100 手动改身份：保留学段与系别，按学段修正年龄（不再被旧年龄回退）
+function alignAgeToJob100(jobKey,ageKey){
+ const el=$(jobKey),ak=$(ageKey);if(!el||!ak)return
+ const job=String(el.value||'').trim();if(!job)return
+ const clamp=(lo,hi)=>{const a=+ak.value;if(!a||a<lo)ak.value=lo;else if(a>hi)ak.value=hi}
+ const si=stages.findIndex(x=>job.includes(x))
+ if(si>=0&&!teacher86Of(job)){clamp(ranges[si][0],ranges[si][1]);const d=studentDept99(job);el.value=d?stages[si]+' | '+d:job;
+  if(jobKey==='job'&&$('edu0')&&typeof degreeOptions29!=='undefined'){const di=si<4?0:si<7?1:2;$('edu0').value=degreeOptions29[di+1]}}
+ else{const[lo,hi]=limits(job);if(hi>=18)clamp(Math.max(18,lo),hi)}
+ try{updateAges();updateExtraBounds34()}catch{}
+}
 function syncAllStudents99(){[['job','age'],['role','hage'],['extraJob0','extraAge0'],['extraJob1','extraAge1'],['n01','rAge320'],['n11','rAge321'],['n21','rAge322']].forEach(([j,a])=>syncStudent99(j,a))}
 document.addEventListener('input',e=>{const id=e.target?.id;if(!id)return;const pair={age:'job',hage:'role',extraAge0:'extraJob0',extraAge1:'extraJob1',rAge320:'n01',rAge321:'n11',rAge322:'n21'}[id];if(pair){syncStudent99(pair,id);try{updateAges();updateExtraBounds34()}catch{}}})
-document.addEventListener('change',e=>{const id=e.target?.id;if(!id)return;const pair={job:'age',role:'hage',extraJob0:'extraAge0',extraJob1:'extraAge1',n01:'rAge320',n11:'rAge321',n21:'rAge322'}[id];if(pair)syncStudent99(id,pair)})
+document.addEventListener('change',e=>{const id=e.target?.id;if(!id)return;const pair={job:'age',role:'hage',extraJob0:'extraAge0',extraJob1:'extraAge1',n01:'rAge320',n11:'rAge321',n21:'rAge322'}[id];if(pair)alignAgeToJob100(id,pair);
+ const jp={age:'job',hage:'role',extraAge0:'extraJob0',extraAge1:'extraJob1',rAge320:'n01',rAge321:'n11',rAge322:'n21'}[id];if(jp&&isStudentJob99(val(jp))&&!stageForAge83(+e.target.value))alignAgeToJob100(jp,id)})
+document.addEventListener('focusout',e=>{const id=e.target?.id;if(!id)return;const pair={job:'age',role:'hage',extraJob0:'extraAge0',extraJob1:'extraAge1',n01:'rAge320',n11:'rAge321',n21:'rAge322'}[id];if(pair)alignAgeToJob100(id,pair)})
 function teacher86Pool(a){const d=depts86();return teacher86.map((t,i)=>(/小学老师|中学老师/.test(t[0])?'':d[(Math.abs(a||21)+i*3)%d.length])+t[0])}
 function limits(job){
  const t86=teacher86Of(job);if(t86)return [t86[1],t86[2]]
