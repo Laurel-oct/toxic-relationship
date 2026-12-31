@@ -40,7 +40,7 @@ function assignment(){
 function balance(){let l=life();return l.opening+town().cash}
 function walletCity(msg=''){
  let l=life()
- pop('钱包 · '+money(balance()),(msg?'<div class="note" role="alert">'+esc(msg)+'</div>':'')+walletPanel34()+wages25()+cityButton('投资理财','invest70()')+cityButton('我的副业 / 创业','biz70()')+cityButton('查看学业与职业','career()')+cityButton('返回手机','mobile()')+l.ledger.map(x=>'<div class="line">第 '+x.day+' 天　'+esc(x.label)+'　'+(x.amount>0?'+':'−')+'¥'+Math.abs(x.amount)+'</div>').join(''))
+ pop('钱包 · '+money(balance()),(msg?'<div class="note" role="alert">'+esc(msg)+'</div>':'')+walletPanel34()+wages25()+cityButton('投资理财','invest70()')+cityButton('我的副业 / 创业','biz70()')+cityButton('查看学业与职业','career()')+cityButton('返回手机','mobile()')+'<h3>资金流水</h3>'+(l.ledger.length?l.ledger.map(x=>'<div class="line">第 '+x.day+' 天　'+esc(x.label)+'　'+(x.amount>0?'+':'−')+'¥'+Math.abs(x.amount)+'</div>').join(''):'<p><small>暂无流水。工资、兼职、购物、旅行等每笔收支都会记在这里。</small></p>'))
 }
 function permanent(i){return Math.min(100,town().base[i]+bonus(g.job,i)+town().gain[i])}
 function outfit(){return [g.rose?.wear||0,life().costume].filter(x=>x>=0)}
@@ -59,7 +59,7 @@ function career(){
 }
 function shop(tab=0){
  let l=life(),owned=g.rose.owned
- pop(tab===2?'随身衣橱':'雾川选品',(tab===2?'':assetButtons()+cityButton('私会礼物','itemShop25()'))+'<p>余额 ¥'+balance()+(tab===2?'':'　'+esc(outfit().map(j=>goods[j][0]).join(' · ')))+'</p><div class="row">'+['饰品','服装','衣柜','成长商店'].map((s,j)=>'<button aria-pressed="'+(tab===j)+'" onclick="'+(j===3?'training(true)':'shop('+j+')')+'">'+s+'</button>').join('')+'</div><small>可同戴饰品与服装各一；卸下即撤加成。带故事的单品首赴约触发。</small><div class="catalog">'+goods.map(([name,price,i,n,story],j)=>{
+ pop(tab===2?'随身衣橱':'雾川选品',(tab===2?'':assetButtons()+cityButton('私会礼物','itemShop25()'))+'<p>余额 ¥'+balance()+(tab===2?'':'　'+esc(outfit().map(j=>goods[j][0]).join(' · ')))+'</p><div class="row">'+['饰品','服装','衣柜','成长商店'].map((s,j)=>'<button aria-pressed="'+(tab===j)+'" onclick="'+(j===3?'training(true)':'shop('+j+')')+'">'+s+'</button>').join('')+'</div><small>购物与穿戴不耗行动点，只花钱、体力 −2。可同戴饰品与服装各一；卸下即撤加成。带故事的单品首赴约触发。</small><div class="catalog">'+goods.map(([name,price,i,n,story],j)=>{
  let own=owned.includes(j),used=outfit().includes(j)
  if(tab===2?!own:tab!==Number(isDress25(j)))return ''
  return '<div class="note"><b>'+name+'</b><p>'+ (n?skills[i]+' +'+n:'初始款')+(story?' · 专属故事':'')+'</p>'+cityButton(used?(j?'换下':'已佩戴'):own?'穿戴':balance()<price?'余额不足 · ¥'+price:'购买并穿戴 ¥'+price,'dress('+j+','+tab+')',used&&!j||!own&&balance()<price||g.end!=null)+'</div>'

@@ -28,13 +28,13 @@ function home90(r=0){
  if(resting())return hospital()
  if(town().pending)return encounter()
  home90Room=r
- const c=roseClock(),room=home90Rooms[r]
+ const c=roseClock(),room=home90Rooms[r],desc152=r===3&&!/雨/.test(c.sky)?'栏杆外是'+c.sky+'的天，城市灯火一层层亮起来，风把心事吹散了些。':room.desc
  const spots=room.spots.map(([label,note,id,x,y])=>{
   const off=g.done||(!g.ap&&id!==1)
   return `<button class="home90Spot" style="left:${x}%;top:${y}%" ${off?'disabled':''} onclick="home90Act(${id})"><b>${label}</b><small>${off?(g.done?'今日已结束':'活动点不足'):note}</small></button>`
  }).join('')
  screen(`<section class="home90">${home90Art(r)}
- <div class="home90Head"><small>DAY ${String(today()).padStart(2,'0')}　${c.time}　${c.sky}　活动点 ${g.ap} / 5</small><h2>我的家 · ${room.name}</h2><p>${room.desc}</p></div>
+ <div class="home90Head"><small>DAY ${String(today()).padStart(2,'0')}　${c.time}　${c.sky}　活动点 ${g.ap} / 5</small><h2>我的家 · ${room.name}</h2><p>${desc152}</p></div>
  ${spots}
  <nav class="home90Bar">${home90Rooms.map((x,i)=>`<button class="${i===r?'on':''}" onclick="home90(${i})">${x.name}</button>`).join('')}<button onclick="myPlace()">资产 · 邀请</button><button onclick="lobby()">回大厅</button></nav>
  </section>`,'wide'+c.light)
