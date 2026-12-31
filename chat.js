@@ -473,7 +473,7 @@ function chatRender(key){
   '<button class="chatEmojiBtn" onclick="chatEmojiPanel(\''+key+'\')" aria-label="表情">☺</button>'+
   '<button class="chatPlusBtn" id="chatPlusBtn" onclick="chatMorePanel(\''+key+'\')" aria-label="更多功能">＋</button>'+
   '<button class="chatSendBtn" id="chatSendBtn" hidden onclick="chatSendFromInput(\''+key+'\')">发送</button></div></div>'
- let notice=group?'<div class="chatNotice">群公告 · '+(key==='grp'?'雾川夜话：有话好好说，别让醋意替你打字。':key==='friend'?'朋友日常群：吃饭、吐槽、互相捞人。':'工作群：排班、会议与交付都在这里确认。')+'</div>':''
+ let notice=group?'<div class="chatNotice">群公告 · '+(key==='grp'?'雾川夜话：有话直说，别让醋意替你敲字。':key==='friend'?'朋友日常：吃饭、吐槽、互相捞人。':'工作群：排班、会议与交付在此定调。')+'</div>':''
  let html='<div class="wxPage chatPage" data-wx-tab="chat">'+head+notice+'<div class="chatBody" id="chatBody">'+(body||'<p class="wxEmpty">还没有消息。打个招呼吧。</p>')+'</div>'+foot+'</div>'
  pop(chatTitle(key),html,score37.cue('night','远音'),true)
  // V141 竖版回复后弹顶修复：只让 chatBody 一个滚动层滚到最新消息，
