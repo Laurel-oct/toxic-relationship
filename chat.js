@@ -210,7 +210,7 @@ function chatProcess(id){
  if(p.answerMail){
   // 旧待回复私信走原结算，避免重复数值；静默结算不弹窗
   let beforeSeq=s.seq
-  let inbox=messages(),j=inbox.findIndex(m=>m.i===p.from)
+  let inbox=messages(),j=inbox.findIndex(m=>m.i===p.from&&(!p.answerLine||m.line===p.answerLine))
   if(j>=0){chatSilentSettle=true;try{answerCity(p.answerK,j,true)}finally{chatSilentSettle=false}}
   chatSyncLegacy()
   let cc=chatConv(p.conv)
@@ -249,7 +249,7 @@ function chatQueueReply(key,from,name,lines,opts={}){
  if(!opts.answerMail&&(!lines||!lines.length))lines=['嗯，我在。你继续说。']
  chatSchedule({id:++s.seq,conv:key,stage:'read',due:chatNow()+readMs,replyDue:chatNow()+total,
   from,name,lines,fxIntent:opts.fxIntent,answerMail:opts.answerMail,answerK:opts.answerK,
-  claimMsgId:opts.claimMsgId,claimAction:opts.claimAction,sourceMsgId:opts.sourceMsgId,typingName:name,
+  claimMsgId:opts.claimMsgId,claimAction:opts.claimAction,sourceMsgId:opts.sourceMsgId,answerLine:opts.answerLine,typingName:name,
   readNoReply,chase:false,chaseMs:total*2+3000,
   chaseText:style==='焦虑型'?'你怎么不回我了？是我说错话了吗。':'？'})
  return total}
@@ -269,10 +269,10 @@ function chatSend(key,text,opts={}){
  // 决定回复
  if(chatIsGroup(key)){chatGroupReply(key,text,msg);return true}
  let i=+key.slice(1),intent=chatIntent(text)
- let pending=messages().find(m=>m.i===i)
+ let pending=messages().find(m=>m.i===i&&(!opts.answerLine||m.line===opts.answerLine))
  if(pending&&opts.type==null){
   let k=opts.answerK!=null?opts.answerK:chatPickOption(pending.options,intent,text)
-  chatQueueReply(key,i,nameAt(g,i+1),chatReplyLines(i,intent,text),{len:text.length,answerMail:true,answerK:k,sourceMsgId:msg.id});return true}
+  chatQueueReply(key,i,nameAt(g,i+1),chatReplyLines(i,intent,text),{len:text.length,answerMail:true,answerK:k,answerLine:pending.line,sourceMsgId:msg.id});return true}
  let angry=intent==='refuse'||isCold(i)
  let lines=opts.type==='image'?['照片收到了。你拍的这个角度……我存下了。','下次当面给我看，别只发照片。']
   :opts.type==='voice'?['听完了。你的声音比文字诚实。','我回听了两遍。没事，就是想确认你还好。']
