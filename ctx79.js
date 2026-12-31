@@ -85,8 +85,11 @@ function ctx79Category(key){
  let text=String(last.text||'')
  // 最后一条优先；最后一条太短（如「1，带蛋糕」）时借前文判定
  for(let[cat,re]of CTX79_RULES)if(re.test(text))return cat
- if(text.length<14){let ctx=prev.map(m=>m.text||'').join(' ')
-  for(let[cat,re]of CTX79_RULES)if(re.test(ctx))return cat}
+ // 对方只是接话（「我在，你继续说」）时，话题仍是上一条实质消息，按由新到旧回看，
+ // 避免旧秘密选项盖住更新的表白/逼问
+ if(text.length<24||/继续说|我在|听着|然后呢|说下去/.test(text)){
+  for(let m of [...prev].reverse()){let t=String(m.text||'');if(t===text)continue
+   for(let[cat,re]of CTX79_RULES)if(re.test(t))return cat}}
  return'generic'}
 function ctx79Entities(key){
  let{last,prev}=ctx79LastOther(key)
@@ -106,8 +109,14 @@ function ctx79Quick(key){
  // 剧情待回复：选项与结算一一对应，不轮换不过滤
  if(!chatIsGroup(key)){
   let i=+String(key).slice(1)
-  let pending=(typeof messages==='function'?messages():[]).find(m=>m.i===i)
-  if(pending&&Array.isArray(pending.options)&&pending.options.length)return pending.options}
+  let sent0=new Set((c.msgs||[]).filter(m=>m.from==='me').map(m=>String(m.text||'').trim()))
+  let last0=ctx79LastOther(key).last
+  let pendings=(typeof messages==='function'?messages():[]).filter(m=>m.i===i&&Array.isArray(m.options)&&m.options.length
+   &&!m.options.some(o=>sent0.has(String(o).trim()))) // 答过即清除，不再卡死覆盖普通快捷
+  // 只认与最新对方消息对应的那条待回复；更新的消息（如逼问表态）优先于旧秘密选项
+  let pending=pendings.find(m=>last0&&String(m.line||'')===String(last0.text||''))
+  if(pending){c.quick79={sig:'pending|'+pending.line,rot:0,items:pending.options,cat:'pending',pendingLine:pending.line}
+   return pending.options}}
  let cat=ctx79Category(key),ent=ctx79Entities(key),{last}=ctx79LastOther(key)
  let sent=new Set((c.msgs||[]).filter(m=>m.from==='me').map(m=>String(m.text||'').trim()))
  let pool=[...(CTX79_POOL[cat]||CTX79_POOL.generic)]
@@ -128,7 +137,7 @@ function ctx79Quick(key){
  let sig=key+'|'+(last?.id||0)+'|'+sent.size+'|'+cat+'|'+(c.msgs||[]).length
  let rot=((last?.id||0)*3+sent.size*2+(c.msgs||[]).length)%7
  let out=[]
- for(let k=0;k<Math.min(4,shuffled.length);k++)out.push(shuffled[(rot*2+k)%shuffled.length])
+ for(let k=0;k<Math.min(6,shuffled.length);k++)out.push(shuffled[(rot*2+k)%shuffled.length])
  c.quick79={sig,rot,items:out,cat}
  return out}
 const ctx79OrigQuick=chatQuickReplies;
@@ -141,8 +150,9 @@ chatQuickSend=function(key,k){
  if(q==null)return ctx79OrigQuickSend(key,k)
  if(!chatIsGroup(key)){
   let i=+String(key).slice(1)
-  let pending=(typeof messages==='function'?messages():[]).find(m=>m.i===i)
-  if(pending){chatSend(key,q,{answerK:k});return}}
+  let pending=(typeof messages==='function'?messages():[]).find(m=>m.i===i&&(!c?.quick79?.pendingLine||m.line===c.quick79.pendingLine))
+  if(pending&&c?.quick79?.cat==='pending'){let line=c.quick79.pendingLine;c.quick79=null
+   chatSend(key,q,{answerK:k,answerLine:line});return}}
  if(c)c.quick79=null
  chatSend(key,q)};
 // ---------- V79 追加：暧昧/心动/嫉妒对象拉扯层 ----------
@@ -171,14 +181,15 @@ chatQuickReplies=function(key){
  let stage=null;try{stage=ctx79Stage(key)}catch{}
  if(!stage)return ctx79OrigQuick2(key)
  let base=ctx79OrigQuick2(key) // 上下文话题句（含轮换与已发送过滤）
+ let c0=chatConv(key);if(c0?.quick79?.cat==='pending')return base // 剧情选项原样，不掺暧昧句
  let c=chatConv(key),ent=ctx79Entities(key)
  let sent=new Set((c?.msgs||[]).filter(x=>x.from==='me').map(x=>String(x.text||'').trim()))
  let flirt=[...new Set(CTX79_FLIRT[stage].map(t=>ctx79Fill(t,ent)))].filter(x=>!sent.has(x.trim()))
  let rot=c?.quick79?.rot||0,out=[]
  let flirtN=c?.quick79?.cat==='generic'?3:2
  for(let k=0;k<Math.min(flirtN,flirt.length);k++)out.push(flirt[(rot*2+k)%flirt.length])
- for(let x of base){if(out.length>=4)break;if(!out.includes(x))out.push(x)}
- for(let k=2;out.length<4&&k<flirt.length+2;k++){let x=flirt[(rot*2+k)%flirt.length];if(!out.includes(x))out.push(x)}
+ for(let x of base){if(out.length>=6)break;if(!out.includes(x))out.push(x)}
+ for(let k=2;out.length<6&&k<flirt.length+2;k++){let x=flirt[(rot*2+k)%flirt.length];if(!out.includes(x))out.push(x)}
  if(c?.quick79)c.quick79.items=out
  return out};
 // NPC 回话同样带拉扯感（主要人物私聊；冷战期保留短句张力）

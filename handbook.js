@@ -84,7 +84,7 @@ function questDismiss(){let q=questState();if(q)q.seen=true;questCelebrate=false
 function questCard(){
  let q=questState()
  if(!q||g.t!==1||q.skip||q.bits===63&&q.seen)return ''
- if(q.bits===63)return '<section class="quest1 done"><div class="questHead"><b>第一天 · 先把日子过起来</b><span>6 / 6</span></div><p>今天这座城市，算是被你走出了一条路。剩下的时间，留给想见的人。</p><button onclick="questDismiss()">收起任务</button></section>'
+ if(q.bits===63)return '<section class="quest1 done"><div class="questHead"><b>第一天 · 先把日子过起来</b><span>6 / 6</span></div><p>这座城算被你踩出路了；余下的时间，留给想见的人。</p><button onclick="questDismiss()">收起任务</button></section>'
  let next=questSteps.findIndex((_,i)=>!(q.bits>>i&1))
  let flavor={reunion:'第一天 · 雨夜重逢之后',newcomer:'第一天 · 新城初到',shura:'第一天 · 修罗场开局',career:'第一天 · 事业优先'}[g.arc.script]||'第一天 · 先把日子过起来'
  return '<section class="quest1"><div class="questHead"><b>'+flavor+'</b><span>'+questCount(q)+' / 6</span><button onclick="questCollapsed=!questCollapsed;lobby()">'+(questCollapsed?'展开':'收起')+'</button></div>'+
