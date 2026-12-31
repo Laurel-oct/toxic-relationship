@@ -134,7 +134,7 @@ const chatPools={
 function chatStyleKey(i){let st=g.arc.roles[i]?.style;return st==='焦虑型'?'anxious':st==='回避型'?'avoidant':'mixed'}
 
 // V104 微信话题带场景元素
-const sceneTopic104={"校园": "对了，图书馆靠窗的位置我帮你占了，来不来？", "都市日常": "楼下便利店新上了关东煮，晚上一起去？", "娱乐圈": "通告单改了，明天我们同车，你别迟到。", "职场": "会议纪要我发你了，你那部分我标了重点。", "交响乐团巡演": "下一站的谱子我放你琴盒里了，记得看。", "职业电竞联赛": "今晚双排？我把位置给你留好了。", "海岛潜水基地": "明天潮汐正好，夜潜去不去？我带灯。", "雪山滑雪营地": "雪具我帮你调好了，明早缆车见。", "古镇非遗工坊": "窑里那只杯子烧好了，你来取，还是我送去？", "国际邮轮航线": "靠港那半日，路线我排好了，跟我走。", "赛车围场": "夜赛耳机频道别关，我有话跟你说。", "野生动物救助站": "小兽今天主动吃东西了，照片发你了。", "深夜电台": "今晚点歌单最后一首，是给你的，记得听。", "极地科考站": "极光预报今晚最强，观测台见，别睡过头。", "现代舞团": "最后八拍再练一次，我在镜墙前等你。", "城市攀岩馆": "新线定好了，第一个保护你的人是我。", "山间天文台": "今晚星云条件最好，望远镜给你留着。", "海边独立书店": "你上次看的那本书，我帮你留了一本。", "花滑训练中心": "冰面刚清好，来滑两圈，我陪你。", "旅行纪录片摄制组": "今天的素材里有你，剪出来先给你看。", "城市律所": "材料我过完了，剩下的交给我，你早点睡。", "气味实验室": "新调的那支香好了，第一个闻的人得是你。", "清晨面包房": "第一炉面包出炉了，最漂亮的那只给你留着。", "建筑事务所": "模型改好了，多了一扇你会喜欢的窗。", "当代美术馆": "夜场导览名额我留了两个，一起去？"};
+const sceneTopic104={"校园": "对了，图书馆靠窗的位置我帮你占了，来不来？", "都市日常": "楼下便利店新上了关东煮，晚上一起去？", "娱乐圈": "通告单改了，明天我们同车，你别迟到。", "职场": "会议纪要我发你了，你那部分我标了重点。", "交响乐团巡演": "下一站的谱子我放你琴盒里了，记得看。", "职业电竞联赛": "今晚双排？我把位置给你留好了。", "海岛潜水基地": "明天潮汐正好，夜潜去不去？我带灯。", "雪山滑雪营地": "雪具我帮你调好了，明早缆车见。", "古镇非遗工坊": "窑里那只杯子烧好了，你来取，还是我送去？", "国际邮轮航线": "靠港那半日，路线我排好了，跟我走。", "赛车围场": "夜赛耳机频道别关，我有话跟你说。", "野生动物救助站": "小兽今天主动吃东西了，照片发你了。", "深夜电台": "歌单最后一首留了空白，等导播间那位亲自来填。", "极地科考站": "极光预报今晚最强，观测台见，别睡过头。", "现代舞团": "最后八拍再练一次，我在镜墙前等你。", "城市攀岩馆": "新线定好了，第一个保护你的人是我。", "山间天文台": "今晚星云条件最好，望远镜给你留着。", "海边独立书店": "你上次看的那本书，我帮你留了一本。", "花滑训练中心": "冰面刚清好，来滑两圈，我陪你。", "旅行纪录片摄制组": "今天的素材里有你，剪出来先给你看。", "城市律所": "材料我过完了，剩下的交给我，你早点睡。", "气味实验室": "新调的那支香好了，第一个闻的人得是你。", "清晨面包房": "第一炉面包出炉了，最漂亮的那只给你留着。", "建筑事务所": "模型改好了，多了一扇你会喜欢的窗。", "当代美术馆": "夜场导览名额我留了两个，一起去？"};
 function chatReplyLines(i,intent,text){
  let l=town().links[i],partner=g.arc.partner===i,cold=isCold(i)
  let pool=(chatPools[intent]||chatPools.chat)[chatStyleKey(i)]
@@ -142,14 +142,14 @@ function chatReplyLines(i,intent,text){
  let choices=pool.filter(x=>!recent.includes(x));if(!choices.length)choices=pool
  let line=choices[Math.floor(chatSeed(i,intent.length,text.length,c.msgs.length)*choices.length)]
  if(/在哪|哪里|位置/.test(text))line='我在'+districts[schedule(i,Math.min(slotNow(),4))][1]+'。你问这个，是想来找我？'
- else if(/几点|什么时候|多久/.test(text))line='等我忙完这一阵就回你，不会让你等太久。'
+ else if(/几点|什么时候|多久/.test(text))line='忙完这阵就去找你，别让别人替我占了那个位置。'
  else if(/和谁|跟谁|她是谁|他是谁/.test(text))line='普通朋友。你这么在意，我是不是可以多想一点？'
  else if(/吃饭|火锅|咖啡/.test(text))line='吃。你挑地方，我准时到。'
  c.lastReplyLines=[...(recent||[]),line].slice(-4)
  let lines=[line]
  if(cold)lines=[intent==='apology'?'……嗯。':'嗯。']
  else if(partner&&intent==='flirt')lines.push('只许对我说。')
- else if(l[2]>=45&&intent!=='apology'&&chatSeed(i,7)<.5)lines.push('对了，你刚才在跟谁聊天？回我这么慢。')
+ else if(l[2]>=45&&intent!=='apology'&&chatSeed(i,7)<.5)lines.push('回这么慢，是怕我知道你在跟谁耗时间？')
  else if(intent==='invite'&&chatSeed(i,11)<.5)lines.push('定位发我，我来接你。')
  else if(intent==='sad')lines.push('别先睡，等我消息。')
  else if(!cold&&sceneTopic104[g.world]&&chatSeed(i,104)<.35)lines.push(sceneTopic104[g.world])
@@ -283,7 +283,7 @@ function chatSend(key,text,opts={}){
  if(intent==='care'&&seed<.4)lines=[{type:'voice',text:'我没事，你别担心。倒是你，早点休息。',dur:4+Math.floor(seed*20)},...lines.slice(1)]
  else if(intent==='invite'&&seed<.4)lines=[...lines,{type:'image',text:'老地方，江边。',img:artAt(schedule(i,Math.min(slotNow(),4))),imgKind:'生活照'}]
  else if(intent==='apology'&&town().links[i][0]>=55&&seed<.35)lines=[...lines,{type:'transfer',text:'别生气了，请你喝奶茶。',amt:52,status:'pending'}]
- else if(intent==='flirt'&&seed<.3)lines=[{text:'我刚才想说……算了。',recallAfter:1600,followup:'没什么。你早点睡。'},...lines]
+ else if(intent==='flirt'&&seed<.3)lines=[{text:'撤回那句太直白了，怕你今晚睡不着。',recallAfter:1600,followup:'算了，明早当面补你——带利息。'},...lines]
  if(opts.type==='transfer'||opts.type==='redpacket'){
   let claim=chatSeed(c.msgs.length,i,9)<.75?'claim':'return'
   lines=[claim==='claim'?'收到了。……你这是哄我？':'钱退你。我要的不是这个。']
@@ -319,11 +319,11 @@ function chatGroupReply(key,text,myMsg){
    else if(/吃|火锅|饭|咖啡|奶茶/.test(text))line='吃，我到。你们先点，我带饮料。'
    else if(/几点|什么时候|多久/.test(text))line='我这边忙完就到，不会迟到太久。'
    else if(/来吗|去吗|一起|聚会|周末/.test(text))line='去。刚才不是说了有空吗，算我一个。'
-   else if(/？|\?/.test(text))line='在呢。你问的这个，我听你的安排。'
+   else if(/？|\?/.test(text))line='听见了。不过按规矩，先回答我一个问题再谈安排。'
    else line='在呢，刚看到。你们继续，我跟上了。'}
   let lines=[line]
   if(k===0&&intent==='invite')lines.push('定位发群里，我带饮料。')
-  if(k===0&&chatSeed(c.msgs.length,31)<.18)lines=[{text:'其实我刚才想说……',recallAfter:1500,followup:'没事，当我没说。'},line]
+  if(k===0&&chatSeed(c.msgs.length,31)<.18)lines=[{text:'群里不方便说，单聊才算作数。',recallAfter:1500,followup:'你要是好奇，现在就把话题拉回来。'},line]
   chatQueueReply(key,m.i!=null?m.i:m.name,m.name,lines,{len:text.length,sourceMsgId:myMsg.id,claimMsgId:k===0&&(myMsg.type==='transfer'||myMsg.type==='redpacket')?myMsg.id:null,claimAction:'claim'})})
  // 群聊轻量数值：每天前3次
  if(c.fxDay!==g.t){c.fxDay=g.t;c.fxCount=0}
