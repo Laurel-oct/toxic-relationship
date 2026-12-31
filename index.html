@@ -176,7 +176,7 @@ body:has(#back.titleArt) #foot{padding-block:8px;bottom:0}
 <link rel="stylesheet" href="call.css?v=callui1">
 <script>
 const faceData=["F01-noir.webp", "F02-noir.webp", "F03-noir.webp", "F04-noir.webp", "F05-noir.webp", "face5.jpg", "face6.jpg", "face7.jpg", "face8.jpg", "face9.jpg"]
-const femaleCount=26
+const femaleCount=27
 let faceID=0
 function pic(n,style=''){
 if(n===5)return '<span class="fpic" style="background-image:url(F06-noir.webp);background-size:cover;background-position:center 36%;'+style+'"></span>'
@@ -200,6 +200,7 @@ if(n===22)return '<span class="fpic" style="background-image:url(F23-stairs.webp
 if(n===23)return '<span class="fpic" style="background-image:url(F24-ponytail.webp);background-size:cover;background-position:center 36%;'+style+'"></span>'
 if(n===24)return '<span class="fpic" style="background-image:url(F25-waves.webp);background-size:cover;background-position:center 36%;'+style+'"></span>'
 if(n===25)return '<span class="fpic" style="background-image:url(F26-front.webp);background-size:cover;background-position:center 36%;'+style+'"></span>'
+if(n===26)return '<span class="fpic" style="background-image:url(F27-lace.webp);background-size:cover;background-position:center 36%;'+style+'"></span>'
 let k=n<5?n:5+Math.floor((n-5)/3)
 return '<span class="fpic" style="background-image:url('+faceData[k]+');'+(n>=5?'background-size:306% auto;background-position:'+((n-5)%3*50)+'% center;':'')+style+'"></span>'
 }
