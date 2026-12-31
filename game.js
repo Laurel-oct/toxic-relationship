@@ -241,11 +241,11 @@ function font(){document.querySelectorAll('.story').forEach(x=>x.style.fontSize=
 $('rain').innerHTML=Array.from({length:70},()=>'<i style="left:'+Math.random()*110+'%;animation-delay:-'+Math.random()*4+'s;animation-duration:'+(1+Math.random()*2)+'s"></i>').join('');if(read('rain105')!==true){save('rain105',true);save('dry',false)}document.body.dataset.rain140='none';updateRain140();syncRain82()
 function screen(h,img='art',dark=0){delete document.body.dataset.sky;document.body.dataset.rain140=h.includes('class="cover"')?'cover':(typeof g!=='undefined'&&g&&g.t?'game':'none');navReset();$('modal').close();$('foot').style.display='none';$('back').classList.toggle('titleArt',h.includes('class="cover"'));$('back').classList.toggle('coverArt',img==='art');$('back').style.backgroundImage='url('+img+'.jpg)';$('back').style.filter='brightness('+(1-dark)+')';$('app').innerHTML=h;scrollTo(0,0);font();updateRain140()}
 function saveLabel(a){if(!a)return'';let day='DAY'+String(a.t||1).padStart(2,'0');try{let who=a.finalName||a.him||nameAt(a,(a.arc?.focus||0)+1);return esc(a.me||'主控')+' × '+esc(who||'他')+' · '+day}catch(e){return esc(a.me||'主控')+' · '+day}}
-function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>危险共生</h1><div class="en">Dangerous Symbiosis</div><div class="motto">我们互为解药，亦互为毒药。</div><div><button class="release25" onclick="showRelease25()">V148 · '+(read('release')===148?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏'+(read(0)?' · '+saveLabel(read(0)):'')+'</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36(1)">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
+function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>危险共生</h1><div class="en">Dangerous Symbiosis</div><div class="motto">我们互为解药，亦互为毒药。</div><div><button class="release25" onclick="showRelease25()">V149 · '+(read('release')===149?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏'+(read(0)?' · '+saveLabel(read(0)):'')+'</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36(1)">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
 function guide(t='游戏指南'){
- pop(t,'<section class="brandIntro"><b>危险共生 · 雾川</b><br>我们互为解药，亦互为毒药。</section>'+
- '<p>凌晨一点，你刚把他的备注改回全名，他的消息就到了。</p><p>「睡了吗？」</p><p>你盯着对话框。昨晚你也问过他这三个字。直到现在，他都没回。</p><p>你打下「有事吗」，又删了。你想听他亲口说想你，也想让他尝尝等到天亮的滋味。</p>'+
- '<p>在雾川，爱欲和执念常常藏在一句寻常的问候里。谁先低头，谁握着决定关系走向的权力？当嫉妒、依赖与背叛卷进来，你仍可以选择靠近谁，离开谁，或把今晚留给自己。</p>',null,true)
+ pop(t,'<section class="brandIntro"><b>危险共生 · 雾川</b><br>我们是彼此的解药，也是最先见血的毒。</section>'+
+ '<p>凌晨一点，你刚把他的备注改回全名，屏幕就亮了。</p><p>「睡了吗？」</p><p>你盯着那行字。昨晚你也问过他这三个字，直到天亮，他连已读都没给。</p><p>你敲出「有事吗」，又一格格删掉。你想听他亲口认输说想你，也想让他尝尝等不到回音的夜。</p>'+
+ '<p>在雾川，爱意和执念总披着寻常问候的外衣。谁先低头，谁就把筹码交到对方手里？当嫉妒、依赖与背叛一齐压上来，你依然可以决定靠近谁、抽身离开，或把今晚只留给自己。</p>',null,true)
 }
 ends.push(
  ['别人的第二顺位','@n把那张写着「临时」的便签翻面，背面是再寻常不过的双人点单。等菜时他指尖轻敲桌面，还是忍不住问你能不能把最早那张票据也交出来——他认了名分，却始终咽不下你最初望向别人的那一眼。'],
@@ -254,16 +254,16 @@ ends.push(
  ['留一盏灯作证','@n每晚都等那扇窗亮起才肯离开；有天你忘了开灯，凌晨三点推窗，楼下的身影仍在。「明天还来？」他仰脸看你，语气像讨债也像宣誓：「你不问，我也来。」']
 )
 const routes=[
- [6,'A · 明确选择','未交往且尚未达标。初次告白需要好感 ≥ 50、信任 ≥ 25。前任需要好感 ≥ 45、信任 ≥ 30，且至少已分开一回合。'],
- [12,'A','选择前任或复合过的人，并达成交往条件。优先于其他牵手结局。'],
- [11,'A','选择可攻略的男性嫉妒对象，成功交往，且不触发复合结局。'],
- [10,'A','选择第二或第三位心动对象，成功交往，且不触发复合结局。'],
- [13,'A','选择心动对象一并成功交往，无复合经历，结算后信任 < 32、依赖 ≥ 45。'],
- [1,'A','未进入前述结局，执着 < 30 且不安 > 52。'],
- [3,'A','未进入前述结局，伤害 ≥ 24 且执着 ≥ 40。'],
- [0,'A','未进入前述结局，真实暴露 ≥ 24。'],
- [8,'A','未进入前述结局，真实暴露 < 24。'],
- [7,'B · 独自离开','选择谁都不选。'],
+ [6,'A · 明确选择','没交往且没达标。初告白要好感 ≥ 50、信任 ≥ 25；前任要好感 ≥ 45、信任 ≥ 30，且至少分开一回合。'],
+ [12,'A','挑前任或复合过的人并够交往线，优先于其他牵手结局。'],
+ [11,'A','挑可攻略的男性嫉妒对象、谈成且不走复合线。'],
+ [10,'A','挑第二或第三位心动对象、谈成且不走复合线。'],
+ [13,'A','挑第一位心动对象且谈成、无复合经历，结算后信任 < 32、依赖 ≥ 45。'],
+ [1,'A','没进前面结局，执着 < 30 且不安 > 52。'],
+ [3,'A','没进前面结局，伤害 ≥ 24 且执着 ≥ 40。'],
+ [0,'A','没进前面结局，真实暴露 ≥ 24。'],
+ [8,'A','没进前面结局，真实暴露 < 24。'],
+ [7,'B · 独自离开','谁都不选。'],
  [2,'C · 停在今晚','伤害 ≥ 32。'],[9,'C','伤害 < 32。'],
  [5,'D · 交换真话','真实暴露 ≥ 30 且该角色好感 > 35。'],[4,'D','真实暴露 < 30，或该角色好感 ≤ 35。']
 ]
