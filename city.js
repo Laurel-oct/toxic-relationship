@@ -115,7 +115,7 @@ function settle(d,i,m,k){
  cityNote(msg,i);z.book.at(-1).d=d;questDone(2);questDone(4)
  commitCity()
  if(z.pending)return
- pop(b,'<p>'+esc(msg)+'</p>'+cityButton(i<0?'继续逛逛':'查看回信',i<0?'cityMap()':'mobile()'),score37.person(i,m))
+ pop(b,'<p>'+esc(msg)+'</p>'+cityButton(i<0?'继续逛逛':'查看回信',i<0?'cityMap()':'thread('+i+')'),score37.person(i,m))
 }
 const replyOptions=[
 ['「不许悔棋，明天带橡皮算犯规。」','「哪一格？拍给我看。」'],
