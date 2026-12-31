@@ -147,13 +147,13 @@ function g53Release(ev){
   if(ev.kind==='removed'){
    m.removed=true;s.events.removed='done'
    chatPush(ev.key,{day:g.t,time:BG_SLOTS[slot],from:'system',type:'system',
-    text:'你被群主移出了群聊。唐棠私下说：手滑还是故意的，她去问清楚。',readByMe:false})
+    text:'你被移出群聊。唐棠私敲：手滑还是蓄意，她去撬个明白。',readByMe:false})
    ev.done=true;return}
   if(ev.kind==='transfer'){
    m.owner='我';s.events.transfer='done'
    chatPush(ev.key,{day:g.t,time:BG_SLOTS[slot],from:'system',type:'system',
     text:'林知夏将群主转让给了你。',readByMe:false})
-   g53Push(ev.key,d.members[0],'以后这个群你管，公告和拼单都靠你了。',slot)
+   g53Push(ev.key,d.members[0],'往后这群归你管，公告与拼单全看你拍板。',slot)
    ev.done=true;return}
   if(m.left||m.removed){ev.done=true;return}
   if(ev.kind==='vote'){
@@ -175,7 +175,7 @@ function g53Release(ev){
    g53Push(ev.key,a,'上回那事你是不是漏了？说好你兜底。',slot)
    g53Push(ev.key,b,'没忘，是忙；语气别这么冲行吗。',slot)
    g53Push(ev.key,a,'……行，我话重了，今晚请奶茶，翻篇。',slot)
-   g53Push(ev.key,b,'这还差不多。奶茶要三分糖。',slot)
+   g53Push(ev.key,b,'这还像话，三分糖，别记错。',slot)
   }else{
    ;(ev.lines||[]).forEach((l,k)=>{
     let extra={}
@@ -219,7 +219,7 @@ function g53PacketInit(msg,total,count){
 function g53NpcPacket(key,sender,slot){
  let total=[52,88,100,131,200][Math.floor(g53Seed(56)*5)]
  let count=Math.min(5,Math.max(2,chatGroupMembers(key).length))
- let msg=g53Push(key,sender,sender.name==='妈妈'?'给你们发个红包，买点好吃的。':'红包来了，拼手气！',slot??3)
+ let msg=g53Push(key,sender,sender.name==='妈妈'?'塞个红包，挑点热乎的吃。':'红包落场，手气见真章。',slot??3)
  g53PacketInit(msg,total,count)
  // 其他成员陆续抢（现实秒级），给主控留一份
  chatGroupMembers(key).filter(m=>m.name!==sender.name).slice(0,count-1).forEach((m,k)=>{
@@ -298,24 +298,24 @@ function g53HiddenLines(){
  let partner=g.arc.partner>=0?nameAt(g,g.arc.partner+1):null
  let ex=g.arc.exMan?.i>=0?g.arc.exMan.name:null
  let a=partner||ex||nameAt(g,1),b=nameAt(g,Math.min(2,g.arc.roles.length))
- return[{name:a,text:'她今天问我在哪，我说加班。其实我在'+b+'这边。'},
-  {name:b,text:'你就不怕她查岗？她醋劲可不小。'},
-  {name:a,text:'怕。所以这群别拉她，截图也别外传。'},
-  {name:b,text:'行。但你想清楚，瞒得了一时瞒不了一世。'}]}
+ return[{name:a,text:'她问我在哪，我说加班，其实在'+b+'这儿。'},
+  {name:b,text:'不怕她查岗？她醋劲可不小。'},
+  {name:a,text:'怵，所以别拉她，图也别外传。'},
+  {name:b,text:'行，想清楚，瞒得住一时瞒不住一世。'}]}
 function g53HiddenShot(slot){
  let s=g53State();if(s.hidden.stage==='done')return
  s.hidden.stage='done';s.hidden.day=g.t
  let lines=g53HiddenLines()
  s.hidden.lines=lines
  chatPush('friend',{day:g.t,time:BG_SLOTS[Math.min(slot,4)],from:'唐棠',name:'唐棠',
-  type:'shot53',text:'姐妹，我截到个东西，你先深呼吸再点开。别说是我发的。',
+  type:'shot53',text:'姐妹，截到个东西，喘口气再点；别说是哪儿漏的。',
   shot:lines,readByMe:false,bg53:true})}
 function g53ViewShot(key,id){
  let msg=chatConv(key)?.msgs.find(x=>x.id===id)
  if(!msg?.shot)return
  let body='<div class="g53Shot"><p class="g53ShotHead">聊天截图 · 你不在的群</p>'+
   msg.shot.map(l=>'<div class="g53ShotRow"><b>'+esc(l.name)+'</b><span>'+esc(l.text)+'</span></div>').join('')+
-  '<p class="wxHint">他们有个没有你的群。装没看见、去试探，还是当面点破，你选。</p>'+
+  '<p class="wxHint">他们有个没你的局。装瞎、探风，还是当面掀桌，你定。</p>'+
   cityButton('装没看见，先观察',"g53ShotChoice('ignore')")+
   cityButton('私聊试探他',"g53ShotChoice('probe')")+
   cityButton('群里点破',"g53ShotChoice('confront')")+
@@ -326,11 +326,11 @@ function g53ShotChoice(choice){
  s.hidden.choice=choice
  let i=g.arc.partner>=0?g.arc.partner:(g.arc.exMan?.i>=0?g.arc.exMan.i:0)
  if(choice==='probe'&&g.arc.roles[i]){
-  bondMail(i,'你最近是不是有什么事瞒着我？别急着否认，我有截图。',
+  bondMail(i,'最近是不是有事瞒着？别急着撇清，截图在手。',
    ['「……你听我解释，那群就是聊工作的。」','「截图哪来的？谁发你的？」'],'wxJealous')
   shiftLink(i,0,0,3);tagMemory(i,'hidden53','你拿着隐藏群截图试探他',2)}
  else if(choice==='confront'&&g.arc.roles[i]){
-  chatPush('grp',{from:'me',name:g.me||'我',text:'听说有个群没有我。聊什么呢，这么见不得人？',readByMe:true})
+  chatPush('grp',{from:'me',name:g.me||'我',text:'听说有个群没我？聊什么见不得光的东西？',readByMe:true})
   shiftLink(i,-2,0,4);tagMemory(i,'hidden53','你在群里点破了隐藏群',3)}
  else if(g.arc.roles[i])tagMemory(i,'hidden53','你看见了隐藏群截图，先按兵不动',1)
  phoneSave();chatRender(choice==='confront'?'grp':'friend')}
