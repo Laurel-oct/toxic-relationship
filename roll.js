@@ -80,7 +80,13 @@ function wScene(p){return p.w===4&&p.t===1?(specials.find(x=>x[0]===p.world)?.[2
 const stages=['大一','大二','大三','大四','研一','研二','研三','博一','博二','博三','博四']
 const ranges=[[18,18],[19,19],[20,20],[21,22],[23,23],[24,24],[25,26],[27,27],[28,28],[29,29],[30,30]]
 function stageForAge83(a){const i=ranges.findIndex(r=>a>=r[0]&&a<=r[1]);return i>=0?stages[i]:null}
+// V86 校园老师：职称定年龄与学历（助教硕士/辅导员本科起/讲师博士/副教授博士），与导师陈知微是同事关系不冲突
+const teacher86=[['助教',23,30,1],['辅导员',24,35,0],['讲师',28,42,2],['副教授',35,50,2],['小学老师',25,35,null],['中学老师',25,35,null]] // 小学/中学老师本科以上，学历不锁死
+function teacher86Of(job){job=String(job||'');const t=teacher86.find(x=>job.includes(x[0]));if(t)return t;return /老师|教师/.test(job)?['老师',23,50,null]:null}
+const depts86=()=>words('建筑系 中文系 计算机系 心理系 音乐系 新闻系 经济系 外语系')
+function teacher86Pool(a){const d=depts86();return teacher86.map((t,i)=>(/小学老师|中学老师/.test(t[0])?'':d[(Math.abs(a||21)+i*3)%d.length])+t[0])}
 function limits(job){
+ const t86=teacher86Of(job);if(t86)return [t86[1],t86[2]]
  if(/高中|初中|小学/.test(job))return [0,0]
  const gi=stages.findIndex(x=>String(job).includes(x));if(gi>=0)return ranges[gi]
  if(/博士|博[一二三四1-4]/.test(job))return [27,30]
@@ -112,13 +118,10 @@ const ageFor34=job=>Object.keys(ageJob34).find(a=>ageJob34[a]===job)
 function jobPool(k){
  if(w===0){
  let ageKey=ageFor34(k)||'hage',a=$(ageKey)?+val(ageKey):21
- if(k!=='job'){// 学生18-30，学段按年龄（18-22本科/23-26硕士/27-30博士），主控与其他人一致
-  const st=stageForAge83(a);if(!st)return words('图书管理员 校友会成员 校园活动策划 校报编辑')
-  return [...words('建筑系 中文系 计算机系 心理系 音乐系 新闻系 经济系 外语系').map(y=>st+' · '+y),'课题组成员','社团负责人']
- }
- let list=stages.filter((x,i)=>a>=ranges[i][0]&&a<=ranges[i][1])
- if(!list.length)return words('图书管理员 校友会成员 校园活动策划 校报编辑')
- return list.flatMap(x=>words('建筑系 中文系 计算机系 心理系 音乐系 新闻系 经济系 外语系').map(y=>x+' · '+y))
+ // 学生18-30学段按年龄；老师身份骰子可随到，随到后年龄自动落入职称区间（校园年龄18-50）
+  const st=stageForAge83(a)
+  const stu=st?[...depts86().map(y=>st+' · '+y),'课题组成员','社团负责人']:words('图书管理员 校友会成员 校园活动策划 校报编辑')
+  return [...stu,...teacher86Pool(a)]
  }
  return words(w===4?specials.find(a=>a[0]===val('custom'))?.[1]||jobs[4]:jobs[w])
 }
@@ -144,7 +147,7 @@ function pool(k){
  if(/^n\d1$/.test(k)){
   if(w!==0)return jobPool(k)
   const age=+val(ageFor34(k))
-  return (age>=18&&age<=22?words('同系同学 社团成员 隔壁班同学 学生会成员 课题组成员 校友'):words('社团指导员 课题组成员 校友 校报编辑 校园活动策划')).concat(jobPool(k))
+  return (age>=18&&age<=22?words('同系同学 社团成员 隔壁班同学 学生会成员 课题组成员 校友'):words('同系老师 课题组老师 社团指导员 校友 校报编辑 校园活动策划')).concat(jobPool(k))
  }
  return words(pools[k]||pools[k.endsWith('2')?'vibe':'ties'])
 }
@@ -215,6 +218,8 @@ function validateSchool(){
  const b=$('rival'+j);b.closest('details').open=true;b.querySelector('button').focus();$('err').textContent='请选择嫉妒对象 '+'ABC'[j]+' 的性别和形象';rivalPicker(j,false);return false
  }
  updateAges()
+ const t86=teacher86Of(val('job')),edu86=typeof degreeOptions29!=='undefined'?degreeOptions29.indexOf(val('edu0'))-1:-1
+ if(t86&&t86[3]!=null&&edu86>=0&&edu86!==t86[3]){$('err').textContent='你的身份是'+t86[0]+'，学历应为'+degrees29[t86[3]]+'，请核对学历与身份。';$('edu0').focus();return false}
  for(const k of ['age','hage']){
  let x=$(k)
  if(!x.value||!x.checkValidity()){
@@ -248,7 +253,7 @@ function rollOne(k){
   return
  }
  el.value=(ageJob34[k]?rollAge:diffPick)(options,el.value)
- if(k!=='job'&&/学生|同学|在读|本科|硕士|博士/.test(el.value)){let ak=k==='role'?'hage':ageFor34(k);if(ak&&$(ak)){let[lo,hi]=limits(el.value);if(hi&&(+val(ak)<lo||+val(ak)>hi))$(ak).value=lo+Math.floor(Math.random()*(hi-lo+1))}}
+ if(/学生|同学|在读|本科|硕士|博士|助教|辅导员|讲师|副教授|老师|教师/.test(el.value)){let ak=k==='role'?'hage':k==='job'?'age':ageFor34(k);if(ak&&$(ak)){let[lo,hi]=limits(el.value);if(hi&&(+val(ak)<lo||+val(ak)>hi))$(ak).value=lo+Math.floor(Math.random()*(hi-lo+1))}}
  if(k==='job'||k==='role')updateAges()
  else if(ageFor34(k))updateExtraBounds34()
  if(k==='custom')syncScene()

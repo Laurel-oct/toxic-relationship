@@ -48,7 +48,8 @@ function rememberExtras32(){
  }
 }
 function newExtra32(k){
- const x={sex:'男',Name:fullName('him'),Age:w===0?23+k:roll25(22,34),Job:w===0?(k?'建筑系学生':'新闻系学生'):pick(jobPool('role')),Tone:pick(words(pools.nature)),Style:attach[k?2:0],Tie:k?leadTies32[3]:leadTies32[1],Type:types[k?1:6]}
+ const t86=w===0&&Math.random()<.35?pick(teacher86):null
+ const x={sex:'男',Name:fullName('him'),Age:t86?roll25(t86[1],t86[2]):w===0?23+k:roll25(22,34),Job:t86?(/小学老师|中学老师/.test(t86[0])?'':pick(depts86()))+t86[0]:w===0?(k?'建筑系学生':'新闻系学生'):pick(jobPool('role')),Tone:pick(words(pools.nature)),Style:attach[k?2:0],Tie:k?leadTies32[3]:leadTies32[1],Type:types[k?1:6]}
  x.id=pick(Array.from({length:maleCount},(_,i)=>i).filter(i=>!occupied('男',i,countNPC+k,false)))
  return x
 }
@@ -78,7 +79,7 @@ function ensureRivals32(stored={}){
  if(drafts[j]?.id==null||occupied(sex,drafts[j].id,j,false))drafts[j]={sex,id}
  if(!val('n'+j+'0')||val('n'+j+'0')==='许知夏'&&sex==='男')$('n'+j+'0').value=fullName('n'+j+'0')
  if(!$('target32'+j))$('rival'+j).insertAdjacentHTML('afterend','<div class="grid target32"><label>牵涉哪位心动对象<select id="target32'+j+'"></select></label><label>年龄 · 18–50<input type="number" min="18" max="50" id="rAge32'+j+'" value="'+esc(stored['rAge32'+j]||(w===0?21:24+j))+'"></label><label>依恋模式<select id="rStyle32'+j+'">'+attach.slice(0,3).map((t,n)=>'<option '+((stored['rStyle32'+j]||attach[(j+2)%3])===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label></div>')
- if(/学生|同学|在读/.test(val('n'+j+'1'))){let[lo,hi]=limits(val('n'+j+'1'));if(hi&&(+val('rAge32'+j)<lo||+val('rAge32'+j)>hi))$('rAge32'+j).value=Math.min(Math.max(+val('rAge32'+j)||lo,lo),hi)}
+ if(/学生|同学|在读|助教|辅导员|讲师|副教授|老师|教师/.test(val('n'+j+'1'))){let[lo,hi]=limits(val('n'+j+'1'));if(hi&&(+val('rAge32'+j)<lo||+val('rAge32'+j)>hi))$('rAge32'+j).value=Math.min(Math.max(+val('rAge32'+j)||lo,lo),hi)}
  let a=$('target32'+j),old=Number(stored[a.id]||a.value||0)
  a.innerHTML=Array.from({length:leadCount32},(_,i)=>'<option value="'+i+'" '+(i===old?'selected':'')+'>心动对象'+'一二三'[i]+'</option>').join('')
  for(const key of ['target32','rAge32','rStyle32'])attachDie34($(key+j))
@@ -101,7 +102,7 @@ function validCast32(){
  let ns=[val('me'),val('him')],valid=(a,job)=>{let [lo,hi]=limits(job);return Number.isInteger(+a)&&+a>=Math.max(18,lo)&&+a<=Math.min(50,hi)}
  for(let j=0;j<countNPC;j++){
  ns.push(val('n'+j+'0'))
- if(!valid(val('rAge32'+j),val('n'+j+'1')))return fail('请核对嫉妒对象 '+'ABC'[j]+' 的年龄与学段。')
+ if(!valid(val('rAge32'+j),val('n'+j+'1')))return fail('请核对嫉妒对象 '+'ABC'[j]+' 的年龄与身份。')
  }
  for(const [k,x] of extras32.slice(0,leadCount32-1).entries()){
  ns.push(x.Name)
