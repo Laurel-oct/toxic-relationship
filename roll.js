@@ -326,7 +326,7 @@ function rollAll(keep=false){
  if(i===0){$('job').value=pick(stages);$('role').value=pick(stages)}
  for(let k of ['me','age','job','look','face','inner','att','past','other','him','hage','role','nature','ha','call','nick','meet','rel','pref'])rollOne(k)
  for(let j=0;j<countNPC;j++)for(let z=0;z<6;z++)rollOne('n'+j+z)
- for(let j=0;j<countNPC;j++)if(w===0)$('rAge32'+j).value=21;randomExtras32();rollGroup('types');rollGroup('why')
+ for(let j=0;j<countNPC;j++){rollOne('rAge32'+j);rollOne('rStyle32'+j)}randomExtras32();rollGroup('types');rollGroup('why') // V88 嫉妒A/B/C总随机年龄按身份区间加权18-35
  if(val('rel')===rels[0]){
  $('other').value=pick(['只是远远听见他的声音，就想知道他在和谁说话','我在人群中总是先看到他'])
  $('meet').selectedIndex=3
