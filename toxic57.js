@@ -131,7 +131,7 @@ function toxic57Fire(c){
   let other=nameAt(g,j+1)
   bgMomPost({i,slot,place,kind:'sour',text:place+'散场了。',img:artAt(schedule(i,slot))})
   bgMomPost({i:j,slot,place,kind:'daily',text:'路过'+place+'，风挺冲。',img:artAt(schedule(j,slot))})
-  let d=dynState();d.list.push({day:g.t,i,time:bgSlotTime(slot),place,text:'和'+other+'前后脚出现在'+place+'，照片定位一模一样',tpl:'toxic-hidden'})
+  let d=dynState();d.list.push({day:g.t,i,time:bgSlotTime(slot),place,text:'与'+other+'前后脚现身'+place+'，照片定位分毫不差',tpl:'toxic-hidden'})
   toxic57Shift(i,{secretExp:8});toxic57Shift(j,{secretExp:8})
   toxic57Mail(i,c.type,'你看朋友圈了吗？我和'+other+'就是碰巧都在'+place+'。',
    ['「定位、时间、角度都一样。碰巧？」','「我信你。下次一起去。」','装没看见，记在心里'],j)}
@@ -161,7 +161,7 @@ function toxic57Fire(c){
  else if(c.type==='exEntangle'){
   bgGroupPush('friend','唐棠','他托我带句话：旧聊天他还留着，问你最近过得好不好。我只传话，不站队。',slot)
   chatPush(chatKeyPrivate(i),{from:i,name,type:'image',text:'旧聊天截图',imgKind:'screenshot',img:artAt(schedule(i,4)),readByMe:false})
-  let d=dynState();d.list.push({day:g.t,i,time:bgSlotTime(slot),place,text:'在'+place+'和你偶遇，站了很久才走',tpl:'toxic-ex'})
+  let d=dynState();d.list.push({day:g.t,i,time:bgSlotTime(slot),place,text:'在'+place+'与你撞见，驻足良久才走',tpl:'toxic-ex'})
   toxic57Shift(i,{insecure:4,secretExp:4})
   toxic57Mail(i,c.type,'截图你看了吧。那时候我们多好。……我不是来打扰你的，就是想确认，你还记得。',
    ['「记得。但都过去了。」','「你想复合，就拿出诚意来谈。」','彻底断联，删掉旧聊天'],j)}
