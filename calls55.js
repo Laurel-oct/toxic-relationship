@@ -127,7 +127,7 @@ function c55ExpandCall(){
   c55Head(p,'第 '+p.day+' 天 · '+p.time+' · '+(callKindLabel[p.kind]||'来电'))+
   '<p class="callState">正在呼叫你……<span class="c55RingDots"><i></i><i></i><i></i></span></p><div class="callSpacer"></div>'+
   '<div class="callMinor"><button onclick="hangCall()">拒接</button><button onclick="laterCall()">稍后回拨</button></div>'+
-  '<div class="slideAnswer" id="slideAnswer"><button class="slideKnob" id="slideKnob" aria-label="滑动或点击接听" onclick="if(event.detail===0)answerCall()">'+callPhoneSvg+'</button><span>滑动来接听</span></div></section>',
+  '<div class="slideAnswer" id="slideAnswer"><button class="slideKnob" id="slideKnob" aria-label="滑动或点击接听" onclick="if(!this.dataset.answered)answerCall()">'+callPhoneSvg+'</button><span>滑动来接听</span></div></section>',
   score37.cue('night','远音'),true)
  initSlideAnswer()}
 // ---------- 通话中：选项 + 自由输入 + 视频/群通话 ----------
@@ -262,8 +262,8 @@ finishCall=c55Finish;
 // ---------- 接听 / 拒接 / 稍后 ----------
 answerCall=function(){
  let s=callState();if(!s?.pending)return
+ if(!callEffort())return
  c55RingStop();document.getElementById('c55Banner')?.remove()
- if(!effort(2,0,true))return
  s.active=s.pending;s.active.startedAt=Date.now();callTalk(s.active)}
 hangCall=function(mid){
  let s=callState(),p=s?.active||s?.pending;if(!p)return
@@ -352,11 +352,11 @@ function c55LeaveVm(i,kind){
   cityButton('返回手机','mobile()'),score37.cue('night','远音'),true)}
 dialCall=function(i,missedIdx,mode){
  let s=callState();if(!s)return
- if(mode!=='redial'&&!canRing(i)){cityNote('今天额度用完了，明天再算。',i);callCenter();return}
+ if(mode!=='redial'&&missedIdx==null&&!s.missed.some(m=>m.i===i)&&!canRing(i)){if(town().pending)return encounter();callBlockedPop(i);return}
  let kind=mode==='video'?'video':dialKind(i)
  let pres=c55Presence(i)
  let outcome=c55Outcome(pres,isCold(i),emoOf(i).fatigue,c55Seed(71,i,slotNow()))
- if(!effort(2,0,true))return
+ if(!callEffort())return
  let z=town();(z.calls??={})[i]=today()
  if(missedIdx!=null&&s.missed[missedIdx]?.i===i)s.missed.splice(missedIdx,1)
  let p={i,kind,mode:mode||'voice',day:g.t,time:roseClock().time,
@@ -370,7 +370,7 @@ function videoCall(i){dialCall(i,null,'video')}
 function c55GroupCall(key,mode){
  let members=chatGroupMembers(key).slice(0,6)
  if(!members.length)return
- if(!effort(2,0,true))return
+ if(!callEffort())return
  let title=chatGroupTitle(key)
  let p={i:members[0].i??-1,kind:mode==='video'?'groupVideo':'group',mode:mode||'voice',
   title,members,day:g.t,time:roseClock().time,set:0,stage:0,dir:'out',fx:[0,0,0,0,0]}
