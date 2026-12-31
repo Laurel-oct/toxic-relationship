@@ -57,7 +57,7 @@ function shiftButtons29(compact=false){
  const teach86=!s&&typeof teacher86Of==='function'&&teacher86Of(g.job)
  const label=(s?'上课 · 学业':teach86?'授课出勤 · 课题':'工位出勤 · 职场')+' +'+shiftGain29+(compact?'':s?' · 体力 −6 · 心情 −1':' · 体力 −8 · 心情 −3 · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '))+(g.ap?' · 1 点':' · 行动点不足')
  const fn='attendance(false,'+s+')'
- return compact?'<button class="check25" '+(g.ap?'':'disabled')+' onclick="'+fn+'">'+label+'</button>':cityButton(label+(!s||life().student?' · 随机奖 ¥1,200–2,800':''),fn,!g.ap)
+ return compact?'<button class="check25" '+(g.ap?'':'disabled')+' onclick="'+fn+'">'+label+'</button>':cityButton(label+(!s||life().student?' · 随机奖 ¥600–1,400':''),fn,!g.ap)
  }).join('')
 }
 function attendance(auto=false,s=life().student,resume=false){
@@ -121,7 +121,7 @@ function finalizeShift(){
 function shiftPrompt(k){
  if(!dueShift()||life().student)return false
  pendingChoice=k;pendingCustom=k===4?{text:val('free'),intent:$('intent32').value}:null
- pop('今天还没有打卡','<p>你刚才的主线选择已经留好了。先打卡的话，看完出勤收益再点「继续刚才的选择」，不用重选。结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton(g.ap?'先打卡 · 随机奖 ¥1,200–2,800 · 1 点 · 体力 −8 · 心情 −3 · 经验 +'+shiftGain29+' · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '):'行动点不足，无法打卡','attendanceThenChoose()',!g.ap)+cityButton('确认缺勤并继续 · 绩效 −'+Math.min(10,life().performance)+' · 缺勤 +1','clearPendingChoice();choose('+k+',true)')+cityButton('返回','cancelShiftPrompt()'))
+ pop('今天还没有打卡','<p>你刚才的主线选择已经留好了。先打卡的话，看完出勤收益再点「继续刚才的选择」，不用重选。结束今天会记为第 '+(daily().absent+1)+' 次连续缺勤。周末和住院病假不计入。连续 5 个工作日起，每次缺勤有 50% 概率被辞退。</p>'+cityButton(g.ap?'先打卡 · 随机奖 ¥600–1,400 · 1 点 · 体力 −8 · 心情 −3 · 经验 +'+shiftGain29+' · 绩效 +'+Math.min(1,100-life().performance)+' · '+promoStats().map(t=>techniques[t]+' +2').join(' · '):'行动点不足，无法打卡','attendanceThenChoose()',!g.ap)+cityButton('确认缺勤并继续 · 绩效 −'+Math.min(10,life().performance)+' · 缺勤 +1','clearPendingChoice();choose('+k+',true)')+cityButton('返回','cancelShiftPrompt()'))
  return true
 }
 function payday(){
@@ -349,11 +349,11 @@ function payWeek34(l,d=today()){
  if(l.pay34?.week!==week)l.pay34={week,days:0,last:0,closed:0}
  return l.pay34
 }
-const weeklyAmount34=days=>days*1000+(days===5?3000:0)
+const weeklyAmount34=days=>days*500+(days===5?1500:0)
 function awardShift34(l,study){
  const d=today(),w=payWeek34(l,d)
  if(w.last===d||w.closed||!isWeekday()||w.days>=5)return ''
- const title=study?'课堂奖学金':'上班随机奖金',amount=roll25(12,28)*100
+ const title=study?'课堂奖学金':'上班随机奖金',amount=roll25(6,14)*100
  w.last=d;w.days++
  post(amount,title)
  return '\n'+title+' +'+money(amount)+' · 本周出勤 '+w.days+'/5\n周日预计发放 '+money(weeklyAmount34(w.days))
@@ -370,6 +370,6 @@ function bonusPanel34(){
  const l=life(),w=payWeek34(l),sum=l.ledger.find(x=>x.day===today()&&['课堂奖学金','上班随机奖金'].includes(x.label))
  return '<section class="weekly34"><div class="row"><b>第 '+w.week+' 周 · '+w.days+' / 5 天</b><span>'+(w.closed?'本周已结算':'周日预计')+' '+money(weeklyAmount34(w.days))+'</span></div><progress aria-label="本周出勤" value="'+w.days+'" max="5"></progress>'+
  (sum?'<div>今天 · '+sum.label+' +'+money(sum.amount)+'</div>':'')+
- '<small>上班或全日制学生上课，每天随机奖励 ¥1,200–2,800，双重身份按工位打卡只计一次。每出勤一天累计 ¥1,000，满 5 天另加 ¥3,000，每周日自动到账。兼职另算。</small></section>'
+ '<small>上班或全日制学生上课，每天随机奖励 ¥600–1,400，双重身份按工位打卡只计一次。每出勤一天累计 ¥500，满 5 天另加 ¥1,500，每周日自动到账。兼职另算。</small></section>'
 }
 
