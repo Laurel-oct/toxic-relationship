@@ -1,28 +1,28 @@
 // V58 地图大改 + 旅行：城市全景钉点、地点场景活动标识、火车站短途 / 机场长途出国
 const MAP58_PLACES=[
- {x:11,y:44,min:18,desc:'借阅卡与铅笔残局，闭馆前最安静。'},
- {x:47,y:30,min:15,desc:'电梯与连廊，上班族的雾川。'},
- {x:63,y:58,min:22,desc:'薄荷与花房，邻居都认得你。'},
- {x:18,y:63,min:12,desc:'写错名字的蛋糕，和常来的店员。'},
- {x:70,y:40,min:20,desc:'旧片与片尾曲，散场也不急着走。'},
- {x:80,y:52,min:16,desc:'试演问卷最后一道题，留给对的人。'},
- {x:14,y:24,min:35,desc:'可以把信保存一年的山间邮局。'},
- {x:44,y:72,min:14,desc:'桥下有人唱歌，江风替你翻页。'},
- {x:84,y:62,min:18,desc:'只剩一副耳机的午夜唱片店。'},
- {x:90,y:72,min:28,desc:'雾川火车站 · 周边城市短途旅行从这里出发。',name:'雾川火车站',zone:'城东南站前',art:6},
- {x:86,y:20,min:45,desc:'雾川国际机场 · 长途旅行与出国度假从这里出发。',name:'雾川国际机场',zone:'城东空港',art:1}
+ {x:11,y:44,min:18,desc:'旧借阅卡与铅笔残局，闭馆前连呼吸都带刺。'},
+ {x:47,y:30,min:15,desc:'错身而过的轿厢与穿堂风，打工人最熟的修罗场。'},
+ {x:63,y:58,min:22,desc:'薄荷味混着潮气，邻里眼皮底下的试探。'},
+ {x:18,y:63,min:12,desc:'写错姓名的甜点，和看破不说破的吧台。'},
+ {x:70,y:40,min:20,desc:'片尾曲拖长时，暗处比银幕更有戏。'},
+ {x:80,y:52,min:16,desc:'问卷末行留白，专门等敢接招的人。'},
+ {x:14,y:24,min:35,desc:'封存一年的邮戳，替你押下未来的赌注。'},
+ {x:44,y:72,min:14,desc:'桥洞回声与横风，把心事吹得更锋利。'},
+ {x:84,y:62,min:18,desc:'只剩一副耳机的暗格，贴耳听才算共犯。'},
+ {x:90,y:72,min:28,desc:'短途出逃站台，铁轨声盖得住所有借口。',name:'雾川火车站',zone:'城东南站前',art:6},
+ {x:86,y:20,min:45,desc:'长途起飞口，把雾川的算计甩进云层下。',name:'雾川国际机场',zone:'城东空港',art:1}
 ]
 const TRAVEL58={
  9:[ // 火车站 · 周边短途
-  {name:'临水古镇',fee:680,ap:1,e:12,m:14,c:8,skill:1,line:'青石板路被雨洗得发亮。你在桥边吃了一碗热汤面，什么都不用想，时间自己慢慢走。'},
-  {name:'海边小城',fee:980,ap:2,e:16,m:18,c:10,skill:5,line:'海风把头发吹乱，你光脚踩过退潮的沙滩。远处灯塔一闪一闪，像有人在替你数日子。'},
-  {name:'山间温泉',fee:1280,ap:2,e:22,m:16,c:16,skill:6,line:'温泉水漫过肩膀，雾气里只有自己的呼吸。泡到指尖发皱，整个人像被重新洗过一遍。'},
-  {name:'邻市美术馆',fee:520,ap:1,e:8,m:12,c:6,skill:2,line:'你在邻市的美术馆待了一下午，站在一幅雨景前看了很久。出来时天已经晴了。'}],
+  {name:'临水古镇',fee:680,ap:1,e:12,m:14,c:8,skill:1,line:'青石板泛着冷光，桥头一碗热汤面下肚，节奏总算归了自己。'},
+  {name:'海边小城',fee:980,ap:2,e:16,m:18,c:10,skill:5,line:'咸风卷乱发尾，赤脚踩过退潮滩涂，远处灯塔像在替谁掐表。'},
+  {name:'山间温泉',fee:1280,ap:2,e:22,m:16,c:16,skill:6,line:'热泉漫过锁骨，白雾里只剩呼吸，泡到指尖发皱才算卸甲。'},
+  {name:'邻市美术馆',fee:520,ap:1,e:8,m:12,c:6,skill:2,line:'展厅冷气够足，在大幅油画前站定半晌，出门时天色已亮。'}],
  10:[ // 机场 · 长途 / 出国
-  {name:'南岛度假',fee:6800,ap:3,e:24,m:26,c:18,skill:1,line:'椰影、盐风和一整片没人认识你的海。你把手机调成静音，在沙滩上睡了个长长的午觉。'},
-  {name:'雪国小镇',fee:8200,ap:3,e:20,m:24,c:14,skill:5,line:'雪落在睫毛上，木屋的窗透着暖光。你喝了一杯热可可，世界安静得只剩下自己的心跳。'},
-  {name:'异国老城',fee:9600,ap:3,e:18,m:28,c:12,skill:2,line:'石板街、钟楼和听不懂的广播。你迷了两次路，却在转角遇见一整面开花的墙。'},
-  {name:'长途 · 江南水乡',fee:3600,ap:2,e:18,m:20,c:12,skill:4,line:'乌篷船划过桥洞，水面碎成一片金。你靠在船头，把雾川的烦心事都留在了身后。'}]
+  {name:'南岛度假',fee:6800,ap:3,e:24,m:26,c:18,skill:1,line:'椰影与盐风把熟人全隔开，静音之后，连午睡都理直气壮。'},
+  {name:'雪国小镇',fee:8200,ap:3,e:20,m:24,c:14,skill:5,line:'霜花落上睫毛，木屋暖灯隔出结界，热可可烫得只剩心跳。'},
+  {name:'异国老城',fee:9600,ap:3,e:18,m:28,c:12,skill:2,line:'钟楼与听不懂的广播里连迷两次路，转角却撞见整墙盛放。'},
+  {name:'长途 · 江南水乡',fee:3600,ap:2,e:18,m:20,c:12,skill:4,line:'乌篷划开桥洞金碎，靠在船舷边，把雾川的算计抛在身后。'}]
 }
 let map58Sel=0
 function map58Name(d){return d<9?districts[d][1]:MAP58_PLACES[d].name}
@@ -66,7 +66,7 @@ function travel58Hub(kind){
   let ap=travel58Points(t)
   return '<section class="map58Dest"><h3>'+esc(t.name)+'</h3><small>自己去 '+money(t.fee)+' · 邀请同行 '+money(travel58Cost(t,true))+'（含对方票价住宿）· '+ap+' 点</small><p>体力 +'+t.e+' · 心情 +'+t.m+' · 清洁 +'+t.c+' · '+travel61GainText(t)+'</p>'+cityButton('选这个目的地','travel58Pick('+kind+','+k+')')+'</section>'
  }).join('')
- pop(map58Name(kind),'<div class="map58Scene map58HubScene" style="background-image:linear-gradient(#17132022,#140e1c66 88%),url('+map58Art(kind)+')"><span class="map58SceneName">'+esc(map58Name(kind))+'　·　'+(map59Night()?'夜班次':'白天班次')+'</span></div><p>'+(kind===9?'火车去周边城市，短途散心，当天往返也来得及。':'飞机去远方，长途旅行或出国度假，把雾川留在云层下面。')+'　·　'+g.ap+' 点　·　¥'+balance()+'</p><small>旅行中手机消息照常，回来再回也不迟。</small>'+cards+cityButton('返回地图','cityMap()'),score37.cue('city'))
+ pop(map58Name(kind),'<div class="map58Scene map58HubScene" style="background-image:linear-gradient(#17132022,#140e1c66 88%),url('+map58Art(kind)+')"><span class="map58SceneName">'+esc(map58Name(kind))+'　·　'+(map59Night()?'夜班次':'白天班次')+'</span></div><p>'+(kind===9?'短途出逃线，当天往返也来得及抽身。':'长途起飞口，把雾川的牵绊压进云底。')+'　·　'+g.ap+' 点　·　¥'+balance()+'</p><small>旅行中手机消息照常，回来再回也不迟。</small>'+cards+cityButton('返回地图','cityMap()'),score37.cue('city'))
 }
 function travel58Rate(type,id){
  if(type==='main'){
@@ -89,7 +89,7 @@ function travel58Pick(kind,k){
 function travel58Invite(kind,k,type,id){
  let t=TRAVEL58[kind][k],name=type==='main'?nameAt(g,id+1):type==='friend'?g.arc.crew[id].name:type==='coworker'?FIXED_NPC[['CO01','CO02','CO03','CO04','CO05','CO06'][id]].name:'陈知微'
  if(Math.random()<(type==='coworker'?.65:type==='mentor'?.6:travel58Rate(type,id)))return travel58Go(kind,k,type,id)
- let reply=type==='main'?(g.arc.roles[id].ex?'「……我们现在这样，一起旅行不合适。」他回得很慢。':'「这几天走不开。」他停了停，「你先去，回来讲给我听。」'):'「我这周排满了！」'+name+'发来一串哭脸，「你多拍点照片，回来请我吃饭补偿。」'
+ let reply=type==='main'?(g.arc.roles[id].ex?'「……现在这关系，同去不合适。」回得极慢。':'「脱不开身。」顿了半拍，「你先走，回来交待。」'):'「这周排爆了！」'+name+'甩来一串哭脸，「多存图，回来请客抵债。」'
  try{chatPush(type==='main'?chatKeyPrivate(id):'fx:FR0'+(id+1),{from:type==='main'?id:name,name,text:reply,readByMe:false})}catch(e){}
  pop('他没答应','<p>你邀请'+esc(name)+'一起去'+esc(t.name)+'。</p><p>'+esc(reply)+'</p><small>拒绝已发到微信。数值不变，不扣点不扣钱。</small>'+cityButton('自己去 · '+money(t.fee),'travel58Go('+kind+','+k+',\'solo\',-1)')+cityButton('换个人邀请','travel58Pick('+kind+','+k+')')+cityButton('返回地图','cityMap()'))
 }
@@ -104,7 +104,7 @@ function travel58Go(kind,k,type,id){
   extra='\n'+shiftLink(id,kind===10?7:5,male?(kind===10?5:3):0,0)
   tagMemory(id,'travel','你们一起去了'+t.name+'，合照里他站在你身边',2)
   let partner=g.arc.partner
-  if(partner>=0&&partner!==id&&male){extra+='\n'+shiftLink(partner,0,0,4);try{chatPush(chatKeyPrivate(partner),{from:partner,name:nameAt(g,partner+1),text:'听说你和'+whoName+'去'+t.name+'了。玩得开心吗？',readByMe:false})}catch(e){}}
+  if(partner>=0&&partner!==id&&male){extra+='\n'+shiftLink(partner,0,0,4);try{chatPush(chatKeyPrivate(partner),{from:partner,name:nameAt(g,partner+1),text:'听说你和'+whoName+'晃去'+t.name+'了？玩得挺尽兴？',readByMe:false})}catch(e){}}
  }else if(type==='friend'){
   g.arc.crew[id].f=Math.min(100,(g.arc.crew[id].f??40)+6)
   extra='\n'+whoName+' 好感 +6'
@@ -113,8 +113,8 @@ function travel58Go(kind,k,type,id){
  }else{
   extra='\n'+grow(7,1,0)+'（独自旅行，清醒独立）'
  }
- let scene=withWho?'和'+whoName+'一起，'+t.line+'合照发出去没多久，点赞里混着几个意味深长的名字。':'一个人，'+t.line+'没有人催你，也没有人等你回复，难得地清净。'
- try{bgMomPost({i:-1,slot:slotNow(),place:t.name,kind:'daily',text:(withWho?'和'+whoName+'在'+t.name+'。':'一个人到了'+t.name+'。')+'体力心情都回来了。',img:artAt(kind===9?7:3)})}catch(e){}
+ let scene=withWho?'和'+whoName+'一起，'+t.line+'合照刚挂出去，点赞里就混进几个耐人寻味的id。':'一个人，'+t.line+'没人催更，也没人候回音，难得落个清净。'
+ try{bgMomPost({i:-1,slot:slotNow(),place:t.name,kind:'daily',text:(withWho?'和'+whoName+'落脚'+t.name+'，':'一个人到了'+t.name+'，')+'电量和胃口都回血了。',img:artAt(kind===9?7:3)})}catch(e){}
  let st=travel58State();st.count++;st.last={day:g.t,kind,dest:t.name,with:whoName||'独自'}
  let msg=t.name+' · −'+ap+' 点 · −'+money(cost)+'\n'+scene+'\n'+vitals+' · '+grown+extra
  cityNote(msg,type==='main'?id:-1);questDone(2);if(withWho)questDone(4)
@@ -122,18 +122,18 @@ function travel58Go(kind,k,type,id){
 }
 
 function travel61Story(kind,k,type,id,whoName,msg){
- let t=TRAVEL58[kind][k],rel='solo',title='一个人的远方',body='没有人催你，风景都是自己的。'
+ let t=TRAVEL58[kind][k],rel='solo',title='一个人的远方',body='没人催促，整片景致只认你一个主人。'
  if(type==='main'){let l=town().links[id]
-  if(g.arc.partner===id){rel='partner';title='现任的甜蜜';body=whoName+'牵着你的手走完最后一程，合照里他笑得毫无防备。'}
-  else if(l[2]>=35){rel='jealous';title='嫉妒的修罗场';body=whoName+'一路追问你和现任的事，气氛在美景里绷紧。'}
-  else{rel='ambiguous';title='暧昧试探';body=whoName+'在观景台站得离你很近，近到能听见彼此呼吸。'}}
- else if(type==='friend'){rel='friend';title='朋友的放松';body=whoName+'拉着你吃遍当地小吃，笑声一路没停。'}
- else if(type==='coworker'){rel='coworker';title='同事团建';body='和'+whoName+'聊起工作以外的事，默契悄悄涨了一截。'}
- else if(type==='mentor'){rel='mentor';title='导师学术之旅';body='陈知微在展品前停了很久，顺手把你的论文思路也理顺了。'}
- let opts={partner:['把合照设成屏保','当众牵他的手','逗他吃醋'],ambiguous:['靠近一点','装作看风景','把话挑明一半'],
-  jealous:['把边界说清','哄他两句','转身走开'],friend:['请她吃大餐','互拍丑照','约下次再来'],
-  coworker:['聊聊职业规划','只谈风景不谈工作','拍张团建合照'],mentor:['请教论文','聊聊人生选择','认真记笔记'],
-  solo:['写张明信片给自己','把照片发朋友圈','安静坐到日落']}[rel]
+  if(g.arc.partner===id){rel='partner';title='现任的甜蜜';body=whoName+'扣着你的手走完末段，镜头里卸得一丝防备不剩。'}
+  else if(l[2]>=35){rel='jealous';title='嫉妒的修罗场';body=whoName+'一路追问现任底细，好景致硬生生绷成对峙。'}
+  else{rel='ambiguous';title='暧昧试探';body=whoName+'在观景台贴得极近，呼吸几乎撞上颧骨。'}}
+ else if(type==='friend'){rel='friend';title='朋友的放松';body=whoName+'拽着你扫街吃遍摊子，笑声一路没断过。'}
+ else if(type==='coworker'){rel='coworker';title='同事团建';body='和'+whoName+'撇开KPI聊闲篇，默契悄悄涨了一截。'}
+ else if(type==='mentor'){rel='mentor';title='导师学术之旅';body='陈知微在展柜前驻足许久，顺手把你的论文脉络理顺了。'}
+ let opts={partner:['合照设成锁屏','当众十指紧扣','故意拿旁人逗他'],ambiguous:['再压近半步','装作看远景','把话挑明一半'],
+  jealous:['把界线划死','哄两句稳住','转身先走'],friend:['反客为主请大餐','互拍黑历史','当场约下站'],
+  coworker:['盘盘职业路线','只谈风月不谈活','留张团建合影'],mentor:['请教论点漏洞','聊聊人生选边','认真抄笔记'],
+  solo:['写张明信片押给未来','把照片甩上动态','坐到日落再算账']}[rel]
  pop(t.name+' · '+title,'<p>'+esc(msg)+'</p><p>'+esc(body)+'</p><small>朋友圈合照已发，手机消息照常。选一个收尾：</small>'+
   opts.map((o,j)=>cityButton(o,'travel61Choice(\''+rel+'\','+id+','+j+')')).join(''),score37.cue('city'))}
 function travel61Choice(rel,id,j){
