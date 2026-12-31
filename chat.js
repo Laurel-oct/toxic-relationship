@@ -132,6 +132,9 @@ const chatPools={
  fun:{anxious:['哈哈哈，你笑起来我也想笑。','截图了，你难得这么开心。'],avoidant:['呵。','……还挺好笑的。'],mixed:['哈哈哈，这事也就你能干出来。','笑够了没？出来吃饭庆祝一下。']},
  chat:{anxious:['嗯，我在听。你继续说。','你打字的时候，我一直盯着屏幕。'],avoidant:['嗯。','知道了。'],mixed:['哈哈，好。','行，听你的。','这事有意思，展开说说。']}}
 function chatStyleKey(i){let st=g.arc.roles[i]?.style;return st==='焦虑型'?'anxious':st==='回避型'?'avoidant':'mixed'}
+
+// V104 微信话题带场景元素
+const sceneTopic104={"校园": "对了，图书馆靠窗的位置我帮你占了，来不来？", "都市日常": "楼下便利店新上了关东煮，晚上一起去？", "娱乐圈": "通告单改了，明天我们同车，你别迟到。", "职场": "会议纪要我发你了，你那部分我标了重点。", "交响乐团巡演": "下一站的谱子我放你琴盒里了，记得看。", "职业电竞联赛": "今晚双排？我把位置给你留好了。", "海岛潜水基地": "明天潮汐正好，夜潜去不去？我带灯。", "雪山滑雪营地": "雪具我帮你调好了，明早缆车见。", "古镇非遗工坊": "窑里那只杯子烧好了，你来取，还是我送去？", "国际邮轮航线": "靠港那半日，路线我排好了，跟我走。", "赛车围场": "夜赛耳机频道别关，我有话跟你说。", "野生动物救助站": "小兽今天主动吃东西了，照片发你了。", "深夜电台": "今晚点歌单最后一首，是给你的，记得听。", "极地科考站": "极光预报今晚最强，观测台见，别睡过头。", "现代舞团": "最后八拍再练一次，我在镜墙前等你。", "城市攀岩馆": "新线定好了，第一个保护你的人是我。", "山间天文台": "今晚星云条件最好，望远镜给你留着。", "海边独立书店": "你上次看的那本书，我帮你留了一本。", "花滑训练中心": "冰面刚清好，来滑两圈，我陪你。", "旅行纪录片摄制组": "今天的素材里有你，剪出来先给你看。", "城市律所": "材料我过完了，剩下的交给我，你早点睡。", "气味实验室": "新调的那支香好了，第一个闻的人得是你。", "清晨面包房": "第一炉面包出炉了，最漂亮的那只给你留着。", "建筑事务所": "模型改好了，多了一扇你会喜欢的窗。", "当代美术馆": "夜场导览名额我留了两个，一起去？"};
 function chatReplyLines(i,intent,text){
  let l=town().links[i],partner=g.arc.partner===i,cold=isCold(i)
  let pool=(chatPools[intent]||chatPools.chat)[chatStyleKey(i)]
@@ -149,6 +152,7 @@ function chatReplyLines(i,intent,text){
  else if(l[2]>=45&&intent!=='apology'&&chatSeed(i,7)<.5)lines.push('对了，你刚才在跟谁聊天？回我这么慢。')
  else if(intent==='invite'&&chatSeed(i,11)<.5)lines.push('定位发我，我来接你。')
  else if(intent==='sad')lines.push('别先睡，等我消息。')
+ else if(!cold&&sceneTopic104[g.world]&&chatSeed(i,104)<.35)lines.push(sceneTopic104[g.world])
  return lines}
 function chatFx(i,intent){
  let c=chatConv(chatKeyPrivate(i))
