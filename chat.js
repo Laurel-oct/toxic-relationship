@@ -697,7 +697,7 @@ function chatMoments(){
   let dyn=(g.arc.dynamics?.list||[]).find(x=>x.day===post.day&&x.i===post.i)
   let place=post.place||(dyn?dyn.place:districts[schedule(Math.max(post.i,0),Math.min(slotNow(),4))][1])
   let rel=momRelative(post.day,post.time)
-  let imgs=post.img?'<div class="momImgs"><img loading="lazy" src="'+post.img+'" alt=""><img loading="lazy" src="'+artAt((schedule(Math.max(post.i,0),Math.min(slotNow(),4))+3)%9)+'" alt=""></div>':''
+  let imgs=post.img?'<div class="momImgs"><img loading="lazy" src="'+post.img+'" alt=""></div>':''
   let likes=post.likes.length?'<div class="momLikes">♥ '+post.likes.map(x=>x<0?esc(myWxName()):esc(nameAt(g,x+1))).join('、')+'</div>':''
   let comments=post.comments.map(c=>'<p><b>'+(c.authorCode?esc(FIXED_NPC[c.authorCode].name):c.i<0?esc(myWxName()):esc(nameAt(g,c.i+1)))+'：</b>'+esc(c.text)+'</p>').join('')
   let actions=mine?'':'<div class="momActions"><button onclick="momLike('+post.id+')" '+(post.liked?'disabled':'')+'>'+(post.liked?'已点赞':'点赞')+'</button>'+

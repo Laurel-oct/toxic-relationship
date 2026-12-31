@@ -56,7 +56,7 @@ function quest69MainTasks(){
   }else if(s67&&typeof SCRIPTS67!=='undefined'&&SCRIPTS67[s67.id]?.chain&&!s67.done){
    let s=SCRIPTS67[s67.id]
    out.push({id:'main-script',cat:'main',done:false,title:'剧本《'+s.name+'》· 第 '+(s67.stage+1)+' / '+s.chain.length+' 幕',
-    where:'大厅（到日子自动弹出）',who:nameAt(g,1),how:'推进日子、过好日常，下一幕会在大厅出现，三选一决定走向。伏笔：'+s.secret,
+    where:'大厅（到日子自动弹出）',who:nameAt(g,1),how:'推进日子、过好日常，下一幕会在大厅出现，三选一决定走向。有些话还没说破，到了那一幕自然见分晓。',
     reward:'好感 / 信任 / 记忆',go:'lobby()',goLabel:'回大厅等下一幕',prog:s67.stage+'/'+s.chain.length,score:90})
   }
  }catch{}

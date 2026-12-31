@@ -122,7 +122,7 @@ function script67Tick(){
  let [title,line,opts]=s.chain[st.stage]
  st.pending=true
  pop('剧本《'+s.name+'》· '+title+'（'+(st.stage+1)+'/'+s.chain.length+'）',
-  '<p>'+esc(line)+'</p><small>伏笔：'+esc(s.secret)+'</small>'+
+  '<p>'+esc(line)+'</p><small>有些话还没说破，选完这一幕再看。</small>'+
   opts.map((o,i)=>cityButton(o[0],'script67Choose('+i+')')).join('')+cityButton('稍后再说','script67Later()'))
 }
 function script67Later(){let st=script67State();if(st){st.pending=false;st.nextDay=g.t+1}if(typeof closePop==='function')closePop();else if(typeof lobby==='function')lobby()}
