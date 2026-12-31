@@ -150,10 +150,7 @@ function mom51Cover(key){
 function moments(){
  mom51View={page:'feed',key:'me'}
  let items=mom51Feed()
- let head=mom51Cover('me')+
-  '<div class="momPostBar"><button class="momComposeBtn" onclick="momCompose()">＋ 发动态</button>'+
-  '<button onclick="momProfile(\'me\')">我的朋友圈</button>'+
-  '<button onclick="mom51Settings()">朋友圈设置</button></div>'
+ let head=mom51Cover('me')
  let body=items.length?items.map(p=>mom51Item(p)).join('')
   :'<p class="wxEmpty">还没有动态。过一天再来看看，或自己发一条。</p>'
  momState().list.forEach(x=>{if(mom51Visible(x))x.read=true})
