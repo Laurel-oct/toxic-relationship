@@ -317,7 +317,7 @@ function nightGain(i){
  else if(trait==='blunt'&&f>=3)f-=1
  return [Math.min(f,100-l[0]),Math.min(a,100-l[1])]}
 function nightList(){
- pop('晚安问候','<p>每人每天一次 · 体力 −2 · 0 点<br>好感与男性暧昧按回目节奏结算，按钮上是实际数值</p>'+town().links.map((_,i)=>{let [f,a]=nightGain(i)
+ pop('晚安问候','<p>每人日限 1 次 · 体力 −2 · 0 点<br>好感与男性暧昧按回目节奏结算，按钮上是实际数值</p>'+town().links.map((_,i)=>{let [f,a]=nightGain(i)
   return cityButton(nameAt(g,i+1)+(daily().night[i]===today()?' · 已道晚安':''),'goodnight('+i+')',daily().night[i]===today()||g.done&&!daily().ward)}).join(''))
 }
 function goodnight(i){
@@ -325,7 +325,7 @@ function goodnight(i){
  if(!link||v.night[i]===today()||g.done&&!v.ward||!effort(2,0,true))return
  v.night[i]=today()
  let female=i&&rival(g,i-1)?.sex==='女'
- let [a,b]=(female?[['今晚早点睡。','等我发完最后一张猫的照片。好啦，晚安。'],['明天还一起吃饭吗？','位置留着呢。做个好梦。'],['我关灯啦。','那我也关。今天谁先睡着谁赢。']]:link[0]>=70?[['晚安，明天见。','可我想听见你亲口说。电话接起来，好吗？'],['今晚的梦分你一半。','那我去哪里找你？上次见面的地方？'],['还醒着吗？','本来快睡着了。看到你的名字，又想多醒一会儿。']]:[['晚安。','对方也发来一句晚安。两条消息的时间一模一样。'],['窗外还有一盏灯亮着。','我刚关了。你那边呢？'],['早点睡。','等一下。今天那句没说完的话，明天留给我听。']])[(today()+i)%3]
+ let [a,b]=(female?[['今晚早点熄灯。','等我发完最后一张猫照。行啦，晚安。'],['明儿还一起吃吗？','席位还留着呢，好梦。'],['我关灯了。','那我也关，看今儿谁先断电算赢。']]:link[0]>=70?[['晚安，明见。','可我想听你亲口念，电话接起来，行吗？'],['今晚的梦分你一半。','那去哪找你？上回碰面的地方？'],['醒着吗？','本该睡了，看见你的名字，又舍不得闭眼。']]:[['晚安。','对方也敲来一句晚安，时间戳分秒不差。'],['窗外还有盏灯没灭。','刚掐了，你那头呢？'],['早歇。','等等，今儿那句没说完的，留明晚听。']])[(today()+i)%3]
  recordChat(i,'夜间消息',a,b)
  let msg='你　'+a+'\n'+nameAt(g,i+1)+'　'+b+'\n'+shiftLink(i,3,3,0)
  cityNote(msg,i);lobby();pop('晚安','<p>'+esc(msg)+'</p>'+cityButton('返回联系人','nightList()'))
