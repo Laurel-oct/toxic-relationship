@@ -175,13 +175,25 @@ function quest69Card(){
  let rec=quest69Recommend(),claim=quest69Claimable().length
  let sec141=[];try{sec141=quest69SecretTasks()}catch{}
  let first=rec[0]
- return '<div class="quest69Wrap91 '+(quest69Collapsed139?'collapsed139':'open')+'"><div class="quest69Open"><span>今日探秘 · 推荐 '+rec.length+' 个'+(claim?' · '+claim+' 份奖励可领':'')+
+ return '<div class="quest69Wrap91 '+(quest69Collapsed139?'collapsed139':'open')+'"><div class="quest69Open" role="button" tabindex="0" aria-label="打开任务板" onclick="quest69Open141(event)"><span>今日探秘 · 推荐 '+rec.length+' 个'+(claim?' · '+claim+' 份奖励可领':'')+
   (first?'<small>'+esc(first.title)+' — '+esc(first.where)+'</small>':'<small>秘密都探完了，去过自己的日子</small>')+
   '</span><span class="quest69Secret141">'+(sec141.length?'秘密线 '+sec141.length+' 条':'秘密已探完')+'</span><span class="quest69Tag91">任务板</span><button type="button" class="quest69Toggle139" onclick="quest69Toggle139()" aria-expanded="'+(!quest69Collapsed139)+'">'+(quest69Collapsed139?'展开':'收起')+'</button></div>'+
   '<div class="quest69Panel91">'+quest69BoardHTML(quest69Msg91)+'</div></div>'
 }
+// V141 竖版任务板：按键紧邻玩法说明/结局图鉴行，点击跳出任务页面，右上角叉号关闭回大厅；横版保持右侧常驻可收起
+function quest69Portrait141(){return window.matchMedia('(orientation:portrait)').matches}
+function quest69Page141(msg){
+ quest69Msg91=msg||''
+ pop('今日探秘 · 任务板',quest69BoardHTML(quest69Msg91),null,true)
+}
+function quest69Open141(e){
+ if(!quest69Portrait141())return
+ if(e&&e.target.closest('.quest69Toggle139'))return
+ quest69Page141()
+}
 function openQuest69(msg){
  quest69Msg91=msg||''
+ if(quest69Portrait141()){quest69Page141(msg);return}
  if(document.querySelector('.rose')){lobby();return}
  pop('探秘任务板',quest69BoardHTML(msg)+cityButton('回大厅','lobby()'),null,true)
 }
