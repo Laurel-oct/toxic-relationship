@@ -476,8 +476,11 @@ function chatRender(key){
  let notice=group?'<div class="chatNotice">群公告 · '+(key==='grp'?'雾川夜话：有话好好说，别让醋意替你打字。':key==='friend'?'朋友日常群：吃饭、吐槽、互相捞人。':'工作群：排班、会议与交付都在这里确认。')+'</div>':''
  let html='<div class="wxPage chatPage" data-wx-tab="chat">'+head+notice+'<div class="chatBody" id="chatBody">'+(body||'<p class="wxEmpty">还没有消息。打个招呼吧。</p>')+'</div>'+foot+'</div>'
  pop(chatTitle(key),html,score37.cue('night','远音'),true)
- let el=document.getElementById('chatBody');if(el)el.scrollTop=el.scrollHeight
- let content=document.getElementById('phoneAppContent');if(content)content.scrollTop=content.scrollHeight
+ // V141 竖版回复后弹顶修复：只让 chatBody 一个滚动层滚到最新消息，
+ // 外层 phoneAppContent 固定在顶部不再参与滚动，避免双层滚动互相弹回。
+ const pin141=()=>{let b=document.getElementById('chatBody');if(b)b.scrollTop=b.scrollHeight
+  let c=document.getElementById('phoneAppContent');if(c&&c.querySelector('.chatPage'))c.scrollTop=0}
+ pin141();requestAnimationFrame(pin141);setTimeout(pin141,80)
  phoneSave()}
 function chatBack(){chatCurrentKey=null;chatQuoteId=null;wechatHome('chat')}
 function chatSendFromInput(key){
