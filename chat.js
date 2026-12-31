@@ -183,9 +183,7 @@ function chatProcess(id){
  let c=chatConv(p.conv)
  if(p.stage==='read'){
   c.msgs.forEach(m=>{if(m.from==='me'&&m.status==='sent')m.status='read'})
-  if(p.readNoReply){
-   if(p.chase){chatSchedule({...p,id:++s.seq,stage:'chase',due:chatNow()+p.chaseMs})}
-   chatAfterUpdate(p.conv);phoneSave();return}
+  // V103 必回复：旧存档里已读不回的待处理也转成正常回复，不再无回复
   c.typingUntil=p.replyDue;c.typingName=p.typingName||''
   chatSchedule({...p,id:++s.seq,stage:'reply',due:p.replyDue})
   chatAfterUpdate(p.conv);phoneSave();return}
@@ -207,10 +205,18 @@ function chatProcess(id){
  // reply
  if(p.answerMail){
   // 旧待回复私信走原结算，避免重复数值；静默结算不弹窗
+  let beforeSeq=s.seq
   let inbox=messages(),j=inbox.findIndex(m=>m.i===p.from)
   if(j>=0){chatSilentSettle=true;try{answerCity(p.answerK,j,true)}finally{chatSilentSettle=false}}
   chatSyncLegacy()
-  let cc=chatConv(p.conv);cc.pendingOptions=null
+  let cc=chatConv(p.conv)
+  // V103 必回复：结算没产生真人气泡（或只有已读不回旁白）时补一条对方回复，来有回
+  let fresh=cc.msgs.filter(m=>m.id>beforeSeq&&m.from===p.from)
+  let noReply=/正在输入.{0,8}停了|已读不回|没再回|再没有消息|安静下来|沉默了很久|没有回复|一直没回/
+  let real=fresh.filter(m=>m.type!=='system'&&!noReply.test(m.text||''))
+  if(!real.length||fresh.some(m=>noReply.test(m.text||'')))
+   chatPush(p.conv,{from:p.from,name:p.name,text:'……我在。刚才那句，我想了很久才回。你继续说。',readByMe:chatCurrentKey===p.conv})
+  if(!messages().some(m=>m.i===p.from))cc.pendingOptions=null
   chatAfterUpdate(p.conv,true);phoneSave();return}
  ;(p.lines||[]).forEach((ln,k)=>{
   let msg=typeof ln==='string'?{text:ln}:ln
@@ -235,11 +241,12 @@ function chatQueueReply(key,from,name,lines,opts={}){
  let total=chatDelayFor(chatPace(),style,fatigue,opts.len||20,presence.busy,chatSeed(c.msgs.length,from))
  if(opts.angry)total=Math.min(chatPace()==='immersive'?45000:chatPace()==='fast'?1000:8000,total*2)
  let readMs=Math.max(200,total*.35)
- let readNoReply=!!opts.readNoReply
+ let readNoReply=false // V103 必回复：取消已读不回
+ if(!opts.answerMail&&(!lines||!lines.length))lines=['嗯，我在。你继续说。']
  chatSchedule({id:++s.seq,conv:key,stage:'read',due:chatNow()+readMs,replyDue:chatNow()+total,
   from,name,lines,fxIntent:opts.fxIntent,answerMail:opts.answerMail,answerK:opts.answerK,
   claimMsgId:opts.claimMsgId,claimAction:opts.claimAction,sourceMsgId:opts.sourceMsgId,typingName:name,
-  readNoReply,chase:readNoReply&&chatSeed(c.msgs.length,99)<.6,chaseMs:total*2+3000,
+  readNoReply,chase:false,chaseMs:total*2+3000,
   chaseText:style==='焦虑型'?'你怎么不回我了？是我说错话了吗。':'？'})
  return total}
 function chatSend(key,text,opts={}){
@@ -261,9 +268,8 @@ function chatSend(key,text,opts={}){
  let pending=messages().find(m=>m.i===i)
  if(pending&&opts.type==null){
   let k=opts.answerK!=null?opts.answerK:chatPickOption(pending.options,intent,text)
-  chatQueueReply(key,i,nameAt(g,i+1),[],{len:text.length,answerMail:true,answerK:k,sourceMsgId:msg.id});return true}
+  chatQueueReply(key,i,nameAt(g,i+1),chatReplyLines(i,intent,text),{len:text.length,answerMail:true,answerK:k,sourceMsgId:msg.id});return true}
  let angry=intent==='refuse'||isCold(i)
- let readNoReply=(isCold(i)&&intent!=='apology')||(angry&&chatSeed(c.msgs.length,i)<.35)
  let lines=opts.type==='image'?['照片收到了。你拍的这个角度……我存下了。','下次当面给我看，别只发照片。']
   :opts.type==='voice'?['听完了。你的声音比文字诚实。','我回听了两遍。没事，就是想确认你还好。']
   :opts.type==='sticker'?['这表情包……你是在撒娇？','收到了。回你一个拥抱，线下兑现。']
@@ -278,7 +284,7 @@ function chatSend(key,text,opts={}){
   let claim=chatSeed(c.msgs.length,i,9)<.75?'claim':'return'
   lines=[claim==='claim'?'收到了。……你这是哄我？':'钱退你。我要的不是这个。']
   chatQueueReply(key,i,nameAt(g,i+1),lines,{len:10,fxIntent:intent,claimMsgId:msg.id,claimAction:claim,sourceMsgId:msg.id});return true}
- chatQueueReply(key,i,nameAt(g,i+1),lines,{len:text.length,fxIntent:intent,angry,readNoReply,sourceMsgId:msg.id})
+ chatQueueReply(key,i,nameAt(g,i+1),lines,{len:text.length,fxIntent:intent,angry,sourceMsgId:msg.id})
  return true}
 function chatPickOption(options,intent,text){
  let exact=options.indexOf(text);if(exact>=0)return exact
@@ -297,6 +303,7 @@ function chatGroupReply(key,text,myMsg){
  let intent=chatIntent(text)
  let pool=key==='grp'?(grpPools[{food:'replyFood',sad:'replyComfort',flirt:'replyLove'}[intent]||'replyGeneric']||grpPools.replyGeneric)
   :(key==='friend'?lifeGroupPools.replyFriend:lifeGroupPools.replyWork)
+ if(!pool||!pool.length)pool=['收到，我在。你们继续，我跟上了。']
  let repliers=[]
  if(at)repliers.push(at)
  let ranked=members.filter(m=>m!==at).sort((a,b)=>chatSeed(c.msgs.length,a.name.length)-chatSeed(c.msgs.length,b.name.length))
