@@ -35,7 +35,7 @@ function vitals(){
 }
 function dayTools(){
  let v=daily()
- return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':shiftButtons29(true)+(life().paper&&!life().graduated&&canReport31(life().paper)?'<button class="check25" onclick="campus31()">导师等你汇报</button>':'')+'<button onclick="myPlace()">回家</button><button onclick="hospital()">医院</button>')+'<button onclick="bag()">背包 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
+ return vitals()+'<div class="quick25">'+(resting()?'<button class="warn25" onclick="hospital()">'+(v.ill?'晕倒 · 立即就医':'住院剩余 '+v.ward+' 天')+'</button>':shiftButtons29(true)+(life().paper&&!life().graduated&&canReport31(life().paper)?'<button class="check25" onclick="campus31()">导师等你汇报</button>':'')+'<button onclick="home90()">我的家</button><button onclick="hospital()">医院</button>')+'<button onclick="bag()">背包 · '+(v.box.reduce((a,b)=>a+b,0)+life().items.reduce((a,b)=>a+b,0))+'</button>'+(v.out?'<button onclick="hiring()">招聘 · '+(v.apply?'已预约':'待业')+'</button>':'')+'</div>'+(v.notice?'<small class="notice25">'+esc(v.notice)+'</small>':'')
 }
 function shiftName(){
  return daily().out?'待业':life().attend?'已出勤':daily().hired===today()?'已入职':daily().excused===today()?'病假':isWeekday()?'待出勤':'休息日'
@@ -270,7 +270,7 @@ function houseAct(i,j){
  if(id===30)msg='访谈末尾，主持人终于问出了你也好奇的问题。\n'+grow(4,roll25(1,2),1)+' · '+adjust25(3,7)
  if(id===31){let a=roll25(1,2);l.points[8]+=a;msg='街对面的花店换了橱窗。你第一次发现，店猫每天都趴在同一束花旁边。\n观察技能 +'+a+' · '+adjust25(-4,5)}
  if(id===40){let a=roll25(1,3);v.cook+=a;msg='你试着在最后加了一点柠檬皮屑，香气一下子亮了起来。\n烹饪技能 +'+a+' · '+adjust25(-4,5)}
- msg+=homeMoment(i,who);cityNote(name+' · '+msg,who);lobby();pop(name,'<p>'+esc(msg)+'</p>'+(id===22?cityButton('查看回忆手记 · 旧照片','historyView()'):'')+cityButton('继续 · '+rooms25[i][0],'room25('+i+')')+cityButton('回到家中','myPlace()'))
+ msg+=homeMoment(i,who);cityNote(name+' · '+msg,who);lobby();pop(name,'<p>'+esc(msg)+'</p>'+(id===22?cityButton('查看回忆手记 · 旧照片','historyView()'):'')+cityButton('继续在家','home90(home90Room);modal.close()')+cityButton('回到家中','myPlace()'))
 }
 const dishes25=['照烧鸡腿饭','柠香三文鱼','番茄牛腩饭','香菇素什锦','玉子烧饭团','咖喱虾仁饭']
 function taste(i){
