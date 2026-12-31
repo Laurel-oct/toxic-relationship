@@ -100,7 +100,7 @@ if(typeof quest69All==='function'){const ev72OrigQuestAll=quest69All;
     out.push({id:'ev72-pending',cat:'side',done:false,title:'新事件 · '+(ev?ev.label+'「'+ev.title+'」':'等你回复'),
      where:'微信私聊 · '+nameAt(g,pend.i+1),who:nameAt(g,pend.i+1),how:'他发来一条带三选一的消息，去私聊回复，你的选择会被记住。',
      reward:'好感 / 信任 / 11维变化',go:'thread('+pend.i+')',goLabel:'去回复',prog:(s?s.seen.length:0)+'/340',score:88})}
-   else out.push({id:'ev72-prog',cat:'side',done:false,title:'事件库 · 已体验 '+(s?s.seen.length:0)+' / 240',
+   else out.push({id:'ev72-prog',cat:'side',done:false,title:'事件库 · 已体验 '+(s?s.seen.length:0)+' / 340',
     where:'大厅 / 微信私聊',who:'所有人',how:'每天可能触发一个新事件（含本场景专属情节、感情博弈、约会、秘密、事业等），单局不重复，跨周目优先没见过的。推进日子、回私信就能遇上。',
     reward:'关系与记忆',go:'lobby()',goLabel:'回大厅推进',prog:(s?s.seen.length:0)+'/340',score:33})
   }catch{}
