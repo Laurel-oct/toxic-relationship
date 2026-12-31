@@ -1,18 +1,20 @@
 // 首次载入旧存档时保留原有款项，不按新价追扣。
 const goods=[
- ['黑绒颈链',0,1,0],['月光耳坠',880,0,1,'玻璃里闪过一点银光。他低头替你找了半天耳堵，原来一直捏在自己手里。'],
- ['蔷薇胸针',1280,4,2,'胸针钩住了袖口。你们各退了一步，反倒被那根细线牵得更近。'],
- ['星轨手链',1690,8,2,'手链碰响了杯沿。对面的人用指节轻敲两下，偷偷接上了你的节拍。'],
- ['细框眼镜',1050,2,1],['黑曜石戒指',1890,3,2],['白茶香水',1390,1,2,'走过拐角，他忽然回头。「刚才闻见这个味道，就觉得你来了。」'],
- ['复古腕表',2150,7,2],['雾蓝衬衫',1480,4,1],['露背缎面裙',2880,1,2,'风掀起裙摆，你想起试衣间里没发出去的那张照片。有人说，今晚的颜色很衬你。'],
- ['灰调西装',2580,7,2],['芭蕾练功服',1620,5,2],['晨跑套装',1380,6,2],['云朵针织衫',1580,0,1],['长款风衣',3290,0,2,'风衣口袋里多了一颗糖。你剥开糖纸，背面写着今天见面的时间。'],
- ['学院短外套',2280,2,2],['夜色连身裤',2480,3,2],['流苏舞裙',3150,5,2]
+ ['黑绒颈链',0,1,0,'贴合锁骨的一道暗线，像无声划出的边界。'],['月光耳坠',880,0,1,'玻璃晃出冷银。他低头替你摸了半晌耳背，耳堵其实早捏在掌心。'],
+ ['蔷薇胸针',1280,4,2,'刺尖勾住袖口。各自往后撤半步，反倒被那根线拽得更紧。'],
+ ['星轨手链',1690,8,2,'链扣磕响杯沿。对面用指节回敲两下，像在偷对暗号。'],
+ ['细框眼镜',1050,2,1,'镜片隔开一半情绪，看人时却更像在审账。'],['黑曜石戒指',1890,3,2,'冷硬的戒面压在指根，抬手谈条件时格外有分量。'],['白茶香水',1390,1,2,'转过街角，他忽然刹步：「刚撞见这股味，就知道你到了。」'],
+ ['复古腕表',2150,7,2,'秒针走得克制，赴约迟到三分钟也像你算准的节拍。'],['雾蓝衬衫',1480,4,1,'领口扣到第二颗，留出足够让人猜你底牌的余地。'],['露背缎面裙',2880,1,2,'风掀开下摆，你想起试衣间那张没发出的图；有人低声说，今晚的色很衬你。'],
+ ['灰调西装',2580,7,2,'肩线利落，坐下时不必迁就谁的视线。'],['芭蕾练功服',1620,5,2,'收腰勾出核心线条，每一次转身都像在试探重心。'],['晨跑套装',1380,6,2,'风吹过汗意，先把体能拉满，再谈别的。'],['云朵针织衫',1580,0,1,'软糯却不塌肩，靠近时才露出一截冷感。'],['长款风衣',3290,0,2,'衣兜多出颗糖，剥开锡纸，背面写着今晚碰面的钟点。'],
+ ['学院短外套',2280,2,2,'下摆卡在腰际，清爽得像随时能抽身。'],['夜色连身裤',2480,3,2,'一气呵成的剪裁，进场就占了半数目光。'],['流苏舞裙',3150,5,2,'步伐一偏，流苏扫过小腿，连停顿都带钩子。']
 ]
-goods.push(['星屑钻石耳夹',26800,0,2,'钻石在暗处投出一小点光。有人轻声问你，今天是不是特别的日子。'],['浮光翡翠手镯',68800,4,2],['月相珠宝腕表',138000,1,2,'两只表上的时间差了三分钟。你们索性把约会延长了三分钟。'],['绸光高定长裙',39800,1,2],['雪松定制套装',88000,7,2],['银线刺绣礼服',168000,0,2,'金属丝绣成的花经过舞池时一朵朵亮起来。有人把第一支舞留给了你。'])
+goods.push(['星屑钻石耳夹',26800,0,2,'暗场里跳出一点碎芒，有人压声问：今晚算什么日子？'],['浮光翡翠手镯',68800,4,2,'玉色沉润，抬手挡酒时连沉默都像裁决。'],['月相珠宝腕表',138000,1,2,'两块表差了三分钟，干脆把这局多拖三分钟。'],['绸光高定长裙',39800,1,2,'反光随呼吸起伏，不用开口也像在主导场域。'],['雪松定制套装',88000,7,2,'木质尾调混着挺括面料，谈判桌上先赢一半。'],['银线刺绣礼服',168000,0,2,'银丝掠过舞池逐朵亮起，开场那支舞自然归你定。'])
 function isDress25(j){return j>=8&&j<18||j>=21}
 const techniques=['审美','表达','研究','谈判','沟通','创作','运动','执行','观察']
 const courses=['个人色彩诊断','声音表现课','逻辑推理研修','博弈策略课','冲突调解工作坊','舞台即兴课','力量训练营','专注力训练','自然观察课']
 const elixirs=['凝露丸','含香丹','明心丹','玲珑丸','解语丹','灵音丹','元气丸','定神丹','流星丹']
+const courseDesc143=["拆解冷暖与明度，让每一套出场都像算准了光影。", "练胸腔共鸣与留白，一句轻声也能压住整间屋子。", "从错漏时间线里揪出谎言，比追问更让人发毛。", "先看底线再出牌，把情绪留在牌桌之外。", "不急着息事宁人，学会在拉扯里保住自己的筹码。", "把突发状况顺成台词，临场改写剧本。", "耐力与爆发兼修，抽身或扛事都不虚。", "砍掉杂念，把定下的事闭环。", "盯紧微表情与动线，细节自己会招供。"]
+const elixirDesc143=["清凉入喉，熬夜后的气色也能稳住锋芒。", "润喉降噪，开口前先夺走一半注意。", "脑雾退散，断案与算账都快半拍。", "舌尖带刺却不失体面，进退由己。", "听懂弦外之音，也留好抽身台阶。", "灵感起势，连沉默都像在谱曲。", "迅速回血，连轴转也不掉链子。", "压住心悸，拍板时手不抖。", "眼底掠过微光，谁在撒谎一眼看穿。"]
 function life(p=g){
  let z=town(p)
  if(!z.life){
@@ -57,7 +59,7 @@ function career(){
 }
 function shop(tab=0){
  let l=life(),owned=g.rose.owned
- pop(tab===2?'我的衣柜':'雾川百货',(tab===2?'':assetButtons()+cityButton('私会礼物','itemShop25()'))+'<p>余额 ¥'+balance()+(tab===2?'':'　'+esc(outfit().map(j=>goods[j][0]).join(' · ')))+'</p><div class="row">'+['饰品','服装','衣柜','成长商店'].map((s,j)=>'<button aria-pressed="'+(tab===j)+'" onclick="'+(j===3?'training(true)':'shop('+j+')')+'">'+s+'</button>').join('')+'</div><small>可同时穿戴一件饰品和一套服装。换下后加成随之移除。带故事的单品首次赴约时触发。</small><div class="catalog">'+goods.map(([name,price,i,n,story],j)=>{
+ pop(tab===2?'随身衣橱':'雾川选品',(tab===2?'':assetButtons()+cityButton('私会礼物','itemShop25()'))+'<p>余额 ¥'+balance()+(tab===2?'':'　'+esc(outfit().map(j=>goods[j][0]).join(' · ')))+'</p><div class="row">'+['饰品','服装','衣柜','成长商店'].map((s,j)=>'<button aria-pressed="'+(tab===j)+'" onclick="'+(j===3?'training(true)':'shop('+j+')')+'">'+s+'</button>').join('')+'</div><small>可同戴饰品与服装各一；卸下即撤加成。带故事的单品首赴约触发。</small><div class="catalog">'+goods.map(([name,price,i,n,story],j)=>{
  let own=owned.includes(j),used=outfit().includes(j)
  if(tab===2?!own:tab!==Number(isDress25(j)))return ''
  return '<div class="note"><b>'+name+'</b><p>'+ (n?skills[i]+' +'+n:'初始款')+(story?' · 专属故事':'')+'</p>'+cityButton(used?(j?'换下':'已佩戴'):own?'穿戴':balance()<price?'余额不足 · ¥'+price:'购买并穿戴 ¥'+price,'dress('+j+','+tab+')',used&&!j||!own&&balance()<price||g.end!=null)+'</div>'
@@ -85,9 +87,9 @@ function training(store=false,tab=0){
  if(resting()&&(!store||!tab))return hospital()
  currentRose=4
  let list=tab?elixirs:courses
- pop(store?'成长商店':'个人养成','<p>'+(store?'余额 ¥'+balance():'活动点 '+g.ap)+'</p>'+(store?'<div class="row"><button onclick="training(true)">课程</button><button onclick="training(true,1)">丹药</button><button onclick="shop()">百货</button></div>':'')+'<small>'+(store?'课程加 4 点属性、2 点技能，丹药加 2 点属性。两者共用每日限额。':'自主练习加 3 点属性、2 点技能。满属性也能练技能。')+' 每项每天一次。</small><div class="catalog">'+skills.map((s,i)=>{
+ pop(store?'成长商店':'个人养成','<p>'+(store?'余额 ¥'+balance():'活动点 '+g.ap)+'</p>'+(store?'<div class="row"><button onclick="training(true)">课程</button><button onclick="training(true,1)">丹药</button><button onclick="shop()">百货</button></div>':'')+'<small>'+(store?'课程 +4 属性 / +2 技能，丹药 +2 属性；共享每日限额。':'自主练习加 3 点属性、2 点技能。满属性也能练技能。')+' 每项每天一次。</small><div class="catalog">'+skills.map((s,i)=>{
  let price=store?(tab?1280:680)+i*20:0,used=town().trained[i+9*Number(store)]===g.t
- return '<div class="note"><b>'+(store?list[i]:techniques[i]+'练习')+'</b><p>'+s+' '+valueAt(i)+(valueAt(i)!==permanent(i)?'（'+permanent(i)+'）':'')+(store?'':' · 耗 1 点')+'</p>'+cityButton(used?'今日已完成':store?'¥'+price+' · 体力 −2 · '+s+' +'+Math.min(100-permanent(i),tab?2:4)+(tab?'':' · '+techniques[i]+' +2'):'练习','train('+[i,store,tab]+')',g.done||used||tab&&permanent(i)>=100||(store?balance()<price:!g.ap))+'</div>'
+ return '<div class="note"><b>'+(store?list[i]:techniques[i]+'练习')+'</b>'+(store?'<small>'+(tab?elixirDesc143:courseDesc143)[i]+'</small>':'')+'<p>'+s+' '+valueAt(i)+(valueAt(i)!==permanent(i)?'（'+permanent(i)+'）':'')+(store?'':' · 耗 1 点')+'</p>'+cityButton(used?'今日已完成':store?'¥'+price+' · 体力 −2 · '+s+' +'+Math.min(100-permanent(i),tab?2:4)+(tab?'':' · '+techniques[i]+' +2'):'练习','train('+[i,store,tab]+')',g.done||used||tab&&permanent(i)>=100||(store?balance()<price:!g.ap))+'</div>'
  }).join('')+'</div>'+(store?'':cityButton('自习室阅读 · 学识 +'+Math.max(0,Math.min(4,100-daily().knowledge))+' · 表达 +2 · 1 点 · 体力 −4','houseAct(2,0)',g.done||!g.ap)+cityButton('成长商店','training(true)')+cityButton('学业与职业','career()')+activityButton(2)+activityButton(0)),null,true)
 }
 function train(i,store=false,tab=0){
