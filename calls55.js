@@ -17,8 +17,9 @@ function c55Seed(...ns){return dynSeed(ns.reduce((a,n,k)=>a+(Number(n)||0)*(k+3)
 // 纯函数：按作息状态决定拨打结果（桩件可测）
 // pres: {label,busy,online}；cold/fatigue/seed 决定无人接听概率
 function c55Outcome(pres,cold,fatigue,seed){
- if(pres&&pres.online===false)return'off'
- if(pres&&/离线|补觉|休息|还没起/.test(pres.label||''))return'off'
+ // V150 深夜离线不再 100% 关机：关机 35% / 无人接听 35% / 被吵醒接听 30%
+ if(pres&&(pres.online===false||/离线|补觉|休息|还没起/.test(pres.label||'')))
+  return seed<.35?'off':seed<.7?'noanswer':'answered'
  if(pres&&pres.busy)return seed<.72?'busy':'answered'
  if(fatigue>=85)return seed<.65?'noanswer':'answered'
  if(cold)return seed<.55?'noanswer':'answered'
@@ -355,7 +356,7 @@ dialCall=function(i,missedIdx,mode){
  if(mode!=='redial'&&missedIdx==null&&!s.missed.some(m=>m.i===i)&&!canRing(i)){if(town().pending)return encounter();callBlockedPop(i);return}
  let kind=mode==='video'?'video':dialKind(i)
  let pres=c55Presence(i)
- let outcome=c55Outcome(pres,isCold(i),emoOf(i).fatigue,c55Seed(71,i,slotNow()))
+ let outcome=c55Outcome(pres,isCold(i),emoOf(i).fatigue,c55Seed(71,i,slotNow(),(s.history?.length||0)*13+(s.missed?.length||0))) // 种子带通话记录数，重拨结果会变
  if(!callEffort())return
  let z=town();(z.calls??={})[i]=today()
  if(missedIdx!=null&&s.missed[missedIdx]?.i===i)s.missed.splice(missedIdx,1)

@@ -233,6 +233,18 @@ function ctx79Quick(key){
   let pending=pendings.find(m=>last0&&String(m.line||'')===String(last0.text||''))
   if(pending){c.quick79={sig:'pending|'+pending.line,rot:0,items:pending.options,cat:'pending',pendingLine:pending.line}
    return pending.options}}
+ // V150 群快捷隔离：群里不用私聊语义引擎，走各群专属池（g53 kind / 朋友·同事·雾川），
+ // 并按 群key+发言人+最新句 洗牌，不同群/不同消息顺序不同；已发送句过滤
+ if(chatIsGroup(key)){
+  let {last:glast}=ctx79LastOther(key)
+  let base=ctx79OrigQuick(key)||[]
+  let sentG=new Set((c.msgs||[]).filter(m=>m.from==='me').map(m=>String(m.text||'').trim()))
+  let fresh=base.filter(x=>!sentG.has(String(x).trim()))
+  let arr=fresh.length?fresh:base
+  let rng=ctx145Rng(ctx145Hash(key+'|'+(glast?.name||'')+'|'+String(glast?.text||'')))
+  let out=ctx145Shuffle(arr,rng)
+  c.quick79={sig:key+'|group|'+ctx145Hash(String(glast?.text||'')),rot:0,items:out,cat:'group'}
+  return out}
  let cat=ctx79Category(key),ent=ctx79Entities(key),{last}=ctx79LastOther(key)
  let sent=new Set((c.msgs||[]).filter(m=>m.from==='me').map(m=>String(m.text||'').trim()))
  // V145：6 条全部按最新句语义生成，不掺通用/泛用句

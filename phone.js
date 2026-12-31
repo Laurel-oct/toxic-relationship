@@ -322,7 +322,10 @@ function phoneOpenApp(id){
 mobile=function(){
  if(town().pending)return encounter()
  currentRose=1
- if(phoneOpen){phoneHome();return}
+ // V150 全屏通话页是 modal 压在手机壳上：返回手机先关 modal，否则只在壳内渲染、看似无反应
+ let m=document.getElementById('modal')
+ if(m?.open){try{navReset()}catch{} m.close()}
+ if(phoneOpen){phoneView='desktop';phoneStack=[];phoneCurrent=null;phoneCurrentAppId=null;phoneRender();return}
  phoneOpenShell()
 }
 pop=function(t,h,music,bare){
