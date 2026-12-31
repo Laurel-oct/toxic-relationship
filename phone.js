@@ -240,7 +240,8 @@ function phoneBack(){
 function phoneMore(){
  document.querySelector('.phoneMoreMenu')?.remove()
  let menu=document.createElement('div');menu.className='phoneMoreMenu'
- menu.innerHTML='<button onclick="phoneNotifications()">通知中心</button><button onclick="phoneOpenApp(\'settings\')">手机设置</button><button onclick="phoneLock()">锁屏</button><button onclick="phoneClose()">退出手机</button>'
+ let mom99=(typeof phoneCurrent!=='undefined'&&phoneCurrent&&phoneCurrent.title==='朋友圈')?'<button onclick="momCompose()">＋ 发动态</button><button onclick="momProfile(\'me\')">我的朋友圈</button><button onclick="mom51Settings()">朋友圈设置</button>':''
+ menu.innerHTML=mom99+'<button onclick="phoneNotifications()">通知中心</button><button onclick="phoneOpenApp(\'settings\')">手机设置</button><button onclick="phoneLock()">锁屏</button><button onclick="phoneClose()">退出手机</button>'
  document.querySelector('.phoneScreen')?.append(menu)
  setTimeout(()=>document.addEventListener('pointerdown',function close(e){if(!menu.contains(e.target)){menu.remove();document.removeEventListener('pointerdown',close)}}),0)
 }
