@@ -1,5 +1,64 @@
-const $=id=>document.getElementById(id),pick=a=>a[Math.floor(Math.random()*a.length)],esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),read=k=>JSON.parse(gameStorage.getItem('tr'+k)||'null'),save=(k,v)=>gameStorage.setItem('tr'+k,JSON.stringify(v)),icon=i=>'<svg viewBox="0 0 24 24"><path d="'+['M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6','M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8m3-11q7 7 0 14','M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6','M3 6h18M3 12h18M3 18h18M8 4v4m8 2v4m-9 2v4','M6 4l13 8-13 8z','M4 7h6l2 2h9v11H3V7z M4 7V4h6l2 2h7','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14','M5 4h14v16H5zM8 4v16M11 9h5M11 13h4'][i]+'"/></svg>'
+const $=id=>document.getElementById(id),pick=a=>a[Math.floor(Math.random()*a.length)],esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),read=k=>expandArt151(JSON.parse(gameStorage.getItem('tr'+k)||'null')),save=(k,v)=>save151(k,v),icon=i=>'<svg viewBox="0 0 24 24"><path d="'+['M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6','M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8m3-11q7 7 0 14','M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6','M3 6h18M3 12h18M3 18h18M8 4v4m8 2v4m-9 2v4','M6 4l13 8-13 8z','M4 7h6l2 2h9v11H3V7z M4 7V4h6l2 2h7','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14','M5 4h14v16H5zM8 4v16M11 9h5M11 13h4'][i]+'"/></svg>'
 let g
+/* V151 存档瘦身：朋友圈/聊天里的地图图是 MAP_ART56 的 data URI，同一张图被重复存几百次，
+   存档涨到 22MB 超 localStorage 配额。落盘时换成 art56:N 编号，读档时展开回原图；
+   导出同样瘦身。未知长 data URI 不进存档（置空），避免再次撑爆。 */
+function artIndex151(){try{return typeof MAP_ART56!=='undefined'&&Array.isArray(MAP_ART56)?MAP_ART56:[]}catch{return[]}}
+function slimArt151(v){
+ const art=artIndex151()
+ return JSON.parse(JSON.stringify(v,(k,x)=>{
+  if(typeof x!=='string')return x
+  if(x.startsWith('art56:'))return x
+  if(x.length>2000&&x.startsWith('data:image/')){const i=art.indexOf(x);return i>=0?'art56:'+i:''}
+  return x}))
+}
+function expandArt151(v){
+ const art=artIndex151();if(!art.length||!v||typeof v!=='object')return v
+ return JSON.parse(JSON.stringify(v,(k,x)=>{
+  if(typeof x==='string'&&x.startsWith('art56:')){const i=+x.slice(6);return art[i]||''}
+  return x}))
+}
+function trimSave151(v){
+ const c=slimArt151(v),a=c?.arc;if(!a)return c
+ if(a.moments?.list)a.moments.list=a.moments.list.slice(-60)
+ if(a.dynamics?.list)a.dynamics.list=a.dynamics.list.slice(-40)
+ if(a.group?.list)a.group.list=a.group.list.slice(-40)
+ if(a.phone?.bannerKeys)a.phone.bannerKeys=a.phone.bannerKeys.slice(-50)
+ if(a.chat43?.convs)Object.values(a.chat43.convs).forEach(cv=>{if(cv?.msgs)cv.msgs=cv.msgs.slice(-80)})
+ if(a.history)a.history=a.history.slice(-50)
+ return c
+}
+let saveFailAt151=0
+function save151(k,v){
+ try{gameStorage.setItem('tr'+k,JSON.stringify(slimArt151(v)));return true}
+ catch(e){
+  try{gameStorage.setItem('tr'+k,JSON.stringify(trimSave151(v)));return true}
+  catch(e2){
+   const now=Date.now()
+   if(now-saveFailAt151>60000){saveFailAt151=now;try{alert('保存失败：浏览器存储空间不足。这次进度没有存上，请到「存档管理」导出存档，或清理浏览器站点数据后重试。')}catch{}}
+   throw e2
+  }
+ }
+}
+function manualSave151(i){
+ if(read(i)&&!confirm('覆盖这个存档？'))return
+ try{save(i,g);slots();const m=$('transferMsg');if(m)m.textContent='已保存到存档 '+i+'。'}
+ catch{alert('保存失败：浏览器存储空间不足，存档 '+i+' 没有存上。请先导出存档备份。')}
+}
+function createGuard(){
+ const old=read(0)
+ if(!old)return create()
+ const empty=[1,2,3].filter(i=>!read(i))
+ pop('新开会覆盖自动存档','<p>自动存档里还有一局：<b>'+saveLabel(old)+'</b>。生成新档案后它会被覆盖，找不回来。</p><div id="transferMsg" role="status"></div>'+
+  '<button class="outline" onclick="exportGame()">先导出自动存档备份</button>'+
+  (empty.length?empty.map(i=>'<button class="outline" onclick="stashAuto151('+i+')">转存到手动存档 '+i+' 再新开</button>').join(''):'<p><small>手动存档 1/2/3 都满了，先导出备份，或到存档管理处理。</small></p>')+
+  '<button class="primary" onclick="modal.close();create()">不用备份，直接新开</button>'+
+  '<button onclick="modal.close()">取消</button>')
+}
+function stashAuto151(i){
+ try{save(i,read(0))}catch{alert('转存失败：浏览器存储空间不足。请先导出存档备份。');return}
+ pop('已转存','<p>自动存档已转存到手动存档 '+i+'，之后可在存档管理读取。</p><button class="primary" onclick="modal.close();create()">继续新开</button><button onclick="modal.close()">取消</button>')
+}
 /*SCORE — playback state is separate from story saves. */
 const score37=(()=>{
  const titles={
@@ -189,7 +248,8 @@ let navStack=[],navTitle=''
 function navReset(){navStack=[];navTitle=''}
 function pop(t,h,music,bare){if(g?.t&&g.city?.daily&&g.end==null){if(town().pending?.incoming&&!t.startsWith('私会 · '))return encounter();if(town().pending?.obsession&&t!=='失衡 · 反复确认'||town().pending?.clash&&t!=='修罗场 · 同一张桌子')return encounter();if(daily().ill&&!town().pending&&t!=='急诊 · 雾川市立医院'&&!/^(通话|来电|已挂断|无人接听|对方|已取消|留言已送达|电话)/.test(t))return hospital();h=(bare?'':vitals())+h}
  const m=$('modal')
- if(!m.open)navStack=[]
+ if(/^(同居|提出同居|住到一起|先不住一起|求婚|向他求婚|先不结婚|结婚了|婚后|称呼定下|官宣|规则定下|家里变了样|装修氛围|戒指|共同账户|冷静期|继续过|搬出|离婚)/.test(t))navStack=[]
+ else if(!m.open)navStack=[]
  else if(navTitle&&navTitle!==t){m.querySelector('.statToast')?.remove();const at=navStack.findIndex(e=>e.title===t);if(at>=0)navStack.length=at;else navStack.push({title:navTitle,html:m.innerHTML,scroll:m.scrollTop})}
  m.innerHTML='<div class="row"><h2>'+t+'</h2><button class="close" aria-label="关闭" onclick="closeModal()">×</button></div>'+h;if(!m.open)m.showModal();m.scrollTop=0;navTitle=t;score37.modal(music)}
 function closeModal(){
@@ -241,7 +301,7 @@ function font(){document.querySelectorAll('.story').forEach(x=>x.style.fontSize=
 $('rain').innerHTML=Array.from({length:70},()=>'<i style="left:'+Math.random()*110+'%;animation-delay:-'+Math.random()*4+'s;animation-duration:'+(1+Math.random()*2)+'s"></i>').join('');if(read('rain105')!==true){save('rain105',true);save('dry',false)}document.body.dataset.rain140='none';updateRain140();syncRain82()
 function screen(h,img='art',dark=0){delete document.body.dataset.sky;document.body.dataset.rain140=h.includes('class="cover"')?'cover':(typeof g!=='undefined'&&g&&g.t?'game':'none');navReset();$('modal').close();$('foot').style.display='none';$('back').classList.toggle('titleArt',h.includes('class="cover"'));$('back').classList.toggle('coverArt',img==='art');$('back').style.backgroundImage='url('+img+'.jpg)';$('back').style.filter='brightness('+(1-dark)+')';$('app').innerHTML=h;scrollTo(0,0);font();updateRain140()}
 function saveLabel(a){if(!a)return'';let day='DAY'+String(a.t||1).padStart(2,'0');try{let who=a.finalName||a.him||nameAt(a,(a.arc?.focus||0)+1);return esc(a.me||'主控')+' × '+esc(who||'他')+' · '+day}catch(e){return esc(a.me||'主控')+' · '+day}}
-function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>危险共生</h1><div class="en">Dangerous Symbiosis</div><div class="motto">我们互为解药，亦互为毒药。</div><div><button class="release25" onclick="showRelease25()">V150 · '+(read('release')===150?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏'+(read(0)?' · '+saveLabel(read(0)):'')+'</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36(1)">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
+function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>危险共生</h1><div class="en">Dangerous Symbiosis</div><div class="motto">我们互为解药，亦互为毒药。</div><div><button class="release25" onclick="showRelease25()">V151 · '+(read('release')===151?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="createGuard()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏'+(read(0)?' · '+saveLabel(read(0)):'')+'</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36(1)">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
 function guide(t='游戏指南'){
  pop(t,'<section class="brandIntro"><b>危险共生 · 雾川</b><br>我们是彼此的解药，也是最先见血的毒。</section>'+
  '<p>凌晨一点，你刚把他的备注改回全名，屏幕就亮了。</p><p>「睡了吗？」</p><p>你盯着那行字。昨晚你也问过他这三个字，直到天亮，他连已读都没给。</p><p>你敲出「有事吗」，又一格格删掉。你想听他亲口认输说想你，也想让他尝尝等不到回音的夜。</p>'+
@@ -287,7 +347,7 @@ for(let slot=0;slot<=3;slot++){
  if(old?.end!=null&&old.log?.length)collect(old)
 }
 function resume(i=0){if(!read(i))return slots();g=read(i);let old=!g.arc;if(old&&!read('before32')){try{save('before32',g)}catch{}}preparePeople(g);if(typeof exFaceFix77==='function')try{exFaceFix77()}catch{}if(!g.city?.life)life().opening=3280;let l=life();daily();if(old){upgrade32(g);l.showUpgrade=true}lobby()}
-function slots(){pop('存档管理',transferUI+(read('before32')?'<button class="outline" onclick="exportGame(true)">导出首次升级前的存档</button>':'')+[0,1,2,3].map(i=>{let a=read(i);return '<div class="line">'+(i?'存档 '+i:'自动保存')+'　'+(a?saveLabel(a)+'<button onclick="resume('+i+')">读取</button>':'空')+(g&&g.t&&i?'<button onclick="if(!read('+i+')||confirm(\'覆盖这个存档？\')){save('+i+',g);slots()}">保存</button>':'')+'</div>'}).join('')+(!g&&!read(0)?'<button class="primary" onclick="create()">新建故事</button>':''))}
+function slots(){pop('存档管理',transferUI+(read('before32')?'<button class="outline" onclick="exportGame(true)">导出首次升级前的存档</button>':'')+[0,1,2,3].map(i=>{let a=read(i);return '<div class="line">'+(i?'存档 '+i:'自动保存')+'　'+(a?saveLabel(a)+'<button onclick="resume('+i+')">读取</button>':'空')+(g&&g.t&&i?'<button onclick="manualSave151('+i+')">保存</button>':'')+'</div>'}).join('')+(!g&&!read(0)?'<button class="primary" onclick="createGuard()">新建故事</button>':''))}
 const worlds=['校园','都市日常','娱乐圈','职场','自订'],attach=['焦虑型','回避型','混合型','随机'],types=['冷暴力','间歇性强化','煤气灯效应','情绪爆发','制造嫉妒','逃避','试探','被动攻击','情感勒索','过度解读与焦虑投影'],rels=['暗恋／单恋','点头之交','普通朋友','好朋友','同校／同事','暧昧期','Situationship','已确认关系','已分手','随机'],prefs=['冷暴力拉扯型','情绪爆发型','嫉妒制造型','逃避回避型','发疯索爱型','混合型','随机'],roles=[['大三 | 新闻系','研三 | 新闻系','大四 | 新闻系'],['自由摄影师','建筑师','共同好友'],['演员','歌手','合作艺人'],['项目助理','设计主管','同事'],['新成员','搭档','朋友']],labels=['执着值','不安触发','伤害累积','真实暴露','嫉妒浓度'],names=['沈叙','江时雨','林序言','季以珩','尹澈','陆闻舟']
 const typeHints=['用沉默表达不满','忽冷忽热，让人放不下','否认说过的话，让你怀疑自己','积压的情绪突然爆发','故意亲近别人，惹你吃醋','一谈关系就躲开','假装要走，看你会不会挽留','用反话或拖延表达不满','让你因愧疚而让步','把小细节当成变心的信号']
 const plotHints=['冷落彼此，等对方低头','争吵后又想靠近','借第三人试探感情','一方追问，一方躲闪','激烈索求爱的证明','多种模式交替出现','随机抽取一种偏向']
@@ -339,7 +399,7 @@ function checkState(p){
 }
 function snapshot(){
  const ids=read('ends')||[]
- return {game:'TR-病态引力',version:1,time:new Date().toISOString(),slots:[g?.t?g:read(0),read(1),read(2),read(3)],ids,memories:ids.map(i=>read('memory'+i))}
+ return slimArt151({game:'TR-病态引力',version:1,time:new Date().toISOString(),slots:[g?.t?g:read(0),read(1),read(2),read(3)],ids,memories:ids.map(i=>read('memory'+i))})
 }
 async function digest(data){
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(data)))
@@ -379,9 +439,9 @@ async function previewGame(file){
 }
 function restoreGame(d){
  const changes=new Map()
- d.slots.forEach((p,i)=>{if(p)changes.set('tr'+i,JSON.stringify(p))})
+ d.slots.forEach((p,i)=>{if(p)changes.set('tr'+i,JSON.stringify(slimArt151(p)))})
  const ids=new Set(read('ends')||[])
- d.ids.forEach((i,j)=>{ids.add(i);if(d.memories[j]&&!read('memory'+i))changes.set('trmemory'+i,JSON.stringify(d.memories[j]))})
+ d.ids.forEach((i,j)=>{ids.add(i);if(d.memories[j]&&!read('memory'+i))changes.set('trmemory'+i,JSON.stringify(slimArt151(d.memories[j])))})
  changes.set('trends',JSON.stringify([...ids]))
  const undo=[]
  try{for(const [k,v] of changes){const prev=gameStorage.getItem(k);gameStorage.setItem(k,v);undo.push([k,prev])}}

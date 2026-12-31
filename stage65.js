@@ -67,6 +67,7 @@ function s65Sync(){
  }
 }
 function s65MaybePropose(){
+ if($('modal')?.open)return false
  let s=s65State();if(!s||s.married.on)return false
  if(g.end!=null&&!g.arc.after34)return false
  let i=s65Eligible();if(i<0)return false

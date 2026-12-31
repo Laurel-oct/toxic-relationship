@@ -162,6 +162,7 @@ function s64Eligible(){
  return -1
 }
 function s64MaybeInvite(){
+ if($('modal')?.open)return false
  let s=s64State();if(!s||s.cohabit.on||g.done||g.end!=null)return false
  let i=s64Eligible();if(i<0)return false
  if(g.t<s.cohabit.coolUntil||s.cohabit.askedDay===g.t)return false
