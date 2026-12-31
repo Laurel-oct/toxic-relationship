@@ -239,17 +239,17 @@ function font(){document.querySelectorAll('.story').forEach(x=>x.style.fontSize=
 $('rain').innerHTML=Array.from({length:70},()=>'<i style="left:'+Math.random()*110+'%;animation-delay:-'+Math.random()*4+'s;animation-duration:'+(1+Math.random()*2)+'s"></i>').join('');if(read('rain105')!==true){save('rain105',true);save('dry',false)}$('rain').hidden=read('dry')===true;syncRain82()
 function screen(h,img='art',dark=0){delete document.body.dataset.sky;navReset();$('modal').close();$('foot').style.display='none';$('back').classList.toggle('titleArt',h.includes('class="cover"'));$('back').classList.toggle('coverArt',img==='art');$('back').style.backgroundImage='url('+img+'.jpg)';$('back').style.filter='brightness('+(1-dark)+')';$('app').innerHTML=h;scrollTo(0,0);font()}
 function saveLabel(a){if(!a)return'';let day='DAY'+String(a.t||1).padStart(2,'0');try{let who=a.finalName||a.him||nameAt(a,(a.arc?.focus||0)+1);return esc(a.me||'主控')+' × '+esc(who||'他')+' · '+day}catch(e){return esc(a.me||'主控')+' · '+day}}
-function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>危险共生</h1><div class="en">Dangerous Symbiosis</div><div class="motto">我们互为解药，亦互为毒药。</div><div><button class="release25" onclick="showRelease25()">V132 · '+(read('release')===132?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏'+(read(0)?' · '+saveLabel(read(0)):'')+'</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36(1)">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
+function home(){sceneMusic(0);g=null;screen('<div class="cover"><h1>危险共生</h1><div class="en">Dangerous Symbiosis</div><div class="motto">我们互为解药，亦互为毒药。</div><div><button class="release25" onclick="showRelease25()">V133 · '+(read('release')===133?'更新说明':'新版本已上线')+'</button></div><button class="primary" onclick="create()">'+icon(4)+'开始游戏</button><button class="outline" onclick="resume()">'+icon(5)+'继续游戏'+(read(0)?' · '+saveLabel(read(0)):'')+'</button></div>');$('foot').style.display='flex';$('foot').innerHTML='<button onclick="handbook36(1)">'+icon(6)+'游戏攻略</button><button onclick="album()">'+icon(7)+'结局图鉴</button><button onclick="slots()">存档管理</button><button onclick="guide()">游戏指南</button><button onclick="shareGame()">分享游戏</button>';if(temporaryGame&&!window.warnedStorage){window.warnedStorage=true;pop('当前为临时模式','浏览器未提供可用存储，离开前请在存档管理中导出存档。')}}
 function guide(t='游戏指南'){
  pop(t,'<section class="brandIntro"><b>危险共生 · 雾川</b><br>我们互为解药，亦互为毒药。</section>'+
  '<p>凌晨一点，你刚把他的备注改回全名，他的消息就到了。</p><p>「睡了吗？」</p><p>你盯着对话框。昨晚你也问过他这三个字。直到现在，他都没回。</p><p>你打下「有事吗」，又删了。你想听他亲口说想你，也想让他尝尝等到天亮的滋味。</p>'+
  '<p>在雾川，爱欲和执念常常藏在一句寻常的问候里。谁先低头，谁握着决定关系走向的权力？当嫉妒、依赖与背叛卷进来，你仍可以选择靠近谁，离开谁，或把今晚留给自己。</p>',null,true)
 }
 ends.push(
- ['别人的第二顺位','@n把那张写着「临时」的纸翻了过去。背面是一张再普通不过的两人餐桌订单。等菜的时候他问你，能不能把最早那张票也给他。他还是介意，最开始你看的那个人不是他。'],
- ['替补席空了','@n走了两步，回头确认你有没有跟上。到了路口，他头一回没往你身后看。\n「以后我吃醋，就说我吃醋。」绿灯闪了两下，他又补了一句。「你也不许再拿我试他。」'],
- ['第二次初恋','@n把你的备注改了回来，旧聊天还在。翻到分开的那一天，他停了很久。\n「不删了。」他把手机转向你。「下次谁再说分开，先从这里往后读。」'],
- ['留一盏灯作证','@n每天夜里都会等到你那一层亮灯才肯离开。有一晚你忘了开灯。凌晨三点把窗推开，他还在。\n「明天还来吗？」\n「你不问，我也来。」']
+ ['别人的第二顺位','@n把那张写着「临时」的便签翻面，背面是再寻常不过的双人点单。等菜时他指尖轻敲桌面，还是忍不住问你能不能把最早那张票据也交出来——他认了名分，却始终咽不下你最初望向别人的那一眼。'],
+ ['替补席空了','@n跨出两步又折返确认你的位置，走到路口时，他第一次没有回头防备身后。「以后我吃醋，就明着算账。」信号灯跳了两下，他压低嗓音补上后半句：「你也别再拿我当刀去试别人。」'],
+ ['第二次初恋','@n把备注改回原样，旧记录整页未动，停在决裂那晚时呼吸明显慢了半拍。「不删了。」他把屏幕推到你面前，「下次谁再提散伙，先从这页往后看清楚。」'],
+ ['留一盏灯作证','@n每晚都等那扇窗亮起才肯离开；有天你忘了开灯，凌晨三点推窗，楼下的身影仍在。「明天还来？」他仰脸看你，语气像讨债也像宣誓：「你不问，我也来。」']
 )
 const routes=[
  [6,'A · 明确选择','未交往且尚未达标。初次告白需要好感 ≥ 50、信任 ≥ 25。前任需要好感 ≥ 45、信任 ≥ 30，且至少已分开一回合。'],
